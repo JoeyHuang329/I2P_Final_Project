@@ -1,0 +1,45 @@
+# knowledge/view_contract.yaml —— 視角合約（附錄 A §10；04 §5 可觀測性矩陣）
+# reliable / degraded 為方位角 |φ| 的區間（度）。0 = 正面，90 = 側面。
+# 不在 reliable 也不在 degraded 的視角 → "off"：完全不輸出該項診斷（拒絕比亂喊好）。
+# W2 用到：SQ_* 的合約、setup 檢核器的視角檢查。偵測器本身在 W4。
+schema_ver: 1
+view_requirements:
+  squat:
+    SQ_VALGUS:  {reliable: [0, 25],  degraded: [25, 50]}
+    SQ_SHIFT:   {reliable: [0, 25],  degraded: [25, 50]}
+    SQ_SHALLOW: {reliable: [65, 90], degraded: [40, 65]}
+    SQ_ROUND:   {reliable: [70, 90], degraded: [50, 70]}
+    SQ_HEEL:    {reliable: [60, 90], degraded: [35, 60]}
+    SQ_GM:      {reliable: [65, 90], degraded: [40, 65]}
+    stance_width_ratio: {reliable: [0, 25], degraded: [25, 45]}
+    foot_angle_deg:     {reliable: [0, 25], degraded: [25, 45]}
+    knee_angle:         {reliable: [55, 90], degraded: [30, 55]}   # FSM 主訊號（W2 新增）
+  pushup:
+    PU_SAG:     {reliable: [65, 90], degraded: [40, 65]}
+    PU_PIKE:    {reliable: [65, 90], degraded: [40, 65]}
+    PU_HALF:    {reliable: [50, 90], degraded: [30, 50]}
+    PU_FLARE:   {reliable: [0, 40],  degraded: [40, 65]}
+    hand_width_ratio: {reliable: [0, 30], degraded: [30, 50]}
+    incline_deg:      {reliable: [60, 90], degraded: [40, 60]}
+    elbow_angle:      {reliable: [45, 90], degraded: [20, 45]}    # FSM 主訊號（W2 新增）
+  plank:
+    PL_SAG:     {reliable: [65, 90], degraded: [45, 65]}
+    PL_PIKE:    {reliable: [65, 90], degraded: [45, 65]}
+    lever_ratio:  {reliable: [65, 90], degraded: [45, 65]}
+    hip_roll_deg: {reliable: [0, 30], degraded: [30, 50]}
+    hip_angle:    {reliable: [65, 90], degraded: [45, 65]}        # 主訊號（W2 新增）
+
+# 分組視角輪替建議（01 §2.3；04 §4.5）
+view_rotation:
+  squat:
+    - {sets: [1, 2], view: frontal, diagnostics: [SQ_VALGUS, SQ_SHIFT, stance_width_ratio]}
+    - {sets: [3, 4], view: lateral, diagnostics: [SQ_SHALLOW, SQ_ROUND, SQ_HEEL, SQ_GM]}
+  pushup:
+    - {sets: all, view: lateral}
+  plank:
+    - {sets: all, view: lateral}
+
+single_view_fallback:
+  squat: oblique_45
+  pushup: lateral
+  plank: lateral

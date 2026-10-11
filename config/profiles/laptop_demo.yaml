@@ -1,0 +1,7 @@
+# Demo 機（RTX 5070 Laptop 8GB）—— 硬約束：每週至少驗證一次能完整跑
+run: {profile: laptop_demo}
+source:
+  kind: camera
+perception:
+  tier1: {backend: mediapipe, model: full, device: cpu}
+  tier2: {enabled: false}

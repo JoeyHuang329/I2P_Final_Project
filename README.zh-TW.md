@@ -1,0 +1,81 @@
+# coach — 單鏡頭徒手訓練教練
+
+[English](README.md)
+
+> 狀態：**第 2 週**（版本 0.2.0）。W0–W1 地基 + 在您筆電上實測到的 Windows 問題修正 + W2：特徵層、深蹲計數 FSM、
+> 架機檢核器、自動錄檔、最小 Replay。語音、伏地挺身/棒式、偵測器、處方是 W3 以後的事。
+
+## 30 秒上手（Windows PowerShell）
+
+```powershell
+# 第一次：安裝工具、設定環境變數、建 .venv、下載模型、跑測試（跑完開新終端機）
+powershell -ExecutionPolicy Bypass -File .\tools\setup\bootstrap.ps1
+
+uv run python -m pytest -q                                             # 約 200 個測試、20 秒，不需要相機
+uv run python -m coach --print-config                                  # 合併後的設定（含套用了哪幾層）
+uv run python -m coach                                                 # W1：骨架 + 方位角 + 膝角（c 校準、p 延遲）
+uv run python -m coach --exercise squat --view lateral --subject s01   # W2：架機檢核 → 計數 → 自動錄檔
+uv run python -m coach --profile synthetic --exercise squat            # 沒有相機也能跑（合成骨架，已知真值）
+```
+
+**一律 `uv run python -m …`**，不要 `uv run pytest` / `uv run coach`——Smart App Control 會擋未簽章的啟動器
+（[06_windows_troubleshooting.md](docs/setup/06_windows_troubleshooting.md)）。
+
+| 文件 | 內容 |
+|---|---|
+| [`docs/setup/00_overview.md`](docs/setup/00_overview.md) | 環境建置（00–06） |
+| [`docs/runbook_w2.md`](docs/runbook_w2.md) | **本週照著做**：W1 修正 + T2.1–T2.9 + 驗收 |
+| [`docs/runbook_w0_w1.md`](docs/runbook_w0_w1.md) | W0–W1 |
+| [`docs/NEEDS_FROM_YOU_v2.md`](docs/NEEDS_FROM_YOU_v2.md) | 我需要您提供的東西、與計畫書的差異 |
+| [`docs/conventions.md`](docs/conventions.md) | 座標與符號約定（唯一版本） |
+| [`CHANGELOG.md`](CHANGELOG.md) | 版本紀錄 |
+| `docs/en/` | 重要文件的英文版（quickstart、conventions、recording format） |
+
+## 第 0–2 週做了什麼
+
+| 計畫任務 | 對應程式 | 驗收方式 |
+|---|---|---|
+| T0.1–T0.6 | `tools/smoke_test.py`、`audio_latency.py`、`notebooks/00_smoke.ipynb` | `docs/devlog/` 的 JSON |
+| **T0.7（新增）** 可重現性 | `fetch_models.py`、`env_report.py`、CI | Windows + Linux CI |
+| T1.1–T1.7 | `core/`、`perception/`、`filtering/`、`geometry/` | 契約與幾何測試 |
+| **T1.8（新增）** 合成真值測試台 | `sim/rig.py`、`docs/conventions.md` | 有真值的幾何測試 |
+| **W1 修正** SAC、相機備援 | `tools/setup/*.ps1`、`source/camera.py`、`tools/camera_probe.py` | `tests/test_camera_open.py` |
+| T2.1 特徵層 | `features/core.py` | `tests/test_features.py` |
+| T2.2–T2.3 FSM + 單元測試 | `engine/fsm.py` | `tests/test_fsm.py`（20 個） |
+| T2.4 參數擬合 | `tools/fit_fsm.py` | `docs/devlog/w2_fit/` |
+| T2.5 SessionRecorder | `recording/` | `tests/test_recorder.py` |
+| T2.6 架機檢核器 | `engine/setup_check.py` | `tests/test_setup_check.py` |
+| T2.7 除錯 UI | `app/overlay.py` | `tests/test_overlay.py` |
+| **T2.8（新增）** Replay-first 回歸 | `source/replay.py` | `tests/test_session_e2e.py` |
+| **T2.9（新增）** 錄製協定與資料衛生 | `tools/session_meta.py`、runbook_w2 §4 | — |
+
+## 目錄
+
+```
+config/            defaults.yaml + profiles/（laptop_demo, gpu_full, headless_eval, synthetic, replay）
+knowledge/         view_contract.yaml（W2）；W3 cue 庫、W6 動作知識
+src/coach/
+  core/            registry, config, profiler, capabilities, paths, version
+  perception/      PoseFrame、具名索引、模型、tier1/
+  source/          camera（API/index 自動備援）/ video / synthetic / replay
+  filtering/       One Euro
+  geometry/        angles, frames（ISB）, scale, calibration, view
+  features/        具名、可回 None 的特徵
+  engine/          RepFSM、架機檢核、視角合約
+  recording/       SessionRecorder、讀檔
+  sim/             合成骨架測試台
+  app/             pipeline（不做 I/O）, session, live（視窗）, overlay
+tools/             量測、驗收、維護工具；setup/*.ps1
+notebooks/         Colab（研究工具，不屬於產品）
+tests/             pytest
+docs/              setup/、en/、runbook、conventions、study/、devlog/
+data/  models/     不進 Git（只有 README 與 models.lock.json）
+```
+
+## 隱私
+
+錄檔寫在 repo 外的 `COACH_DATA_DIR`，永不 commit；受試者一律用代號（`s01`…）。repo 雖為 private，助教看得到。
+
+## 授權
+
+課程專案。第三方：MediaPipe（Apache-2.0）、OpenCV contrib（Apache-2.0）。

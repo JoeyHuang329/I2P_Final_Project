@@ -1,0 +1,17 @@
+# 功能旗標登記（01 §10.5）
+
+> 規則：沒有旗標的功能不准進 main；每個旗標記錄建立日與預定移除時機。第 9 週凍結前清一次。
+
+| 旗標（config 路徑） | 預設 | 建立 | 用途 | 預定處置 |
+|---|---|---|---|---|
+| `perception.tier2.enabled` | false | W1 | 診斷層總開關 | 永久（laptop_demo 需要關） |
+| `filtering.one_euro.enabled` | true | W1 | 消融 1 | 永久（消融用） |
+| `filtering.l0_branch.enabled` | true | W1 | L0 延遲支線 | W4 有消費者後評估 |
+| `geometry.mirror_display` | true | W1 | 顯示鏡像 | 永久 |
+| `ui.show_raw` | false | W1 | 濾波前後疊圖 | W9 後移除或併入 debug 模式 |
+| `perception.tier1.num_poses` | 2 | W2 | 偵測背景有人 + 鎖定主角 | W3 量延遲後決定是否改回 1 |
+| `source.camera.index` / `api` / `prefer_external` | auto / auto / false | W1 修正 | 內建鏡頭與 USB 自動備援 | 永久 |
+| `setup.enabled` | true | W2 | 架機檢核（`--no-setup-check` 關閉） | 永久（除錯時關） |
+| `recording.enabled` | true | W2 | 每次跑都錄（`--no-record` 關閉） | 永久；`replay` profile 預設關 |
+| `recording.save_video` | true | W2 | 錄 `video.mp4` | 永久（只要骨架時可關，省磁碟） |
+| `recording.ask_rir` | true | W2 | 結束時在終端機詢問 RIR | 永久 |

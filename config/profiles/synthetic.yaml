@@ -1,0 +1,6 @@
+# 不需攝影機、不需模型檔：合成骨架，已知真值。給測試、CI、沒有 webcam 時的除錯用。
+run: {profile: synthetic}
+source:
+  kind: synthetic
+perception:
+  tier1: {backend: synthetic}

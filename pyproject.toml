@@ -1,0 +1,63 @@
+[project]
+name = "coach"
+version = "0.2.0"
+description = "Single-camera bodyweight-training coach: dual-tier perception, prescription and verification."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "Proprietary (course project)" }
+authors = [{ name = "Hsu Kuan-Huang" }]
+
+# ⚠ 不要再加 opencv-python。mediapipe 依賴 opencv-contrib-python，
+#   兩者同時安裝會互相覆蓋 cv2 模組（最常見的「cv2 突然少了某個函式」來源）。
+dependencies = [
+    "mediapipe>=0.10.20",          # 1.x 起只剩 Tasks API（沒有 mp.solutions）
+    "opencv-contrib-python>=4.10", # 由 mediapipe 帶入，這裡顯式釘住以免被替換
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "pyyaml>=6.0",
+    "omegaconf>=2.3",
+    "pydantic>=2.7",
+    "sounddevice>=0.5",
+    "soundfile>=0.12",
+]
+
+[project.scripts]
+coach = "coach.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.6",
+    "matplotlib>=3.8",   # tools/ 繪圖用；產品本體不依賴
+    "pandas>=2.2",
+]
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/coach"]
+
+[tool.uv]
+# 只為我們真的會跑的平台解析 lock：Windows（開發/Demo）與 Linux（CI、Colab、工作站）。
+# 避免 uv 為 macOS 解析 mediapipe 失敗而卡住 lock。
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "camera: needs a physical webcam (skipped in CI)",
+    "model: needs the MediaPipe .task model file under models/",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# E501：中文註解在 ruff 中以寬度 2 計算，強制 100 欄會逼出難讀的斷行；程式碼行寬仍以 100 為目標。
+ignore = ["E501", "E702", "E731"]

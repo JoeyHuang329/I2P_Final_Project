@@ -1,0 +1,310 @@
+"""分層 Config：OmegaConf 負責合併、pydantic 負責型別驗證（附錄B §3）。
+
+合併順序（固定，且可用 --print-config 印出結果）：
+    config/defaults.yaml
+      → config/profiles/<profile>.yaml
+      → config/users/<user>.yaml
+      → overrides（程式內 dict，給測試用）
+      → CLI dotlist（--set perception.tier1.model=lite）
+
+設計重點：
+* 每一個 BaseModel 都 extra="forbid"：打錯的 key 立刻爆，不會被靜默忽略。
+* defaults.yaml 是唯一真實來源；pydantic 的預設值只是防呆，兩者若不一致以 YAML 為準。
+* snapshot() 產生的 JSON 會寫進每段錄檔的 meta.json 與每次評測的結果目錄。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Literal
+
+from omegaconf import DictConfig, OmegaConf
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
+
+from coach.core.paths import CONFIG_DIR
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ───────────────────────────── run / paths ─────────────────────────────
+class RunCfg(Strict):
+    profile: str = "laptop_demo"
+    lang: Literal["zh_TW", "en"] = "zh_TW"
+    seed: int = 42
+
+
+class PathsCfg(Strict):
+    data_dir: str = "data"
+    models_dir: str = "models"
+
+
+# ───────────────────────────── source ─────────────────────────────
+class CameraCfg(Strict):
+    index: int | Literal["auto"] = "auto"       # auto：0→max_index-1，第一個讀得到畫面者勝
+    max_index: int = Field(4, ge=1, le=10)
+    prefer_external: bool = False               # true：掃描順序反過來（USB 優先）
+    width: int = 1280
+    height: int = 720
+    fps: int = 30
+    api: Literal["auto", "msmf", "dshow", "any"] = "auto"   # auto（Windows）= msmf → dshow
+    fourcc: str | None = "MJPG"
+    warmup_s: float = Field(3.0, gt=0)
+
+
+class VideoCfg(Strict):
+    path: str | None = None
+    realtime: bool = False
+
+
+class SyntheticCfg(Strict):
+    fps: float = 30.0
+    seconds: float = 10.0
+    motion: Literal["squat", "turn", "idle"] = "squat"
+    yaw_deg: float = 90.0
+    roll_deg: float = 0.0
+    noise_px: float = 1.5
+    squat_depths: list[float] = [1.0]           # 每一下的深度（0–1），循環使用；0.45 ≈ 半程
+    period_s: float = Field(2.5, gt=0.3)        # 一下深蹲的週期
+    stand_s: float = Field(1.5, ge=0)           # 開始前先站多久（讓 FSM 進入 TOP）
+    n_persons: int = Field(1, ge=1)             # >1 模擬背景有人（架機檢核器測試用）
+
+
+class ReplayCfg(Strict):
+    session: str | None = None                  # 錄檔目錄（data/sessions/...）
+    with_video: bool = False                    # 同時解碼 video.mp4（除錯視窗才需要）
+    realtime: bool = False                      # 依原始時間戳節流
+
+
+class SourceCfg(Strict):
+    kind: Literal["camera", "video", "synthetic", "replay"] = "camera"
+    camera: CameraCfg = Field(default_factory=CameraCfg)
+    video: VideoCfg = Field(default_factory=VideoCfg)
+    synthetic: SyntheticCfg = Field(default_factory=SyntheticCfg)
+    replay: ReplayCfg = Field(default_factory=ReplayCfg)
+
+
+# ───────────────────────────── perception ─────────────────────────────
+class Tier1Cfg(Strict):
+    backend: str = "mediapipe"
+    model: Literal["lite", "full", "heavy"] = "full"
+    device: Literal["cpu", "gpu"] = "cpu"
+    num_poses: int = Field(2, ge=1, le=4)       # 2：才能偵測「背景有人」並鎖定主角
+    min_detection_conf: float = Field(0.5, ge=0, le=1)
+    min_presence_conf: float = Field(0.5, ge=0, le=1)
+    min_tracking_conf: float = Field(0.5, ge=0, le=1)
+
+
+class Tier2Cfg(Strict):
+    enabled: bool = False
+    backend: str = "rtmw"
+    device: Literal["cpu", "cuda"] = "cuda"
+    target_hz: float = 10.0
+    timeout_ms: int = 120
+    max_age_ms: int = 400
+
+
+class PerceptionCfg(Strict):
+    tier1: Tier1Cfg = Field(default_factory=Tier1Cfg)
+    tier2: Tier2Cfg = Field(default_factory=Tier2Cfg)
+
+
+# ───────────────────────────── filtering ─────────────────────────────
+class OneEuroCfg(Strict):
+    enabled: bool = True
+    mincutoff: float = Field(1.0, gt=0)
+    beta: float = Field(4.0, ge=0)
+    dcutoff: float = Field(1.0, gt=0)
+
+
+class FilteringCfg(Strict):
+    one_euro: OneEuroCfg = Field(default_factory=OneEuroCfg)
+    l0_branch: OneEuroCfg = Field(default_factory=lambda: OneEuroCfg(mincutoff=3.0))
+    min_visibility: float = Field(0.5, ge=0, le=1)
+
+
+# ───────────────────────────── geometry ─────────────────────────────
+class CalibrationCfg(Strict):
+    standing_s: float = Field(3.0, gt=0)
+    max_torso_tilt_deg: float = 15.0
+
+
+class ViewCfg(Strict):
+    disagree_deg: float = 20.0
+
+
+class GeometryCfg(Strict):
+    scale_window_s: float = Field(5.0, gt=0)
+    calibration: CalibrationCfg = Field(default_factory=CalibrationCfg)
+    view: ViewCfg = Field(default_factory=ViewCfg)
+    mirror_display: bool = True
+
+
+# ───────────────────────────── session / setup / recording（W2） ─────────────────────────────
+class SessionCfg(Strict):
+    """一次錄製＝一組。這些欄位會寫進 meta.json；CLI 旗標 --exercise/--subject/... 對應到這裡。"""
+
+    exercise: Literal["squat", "pushup", "plank"] | None = None
+    view: Literal["frontal", "lateral", "oblique"] = "lateral"
+    subject_id: str = "s00"
+    condition: str = "normal"        # normal | half | error:<CODE>（裁決 8：只收刻意的誇張版本）
+    equipment: list[str] = []
+    notes: str = ""
+
+
+class SetupCfg(Strict):
+    """架機檢核器（T2.6，04 §4.4）。"""
+
+    enabled: bool = True
+    hold_s: float = Field(1.0, ge=0)            # 全部通過要持續多久才放行
+    margin: float = Field(0.03, ge=0, le=0.2)   # 關鍵點離畫面邊界至少多少（正規化）
+    min_vis: float = Field(0.5, ge=0, le=1)
+    body_extent: tuple[float, float] = (0.45, 0.85)
+    max_roll_deg: float = 8.0
+    min_luma: float = 45.0
+    max_jitter: float = 0.03                    # 1 秒內原始關鍵點抖動 RMS（軀幹長單位）
+    view_ranges: dict[str, tuple[float, float]] = {
+        "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "lateral": (65.0, 90.0)}
+
+
+class RecordingCfg(Strict):
+    enabled: bool = True
+    save_video: bool = True
+    video_fourcc: str = "mp4v"
+    queue_size: int = Field(256, ge=8)
+    ask_rir: bool = True                        # 結束時在終端機問自評 RIR（補不回來的欄位）
+    dir_name: str = "sessions"
+
+
+# ───────────────────────────── ui / engine ─────────────────────────────
+class UiCfg(Strict):
+    overlay: bool = True
+    show_raw: bool = False
+    window_scale: float = Field(1.0, gt=0)
+    sparkline_s: float = Field(6.0, gt=0)       # 主訊號小圖的時間窗
+
+
+class DetectorCfg(Strict):
+    """W4 起使用。三態 enabled：True / False / "auto"（能力可用才開）。"""
+
+    enabled: bool | Literal["auto"] = True
+    level: Literal["L0", "L1", "L2", "L3", "report"] = "L1"
+    requires: list[str] = []
+    confirm_ms: int = 80
+    cooldown_s: float = 4.0
+
+
+class FsmCfg(Strict):
+    """RepFSM 參數（T2.2）。放在 config 而不是 knowledge/：這些是「要調、要掃、要個人化」的數字。"""
+
+    signal: str
+    top_enter: float
+    descend_enter: float
+    bottom_enter: float
+    bottom_exit: float
+    min_dwell_s: float = Field(0.12, ge=0)
+    min_ecc_s: float = Field(0.5, ge=0)
+    min_con_s: float = Field(0.3, ge=0)
+    max_gap_s: float = Field(0.5, gt=0)         # 一下之中訊號消失超過這麼久 → LOST_TRACKING
+    max_rep_s: float = Field(10.0, gt=0)
+
+    @model_validator(mode="after")
+    def _ordering(self) -> FsmCfg:
+        if not (self.top_enter > self.descend_enter > self.bottom_exit > self.bottom_enter):
+            raise ValueError("need top_enter > descend_enter > bottom_exit > bottom_enter "
+                             f"(got {self.top_enter}, {self.descend_enter}, "
+                             f"{self.bottom_exit}, {self.bottom_enter})")
+        return self
+
+
+class EngineCfg(Strict):
+    detectors: dict[str, DetectorCfg] = {}
+    fsm: dict[str, FsmCfg] = {}
+
+
+# ───────────────────────────── root ─────────────────────────────
+class AppCfg(Strict):
+    run: RunCfg = Field(default_factory=RunCfg)
+    paths: PathsCfg = Field(default_factory=PathsCfg)
+    source: SourceCfg = Field(default_factory=SourceCfg)
+    perception: PerceptionCfg = Field(default_factory=PerceptionCfg)
+    filtering: FilteringCfg = Field(default_factory=FilteringCfg)
+    geometry: GeometryCfg = Field(default_factory=GeometryCfg)
+    session: SessionCfg = Field(default_factory=SessionCfg)
+    setup: SetupCfg = Field(default_factory=SetupCfg)
+    recording: RecordingCfg = Field(default_factory=RecordingCfg)
+    ui: UiCfg = Field(default_factory=UiCfg)
+    engine: EngineCfg = Field(default_factory=EngineCfg)
+
+    _raw: dict[str, Any] = PrivateAttr(default_factory=dict)
+    _layers: list[str] = PrivateAttr(default_factory=list)
+
+    @property
+    def raw(self) -> dict[str, Any]:
+        return self._raw
+
+    @property
+    def layers(self) -> list[str]:
+        """實際被合併進來的層（除錯用：「我到底套了哪些檔？」）。"""
+        return self._layers
+
+
+class ConfigError(ValueError):
+    pass
+
+
+def load_config(
+    profile: str | None = None,
+    user: str | None = None,
+    overrides: dict[str, Any] | None = None,
+    cli: list[str] | None = None,
+    config_dir: Path = CONFIG_DIR,
+) -> AppCfg:
+    layers = ["defaults.yaml"]
+    cfg: DictConfig = OmegaConf.load(config_dir / "defaults.yaml")  # type: ignore[assignment]
+
+    # profile 可能來自參數、CLI（--set run.profile=x）或 defaults
+    cli = list(cli or [])
+    cli_cfg = OmegaConf.from_dotlist(cli) if cli else OmegaConf.create({})
+    profile = profile or OmegaConf.select(cli_cfg, "run.profile") or cfg.run.profile
+
+    p = config_dir / "profiles" / f"{profile}.yaml"
+    if not p.exists():
+        known = sorted(x.stem for x in (config_dir / "profiles").glob("*.yaml"))
+        raise ConfigError(f"unknown profile '{profile}'. Known: {known}")
+    cfg = OmegaConf.merge(cfg, OmegaConf.load(p))  # type: ignore[assignment]
+    layers.append(f"profiles/{profile}.yaml")
+
+    if user:
+        u = config_dir / "users" / f"{user}.yaml"
+        if not u.exists():
+            raise ConfigError(f"user config not found: {u}")
+        cfg = OmegaConf.merge(cfg, OmegaConf.load(u))  # type: ignore[assignment]
+        layers.append(f"users/{user}.yaml")
+
+    if overrides:
+        cfg = OmegaConf.merge(cfg, OmegaConf.create(overrides))  # type: ignore[assignment]
+        layers.append("overrides")
+
+    if cli:
+        cfg = OmegaConf.merge(cfg, cli_cfg)  # type: ignore[assignment]
+        layers.append("cli")
+
+    raw = OmegaConf.to_container(cfg, resolve=True)
+    assert isinstance(raw, dict)
+    try:
+        app = AppCfg(**raw)  # type: ignore[arg-type]
+    except Exception as e:  # pydantic.ValidationError → 帶上「哪幾層」的資訊
+        raise ConfigError(f"invalid config (layers={layers}):\n{e}") from e
+    app._raw = app.model_dump(mode="json")
+    app._layers = layers
+    return app
+
+
+def snapshot(cfg: AppCfg) -> str:
+    """寫進 meta.json / 評測結果目錄的完整合併後 config。"""
+    return json.dumps(
+        {"layers": cfg.layers, "config": cfg.raw}, ensure_ascii=False, sort_keys=True, indent=2
+    )

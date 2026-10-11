@@ -1,0 +1,2 @@
+# 範例：W4 的校準流程會自動寫出這種檔案。W1 只需要 run.lang。
+run: {lang: zh_TW}

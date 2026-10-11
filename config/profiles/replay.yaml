@@ -1,0 +1,9 @@
+# 重播錄檔：uv run python -m coach --profile replay --set source.replay.session=<目錄>
+# 濾波、幾何、特徵、FSM 全部重算；改閾值後重跑即可（Replay-first）。
+run: {profile: replay}
+source:
+  kind: replay
+perception:
+  tier1: {backend: replay}
+recording:
+  enabled: false            # 重播不再錄一次

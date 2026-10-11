@@ -1,0 +1,97 @@
+# Session recording format (schema_ver 1)
+
+> Written by `coach.recording.recorder.SessionRecorder`, read by `coach.recording.session_io.load_session`.
+> Consumers: `ReplaySource`/`ReplayBackend` (W2, extended in W5), `tools/fit_fsm.py` (T2.4), the W8 Colab offline tier.
+> Any change to this format **must** bump `SCHEMA_VER` and update this page; `load_session` refuses unknown versions.
+
+## Directory
+
+```
+$COACH_DATA_DIR/sessions/<YYYY-MM-DD_HHMMSS>_<subject>_<exercise>_<view>/
+  meta.json      session metadata, full config snapshot, summary, self-reports
+  tier1.npz      per-frame raw (unfiltered) pose + alignment indices
+  events.jsonl   FSM events (W4+: detector events)
+  video.mp4      raw camera frames (not mirrored, no overlay); optional
+```
+
+Recordings live **outside the repository** (`COACH_DATA_DIR`) and are never committed.
+
+## meta.json
+
+Written once at start with `status: "recording"`, atomically rewritten at the end with `status: "complete"`.
+A directory whose status is still `recording` came from a crashed run — do not use it for fitting or evaluation.
+
+| Key | Type | Notes |
+|---|---|---|
+| `schema_ver` | int | currently 1 |
+| `status` | `"recording"` \| `"complete"` | |
+| `recorded_at` | ISO-8601 with offset | local time |
+| `app_version` | str | `0.2.0+g<sha>[.dirty]` |
+| `session` | object | `exercise`, `view`, `subject_id`, `condition`, `equipment`, `notes` (from CLI / config) |
+| `source` | object | `name`, `fps`, `width`, `height`, `camera` (the camera attempt that actually opened: index, API, negotiated size/fps/FOURCC, open time) |
+| `perception_caps` | list[str] | e.g. `["kp2d", "kp3d"]` |
+| `calibration_at_start` / `calibration` | object \| null | standing calibration (roll, gravity) at start / end |
+| `config_snapshot` | object | the **fully merged** config used for this run |
+| `summary` | object | `reps_valid`, `reps_attempted`, `reps[]`, `invalid_reasons`, `setup_passed_at`, `frozen_view`, `duration_s` |
+| `stats` | object | `frames`, `frames_with_pose`, `video_frames`, `video_dropped`, `events`, `events_overflow`, `wall_s`, `video_fps_nominal` |
+| `camera_drops` | int | frames skipped by the capture thread (main loop too slow) |
+| `rir` | int 0–5 \| null | self-rated reps in reserve, asked when the set ends |
+| `spontaneous_decline_last3` | bool \| null | did form decline in the last 3 reps without instruction |
+| `notes_post` | str | optional free text at the end |
+| `rir_entered_late`, `rir_entered_at` | bool, str | set by `tools/session_meta.py` when RIR is filled in afterwards |
+
+### `session.condition` (labels for fitting)
+
+| Value | Meaning |
+|---|---|
+| `normal` | every rep is a full, standard rep |
+| `half` | every rep is a deliberate partial rep |
+| `pattern:FFHFFHFFHF` | rep k follows letter k (`F` full, `H` half) |
+| `error:<CODE>` | deliberate fault, e.g. `error:SQ_VALGUS` (W4) |
+
+Labels describe **what the subject was instructed to do**, not what the rule engine decided, to avoid circular evaluation.
+
+## tier1.npz
+
+`n` = number of frames processed, `K` = joints of the skeleton (33 for MediaPipe).
+
+| Array | dtype | shape | Notes |
+|---|---|---|---|
+| `schema_ver` | int | () | |
+| `skeleton` | str | () | e.g. `mediapipe33` |
+| `image_wh` | int32 | (2,) | |
+| `ts` | float64 | (n,) | source timestamp (s) |
+| `frame_idx` | int64 | (n,) | capture-side sequence number (gaps = dropped by the main loop) |
+| `video_idx` | int64 | (n,) | frame number in `video.mp4`, **−1 if this frame was not written** |
+| `ok` | bool | (n,) | a person was detected |
+| `kp2d` | float32 | (n, K, 2) | normalised image coordinates, **raw (unfiltered)** |
+| `vis` | float32 | (n, K) | visibility 0–1 |
+| `kp3d` | float32 | (n, K, 3) | MediaPipe world (m), NaN when `has_kp3d` is false |
+| `has_kp3d` | bool | (n,) | |
+| `n_persons` | int16 | (n,) | people detected in the frame (needs `num_poses ≥ 2` to exceed 1) |
+
+Raw, not filtered: replay re-runs filtering, features and the FSM with the *current* config, which is the point of
+Replay-first development.
+
+**Alignment rule.** Join `tier1.npz` to `video.mp4` with `video_idx`, never with float timestamps. This resolves the
+frame-misalignment and float-key issues noted for the W8 offline tier (Appendix C §4.1, §6.1).
+
+## events.jsonl
+
+One JSON object per line, in emission order (events that overflowed the queue are appended at finalisation — still
+ordered by `t` within each group):
+
+```json
+{"kind": "phase", "t": 1.0, "from": "SETUP_CHECK", "to": "COUNTING"}
+{"kind": "phase", "t": 3.07, "from": "TOP", "to": "DESCEND"}
+{"kind": "rep", "t": 4.43, "rep": {"index": 1, "valid": true, "reasons": [], "t_start": 1.97,
+  "t_end": 4.43, "t_min": 3.23, "rom_min": 75.4, "rom_max": 178.1, "ecc_s": 1.26,
+  "pause_s": 0.37, "con_s": 1.2, "violations": []}}
+```
+
+## Writer guarantees
+
+- `add()` never blocks the main loop: frames and events use `put_nowait`.
+- A dropped video frame is recorded as `video_idx = -1` and counted in `stats.video_dropped`.
+- Events are never dropped: if the queue is full they are buffered in memory and written at `finalize()`.
+- The video FPS is the source's actual FPS, not a hard-coded 30.

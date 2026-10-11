@@ -1,0 +1,7 @@
+# 無畫面批次處理（離線影片、CI）
+run: {profile: headless_eval}
+source:
+  kind: video
+  video: {realtime: false}
+ui:
+  overlay: false

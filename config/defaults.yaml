@@ -1,0 +1,151 @@
+# ═══════════════════════════════════════════════════════════════════
+#  config/defaults.yaml —— 所有預設值的唯一真實來源（W1 版）
+#  合併順序：defaults → profiles/<name> → users/<uid> → overrides → CLI(--set)
+#  任何打錯的 key 都會在載入時直接報錯（pydantic extra="forbid"）。
+#  W2：新增 session / setup / recording / engine.fsm。
+#  其餘區塊（audio、agent、prescription…）在對應週次才加，不預先佔位。
+# ═══════════════════════════════════════════════════════════════════
+run:
+  profile: laptop_demo
+  lang: zh_TW
+  seed: 42
+
+paths:
+  # 相對路徑以 repo 根目錄為基準；可用環境變數 COACH_DATA_DIR / COACH_MODELS_DIR 覆寫
+  data_dir: data
+  models_dir: models
+
+source:
+  kind: camera              # camera | video | synthetic | replay   （W8 後才可能加 dataset）
+  camera:
+    index: auto             # auto：從 0 往上試，第一個「讀得到非全黑畫面」者勝 → 內建優先、USB 備援
+    max_index: 4
+    prefer_external: false  # true：反過來掃（USB 優先）。Demo 用三腳架上的 USB webcam 時打開
+    width: 1280
+    height: 720
+    fps: 30                 # 先用 30；W3 量完延遲再決定要不要上 60
+    api: auto               # auto（Windows）= msmf → dshow。MIPI 內建鏡頭只有 MSMF 看得到
+    fourcc: MJPG            # 多數 USB webcam 在 720p30 需要 MJPG；失敗會自動退回預設格式
+    warmup_s: 3.0           # 開啟後最多等幾秒拿到第一張影格
+  video:
+    path: null
+    realtime: false         # true = 依影片 fps 節流（模擬即時）；false = 全速
+  synthetic:
+    fps: 30
+    seconds: 10
+    motion: squat           # squat | turn | idle
+    yaw_deg: 90             # 相機看到的方位角（0=正面、90=側面）
+    roll_deg: 0             # 模擬相機傾斜
+    noise_px: 1.5
+    squat_depths: [1.0]     # 每一下的深度 0–1，循環；例 [1,1,0.45] = 每三下一個半程
+    period_s: 2.5
+    stand_s: 1.5            # 開始前先站立的秒數
+    n_persons: 1
+  replay:                   # W2 提前實作的最小 Replay（T2.4 擬合、回歸測試用；W5 擴充）
+    session: null
+    with_video: false
+    realtime: false
+
+perception:
+  tier1:
+    backend: mediapipe      # mediapipe | synthetic | replay   （W8: rtmpose）
+    model: full             # lite | full | heavy
+    device: cpu             # cpu | gpu   （MediaPipe Tasks 的 delegate；Windows 上 GPU delegate 不可用）
+    num_poses: 2            # 2：偵測背景有人、鎖定主角（W1 修正）；延遲若明顯增加改回 1（見 runbook）
+    min_detection_conf: 0.5
+    min_presence_conf: 0.5
+    min_tracking_conf: 0.5
+  tier2:
+    enabled: false          # ★ 預設關閉，整條管線不依賴它（W8 才接 S1）
+    backend: rtmw
+    device: cuda
+    target_hz: 10.0
+    timeout_ms: 120
+    max_age_ms: 400
+
+filtering:
+  # 單位：2D 關鍵點先除以軀幹長再濾波 → 速度單位是「軀幹長/秒」（見 filtering/one_euro.py）。
+  # beta=4 來自合成深蹲的掃描（beta 0.7→4：延遲 100→33 ms、靜止抖動 0.38→0.66°）。
+  # 這是起點，W1 T1.3 請用 T0.4 的真實錄影再掃一次（docs/runbook_w0_w1.md）。
+  one_euro:                 # 穩定支線：FSM / 計數 / 顯示
+    enabled: true
+    mincutoff: 1.0
+    beta: 4.0
+    dcutoff: 1.0
+  l0_branch:                # 延遲支線：L0 偵測器（W4 才有消費者）
+    enabled: true
+    mincutoff: 3.0
+    beta: 4.0
+    dcutoff: 1.0
+  min_visibility: 0.5       # 低於此可見度的關鍵點不更新濾波器（保持上一個估計）
+
+geometry:
+  scale_window_s: 5.0       # 軀幹長滾動中位數的時間窗
+  calibration:
+    standing_s: 3.0         # 站立校準取樣時間（重力、翻滾角、參考肩寬比）
+    max_torso_tilt_deg: 15  # 站立校準時軀幹偏離影像鉛直超過此值 → 拒絕校準
+  view:
+    disagree_deg: 20        # A 法與 B 法分歧超過此值 → 視角信心下降
+  mirror_display: true      # 只影響「顯示」；送進模型的影像永遠不翻轉（左右約定見 docs）
+
+session:                    # 一次錄製 = 一組；CLI：--exercise --view --subject --condition
+  exercise: null            # squat | pushup | plank；null = W1 幾何檢視模式
+  view: lateral             # frontal | lateral | oblique（此組要求的視角）
+  subject_id: s00
+  condition: normal         # normal | half | error:SQ_VALGUS …（裁決 8：刻意的誇張版本）
+  equipment: []
+  notes: ""
+
+setup:                      # 架機檢核器（T2.6）
+  enabled: true
+  hold_s: 1.0               # 六項全過要持續多久才放行
+  margin: 0.03              # 關鍵點離畫面邊界的最小距離（正規化）
+  min_vis: 0.5
+  body_extent: [0.45, 0.85] # 人體在畫面中的佔比（高或寬取大者）
+  max_roll_deg: 8
+  min_luma: 45              # 人體範圍平均亮度（0–255）
+  max_jitter: 0.03          # 靜止時原始關鍵點 1 秒抖動 RMS（軀幹長單位）
+  view_ranges:              # |φ| 合格區間（度）
+    frontal: [0, 25]
+    oblique: [30, 60]
+    lateral: [65, 90]
+
+recording:                  # SessionRecorder（T2.5）
+  enabled: true
+  save_video: true
+  video_fourcc: mp4v
+  queue_size: 256
+  ask_rir: true             # 結束時問自評 RIR —— 事後補不回來的欄位
+  dir_name: sessions        # → $COACH_DATA_DIR/sessions/<日期>_<時間>_<受試者>_<動作>_<視角>/
+
+ui:
+  overlay: true
+  show_raw: false           # 同時畫未濾波骨架（濾波前後疊圖，W1 驗收用）
+  window_scale: 1.0
+  sparkline_s: 6.0          # 主訊號小圖時間窗（含閾值線，T2.4 調參時很好用）
+
+engine:
+  detectors: {}             # W4 起填入（SQ_VALGUS、PU_FLARE…）；此處保留型別位置
+  fsm:                      # RepFSM 參數（T2.2）。起點值來自 04 §8.2；T2.4 用 tools/fit_fsm.py 擬合
+    squat:
+      signal: knee_angle
+      top_enter: 165
+      descend_enter: 155
+      bottom_enter: 95
+      bottom_exit: 105      # 遲滯 = bottom_exit − bottom_enter = 10°
+      min_dwell_s: 0.12
+      min_ecc_s: 0.50
+      min_con_s: 0.30
+      max_gap_s: 0.5
+      max_rep_s: 10.0
+    pushup:                 # W3 才驗證；先放起點值讓 --exercise pushup 跑得起來
+      signal: elbow_angle
+      top_enter: 160
+      descend_enter: 150
+      bottom_enter: 90
+      bottom_exit: 100
+      min_dwell_s: 0.12
+      min_ecc_s: 0.40
+      min_con_s: 0.25
+      max_gap_s: 0.5
+      max_rep_s: 10.0

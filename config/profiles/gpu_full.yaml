@@ -1,0 +1,5 @@
+# 開發用高階 GPU 工作站。W1 與 laptop_demo 幾乎相同；W8 起在此開 tier2。
+run: {profile: gpu_full}
+perception:
+  tier1: {backend: mediapipe, model: heavy, device: cpu}
+  tier2: {enabled: false}
