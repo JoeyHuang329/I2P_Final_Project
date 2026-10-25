@@ -69,3 +69,6 @@
 | 無效原因 | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / 違規碼（如 `SQ_VALGUS`）；半程時不再疊加節奏原因 |
 | 視角凍結 | 架機檢核放行瞬間的 φ 用於整組的 `can_diagnose`；即時 φ 只用於 UI 提示 |
 | 錄檔對齊 | `tier1.npz` 第 i 列 ↔ `video.mp4` 第 `video_idx[i]` 幀（−1 = 該幀未寫入影片）。**跨檔對齊一律用整數索引，不用浮點時間戳** |
+| 棒式計時（W3） | total = 在姿勢中且已開始（HOLD 或 BROKEN）的時間；effective = HOLD 且 `body_line_deg` 在合格帶內的時間；未確認的短暫偏離不計入 effective、也不算中斷 |
+| 偵測時間（W3） | `t_onset` = 第一個超標幀；`t_confirm` = 超標持續滿 `confirm_ms` 的那一幀；之後 `cooldown_s` 內同一偵測器不再發出 |
+| `support_incline_deg`（W3） | 腳的支點 → 手的支點連線的仰角；手比腳高為正；手腳都在地上 ≈ 0。**知識庫的「手撐高 12–35°」指這個量**，不是 `incline_deg`（標準伏地挺身頂端 `incline_deg` 約 20°） |

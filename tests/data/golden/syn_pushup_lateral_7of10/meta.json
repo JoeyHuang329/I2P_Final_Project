@@ -1,0 +1,49 @@
+{
+  "schema_ver": 1,
+  "status": "complete",
+  "recorded_at": "2026-10-25T05:24:38+08:00",
+  "app_version": "0.2.0+g54a779b.dirty",
+  "session": {
+    "exercise": "pushup",
+    "view": "lateral",
+    "subject_id": "syn",
+    "condition": "pattern:FFHFFHFFHF",
+    "equipment": [],
+    "notes": ""
+  },
+  "source": {
+    "name": "synthetic:pushup",
+    "fps": 30.0,
+    "width": 1280,
+    "height": 720,
+    "camera": null
+  },
+  "lang": "zh_TW",
+  "summary": {
+    "exercise": "pushup",
+    "reps_valid": 7,
+    "reps_attempted": 10,
+    "invalid_reasons": {
+      "HALF_REP": 3
+    },
+    "setup_passed_at": 1.0,
+    "frozen_view": {
+      "phi": 87.16213699342711,
+      "conf": 0.36719999999999997,
+      "t": 1.0
+    },
+    "duration_s": 27.466666666666665,
+    "hold": null,
+    "detections": {},
+    "audio": {
+      "cues": 0,
+      "played": 0,
+      "by_outcome": {}
+    }
+  },
+  "perception_caps": [
+    "foot",
+    "kp2d",
+    "kp3d"
+  ]
+}

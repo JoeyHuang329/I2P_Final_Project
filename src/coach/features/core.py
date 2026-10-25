@@ -238,3 +238,22 @@ def heel_lift(ctx: FeatureContext) -> Feature | None:
 def torso_len_px(ctx: FeatureContext) -> Feature | None:
     d = float(np.linalg.norm(ctx.mid("shoulder") - ctx.mid("hip")))
     return _f(d, ctx.conf_of("shoulder_left", "shoulder_right", "hip_left", "hip_right"))
+
+
+@feature("support_incline_deg", DEG,
+         "elevation of the support line foot contact -> hand contact (foot_index, else ankle -> wrist); "
+         "+ = hands higher than feet. 0 for a push-up with hands and feet on the floor. W3: the "
+         "knowledge base's push-up incline ranges (hands elevated 12-35 deg) mean THIS, not incline_deg.")
+def support_incline_deg(ctx: FeatureContext) -> Feature | None:
+    side = ctx.best_side("wrist", "ankle")
+    if side is None:
+        return None
+    foot = f"foot_index_{side}" if ctx.has(f"foot_index_{side}") and \
+        ctx.vis[ctx.idx(f"foot_index_{side}")] >= ctx.min_vis else f"ankle_{side}"
+    w, f = ctx.px[ctx.idx(f"wrist_{side}")], ctx.px[ctx.idx(foot)]
+    d = w - f
+    if float(np.linalg.norm(d)) < 1e-6:
+        return None
+    # 影像 y 向下 → 手比腳高 = w_y < f_y = 正值；只看水平距離的絕對值（頭朝左或朝右都一樣）
+    return _f(float(np.degrees(np.arctan2(-d[1], abs(d[0]) + 1e-9))),
+              ctx.conf_of(f"wrist_{side}", foot) * 0.8)

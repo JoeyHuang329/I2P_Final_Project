@@ -6,6 +6,13 @@ import pytest
 from coach.core.paths import resolve_dir
 
 
+@pytest.fixture(autouse=True)
+def _isolated_data_dir(tmp_path_factory, monkeypatch):
+    """測試永遠不寫進您真正的 COACH_DATA_DIR（D:\\proj\\data）：錄檔、校準、音訊快取都導到暫存區。
+    COACH_MODELS_DIR 保留——model 標記的測試需要真的模型檔。"""
+    monkeypatch.setenv("COACH_DATA_DIR", str(tmp_path_factory.mktemp("coach_data")))
+
+
 @pytest.fixture
 def rng():
     return np.random.default_rng(0)

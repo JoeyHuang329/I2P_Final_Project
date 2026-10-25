@@ -16,6 +16,7 @@ from coach.core.config import AppCfg
 from coach.core.profiler import PROF
 from coach.features.core import FeatureContext, compute_all
 from coach.filtering.one_euro import make_filter
+from coach.geometry.angles import angle_between
 from coach.geometry.calibration import Calibration, CalibrationError, StandingCalibrator
 from coach.geometry.frames import BodyFrame, body_frame
 from coach.geometry.scale import RollingMedian, torso_length
@@ -25,6 +26,8 @@ from coach.perception.tier1.base import PoseBackend
 from coach.perception.types import PoseFrame
 from coach.source.base import RawFrame
 
+L0_FEATURES = ["body_line_deg"]   # W4 會加 kasr、elbow_flare_deg…
+LYING_LEAN_DEG = 55.0  # 軀幹偏離鉛直超過此角度 = 躺著（伏地挺身、棒式）
 RESET_GAP_S = 0.5      # 人消失超過這麼久，濾波器重置（避免回來時從舊位置「滑」過來）
 
 
@@ -46,10 +49,16 @@ class FrameState:
     torso_lean_deg: float | None = None
     calib_status: str = "none"      # none | collecting | ok | failed:<reason>
     features: dict = field(default_factory=dict)   # name → Feature | None（T2.1；features/core.py）
+    features_l0: dict = field(default_factory=dict)   # L0 支線的特徵（W3；只算 L0_FEATURES）
     extras: dict = field(default_factory=dict)
 
     def feature(self, name: str) -> float | None:
         f = self.features.get(name)
+        return None if f is None else f.value
+
+    def feature_l0(self, name: str) -> float | None:
+        """L0 偵測器用：輕濾波支線的特徵；沒算過就退回穩定支線。"""
+        f = self.features_l0.get(name, self.features.get(name))
         return None if f is None else f.value
 
 
@@ -153,14 +162,30 @@ class Tier1Pipeline:
                 hp = (pose.kp3d[J.hip_left] + pose.kp3d[J.hip_right]) / 2
                 lean = self.calibration.gravity.tilt_from_vertical_deg(sh - hp)
             ref = self.calibration.shoulder_torso_ratio if self.calibration else None
+            view_lean = lean
+            if view_lean is None and pose.kp3d is not None:
+                # 未校準時用相機的「上」近似重力：只用來判斷「人是不是躺著」（W3：伏地挺身、棒式）。
+                # 躺著時 A 法（2D 肩寬/軀幹比）的前提不成立，視角改由 3D 法決定。
+                sh = (pose.kp3d[J.shoulder_left] + pose.kp3d[J.shoulder_right]) / 2
+                hp = (pose.kp3d[J.hip_left] + pose.kp3d[J.hip_right]) / 2
+                lean_cam = angle_between(sh - hp, np.array([0.0, -1.0, 0.0]))
+                view_lean = lean_cam if lean_cam > LYING_LEAN_DEG else None
             view = estimate_view(px, pose.kp3d, J, ref, self.cfg.geometry.view.disagree_deg,
-                                 kp_conf, g_up, lean)
+                                 kp_conf, g_up, view_lean)
             self._feed_calibration(pose_raw)
 
         with PROF["features"]:
             ctx = FeatureContext(px=px, vis=pose.vis, J=J, kp3d=pose.kp3d, gravity_up=g_up,
                                  min_vis=self.cfg.filtering.min_visibility)
             feats = compute_all(ctx)
+            # L0 支線（輕濾波、延遲低）只算 L0 偵測器需要的幾個特徵（W3：PL_SAG 用 body_line_deg）
+            px_l0 = pose_l0.kp2d_px()
+            if self.calibration is not None:
+                px_l0 = self.calibration.correct_roll(px_l0)
+            feats_l0 = compute_all(FeatureContext(px=px_l0, vis=pose_l0.vis, J=J, kp3d=pose_l0.kp3d,
+                                                  gravity_up=g_up,
+                                                  min_vis=self.cfg.filtering.min_visibility),
+                                   L0_FEATURES)
         knee = feats.get("knee_angle")
 
         return FrameState(raw=raw, pose_raw=pose_raw, pose=pose, pose_l0=pose_l0,
@@ -168,7 +193,7 @@ class Tier1Pipeline:
                           torso_m=self.scale_m.value, kp_px_corrected=px, body=body, view=view,
                           knee_deg=None if knee is None else knee.value,
                           knee_conf=0.0 if knee is None else knee.conf, torso_lean_deg=lean,
-                          calib_status=self.calib_status, features=feats)
+                          calib_status=self.calib_status, features=feats, features_l0=feats_l0)
 
 
 CSV_COLUMNS = ("ts", "frame_idx", "ok", "infer_ms", "kp_conf", "phi", "phi_a", "phi_b",

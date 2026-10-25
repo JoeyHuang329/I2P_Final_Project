@@ -1,0 +1,84 @@
+"""雙語（zh_TW / en）：畫面字串與語音提示文字（W3 T3.3）。
+
+    from coach import i18n
+    i18n.set_lang("en")
+    i18n.t("setup.title")                  # 畫面字串：i18n/<lang>.yaml
+    i18n.cue_text("cue_pl_sag")            # 語音提示文字：knowledge/cues/<lang>.yaml
+
+* 執行中可切換（live 視窗按 l）；音訊快取也依語言分資料夾，一起切換。
+* 找不到 key：先退回英文，再退回 key 本身（畫面上看到 key 就知道漏翻譯，而不是當機）。
+* src/ 內禁止中文字串字面量（tests/test_contracts.py）——所有中文都在 YAML。
+"""
+
+from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+
+import yaml
+
+from coach.core.paths import REPO_ROOT
+
+LANGS = ("zh_TW", "en")
+I18N_DIR = REPO_ROOT / "i18n"
+CUES_DIR = REPO_ROOT / "knowledge" / "cues"
+_state = {"lang": "zh_TW"}
+
+
+@cache
+def strings(lang: str) -> dict[str, str]:
+    return yaml.safe_load((I18N_DIR / f"{lang}.yaml").read_text(encoding="utf-8")) or {}
+
+
+@cache
+def cues(lang: str) -> dict[str, dict]:
+    data = yaml.safe_load((CUES_DIR / f"{lang}.yaml").read_text(encoding="utf-8")) or {}
+    return data.get("cues", {})
+
+
+def set_lang(lang: str) -> None:
+    if lang not in LANGS:
+        raise ValueError(f"unknown language '{lang}' (known: {LANGS})")
+    _state["lang"] = lang
+
+
+def get_lang() -> str:
+    return _state["lang"]
+
+
+def toggle() -> str:
+    set_lang(LANGS[(LANGS.index(get_lang()) + 1) % len(LANGS)])
+    return get_lang()
+
+
+def t(key: str, lang: str | None = None, **kw) -> str:
+    lang = lang or get_lang()
+    s = strings(lang).get(key) or strings("en").get(key) or key
+    try:
+        return s.format(**kw) if kw else s
+    except (KeyError, IndexError, ValueError):
+        return s
+
+
+def cue_text(cue_id: str, lang: str | None = None, **kw) -> str:
+    lang = lang or get_lang()
+    c = cues(lang).get(cue_id) or cues("en").get(cue_id)
+    if c is None:
+        return cue_id
+    s = c["text"]
+    return s.format(**kw) if kw else s
+
+
+def reflex_cue_ids(lang: str = "zh_TW") -> list[str]:
+    return sorted(k for k, v in cues(lang).items() if v.get("track") == "reflex")
+
+
+def placeholders(s: str) -> set[str]:
+    import re
+
+    return set(re.findall(r"\{(\w+)", s))
+
+
+def files() -> dict[str, Path]:
+    return {f"i18n/{lg}": I18N_DIR / f"{lg}.yaml" for lg in LANGS} | \
+        {f"cues/{lg}": CUES_DIR / f"{lg}.yaml" for lg in LANGS}

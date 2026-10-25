@@ -83,6 +83,7 @@ def estimate_view(kp_px_roll_corrected: np.ndarray, kp3d: np.ndarray | None, J: 
 
     if np.isfinite(b):
         sign = np.sign(b) if b != 0 else (c or 1.0)
+        trust_a = 1.0
         if np.isfinite(a):
             lean = torso_lean_deg if torso_lean_deg is not None else 0.0
             trust_a = float(np.clip((35.0 - lean) / 20.0, 0.0, 1.0))
@@ -92,6 +93,8 @@ def estimate_view(kp_px_roll_corrected: np.ndarray, kp3d: np.ndarray | None, J: 
         phi = float(sign * (180.0 - mag if abs(b) > 90 else mag))
         diff = abs(fold_to_90(b) - a) if np.isfinite(a) else disagree_deg
         agree = float(np.clip(1.0 - max(diff - 0.5 * disagree_deg, 0.0) / disagree_deg, 0.3, 1.0))
+        if np.isfinite(a) and trust_a < 0.05:
+            agree = 0.8                   # 躺著／深度前傾：A 法前提不成立，不拿它來扣 B 的信心
     elif np.isfinite(a):
         phi = float((c or 1.0) * a)
         agree = 0.6                       # 只有單一方法，信心打折

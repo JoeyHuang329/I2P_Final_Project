@@ -4,7 +4,8 @@
   左側身體畫藍色、右側畫橘色，並在左腕標「L」——站在鏡頭前舉起你的「左」手，
   畫面上變色的那隻手必須是藍色、標 L。這是 W1 的左右約定驗收（見 runbook）。
 
-HUD 文字一律英文：cv2.putText 不支援中文字型，而且 src/ 禁止硬編碼中文字串。
+除錯 HUD（左上數字）一律英文。一組訓練的疊圖（W2–W3）走 i18n：中文由 app/text.py 用系統字型畫，
+找不到 CJK 字型時自動退回英文。src/ 禁止硬編碼中文字串——字串都在 i18n/*.yaml。
 """
 
 from __future__ import annotations
@@ -12,7 +13,9 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+from coach import i18n
 from coach.app.pipeline import FrameState
+from coach.app.text import put_text
 from coach.perception.skeletons import EDGES, joints
 
 BLUE, ORANGE, GREEN, GREY, RED, WHITE = (
@@ -74,9 +77,7 @@ def draw_hud(img: np.ndarray, st: FrameState, fps: float, drops: int, mirror: bo
     for s in lines:
         cv2.putText(img, s, (12, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, WHITE, 1, cv2.LINE_AA)
         y += 24
-    help_ = "q quit | c calibrate | p profiler | r raw overlay | m mirror | s screenshot"
-    cv2.putText(img, help_, (12, img.shape[0] - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.5, GREY, 1,
-                cv2.LINE_AA)
+    put_text(img, i18n.t("hud.help"), (12, img.shape[0] - 14), 0.5, GREY)
 
 
 def render(st: FrameState, fps: float, drops: int, mirror: bool, show_raw: bool,
@@ -93,10 +94,12 @@ def render(st: FrameState, fps: float, drops: int, mirror: bool, show_raw: bool,
     return img
 
 
-# ═══════════════════════════════ W2：一組訓練的疊圖 ═══════════════════════════════
+# ═══════════════════════════════ W2–W3：一組訓練的疊圖 ═══════════════════════════════
 STATUS_COLOR = {"pass": GREEN, "fail": RED, "unknown": GREY}
 STATUS_MARK = {"pass": "OK", "fail": "--", "unknown": "??"}
-PHASE_COLOR = {"SETUP": GREY, "TOP": WHITE, "DESCEND": ORANGE, "BOTTOM": RED, "ASCEND": BLUE}
+PHASE_COLOR = {"SETUP": GREY, "TOP": WHITE, "DESCEND": ORANGE, "BOTTOM": RED, "ASCEND": BLUE,
+               "HOLD": GREEN, "BROKEN": RED}
+YELLOW = (0, 220, 255)
 
 
 def _panel(img, x0, y0, x1, y1, alpha=0.5):
@@ -104,8 +107,12 @@ def _panel(img, x0, y0, x1, y1, alpha=0.5):
     roi[:] = (roi * (1 - alpha)).astype(img.dtype)
 
 
+def _reason_text(code: str) -> str:
+    return i18n.t(f"reason.{code}") if code else ""
+
+
 def draw_guide(img: np.ndarray, exercise: str, extent: tuple[float, float]) -> None:
-    """半透明人形引導框：人應該站在框內、大小介於內外框之間（body_extent）。"""
+    """半透明人形引導框：人應該在框內、大小介於內外框之間（body_extent）。"""
     h, w = img.shape[:2]
     lo, hi = extent
     lying = exercise in ("pushup", "plank")
@@ -126,62 +133,76 @@ def draw_guide(img: np.ndarray, exercise: str, extent: tuple[float, float]) -> N
 
 def draw_checklist(img: np.ndarray, report) -> None:
     h, w = img.shape[:2]
-    x0, y0 = w - 330, 10
+    x0, y0 = w - 360, 10
     rows = report.checks if report is not None else []
-    _panel(img, x0 - 8, y0, w - 6, y0 + 34 + 24 * len(rows))
-    title = "SETUP CHECK"
+    _panel(img, x0 - 8, y0, w - 6, y0 + 36 + 26 * len(rows))
+    title = i18n.t("setup.title")
     if report is not None and report.all_pass:
-        title += f"  hold {report.held_s:.1f}s"
-    cv2.putText(img, title, (x0, y0 + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, WHITE, 1, cv2.LINE_AA)
+        title += "  " + i18n.t("setup.hold", s=f"{report.held_s:.1f}")
+    put_text(img, title, (x0, y0 + 24), 0.6, WHITE)
     for i, c in enumerate(rows):
-        y = y0 + 46 + 24 * i
-        val = "" if c.value is None else (f"{c.value:.2f}" if isinstance(c.value, float) else f"{c.value}")
-        txt = f"[{STATUS_MARK[c.status]}] {c.name:<13} {val:>7} {c.reason}"
-        cv2.putText(img, txt, (x0, y), cv2.FONT_HERSHEY_SIMPLEX, 0.48, STATUS_COLOR[c.status], 1,
-                    cv2.LINE_AA)
+        y = y0 + 50 + 26 * i
+        txt = f"[{STATUS_MARK[c.status]}] {i18n.t('check.' + c.name)}  {_reason_text(c.reason)}"
+        put_text(img, txt, (x0, y), 0.5, STATUS_COLOR[c.status])
 
 
 def draw_counter(img: np.ndarray, session) -> None:
-    fsm = session.fsm
     h, w = img.shape[:2]
-    _panel(img, w - 330, h - 190, w - 6, h - 40)
-    cv2.putText(img, f"{fsm.reps_valid} / {fsm.reps_attempted}", (w - 315, h - 120),
+    _panel(img, w - 360, h - 200, w - 6, h - 40)
+    ph = session.phase
+    put_text(img, i18n.t(f"phase.{ph}"), (w - 150, h - 168), 0.7, PHASE_COLOR.get(ph, WHITE), 2)
+    if session.is_hold:
+        hs = session.hold
+        cv2.putText(img, f"{hs.total_s:4.0f}s / {hs.effective_s:4.0f}s", (w - 345, h - 120),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.3, GREEN, 3, cv2.LINE_AA)
+        put_text(img, f"{i18n.t('hold.total')} / {i18n.t('hold.effective')}", (w - 345, h - 92),
+                 0.5, GREY)
+        if hs.breaks:
+            b = hs.breaks[-1]
+            put_text(img, f"{i18n.t('hold.breaks', n=len(hs.breaks))}: {_reason_text(b.reason)}",
+                     (w - 345, h - 64), 0.55, RED)
+        return
+    fsm = session.fsm
+    cv2.putText(img, f"{fsm.reps_valid} / {fsm.reps_attempted}", (w - 345, h - 120),
                 cv2.FONT_HERSHEY_SIMPLEX, 1.8, GREEN, 3, cv2.LINE_AA)
-    cv2.putText(img, "valid / attempted", (w - 315, h - 95), cv2.FONT_HERSHEY_SIMPLEX, 0.5, GREY,
-                1, cv2.LINE_AA)
-    ph = fsm.phase.value
-    cv2.putText(img, ph, (w - 120, h - 160), cv2.FONT_HERSHEY_SIMPLEX, 0.7,
-                PHASE_COLOR.get(ph, WHITE), 2, cv2.LINE_AA)
+    put_text(img, i18n.t("counter.valid_attempted"), (w - 345, h - 92), 0.5, GREY)
     r = fsm.last_rep
     if r is not None:
-        msg = "VALID" if r.valid else ",".join(r.reasons)
-        cv2.putText(img, f"#{r.index} {msg}", (w - 315, h - 70), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
-                    GREEN if r.valid else RED, 1, cv2.LINE_AA)
+        msg = i18n.t("rep.valid") if r.valid else ", ".join(_reason_text(x) for x in r.reasons)
+        put_text(img, f"#{r.index} {msg}", (w - 345, h - 66), 0.55, GREEN if r.valid else RED)
         cv2.putText(img, f"min {r.rom_min:.0f}  ecc {r.ecc_s:.1f}s  pause {r.pause_s:.1f}s  "
-                         f"con {r.con_s:.1f}s", (w - 315, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                         f"con {r.con_s:.1f}s", (w - 345, h - 48), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
                     WHITE, 1, cv2.LINE_AA)
 
 
+def _threshold_lines(session):
+    if session.is_hold:
+        lo, hi = session.hold_cfg.band
+        return [(hi, RED, "sag"), (0.0, GREY, "0"), (lo, ORANGE, "pike")], (lo - 15, hi + 15)
+    c = session.fsm_cfg
+    lines = [(c.top_enter, GREEN, "top"), (c.descend_enter, ORANGE, "desc"),
+             (c.bottom_exit, BLUE, "exit"), (c.bottom_enter, RED, "bottom")]
+    return lines, (min(c.bottom_enter - 30, 40), max(c.top_enter + 15, 185))
+
+
 def draw_sparkline(img: np.ndarray, session) -> None:
-    """主訊號最近幾秒 + FSM 閾值線（T2.4 調參時一眼看出閾值放得對不對）。"""
+    """主訊號最近幾秒 + 閾值線（T2.4 / T3.2 調參時一眼看出閾值放得對不對）。"""
     hist = session.history
     if len(hist) < 2:
         return
-    c = session.fsm_cfg
+    lines, (vmin, vmax) = _threshold_lines(session)
     h, w = img.shape[:2]
     x0, y0, x1, y1 = 12, h - 200, 460, h - 40
     _panel(img, x0 - 4, y0 - 4, x1 + 4, y1 + 4)
-    vmin, vmax = min(c.bottom_enter - 30, 40), max(c.top_enter + 15, 185)
     t_end, span = hist[-1][0], session.cfg.ui.sparkline_s
 
     def X(t):
         return int(x1 - (t_end - t) / span * (x1 - x0))
 
     def Y(v):
-        return int(y1 - (v - vmin) / (vmax - vmin) * (y1 - y0))
+        return int(y1 - (np.clip(v, vmin, vmax) - vmin) / (vmax - vmin) * (y1 - y0))
 
-    for val, col, name in ((c.top_enter, GREEN, "top"), (c.descend_enter, ORANGE, "desc"),
-                           (c.bottom_exit, BLUE, "exit"), (c.bottom_enter, RED, "bottom")):
+    for val, col, name in lines:
         cv2.line(img, (x0, Y(val)), (x1, Y(val)), col, 1, cv2.LINE_AA)
         cv2.putText(img, f"{name} {val:.0f}", (x0 + 2, Y(val) - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.35,
                     col, 1, cv2.LINE_AA)
@@ -194,17 +215,47 @@ def draw_sparkline(img: np.ndarray, session) -> None:
         if prev is not None:
             cv2.line(img, prev, p, PHASE_COLOR.get(ph, WHITE), 2, cv2.LINE_AA)
         prev = p
-    cv2.putText(img, c.signal, (x1 - 110, y0 + 14), cv2.FONT_HERSHEY_SIMPLEX, 0.45, WHITE, 1,
-                cv2.LINE_AA)
+    cv2.putText(img, session.signal_name, (x1 - 130, y0 + 14), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                WHITE, 1, cv2.LINE_AA)
 
 
-def draw_session(img: np.ndarray, session, tick, mirror: bool) -> None:
+def draw_warning(img: np.ndarray, session, now: float, show_s: float = 2.0) -> None:
+    """最近一次偵測結果（例：棒式塌腰）：畫面上方顯示 show_s 秒，文字與語音同一句。"""
+    d = session.last_detection
+    if d is None or now - d.t_confirm > show_s:
+        return
+    h, w = img.shape[:2]
+    msg = i18n.cue_text(d.cue) if d.cue else i18n.t(f"det.{d.code}")
+    conf = "conf.high" if d.confidence >= 0.8 else ("conf.medium" if d.confidence >= 0.5 else "conf.low")
+    _panel(img, w // 2 - 260, 52, w // 2 + 260, 128, alpha=0.6)
+    put_text(img, f"{d.level}  {msg}", (w // 2 - 245, 92), 0.8, RED, 2)
+    put_text(img, i18n.t(conf), (w // 2 - 245, 118), 0.45, GREY)
+
+
+def draw_flash(img: np.ndarray) -> None:
+    """T3.6 高速攝影用：提示觸發的那一幀把畫面邊框塗白（手機 240 fps 看得到）。"""
+    h, w = img.shape[:2]
+    cv2.rectangle(img, (0, 0), (w - 1, h - 1), (255, 255, 255), 40)
+
+
+def draw_status_line(img: np.ndarray, audio_on: bool | None, missing: int = 0) -> None:
+    h, w = img.shape[:2]
+    parts = [i18n.t("lang.name")]
+    if audio_on is not None:
+        parts.append(i18n.t("audio.on" if audio_on else "audio.off"))
+    if missing:
+        parts.append(i18n.t("audio.missing", n=missing))
+    put_text(img, "  |  ".join(parts), (w - 520, h - 14), 0.45, GREY)
+
+
+def draw_session(img: np.ndarray, session, tick, mirror: bool, now: float | None = None) -> None:
     if session.state == "setup":
         draw_guide(img, session.exercise, tuple(session.cfg.setup.body_extent))
     draw_checklist(img, tick.setup if tick is not None else None)
     draw_counter(img, session)
     draw_sparkline(img, session)
+    if now is not None:
+        draw_warning(img, session, now)
     if session.state == "setup":
         h, w = img.shape[:2]
-        cv2.putText(img, "GET INTO POSITION", (w // 2 - 150, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
-                    (0, 220, 255), 2, cv2.LINE_AA)
+        put_text(img, i18n.t("setup.get_into_position"), (w // 2 - 150, 40), 0.9, YELLOW, 2)

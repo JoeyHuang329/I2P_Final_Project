@@ -13,6 +13,7 @@
 | 4 | [04_docker.md](04_docker.md) | **結論：W0–W1 不使用 Docker**，以及理由與未來何時考慮 | 3 min 閱讀 |
 | 5 | [05_colab.md](05_colab.md) | Colab Pro + Google Drive 資料路徑（T0.5）；Colab 當第二台機器 | 15 min |
 | 6 | [06_windows_troubleshooting.md](06_windows_troubleshooting.md) | ★ W1 實測問題：Smart App Control、SSL、相機打不開 | 遇到再看 |
+| 7 | [07_audio_tts.md](07_audio_tts.md) | W3：輸出裝置、WASAPI、語音合成（sapi / edge / Kokoro）、`--flash` | 20 min |
 
 懶人路徑：做完 1 的「執行原則」一步之後，直接跑
 

@@ -13,11 +13,11 @@ from coach.source.base import RawFrame
 
 
 def run_setup(exercise="squat", view="lateral", seconds=2.0, bg=None, n_persons=1,
-              roll_calib=None, empty=False, **rig):
+              roll_calib=None, empty=False, num_poses=2, **rig):
     load_all()
     cfg = load_config(profile="synthetic")
     pipe = Tier1Pipeline(cfg, POSE_BACKENDS.build(cfg.perception.tier1))
-    v = SetupValidator(cfg.setup, exercise, view, cfg.filtering.min_visibility)
+    v = SetupValidator(cfg.setup, exercise, view, cfg.filtering.min_visibility, num_poses)
     p = RigParams(**{"yaw_deg": 90, **rig})
     img = blank_frame(p.image_wh) if bg is None else bg
     rng = np.random.default_rng(0)
@@ -41,6 +41,19 @@ def test_side_view_squat_passes_and_becomes_ready():
     rep = run_setup()
     assert all(c.status == "pass" for c in rep.checks), rep.checks
     assert rep.ready and rep.held_s >= 1.0
+
+
+def test_single_pose_mode_reports_unknown_not_pass():
+    """num_poses = 1：看不到第二個人，清單要誠實顯示「沒看」，但不擋放行。"""
+    rep = run_setup(num_poses=1)
+    c = status(rep, "single_person")
+    assert c.status == "unknown" and c.reason == "single_pose_mode"
+    assert rep.ready
+
+
+def test_other_person_still_rejected_in_single_pose_mode():
+    rep = run_setup(num_poses=1, n_persons=2)
+    assert status(rep, "single_person").reason == "others_in_frame"
 
 
 def test_ready_needs_hold_time():

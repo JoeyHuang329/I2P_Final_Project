@@ -2,13 +2,15 @@
 
 兩種模式：
 * 幾何檢視（W1）：沒有 --exercise。骨架、方位角、膝角、校準。
-* 一組訓練（W2）：--exercise squat。架機檢核 → 計數（RepFSM）→ 自動錄檔 → 結束時問 RIR。
+* 一組訓練（W2–W3）：--exercise squat|pushup|plank。架機檢核 → 計數（RepFSM）或計時（HoldFSM）
+  → L0 偵測器（W3：棒式塌腰）→ 反射軌語音 → 自動錄檔 → 結束時問 RIR。
 
 按鍵：
 * c：3 秒站立校準（翻滾角、重力、參考肩寬比），結果存 data/calib/last_standing.json
 * p：印出 Profiler（infer < 25 ms 是 W1 驗收條件）
 * r：同時畫未濾波骨架（紅細線），截圖即為「濾波前後疊圖」
 * m：鏡像開關（只影響顯示）    s：截圖    e / q / Esc：結束這一組（錄檔會正常收尾）
+* l：切換語言（畫面與語音一起換）    a：聲音開關
 * --log-csv：逐幀寫出方位角、膝角、面向向量…，給 tools/plot_trace.py 畫轉圈與 0/45/90 驗證
 """
 
@@ -52,7 +54,8 @@ def build(cfg: AppCfg, realtime_synthetic: bool = True):
 
     load_all()
 
-    source = FRAME_SOURCES.build(cfg.source, seed=cfg.run.seed, realtime=realtime_synthetic)
+    source = FRAME_SOURCES.build(cfg.source, seed=cfg.run.seed, realtime=realtime_synthetic,
+                                 exercise=cfg.session.exercise)
     backend = POSE_BACKENDS.build(cfg.perception.tier1, models_dir=cfg.paths.models_dir)
     caps = PerceptionCapabilities.probe(backend)
     return source, backend, caps
@@ -60,6 +63,12 @@ def build(cfg: AppCfg, realtime_synthetic: bool = True):
 
 def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
         max_frames: int | None = None, calib_path: Path | None = None) -> RunSummary:
+    from coach import i18n
+    from coach.app import text
+
+    i18n.set_lang(cfg.run.lang)
+    if cfg.ui.font:
+        text.set_font(cfg.ui.font)
     source, backend, caps = build(cfg, realtime_synthetic=not headless)
     print(caps.banner(cfg.engine.detectors))
     print(f"[source] {source.meta.name} {source.meta.width}x{source.meta.height} "
@@ -81,16 +90,18 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
         writer.writerow(CSV_COLUMNS)
         (log_csv.with_suffix(".config.json")).write_text(snapshot(cfg), encoding="utf-8")
 
-    session, recorder = None, None
+    session, recorder, audio = None, None, None
     if cfg.session.exercise is not None:
         from coach.app.session import SetSession
 
+        audio = make_audio(cfg, data_dir, headless)
         if cfg.recording.enabled:
-            recorder = make_recorder(cfg, source, caps, pipe, data_dir)
+            recorder = make_recorder(cfg, source, caps, pipe, data_dir, audio)
             print(f"[record] {recorder.dir}")
         session = SetSession(cfg, recorder=recorder)
         print(f"[session] exercise={cfg.session.exercise} view={cfg.session.view} "
-              f"subject={cfg.session.subject_id} condition={cfg.session.condition}")
+              f"subject={cfg.session.subject_id} condition={cfg.session.condition} "
+              f"detectors={sorted(session.detectors)}")
 
     cv2 = None
     if not headless:
@@ -102,6 +113,8 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
     show_raw = cfg.ui.show_raw
     fps_meter = FpsMeter()
     summ = RunSummary()
+    cue_log: list[dict] = []
+    flash_frames = 0
     last_idx = None
     prev_status = pipe.calib_status
     t_start = time.perf_counter()
@@ -118,15 +131,16 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 roll = pipe.calibration.roll_deg if pipe.calibration else None
                 tick = session.step(st, roll) if session is not None else None
                 if tick is not None:
-                    for e in tick.events:
-                        if e.kind == "rep":
-                            r = e.rep
-                            print(f"[rep {r.index}] {'VALID' if r.valid else 'INVALID'} "
-                                  f"{','.join(r.reasons)} min={r.rom_min:.0f} "
-                                  f"ecc={r.ecc_s:.2f}s pause={r.pause_s:.2f}s con={r.con_s:.2f}s")
-                        elif e.phase_to == "COUNTING":
-                            print(f"[setup] passed at t={e.t:.1f}s; view frozen at "
-                                  f"{tick.frozen_view.phi if tick.frozen_view else float('nan'):.0f} deg")
+                    _print_events(tick)
+                    if audio is not None:
+                        with PROF["audio"]:
+                            for c in tick.cues:
+                                if audio.request(c) is not None and cfg.ui.flash_on_cue:
+                                    flash_frames = 2
+                            for e in audio.poll_events():
+                                cue_log.append(e)
+                                if recorder is not None:
+                                    recorder.log_event(e)
                 if writer is not None:
                     writer.writerow(csv_row(st, roll))
                 if prev_status == "collecting" and pipe.calib_status != "collecting":
@@ -138,12 +152,16 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 prev_status = pipe.calib_status
 
                 if cv2 is not None:
-                    from coach.app.overlay import render
+                    from coach.app.overlay import draw_flash, draw_session, draw_status_line, render
                     with PROF["overlay"]:
                         img = render(st, fps, summ.drops, mirror, show_raw, roll)
                         if session is not None:
-                            from coach.app.overlay import draw_session
-                            draw_session(img, session, tick, mirror)
+                            draw_session(img, session, tick, mirror, now=raw.ts)
+                            draw_status_line(img, None if audio is None else not audio.muted,
+                                             0 if audio is None else audio.bank().report.problems)
+                        if flash_frames > 0:
+                            draw_flash(img)
+                            flash_frames -= 1
                     if cfg.ui.window_scale != 1.0:
                         img = cv2.resize(img, None, fx=cfg.ui.window_scale, fy=cfg.ui.window_scale)
                     with PROF["ui"]:
@@ -160,6 +178,15 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                         show_raw = not show_raw
                     if k == ord("m"):
                         mirror = not mirror
+                    if k == ord("l"):
+                        lang = i18n.toggle()
+                        if audio is not None:
+                            audio.set_lang(lang)
+                            print(audio.bank().report.short())
+                        print(f"[lang] {lang}")
+                    if k == ord("a") and audio is not None:
+                        audio.muted = not audio.muted
+                        print(f"[audio] {'muted' if audio.muted else 'on'}")
                     if k == ord("s"):
                         out = data_dir / "screens" / f"{time.strftime('%Y%m%d_%H%M%S')}.png"
                         out.parent.mkdir(parents=True, exist_ok=True)
@@ -177,8 +204,16 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
             fh.close()
         if cv2 is not None:
             cv2.destroyAllWindows()
+        if audio is not None:
+            time.sleep(0.05)
+            for e in audio.poll_events():
+                cue_log.append(e)
+                if recorder is not None:
+                    recorder.log_event(e)
+            audio.stop()
         if session is not None:
             summ.session = session.summary().as_dict()
+            summ.session["audio"] = audio_stats(cue_log)
         if recorder is not None:
             recorder.finalize({"summary": summ.session,
                                "calibration": _calib_dict(pipe),
@@ -193,13 +228,79 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
     return summ
 
 
+def _print_events(tick) -> None:
+    for e in tick.events:
+        if e.kind == "rep":
+            r = e.rep
+            print(f"[rep {r.index}] {'VALID' if r.valid else 'INVALID'} "
+                  f"{','.join(r.reasons)} min={r.rom_min:.0f} "
+                  f"ecc={r.ecc_s:.2f}s pause={r.pause_s:.2f}s con={r.con_s:.2f}s")
+        elif e.kind == "phase" and e.phase_to == "COUNTING":
+            fv = tick.frozen_view
+            print(f"[setup] passed at t={e.t:.1f}s; view frozen at "
+                  f"{fv.phi if fv else float('nan'):.0f} deg")
+        elif e.kind == "hold_break":
+            print(f"[hold] break #{e.info['index']} {e.info['reason']} at t={e.info['t_start']:.1f}s")
+        elif e.kind == "phase" and e.phase_to in ("HOLD", "BROKEN") and e.phase_from == "SETUP":
+            print(f"[hold] started at t={e.t:.1f}s")
+        elif e.kind == "detection":
+            d = e.info
+            print(f"[detect] {d['code']} {d['level']} value={d['value']:.1f} thr={d['threshold']:.1f} "
+                  f"view={d['view_mode']} confirm={1000 * (d['t_confirm'] - d['t_onset']):.0f}ms")
+
+
+def make_audio(cfg: AppCfg, data_dir: Path, headless: bool):
+    """組一個 AudioEngine。headless（測試、批次重播）或 audio.enabled=false → null backend：
+    不碰音效卡，但「本來會播哪一句」的事件照樣寫進錄檔（延遲拆解、回歸測試都需要）。"""
+    from coach.audio.engine import AudioEngine
+
+    silent = headless or not cfg.audio.enabled
+    acfg = cfg.audio.model_copy(update={"backend": "null"}) if silent else cfg.audio
+    try:
+        eng = AudioEngine(acfg, data_dir, cfg.run.lang).start()
+    except Exception as e:                                     # noqa: BLE001
+        print(f"[audio] cannot open output device ({e.__class__.__name__}: {e}); continuing silent")
+        eng = AudioEngine(cfg.audio.model_copy(update={"backend": "null"}), data_dir,
+                          cfg.run.lang).start()
+    print(eng.describe())
+    rep = eng.bank().report
+    print(rep.short())
+    if rep.problems:
+        print("        → build the voice cache: uv run python tools/synth_cues.py --lang all "
+              "(see docs/runbook_w3.md T3.4)")
+    return eng
+
+
+def audio_stats(cue_log: list[dict]) -> dict:
+    """內部延遲拆解（T3.6）：幀時間 → 決策 → request → 第一個樣本寫進驅動 → 驅動回報的 DAC 延遲。"""
+    import numpy as np
+
+    played = [e for e in cue_log if e.get("outcome") in ("played", "null") and e.get("t_first_write")]
+    out: dict = {"cues": len(cue_log), "played": len(played),
+                 "by_outcome": {}}
+    for e in cue_log:
+        out["by_outcome"][e["outcome"]] = out["by_outcome"].get(e["outcome"], 0) + 1
+    if played:
+        def ms(a, b):
+            return [1000 * (e[b] - e[a]) for e in played if e.get(a) is not None and e.get(b) is not None]
+
+        def p50(xs):
+            return round(float(np.median(xs)), 1) if xs else None
+
+        out["p50_ms"] = {"decide_to_request": p50(ms("t_decided", "t_request")),
+                         "request_to_first_write": p50(ms("t_request", "t_first_write")),
+                         "dac_delay": p50([1000 * e["dac_delay_s"] for e in played
+                                           if e.get("dac_delay_s") is not None])}
+    return out
+
+
 def _calib_dict(pipe) -> dict | None:
     from dataclasses import asdict
 
     return asdict(pipe.calibration) if pipe.calibration is not None else None
 
 
-def make_recorder(cfg: AppCfg, source, caps, pipe, data_dir: Path):
+def make_recorder(cfg: AppCfg, source, caps, pipe, data_dir: Path, audio=None):
     from coach.core.version import app_version
     from coach.recording.recorder import SessionRecorder, session_dir_name
 
@@ -214,6 +315,10 @@ def make_recorder(cfg: AppCfg, source, caps, pipe, data_dir: Path):
         "perception_caps": sorted(caps.available),
         "calibration_at_start": _calib_dict(pipe),
         "config_snapshot": json.loads(snapshot(cfg)),
+        "lang": cfg.run.lang,
+        "audio": None if audio is None else {
+            "device": audio.describe(), "bank_engine": audio.bank().report.engine,
+            "bank_problems": audio.bank().report.problems},
         "rir": None,                         # 結束時詢問；事後補請用 tools/session_meta.py（會標記 late）
         "spontaneous_decline_last3": None,   # 裁決 8：標準組最後 3 下是否自發衰退（y/n）
     }

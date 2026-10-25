@@ -8,6 +8,9 @@
     uv run python -m coach --exercise squat --view lateral --subject s01
                                                               # W2：架機檢核 → 計數 → 自動錄檔
     uv run python -m coach --exercise squat --condition half  # 刻意半程的一組（T2.4 擬合用）
+    uv run python -m coach --exercise pushup --view lateral   # W3：伏地挺身（姿勢閘門 + RepFSM）
+    uv run python -m coach --exercise plank --flash           # W3：棒式計時 + 塌腰 L0 語音（--flash：T3.6）
+    uv run python -m coach --exercise plank --lang en         # 英文（視窗中按 l 隨時切換）
     uv run python -m coach --profile synthetic --exercise squat   # 無攝影機、無模型
     uv run python -m coach --set perception.tier1.model=lite  # 一次性覆寫
     uv run python -m coach --log-csv data/traces/turn.csv     # 逐幀紀錄（轉圈 / 0-45-90 驗證）
@@ -45,6 +48,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--view", choices=["frontal", "lateral", "oblique"])
     ap.add_argument("--subject", help="subject id written to meta.json, e.g. s01")
     ap.add_argument("--condition", help="normal | half | pattern:FFHFFH... | error:<CODE>")
+    ap.add_argument("--lang", choices=["zh_TW", "en"], help="UI and voice language (key l toggles)")
+    ap.add_argument("--no-audio", action="store_true", help="no sound (cue events still logged)")
+    ap.add_argument("--flash", action="store_true",
+                    help="flash the screen border on every L0 cue (T3.6 high-speed video)")
     ap.add_argument("--no-record", action="store_true")
     ap.add_argument("--no-setup-check", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
@@ -54,11 +61,16 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(levelname)s %(name)s: %(message)s")
     cli = list(a.cli)
     for flag, key in ((a.exercise, "session.exercise"), (a.view, "session.view"),
-                      (a.subject, "session.subject_id"), (a.condition, "session.condition")):
+                      (a.subject, "session.subject_id"), (a.condition, "session.condition"),
+                      (a.lang, "run.lang")):
         if flag:
             cli.append(f"{key}={flag}")
     if a.no_record:
         cli.append("recording.enabled=false")
+    if a.no_audio:
+        cli.append("audio.enabled=false")
+    if a.flash:
+        cli.append("ui.flash_on_cue=true")
     if a.no_setup_check:
         cli.append("setup.enabled=false")
     try:

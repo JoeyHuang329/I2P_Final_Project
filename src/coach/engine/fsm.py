@@ -65,11 +65,12 @@ class RepResult:
 
 @dataclass(frozen=True)
 class FsmEvent:
-    kind: str                       # "phase" | "rep"
+    kind: str                       # "phase" | "rep" | "hold_break"（W3）| "detection"（W3）
     t: float
     phase_from: str = ""
     phase_to: str = ""
     rep: RepResult | None = None
+    info: dict | None = None        # 其他事件的內容（中斷原因、偵測結果…）
 
     def as_dict(self) -> dict:
         d = {"kind": self.kind, "t": round(self.t, 4)}
@@ -77,6 +78,8 @@ class FsmEvent:
             d |= {"from": self.phase_from, "to": self.phase_to}
         if self.rep is not None:
             d["rep"] = self.rep.as_dict()
+        if self.info is not None:
+            d["info"] = self.info
         return d
 
 
@@ -160,6 +163,7 @@ class RepFSM:
     # ─────────────── 主更新 ───────────────
     def update(self, s: float | None, t: float, violations: set[str] | frozenset = frozenset()
                ) -> list[FsmEvent]:
+        """s = None 代表「這一幀不知道」：關鍵點不可信，或姿勢閘門沒過（W3，見 FsmCfg.posture_*）。"""
         c, ev = self.cfg, []
 
         if s is None or not np.isfinite(s):

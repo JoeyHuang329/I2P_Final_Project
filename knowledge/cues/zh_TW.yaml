@@ -1,0 +1,210 @@
+# knowledge/cues/zh_TW.yaml —— 語音提示庫（W3 T3.3；來源 A_knowledge_draft_en.md §10–§11）
+# 規則：兩語言 key 完全一致；{placeholder} 一致；反射軌（reflex）中文 ≤ 12 字、英文 ≤ 8 words，
+#       且必須有 level（L0–L3）；反射軌由 tools/synth_cues.py 預合成。tests/test_cues.py 會檢查。
+schema_ver: 1
+cues:
+  # ── reflex: faults (L0 / L1) ──────────────────────────────
+  cue_sq_valgus:         {text: 膝蓋向外推，對準腳尖, track: reflex, level: L0}
+  cue_sq_round_back:     {text: 挺胸，背打直, track: reflex, level: L0}
+  cue_pu_flare:          {text: 手肘收回來一點, track: reflex, level: L0}
+  cue_pu_sag:            {text: 核心收緊，臀部夾起, track: reflex, level: L0}
+  cue_pl_sag:            {text: 臀部抬起來，核心收緊, track: reflex, level: L0}
+  cue_pl_pike:           {text: 臀部放低一點, track: reflex, level: L1}
+  cue_sq_shallow:        {text: 再蹲低一點, track: reflex, level: L1}
+  cue_pu_half:           {text: 再下去一點, track: reflex, level: L1}
+  cue_sq_heel:           {text: 腳跟踩穩地面, track: reflex, level: L1}
+  cue_sq_good_morning:   {text: 胸口和臀部一起起來, track: reflex, level: L1}
+  cue_pu_pike:           {text: 臀部放下來, track: reflex, level: L1}
+  cue_pu_head_only:      {text: 胸口帶頭下去, track: reflex, level: L1}
+  # ── reflex: tempo (L2) ───────────────────────────────────
+  cue_slow_down:         {text: 下放慢一點, track: reflex, level: L2}
+  cue_hold_longer:       {text: 在底部多停一下, track: reflex, level: L2}
+  # ── reflex: prescription verification (L3) ───────────────
+  cue_raise_hands_more:  {text: 手再撐高一點, track: reflex, level: L3}
+  cue_lower_hands:       {text: 手可以低一點, track: reflex, level: L3}
+  cue_raise_feet_more:   {text: 腳再墊高一點, track: reflex, level: L3}
+  cue_lower_feet:        {text: 腳可以放低一點, track: reflex, level: L3}
+  cue_hands_on_floor:    {text: 雙手撐在地上, track: reflex, level: L3}
+  cue_feet_on_floor:     {text: 腳放回地上, track: reflex, level: L3}
+  cue_hands_wider:       {text: 手再往外一點, track: reflex, level: L3}
+  cue_hands_narrower:    {text: 手再靠近一點, track: reflex, level: L3}
+  cue_feet_wider:        {text: 腳再站寬一點, track: reflex, level: L3}
+  cue_feet_closer:       {text: 腳再靠近一點, track: reflex, level: L3}
+  cue_toes_out_more:     {text: 腳尖再往外轉, track: reflex, level: L3}
+  cue_toes_forward:      {text: 腳尖往前一點, track: reflex, level: L3}
+  cue_fingers_out_more:  {text: 指尖再往外轉, track: reflex, level: L3}
+  cue_fingers_forward:   {text: 指尖往前一點, track: reflex, level: L3}
+  cue_lean_forward_more: {text: 身體再前傾一些, track: reflex, level: L3}
+  cue_less_lean:         {text: 身體不用那麼前傾, track: reflex, level: L3}
+  cue_stay_upright:      {text: 身體保持直立, track: reflex, level: L3}
+  cue_elbows_forward:    {text: 手肘再往前一些, track: reflex, level: L3}
+  cue_elbows_back:       {text: 手肘往回一點, track: reflex, level: L3}
+  cue_arms_straight:     {text: 手臂打直, track: reflex, level: L3}
+  cue_knees_down:        {text: 膝蓋放在地上, track: reflex, level: L3}
+  cue_go_deeper:         {text: 再往下一點, track: reflex, level: L3}
+  cue_split_wider:       {text: 後腳再往後一點, track: reflex, level: L3}
+  cue_split_narrower:    {text: 後腳往前一點, track: reflex, level: L3}
+  cue_keep_hips_level:   {text: 髖部保持水平, track: reflex, level: L3}
+  cue_hips_down:         {text: 臀部再放低, track: reflex, level: L3}
+  cue_hips_up:           {text: 臀部再抬高, track: reflex, level: L3}
+  cue_side_hips_up:      {text: 髖部往上推, track: reflex, level: L3}
+  cue_side_hips_down:    {text: 髖部放低一點, track: reflex, level: L3}
+  cue_prescription_ok:   {text: 很好，這個位置對了, track: reflex, level: L3}
+
+  # ── cognitive: variation instructions ─────────────────────
+  cue_pu_standard:
+    text: 雙手撐在地上，比肩膀稍寬，身體從頭到腳跟保持一直線。
+    track: cognitive
+  cue_pu_knee:
+    text: 膝蓋跪在墊子上，從頭到膝蓋保持一直線。負荷比較輕，適合先把動作做滿。
+    track: cognitive
+  cue_pu_incline_high:
+    text: 把手撐在椅面上，身體斜上去大約二十五度。這個角度負荷比較輕，適合先把動作做滿。
+    track: cognitive
+  cue_pu_incline_low:
+    text: 把手撐在台階或一疊書上，身體斜上去大約十五度，下胸的拉伸會比較容易感覺到。
+    track: cognitive
+  cue_pu_decline:
+    text: 把腳墊到椅子上，讓肩膀低於臀部。這個角度上胸和前三角的參與會增加。
+    track: cognitive
+  cue_pu_wide:
+    text: 手距放到比肩膀寬一個手掌左右，手肘維持在四十五度附近，不要往外打開。
+    track: cognitive
+  cue_pu_narrow:
+    text: 雙手靠近到比肩膀窄，手肘貼著身體下去，三頭肌的參與會增加。
+    track: cognitive
+  cue_pu_deficit:
+    text: 兩手各撐在一疊書上，胸口下到比手掌更低的位置，行程會比平常更深。
+    track: cognitive
+  cue_pu_fingers_out:
+    text: 雙手指尖往外轉一點，大約時鐘的十點和兩點方向，手肘自然會比較貼近身體。
+    track: cognitive
+  cue_sq_standard:
+    text: 雙腳與肩同寬或稍寬，腳尖微微朝外，蹲下時膝蓋跟著腳尖的方向。
+    track: cognitive
+  cue_sq_narrow:
+    text: 雙腳收窄到比髖稍窄，蹲下時膝蓋往前走，大腿前側的參與會增加。
+    track: cognitive
+  cue_sq_sumo:
+    text: 站寬一點，腳尖向外打開二三十度，大腿內側的參與會增加。
+    track: cognitive
+  cue_sq_heel_elevated:
+    text: 腳跟踩在兩三公分高的東西上，身體可以站得比較直，股四頭的參與會增加。
+    track: cognitive
+  cue_sq_hip_hinge:
+    text: 蹲下去的時候讓臀部往後坐，身體多前傾一些。髖關節的力臂變長，臀部的參與會增加。
+    track: cognitive
+  cue_sq_deep:
+    text: 在可以控制的範圍內蹲到最深，背還能保持中立就是您目前的深度。
+    track: cognitive
+  cue_sq_bulgarian:
+    text: 後腳腳背放在椅子上，前腳往前跨一大步，身體往下沉，一邊做完再換邊。
+    track: cognitive
+  cue_pl_standard:
+    text: 手肘撐在肩膀正下方，身體從頭到腳跟保持一直線，自然呼吸。
+    track: cognitive
+  cue_pl_knee:
+    text: 膝蓋跪在墊子上，從頭到膝蓋保持一直線。比較輕鬆，適合先建立姿勢。
+    track: cognitive
+  cue_pl_high:
+    text: 改用手掌撐地、手臂打直，手掌在肩膀正下方，肩胛骨往外推開。
+    track: cognitive
+  cue_pl_long_lever:
+    text: 把手肘往前移一點，離開肩膀正下方。力臂變長，核心的負擔會增加，撐不久是正常的。
+    track: cognitive
+  cue_pl_feet_elevated:
+    text: 把腳墊到椅子上，讓身體往前傾，肩膀撐住的重量會增加。
+    track: cognitive
+  cue_pl_side:
+    text: 側躺，用一邊的手肘撐起身體，從頭到腳保持一直線，髖部不要往下掉。請面向鏡頭。
+    track: cognitive
+  cue_pl_shoulder_tap:
+    text: 在高棒式的姿勢，輪流用一隻手碰對側肩膀，髖部盡量不要跟著轉。請面向鏡頭。
+    track: cognitive
+  cue_pl_shoulder_tap_wide:
+    text: 雙腳先站寬一些，再輪流用一隻手碰對側肩膀。腳寬比較穩，髖部比較容易保持水平。
+    track: cognitive
+  cue_slow_eccentric:
+    text: 下放的時候數三秒，慢慢來，起身再正常速度。
+    track: cognitive
+  cue_pause_bottom:
+    text: 在最低點停一兩秒，不要彈起來，停穩再上來。
+    track: cognitive
+  cue_full_rom:
+    text: 每一下都下到您能控制的最低點，再完整回到頂端。
+    track: cognitive
+  cue_prescription_done:
+    text: 這個位置對了，我們開始。
+    track: cognitive
+
+  # ── cognitive: safety notes ───────────────────────────────
+  cue_safety_wide_pushup:
+    text: 手距寬的時候肩膀的壓力會增加，所以我會把手肘外開的標準設得比較嚴。
+    track: cognitive
+  cue_safety_narrow_squat:
+    text: 腳站窄的時候需要比較多腳踝活動度，蹲不深是正常的，不要勉強。
+    track: cognitive
+  cue_safety_hip_hinge:
+    text: 身體前傾變多的時候，背部一定要保持中立，我也會更注意圓背。
+    track: cognitive
+  cue_safety_deep_squat:
+    text: 深度以能控制為限。如果在底部骨盆往內捲，那就是您目前的上限。
+    track: cognitive
+  cue_safety_long_lever:
+    text: 長槓桿對腰部的要求比較高，所以塌腰的標準會設得比較嚴。
+    track: cognitive
+
+  # ── cognitive: explanations ───────────────────────────────
+  cue_explain_lower_chest:
+    text: 決定上胸還是下胸參與比較多的，主要是手臂相對身體的角度，不是手距。手撐高、身體斜上去，下胸的參與就會增加。
+    track: cognitive
+  cue_explain_upper_chest:
+    text: 把腳墊高、肩膀低於臀部，手臂推的方向會偏向頭側，上胸和前三角的參與就會增加。
+    track: cognitive
+  cue_explain_triceps:
+    text: 手距收窄、手肘貼著身體，手肘彎曲的幅度變大，三頭肌要做的事就變多。
+    track: cognitive
+  cue_explain_quads:
+    text: 腳跟墊高或腳站窄，膝蓋可以往前走得更多、身體站得更直，大腿前側的參與就會增加。
+    track: cognitive
+  cue_explain_glutes:
+    text: 臀部在深蹲的最低點最用力，所以蹲得夠深、身體多前傾一些，臀部的參與會增加。
+    track: cognitive
+  cue_explain_adductors:
+    text: 站得寬、腳尖往外打開，大腿內側在蹲下時會被拉長，參與也就增加。
+    track: cognitive
+  cue_explain_core:
+    text: 棒式練的是核心抵抗腰部往下塌的能力。手肘往前移、力臂變長，核心要出的力就變多。
+    track: cognitive
+  cue_explain_antirotation:
+    text: 一隻手離地的時候，身體會想往那一側轉。不讓髖部跟著轉，就是在練核心的抗旋轉。
+    track: cognitive
+  cue_explain_lateral_core:
+    text: 側棒式時，重力想讓腰往地面彎。撐住不讓它彎，練的就是腰兩側的核心。
+    track: cognitive
+  cue_myth_outer:
+    text: 胸肌沒辦法只練外側。不過您想要的那種外緣飽滿的感覺，可以從加大拉伸著手：手距寬一點、下到最低、在底部停一秒。
+    track: cognitive
+  cue_myth_inner:
+    text: 胸肌沒有可以單獨練的內側。不過手距收窄、在最高點主動夾胸，收縮的感受會比較明顯，三頭肌也會多做一些事。
+    track: cognitive
+  cue_kb_unknown:
+    text: 這個我不太確定，我們先用標準版本。
+    track: cognitive
+
+  # ── cognitive: system and experience ──────────────────────
+  cue_calib_threshold_relaxed:
+    text: 我先把您的標準設在 {angle} 度，這是您目前的活動度。我們的目標是之後慢慢接近 {goal} 度。
+    track: cognitive
+  cue_fatigue_suggest_stop:
+    text: 您起身的速度比第一下慢了不少。如果覺得累，這組我們再兩下就收。
+    track: cognitive
+  cue_view_not_supported:
+    text: 從這個角度我看不太到膝蓋的方向。這組結束後，我們把鏡頭轉到正面再看一次。
+    track: cognitive
+  cue_downgrade_offer:
+    text: 看起來這個角度有點吃力，我們改成比較輕鬆的版本好嗎？
+    track: cognitive
+  cue_prescription_give_up:
+    text: 沒關係，我們先用現在這個位置開始，之後再慢慢調整。
+    track: cognitive

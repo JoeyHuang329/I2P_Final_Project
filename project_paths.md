@@ -5,6 +5,9 @@
 - `coach/.gitignore`
 - `coach/.python-version`
 - `coach/CHANGELOG.md`
+- `coach/find_symbol.py`
+- `coach/generate_tree.py`
+- `coach/project_paths.txt`
 - `coach/pyproject.toml`
 - `coach/README.md`
 - `coach/README.zh-TW.md`
@@ -36,6 +39,7 @@
 - `coach/docs/devlog/env/camera_probe_20261011_131455.json`
 - `coach/docs/devlog/env/camera_probe_20261011_131935.json`
 - `coach/docs/devlog/env/hsukuan_20261011.md`
+- `coach/docs/devlog/env/hsukuan_20261025.md`
 - `coach/docs/en/conventions.md`
 - `coach/docs/en/recording_format.md`
 - `coach/docs/en/setup_quickstart.md`

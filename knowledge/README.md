@@ -3,7 +3,7 @@
 | 檔案 | 週 | 內容 | 讀取者 |
 |---|---|---|---|
 | `view_contract.yaml` | **W2（提前）** | 附錄 A §10 的視角合約表 + FSM 主訊號的可用視角 | `coach.engine.view_contract.ViewContract` |
-| `cues/*.yaml` | W3 | 語音提示庫 | — |
+| `cues/zh_TW.yaml`、`cues/en.yaml` | **W3** | 語音提示庫（94 句，反射軌 44 句）；來源 `A_knowledge_draft_en.md` §10–§11 | `coach.i18n`、`tools/synth_cues.py`、`coach.audio` |
 | `exercises/*.yaml`、`targets.yaml` | W6 | 動作知識、處方目標 | — |
 
 來源：`附錄A_知識庫與語音提示初稿.md`。

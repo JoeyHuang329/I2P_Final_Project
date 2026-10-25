@@ -10,7 +10,7 @@
 $COACH_DATA_DIR/sessions/<YYYY-MM-DD_HHMMSS>_<subject>_<exercise>_<view>/
   meta.json      session metadata, full config snapshot, summary, self-reports
   tier1.npz      per-frame raw (unfiltered) pose + alignment indices
-  events.jsonl   FSM events (W4+: detector events)
+  events.jsonl   FSM / hold events, detections and audio cue dispatches (W3)
   video.mp4      raw camera frames (not mirrored, no overlay); optional
 ```
 
@@ -26,7 +26,9 @@ A directory whose status is still `recording` came from a crashed run — do not
 | `schema_ver` | int | currently 1 |
 | `status` | `"recording"` \| `"complete"` | |
 | `recorded_at` | ISO-8601 with offset | local time |
-| `app_version` | str | `0.2.0+g<sha>[.dirty]` |
+| `app_version` | str | `0.3.0+g<sha>[.dirty]` |
+| `lang` | `"zh_TW"` \| `"en"` | language at the start of the set (W3) |
+| `audio` | object \| null | output device description, voice-cache engine, number of missing/stale cues (W3) |
 | `session` | object | `exercise`, `view`, `subject_id`, `condition`, `equipment`, `notes` (from CLI / config) |
 | `source` | object | `name`, `fps`, `width`, `height`, `camera` (the camera attempt that actually opened: index, API, negotiated size/fps/FOURCC, open time) |
 | `perception_caps` | list[str] | e.g. `["kp2d", "kp3d"]` |
@@ -88,6 +90,31 @@ ordered by `t` within each group):
   "t_end": 4.43, "t_min": 3.23, "rom_min": 75.4, "rom_max": 178.1, "ecc_s": 1.26,
   "pause_s": 0.37, "con_s": 1.2, "violations": []}}
 ```
+
+Added in W3 (still `schema_ver` 1 — new kinds only, nothing changed):
+
+```json
+{"kind": "phase", "t": 1.63, "from": "SETUP", "to": "HOLD"}
+{"kind": "hold_break", "t": 5.0, "info": {"index": 1, "reason": "SAG", "t_start": 5.0, "t_end": null, "peak": 14.6}}
+{"kind": "detection", "t": 5.1, "info": {"code": "PL_SAG", "level": "L0", "value": 14.5, "threshold": 10.0,
+  "severity": 0.45, "confidence": 0.47, "view_mode": "degraded", "t_onset": 5.0, "t_confirm": 5.1,
+  "t_decided": 1478.30, "cue": "cue_pl_sag", "tier": 1}}
+{"kind": "cue", "cue_id": "cue_pl_sag", "code": "PL_SAG", "level": "L0", "lang": "zh_TW", "full_voice": true,
+  "t_frame": 5.1, "t_decided": 1478.30, "t_request": 1478.30, "t_first_write": 1478.31,
+  "dac_delay_s": 0.021, "outcome": "played", "samplerate": 48000, "blocksize": 256, "hostapi": "Windows WASAPI"}
+```
+
+| Field | Clock |
+|---|---|
+| `t`, `t_onset`, `t_confirm`, `t_frame` | source timestamp: `perf_counter` at frame grab for cameras, video time for files and replays |
+| `t_decided`, `t_request`, `t_first_write` | `perf_counter` of the live process |
+
+For camera sessions both clocks are the same, so `tools/latency_report.py` can subtract them; for synthetic or
+replayed sessions only differences within each clock are meaningful.
+
+`cue.outcome`: `played` (first sample written to the driver), `null` (no audio device / headless), `muted`,
+`replaced` (a queued cue superseded before it played). A played cue later interrupted by a higher-priority one
+carries `preempted_at`.
 
 ## Writer guarantees
 

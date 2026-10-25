@@ -1,0 +1,59 @@
+# i18n/zh_TW.yaml —— 畫面上的字（W3 T3.3）。語音提示在 knowledge/cues/。
+# key 必須與 en.yaml 完全一致（tests/test_cues.py）。程式碼裡禁止中文字串（tests/test_contracts.py）。
+lang.name: 中文
+setup.title: 架機檢核
+setup.hold: 維持 {s} 秒
+setup.get_into_position: 請就定位
+check.full_body: 全身入鏡
+check.distance: 距離
+check.level: 相機水平
+check.view: 視角
+check.lighting: 光線
+check.single_person: 單人
+reason.out_of_frame: 有部位出框
+reason.joints_not_visible: 關節看不清楚
+reason.too_far: 太遠
+reason.too_close: 太近
+reason.too_few_joints: 關節太少
+reason.not_standing: 站直才量
+reason.needs_standing_calibration: 需先站立校準
+reason.tilted: 相機歪了
+reason.no_view_estimate: 無法判斷
+reason.turn_more_sideways: 請再側身一點
+reason.turn_more_frontal: 請再轉正一點
+reason.too_dark: 太暗
+reason.unstable_keypoints: 骨架不穩
+reason.nobody: 沒有人
+reason.others_in_frame: 背景有其他人
+reason.single_pose_mode: 單人模式未檢查
+status.pass: 通過
+status.fail: 未過
+status.unknown: 未知
+counter.valid_attempted: 有效 / 嘗試
+hold.total: 總計
+hold.effective: 有效
+hold.breaks: 中斷 {n} 次
+phase.SETUP: 準備
+phase.TOP: 頂端
+phase.DESCEND: 下降
+phase.BOTTOM: 底部
+phase.ASCEND: 上升
+phase.HOLD: 撐住
+phase.BROKEN: 姿勢跑掉
+rep.valid: 有效
+reason.HALF_REP: 半程
+reason.BOUNCING: 彈震
+reason.TOO_FAST: 起身太快
+reason.LOST_TRACKING: 追蹤中斷
+reason.TIMEOUT: 逾時
+reason.SAG: 塌腰
+reason.PIKE: 翹臀
+reason.OUT_OF_POSITION: 離開姿勢
+det.PL_SAG: 棒式塌腰
+conf.high: 信心：高
+conf.medium: 信心：中
+conf.low: 信心：低
+hud.help: q 結束 | c 校準 | p 效能 | l 語言 | m 鏡像 | s 截圖 | a 聲音
+audio.on: 聲音：開
+audio.off: 聲音：關
+audio.missing: 語音快取缺 {n} 句（只響提示音）

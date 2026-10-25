@@ -50,10 +50,16 @@ uv run python -m coach --profile replay --headless --exercise squat --set source
 uv run python tools/camera_probe.py                          # which camera index x API actually delivers frames
 uv run python tools/session_meta.py list                     # recorded sessions
 uv run python tools/fit_fsm.py "$env:COACH_DATA_DIR\sessions\*_squat_*"   # T2.4 threshold fitting
+uv run python -m coach --exercise plank --view lateral --lang en            # W3: plank timer + spoken sag cue
+uv sync --group tts                                                         # W3: build-time TTS packages
+uv run python tools/synth_cues.py --lang all --engine sapi                  # W3: voice-cue cache (sapi|edge|kokoro)
+uv run python tools/synth_cues.py --verify
+uv run python tools/audio_check.py                                          # W3: output device + latency
+uv run python tools/latency_report.py --latest                              # W3: per-cue latency breakdown
 ```
 
 Keys in the live window: `e`/`q`/`Esc` end the set · `c` standing calibration · `p` latency report ·
-`r` raw-vs-filtered overlay · `m` mirror · `s` screenshot.
+`r` raw-vs-filtered overlay · `m` mirror · `s` screenshot · `l` language (zh-TW/en, screen and voice) · `a` audio on/off.
 
 ## 3. Second machine: Colab Pro
 

@@ -15,4 +15,4 @@ import os as _os
 # 關掉硬體轉換後通常降到 1–2 秒。用 setdefault，使用者環境變數可覆寫。
 _os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

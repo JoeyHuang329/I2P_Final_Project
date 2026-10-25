@@ -19,6 +19,8 @@ data/*
 results/
 *.mp4
 *.npz
+# 例外：黃金錄檔只有骨架數字（無影像），是回歸測試的輸入（tools/golden.py）
+!tests/data/golden/**/*.npz
 *.sqlite
 
 # 本機個人設定（含校準結果，屬受試者資料）
@@ -42,30 +44,3 @@ desktop.ini
 
 # devlog 裡的大型截圖請壓縮後再放；原始影片不進 repo
 docs/devlog/**/*.mp4
-
-# 其他快取 / 報告
-.mypy_cache/
-.ipynb_checkpoints/
-.coverage
-htmlcov/
-*.log
-
-# 影音與模型：全域保險（不只在 data/、models/ 底下）
-# 受試者的聲音與影像屬於個資；模型檔太大
-*.wav
-*.avi
-*.mov
-*.mkv
-*.task
-*.onnx
-*.pt
-*.pth
-*.engine
-# 若測試真的需要小型 fixture，另外用例外：  !tests/fixtures/*.wav
-
-# 機密保險
-.env.*
-!.env.example
-*.pem
-id_ed25519*
-id_rsa*

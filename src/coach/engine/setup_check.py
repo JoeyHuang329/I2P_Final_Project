@@ -5,7 +5,8 @@
     3 level       相機水平：|roll| ≤ max_roll_deg（有站立校準用校準值；否則站姿動作用即時估計）
     4 view        視角符合：|φ| 落在這一組要求的視角區間（frontal / oblique / lateral）
     5 lighting    光線充足：人體範圍平均亮度 ≥ min_luma，且靜止時關鍵點抖動 ≤ max_jitter
-    6 single      背景無他人：n_persons == 1（需要 perception.tier1.num_poses ≥ 2 才判得出來）
+    6 single      背景無他人：n_persons == 1（需要 perception.tier1.num_poses ≥ 2 才判得出來；
+                  num_poses = 1 時只看得到一個人 → 顯示 unknown「沒看」，而不是假裝檢查過）
 
 每一項回傳 pass / fail / unknown。unknown 不擋放行（例如伏地挺身預備姿勢時無法即時量翻滾角），
 但會顯示在清單上，讓使用者知道系統「沒看」。
@@ -53,8 +54,10 @@ class SetupReport:
 
 
 class SetupValidator:
-    def __init__(self, setup_cfg, exercise: str, view: str, min_vis: float = 0.5):
+    def __init__(self, setup_cfg, exercise: str, view: str, min_vis: float = 0.5,
+                 num_poses: int = 2):
         self.cfg = setup_cfg
+        self.num_poses = num_poses
         self.exercise = exercise
         self.view = view
         self.min_vis = min_vis
@@ -159,6 +162,8 @@ class SetupValidator:
 
     def _single(self, st: FrameState) -> CheckResult:
         n = st.pose_raw.n_persons
+        if n == 1 and self.num_poses < 2:
+            return CheckResult("single_person", "unknown", 1, "1", "single_pose_mode")
         if n == 1:
             return CheckResult("single_person", "pass", 1, "1")
         return CheckResult("single_person", "fail", n, "1",

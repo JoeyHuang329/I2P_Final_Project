@@ -1,0 +1,210 @@
+# knowledge/cues/en.yaml —— 語音提示庫（W3 T3.3；來源 A_knowledge_draft_en.md §10–§11）
+# 規則：兩語言 key 完全一致；{placeholder} 一致；反射軌（reflex）中文 ≤ 12 字、英文 ≤ 8 words，
+#       且必須有 level（L0–L3）；反射軌由 tools/synth_cues.py 預合成。tests/test_cues.py 會檢查。
+schema_ver: 1
+cues:
+  # ── reflex: faults (L0 / L1) ──────────────────────────────
+  cue_sq_valgus:         {text: "Knees out, over your toes", track: reflex, level: L0}
+  cue_sq_round_back:     {text: "Chest up, keep your back flat", track: reflex, level: L0}
+  cue_pu_flare:          {text: "Tuck your elbows in a bit", track: reflex, level: L0}
+  cue_pu_sag:            {text: "Brace your core, squeeze your glutes", track: reflex, level: L0}
+  cue_pl_sag:            {text: "Lift your hips, brace your core", track: reflex, level: L0}
+  cue_pl_pike:           {text: "Lower your hips a little", track: reflex, level: L1}
+  cue_sq_shallow:        {text: "Go a little deeper", track: reflex, level: L1}
+  cue_pu_half:           {text: "Go a little lower", track: reflex, level: L1}
+  cue_sq_heel:           {text: "Keep your heels down", track: reflex, level: L1}
+  cue_sq_good_morning:   {text: "Chest and hips rise together", track: reflex, level: L1}
+  cue_pu_pike:           {text: "Bring your hips down", track: reflex, level: L1}
+  cue_pu_head_only:      {text: "Lead with your chest", track: reflex, level: L1}
+  # ── reflex: tempo (L2) ───────────────────────────────────
+  cue_slow_down:         {text: "Lower a little slower", track: reflex, level: L2}
+  cue_hold_longer:       {text: "Hold the bottom a bit longer", track: reflex, level: L2}
+  # ── reflex: prescription verification (L3) ───────────────
+  cue_raise_hands_more:  {text: "Raise your hands a bit higher", track: reflex, level: L3}
+  cue_lower_hands:       {text: "Your hands can go lower", track: reflex, level: L3}
+  cue_raise_feet_more:   {text: "Raise your feet a bit higher", track: reflex, level: L3}
+  cue_lower_feet:        {text: "Your feet can go lower", track: reflex, level: L3}
+  cue_hands_on_floor:    {text: "Hands flat on the floor", track: reflex, level: L3}
+  cue_feet_on_floor:     {text: "Feet back on the floor", track: reflex, level: L3}
+  cue_hands_wider:       {text: "Hands a little wider", track: reflex, level: L3}
+  cue_hands_narrower:    {text: "Hands a little closer", track: reflex, level: L3}
+  cue_feet_wider:        {text: "Stance a little wider", track: reflex, level: L3}
+  cue_feet_closer:       {text: "Stance a little narrower", track: reflex, level: L3}
+  cue_toes_out_more:     {text: "Turn your toes out more", track: reflex, level: L3}
+  cue_toes_forward:      {text: "Toes a little more forward", track: reflex, level: L3}
+  cue_fingers_out_more:  {text: "Turn your fingers out more", track: reflex, level: L3}
+  cue_fingers_forward:   {text: "Fingers a little more forward", track: reflex, level: L3}
+  cue_lean_forward_more: {text: "Lean forward a little more", track: reflex, level: L3}
+  cue_less_lean:         {text: "Not quite so much lean", track: reflex, level: L3}
+  cue_stay_upright:      {text: "Keep your torso upright", track: reflex, level: L3}
+  cue_elbows_forward:    {text: "Move your elbows forward", track: reflex, level: L3}
+  cue_elbows_back:       {text: "Elbows back a little", track: reflex, level: L3}
+  cue_arms_straight:     {text: "Straighten your arms", track: reflex, level: L3}
+  cue_knees_down:        {text: "Knees on the floor", track: reflex, level: L3}
+  cue_go_deeper:         {text: "A little lower", track: reflex, level: L3}
+  cue_split_wider:       {text: "Back foot a little further back", track: reflex, level: L3}
+  cue_split_narrower:    {text: "Back foot a little closer", track: reflex, level: L3}
+  cue_keep_hips_level:   {text: "Keep your hips level", track: reflex, level: L3}
+  cue_hips_down:         {text: "Hips a little lower", track: reflex, level: L3}
+  cue_hips_up:           {text: "Hips a little higher", track: reflex, level: L3}
+  cue_side_hips_up:      {text: "Push your hips up", track: reflex, level: L3}
+  cue_side_hips_down:    {text: "Drop your hips slightly", track: reflex, level: L3}
+  cue_prescription_ok:   {text: "That's the position", track: reflex, level: L3}
+
+  # ── cognitive: variation instructions ─────────────────────
+  cue_pu_standard:
+    text: "Hands on the floor, slightly wider than your shoulders, and one straight line from head to heels."
+    track: cognitive
+  cue_pu_knee:
+    text: "Knees on the mat, one straight line from head to knees. The load is lighter, so you can get the full range."
+    track: cognitive
+  cue_pu_incline_high:
+    text: "Hands on the chair, body about twenty-five degrees uphill. The load is lighter here, which lets you get the full range."
+    track: cognitive
+  cue_pu_incline_low:
+    text: "Hands on a step or a stack of books, body about fifteen degrees uphill. The stretch is easier to feel in the lower chest."
+    track: cognitive
+  cue_pu_decline:
+    text: "Feet up on the chair so your shoulders sit below your hips. The upper chest and front shoulders take on more of the work."
+    track: cognitive
+  cue_pu_wide:
+    text: "Hands about a palm wider than your shoulders. Keep your elbows around forty-five degrees rather than flaring them out."
+    track: cognitive
+  cue_pu_narrow:
+    text: "Bring your hands inside shoulder width and keep your elbows close to your body. Your triceps do more of the work."
+    track: cognitive
+  cue_pu_deficit:
+    text: "Put each hand on a stack of books and lower your chest below your hands. The range is deeper than usual."
+    track: cognitive
+  cue_pu_fingers_out:
+    text: "Turn your fingertips out a little, towards ten and two o'clock. Your elbows will naturally stay closer to your body."
+    track: cognitive
+  cue_sq_standard:
+    text: "Feet shoulder-width or a little wider, toes turned slightly out, and let your knees follow your toes as you go down."
+    track: cognitive
+  cue_sq_narrow:
+    text: "Bring your feet a little inside hip width and let your knees travel forward. The front of your thighs does more."
+    track: cognitive
+  cue_sq_sumo:
+    text: "Stand wider with your toes turned out twenty or thirty degrees. Your inner thighs do more of the work."
+    track: cognitive
+  cue_sq_heel_elevated:
+    text: "Heels on something two or three centimetres high. You can stay more upright, which shifts more work to the quads."
+    track: cognitive
+  cue_sq_hip_hinge:
+    text: "Sit your hips back and let your torso lean forward more. The longer hip lever gives your glutes more to do."
+    track: cognitive
+  cue_sq_deep:
+    text: "Go as deep as you can while staying in control. Where your back can still stay neutral is your depth for now."
+    track: cognitive
+  cue_sq_bulgarian:
+    text: "Rest the top of your back foot on the chair, step the front foot well forward, and sink straight down. Finish one side, then switch."
+    track: cognitive
+  cue_pl_standard:
+    text: "Elbows under your shoulders, one straight line from head to heels, and keep breathing."
+    track: cognitive
+  cue_pl_knee:
+    text: "Knees on the mat, one straight line from head to knees. It's easier, which makes it a good place to build the position."
+    track: cognitive
+  cue_pl_high:
+    text: "Switch to your hands with straight arms, hands under your shoulders, and push the floor away."
+    track: cognitive
+  cue_pl_long_lever:
+    text: "Slide your elbows forward, away from under your shoulders. The longer lever makes your core work harder, so a shorter hold is normal."
+    track: cognitive
+  cue_pl_feet_elevated:
+    text: "Feet up on the chair so your body tilts forward. Your shoulders carry more of your weight."
+    track: cognitive
+  cue_pl_side:
+    text: "Lie on your side and lift yourself onto one elbow, straight from head to feet, without letting your hips drop. Please face the camera."
+    track: cognitive
+  cue_pl_shoulder_tap:
+    text: "From a high plank, tap the opposite shoulder with one hand at a time and keep your hips from turning. Please face the camera."
+    track: cognitive
+  cue_pl_shoulder_tap_wide:
+    text: "Spread your feet a little wider first, then tap the opposite shoulder one hand at a time. A wider base makes level hips easier."
+    track: cognitive
+  cue_slow_eccentric:
+    text: "Take three seconds on the way down, then come up at a normal speed."
+    track: cognitive
+  cue_pause_bottom:
+    text: "Hold the bottom for a second or two without bouncing, then come up."
+    track: cognitive
+  cue_full_rom:
+    text: "Take every rep to the lowest point you can control, then all the way back to the top."
+    track: cognitive
+  cue_prescription_done:
+    text: "That's the position. Let's start."
+    track: cognitive
+
+  # ── cognitive: safety notes ───────────────────────────────
+  cue_safety_wide_pushup:
+    text: "A wide grip puts more stress on the shoulders, so I'll be stricter about your elbows flaring out."
+    track: cognitive
+  cue_safety_narrow_squat:
+    text: "A narrow stance needs more ankle mobility, so not getting as deep is normal. Don't force it."
+    track: cognitive
+  cue_safety_hip_hinge:
+    text: "With more forward lean, your back must stay neutral. I'll watch more closely for rounding."
+    track: cognitive
+  cue_safety_deep_squat:
+    text: "Depth is limited by control. If your pelvis tucks under at the bottom, that's your limit for now."
+    track: cognitive
+  cue_safety_long_lever:
+    text: "The long lever asks more of your lower back, so I'll be stricter about your hips sagging."
+    track: cognitive
+
+  # ── cognitive: explanations ───────────────────────────────
+  cue_explain_lower_chest:
+    text: "What shifts the work between upper and lower chest is the angle of your arms relative to your body, not your hand spacing. Hands raised, body uphill, and the lower chest does more."
+    track: cognitive
+  cue_explain_upper_chest:
+    text: "With your feet raised and your shoulders below your hips, you press in a direction closer to overhead, and the upper chest and front shoulders do more."
+    track: cognitive
+  cue_explain_triceps:
+    text: "With a narrow grip and elbows close to your body, your elbows bend through a larger range, so your triceps have more to do."
+    track: cognitive
+  cue_explain_quads:
+    text: "Raising your heels or narrowing your stance lets your knees travel further forward while you stay upright, so the front of your thighs does more."
+    track: cognitive
+  cue_explain_glutes:
+    text: "Your glutes work hardest at the bottom of a squat, so going deep and leaning forward a little gives them more to do."
+    track: cognitive
+  cue_explain_adductors:
+    text: "A wide stance with your toes turned out stretches your inner thighs as you go down, so they do more."
+    track: cognitive
+  cue_explain_core:
+    text: "A plank trains your core to stop your lower back from sagging. Moving your elbows forward lengthens the lever, so your core has to work harder."
+    track: cognitive
+  cue_explain_antirotation:
+    text: "When one hand leaves the floor, your body wants to turn towards that side. Keeping your hips from turning is what trains anti-rotation."
+    track: cognitive
+  cue_explain_lateral_core:
+    text: "In a side plank, gravity tries to bend your waist towards the floor. Holding it straight trains the sides of your core."
+    track: cognitive
+  cue_myth_outer:
+    text: "You can't train only the outer chest. But the fullness you're after comes from loading the stretch, so let's go a bit wider, all the way down, and hold a second at the bottom."
+    track: cognitive
+  cue_myth_inner:
+    text: "There's no separate inner chest to isolate. A narrower grip with an active squeeze at the top does give a stronger contraction, and your triceps pick up some of the work."
+    track: cognitive
+  cue_kb_unknown:
+    text: "I'm not sure about that one. Let's use the standard version for now."
+    track: cognitive
+
+  # ── cognitive: system and experience ──────────────────────
+  cue_calib_threshold_relaxed:
+    text: "I've set your target at {angle} degrees for now. That's your current range, and we'll work towards {goal} over time."
+    track: cognitive
+  cue_fatigue_suggest_stop:
+    text: "You're rising noticeably slower than on your first rep. If you're tired, let's finish this set in two more."
+    track: cognitive
+  cue_view_not_supported:
+    text: "From this angle I can't see which way your knees are tracking. After this set, let's turn the camera to face you."
+    track: cognitive
+  cue_downgrade_offer:
+    text: "This version looks like a lot right now. Shall we switch to an easier one?"
+    track: cognitive
+  cue_prescription_give_up:
+    text: "That's fine. Let's start where you are and adjust as we go."
+    track: cognitive

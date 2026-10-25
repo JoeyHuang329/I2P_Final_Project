@@ -1,0 +1,59 @@
+# i18n/en.yaml —— on-screen strings (W3 T3.3). Voice cues live in knowledge/cues/.
+# Keys must match zh_TW.yaml exactly (tests/test_cues.py).
+lang.name: English
+setup.title: SETUP CHECK
+setup.hold: hold {s} s
+setup.get_into_position: GET INTO POSITION
+check.full_body: Full body
+check.distance: Distance
+check.level: Camera level
+check.view: View
+check.lighting: Lighting
+check.single_person: One person
+reason.out_of_frame: out of frame
+reason.joints_not_visible: joints hidden
+reason.too_far: too far
+reason.too_close: too close
+reason.too_few_joints: too few joints
+reason.not_standing: stand to measure
+reason.needs_standing_calibration: calibrate standing first
+reason.tilted: camera tilted
+reason.no_view_estimate: unknown
+reason.turn_more_sideways: turn more sideways
+reason.turn_more_frontal: turn more to face me
+reason.too_dark: too dark
+reason.unstable_keypoints: unstable skeleton
+reason.nobody: nobody
+reason.others_in_frame: someone else in view
+reason.single_pose_mode: not checked (single-person mode)
+status.pass: pass
+status.fail: fail
+status.unknown: unknown
+counter.valid_attempted: valid / attempted
+hold.total: total
+hold.effective: effective
+hold.breaks: "breaks: {n}"
+phase.SETUP: SETUP
+phase.TOP: TOP
+phase.DESCEND: DOWN
+phase.BOTTOM: BOTTOM
+phase.ASCEND: UP
+phase.HOLD: HOLD
+phase.BROKEN: BROKEN
+rep.valid: VALID
+reason.HALF_REP: half rep
+reason.BOUNCING: bouncing
+reason.TOO_FAST: too fast
+reason.LOST_TRACKING: lost tracking
+reason.TIMEOUT: timeout
+reason.SAG: hips sagging
+reason.PIKE: hips piking
+reason.OUT_OF_POSITION: out of position
+det.PL_SAG: plank sag
+conf.high: "confidence: high"
+conf.medium: "confidence: medium"
+conf.low: "confidence: low"
+hud.help: q quit | c calibrate | p profiler | l language | m mirror | s screenshot | a audio
+audio.on: "audio: on"
+audio.off: "audio: off"
+audio.missing: "voice cache missing {n} cues (beep only)"

@@ -107,3 +107,67 @@ def test_no_exercise_means_no_session_and_no_recording(data_dir):
 def test_summary_is_json_serialisable(data_dir):
     summ = run(_cfg("recording.enabled=false"), headless=True)
     json.dumps(summ.as_dict(), default=str)
+
+
+# ───────────── W3：伏地挺身與棒式 ─────────────
+def test_pushup_ten_reps_three_half(data_dir):
+    depths = [1.0, 1.0, 0.45] * 3 + [1.0]
+    seconds = 1.5 + 2.5 * len(depths) + 0.6
+    cfg = load_config(profile="synthetic", cli=[
+        "session.exercise=pushup", "source.synthetic.motion=pushup",
+        f"source.synthetic.seconds={seconds}",
+        "source.synthetic.squat_depths=[" + ",".join(map(str, depths)) + "]",
+        "recording.enabled=false"])
+    s = run(cfg, headless=True).session
+    assert (s["reps_valid"], s["reps_attempted"]) == (7, 10)
+    assert s["invalid_reasons"] == {"HALF_REP": 3}
+
+
+def test_pushup_posture_gate_ignores_standing_person(data_dir):
+    """站著時手臂是直的（肘角 ≈ 180°）——沒有姿勢閘門的話 FSM 會進 TOP，深蹲會被當成伏地挺身。"""
+    cfg = load_config(profile="synthetic", cli=[
+        "session.exercise=pushup", "source.synthetic.motion=squat", "source.synthetic.seconds=12",
+        "setup.enabled=false", "recording.enabled=false"])
+    s = run(cfg, headless=True).session
+    assert s["reps_attempted"] == 0
+
+
+def test_plank_effective_time_and_sag_warning(data_dir):
+    cfg = load_config(profile="synthetic", cli=[
+        "session.exercise=plank", "source.synthetic.motion=plank", "source.synthetic.seconds=22",
+        "source.synthetic.sag_events=[[6,3,15],[14,2,-16]]"])
+    summ = run(cfg, headless=True)
+    h = summ.session["hold"]
+    assert h["n_breaks"] == 2 and h["break_reasons"] == {"SAG": 1, "PIKE": 1}
+    assert h["total_s"] == pytest.approx(22 - 1.0 - 0.6 - 1 / 30, abs=0.15)
+    assert 12.5 < h["effective_s"] < 15.0
+    assert summ.session["detections"] == {"PL_SAG": 1}
+    # 錄檔裡有 hold_break 與 detection 事件，重播得到同樣的結果
+    sess = load_session(summ.recording_dir)
+    kinds = [e["kind"] for e in sess.events]
+    assert kinds.count("hold_break") == 2 and kinds.count("detection") == 1
+    rcfg = load_config(profile="replay", cli=[f"source.replay.session={summ.recording_dir}",
+                                              "session.exercise=plank"])
+    again = run(rcfg, headless=True).session["hold"]
+    assert again["effective_s"] == pytest.approx(h["effective_s"], abs=1e-6)
+
+
+def test_plank_standing_up_ends_hold(data_dir):
+    cfg = load_config(profile="synthetic", cli=[
+        "session.exercise=plank", "source.synthetic.motion=squat", "source.synthetic.seconds=6",
+        "setup.enabled=false", "recording.enabled=false"])
+    assert run(cfg, headless=True).session["hold"]["total_s"] == 0
+
+
+@pytest.mark.parametrize("exercise,expected", [("plank", "plank"), ("pushup", "pushup"),
+                                               ("squat", "squat"), (None, "squat")])
+def test_synthetic_motion_auto_follows_exercise(exercise, expected):
+    """`--profile synthetic --exercise plank` 要產生棒式，而不是預設的深蹲（0.3.0 起 motion: auto）。"""
+    from coach.core.registry import FRAME_SOURCES
+    from coach.plugins import load_all
+
+    load_all()
+    cfg = load_config(profile="synthetic")
+    assert cfg.source.synthetic.motion == "auto"
+    src = FRAME_SOURCES.build(cfg.source, exercise=exercise)
+    assert src.meta.name == f"synthetic:{expected}"

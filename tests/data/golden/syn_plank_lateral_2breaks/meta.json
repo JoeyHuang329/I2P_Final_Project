@@ -1,0 +1,81 @@
+{
+  "schema_ver": 1,
+  "status": "complete",
+  "recorded_at": "2026-10-25T05:24:40+08:00",
+  "app_version": "0.2.0+g54a779b.dirty",
+  "session": {
+    "exercise": "plank",
+    "view": "lateral",
+    "subject_id": "syn",
+    "condition": "normal",
+    "equipment": [],
+    "notes": ""
+  },
+  "source": {
+    "name": "synthetic:plank",
+    "fps": 30.0,
+    "width": 1280,
+    "height": 720,
+    "camera": null
+  },
+  "lang": "zh_TW",
+  "summary": {
+    "exercise": "plank",
+    "reps_valid": 0,
+    "reps_attempted": 0,
+    "invalid_reasons": {},
+    "setup_passed_at": 1.0,
+    "frozen_view": {
+      "phi": 85.68649389370523,
+      "conf": 0.36719999999999997,
+      "t": 1.0
+    },
+    "duration_s": 21.966666666666665,
+    "hold": {
+      "total_s": 20.367,
+      "effective_s": 13.8,
+      "effective_ratio": 0.678,
+      "n_breaks": 2,
+      "break_reasons": {
+        "SAG": 1,
+        "PIKE": 1
+      },
+      "breaks": [
+        {
+          "index": 1,
+          "reason": "SAG",
+          "t_start": 6.0,
+          "t_end": 9.766666666666667,
+          "peak": 15.464079520608038
+        },
+        {
+          "index": 2,
+          "reason": "PIKE",
+          "t_start": 14.0,
+          "t_end": 16.733333333333334,
+          "peak": -16.501398250048936
+        }
+      ]
+    },
+    "detections": {
+      "PL_SAG": 1
+    },
+    "audio": {
+      "cues": 1,
+      "played": 1,
+      "by_outcome": {
+        "null": 1
+      },
+      "p50_ms": {
+        "decide_to_request": 0.2,
+        "request_to_first_write": 0.0,
+        "dac_delay": 0.0
+      }
+    }
+  },
+  "perception_caps": [
+    "foot",
+    "kp2d",
+    "kp3d"
+  ]
+}

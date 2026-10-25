@@ -1,0 +1,44 @@
+﻿
+=== 1. Windows / Smart App Control ===
+OS: Microsoft Windows 11 家用版 build 26200
+Smart App Control: On
+  -> SAC may block unsigned binaries (uv-managed Python DLLs, .venv\Scripts\*.exe launchers).
+     Fix: use python.org Python (signed) + always 'uv run python -m ...'. See docs\setup\06.
+
+=== 2. Recently blocked files (Code Integrity log, last 24 h) ===
+  blocked: \Device\HarddiskVolume3\Program Files\McAfee\wps\1.40.161.1\mc-sec-plugin-x64.dll
+  blocked: \Device\HarddiskVolume3\Windows\System32\nvspcap64.dll
+
+=== 3. Python inside .venv ===
+python: 3.11.9 C:\Users\s1140\AppData\Local\Programs\Python\Python311
+ssl:    OpenSSL 3.0.13 30 Jan 2024
+cv2:    5.0.0
+mp:     1.1.0
+sd:     0.5.6
+UV_PYTHON_PREFERENCE = only-system
+
+=== 4. Camera devices ===
+  ACER IR User Facing | status=OK | USB (UVC) | USB\VID_0408&PID_4061&MI_02\7&11D8CBFB&0&0002
+  ACER FHD User Facing | status=OK | USB (UVC) | USB\VID_0408&PID_4061&MI_00\7&11D8CBFB&0&0000
+
+=== 5. Camera privacy settings ===
+  camera access (global):       Allow
+  desktop apps (NonPackaged):   Allow
+
+=== 6. Apps that commonly hold the camera ===
+  running: ms-teams
+  running: ms-teams
+  running: ms-teams
+
+=== 7. OpenCV camera probe (index 0-3 x MSMF/DSHOW) ===
+  probing ... (MSMF can take a few seconds per index)
+    index=0 api=msmf: OK 1280x720@30 ? luma=122 (930 ms)
+    index=0 api=dshow: OK 1280x720@30 YUY2 luma=124 (2921 ms)
+    index=1 api=msmf fourcc=MJPG: not_opened
+    index=1 api=dshow fourcc=MJPG: not_opened
+    index=2 api=msmf fourcc=MJPG: not_opened
+    index=2 api=dshow fourcc=MJPG: not_opened
+    index=3 api=msmf fourcc=MJPG: not_opened
+    index=3 api=dshow fourcc=MJPG: not_opened
+  auto would pick: index=0 api=msmf: OK 1280x720@30 ? luma=125 (619 ms)
+  [saved] D:\Projects\coach\docs\devlog\env\camera_probe_20261025_044924.json / .png

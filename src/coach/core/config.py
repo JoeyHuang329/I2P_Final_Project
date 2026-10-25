@@ -62,14 +62,16 @@ class VideoCfg(Strict):
 class SyntheticCfg(Strict):
     fps: float = 30.0
     seconds: float = 10.0
-    motion: Literal["squat", "turn", "idle"] = "squat"
+    motion: Literal["auto", "squat", "pushup", "plank", "turn", "idle"] = "auto"
     yaw_deg: float = 90.0
     roll_deg: float = 0.0
     noise_px: float = 1.5
-    squat_depths: list[float] = [1.0]           # 每一下的深度（0–1），循環使用；0.45 ≈ 半程
+    squat_depths: list[float] = [1.0]           # 每一下的深度（0–1），循環；0.45 ≈ 半程（深蹲與伏地挺身共用）
     period_s: float = Field(2.5, gt=0.3)        # 一下深蹲的週期
     stand_s: float = Field(1.5, ge=0)           # 開始前先站多久（讓 FSM 進入 TOP）
     n_persons: int = Field(1, ge=1)             # >1 模擬背景有人（架機檢核器測試用）
+    distance_m: float | None = None             # 相機距離；None = 站姿 3.0 m、俯臥 2.2 m
+    sag_events: list[list[float]] = []          # 棒式：[[開始秒, 持續秒, 度數], ...]，+ = 塌腰
 
 
 class ReplayCfg(Strict):
@@ -91,7 +93,7 @@ class Tier1Cfg(Strict):
     backend: str = "mediapipe"
     model: Literal["lite", "full", "heavy"] = "full"
     device: Literal["cpu", "gpu"] = "cpu"
-    num_poses: int = Field(2, ge=1, le=4)       # 2：才能偵測「背景有人」並鎖定主角
+    num_poses: int = Field(1, ge=1, le=4)       # 1：您確認背景無人（W3）；2：偵測背景有人並鎖定主角
     min_detection_conf: float = Field(0.5, ge=0, le=1)
     min_presence_conf: float = Field(0.5, ge=0, le=1)
     min_tracking_conf: float = Field(0.5, ge=0, le=1)
@@ -184,16 +186,41 @@ class UiCfg(Strict):
     show_raw: bool = False
     window_scale: float = Field(1.0, gt=0)
     sparkline_s: float = Field(6.0, gt=0)       # 主訊號小圖的時間窗
+    font: str | None = None                     # 中文字型檔；None = 自動找（Windows：微軟正黑體）
+    flash_on_cue: bool = False                  # L0 提示觸發時畫面閃白框（T3.6 高速攝影量測用）
+
+
+class AudioCfg(Strict):
+    """音訊（T3.5）。反射軌只播預合成的 WAV；認知軌（W7）才即時合成。"""
+
+    enabled: bool = True
+    backend: Literal["sounddevice", "null"] = "sounddevice"   # null = 不出聲，只記事件（CI、測試）
+    hostapi: str = "auto"                       # auto：Windows 優先 WASAPI；或填 "MME" / "DirectSound"
+    device: int | str | None = None             # None = 該 host API 的預設輸出；可填編號或名稱片段
+    samplerate: int = 24000
+    blocksize: int = Field(256, ge=32)          # 越小延遲越低、越容易爆音（T0.1 audio_latency 決定）
+    latency: Literal["low", "high"] | float = "low"
+    cache_dir: str = "cache/audio"              # 相對 COACH_DATA_DIR；<cache_dir>/<lang>/<cue_id>.wav
+    beep_ms: int = Field(80, ge=0)              # 先響警示音再說話（心理延遲感低）
+    beep_hz: float = 880.0
+    gain: float = Field(0.8, ge=0, le=1)
+    cooldown_s: float = Field(4.0, ge=0)        # 同一 cue 的冷卻時間
+    missing_cue: Literal["beep", "silent"] = "beep"   # 快取缺檔時的退路
 
 
 class DetectorCfg(Strict):
-    """W4 起使用。三態 enabled：True / False / "auto"（能力可用才開）。"""
+    """偵測器設定（W3 起：PL_SAG；W4 補齊其餘）。三態 enabled：True / False / "auto"（能力可用才開）。"""
 
     enabled: bool | Literal["auto"] = True
     level: Literal["L0", "L1", "L2", "L3", "report"] = "L1"
     requires: list[str] = []
-    confirm_ms: int = 80
+    exercises: list[str] = []                   # 只在這些動作啟用（空 = 全部）
+    cue: str | None = None                      # knowledge/cues 的 cue_id
+    confirm_ms: int = 80                        # 超標要持續多久才算（時間窗，不用幀數）
     cooldown_s: float = 4.0
+    min_kp_conf: float = Field(0.4, ge=0, le=1) # 關鍵點信心低於此 → 不發（寧可漏也不要亂喊）
+    degraded_relax: float = Field(1.25, ge=1)   # 視角合約為 degraded 時，閾值放寬的倍數
+    thresholds: dict[str, float] = {}
 
 
 class FsmCfg(Strict):
@@ -209,6 +236,10 @@ class FsmCfg(Strict):
     min_con_s: float = Field(0.3, ge=0)
     max_gap_s: float = Field(0.5, gt=0)         # 一下之中訊號消失超過這麼久 → LOST_TRACKING
     max_rep_s: float = Field(10.0, gt=0)
+    # 姿勢閘門（W3）：posture_feature 不在 posture_band 內時，主訊號視為「沒有」（None）。
+    # 伏地挺身用 incline_deg：站著時手臂也是直的，沒有閘門的話起身、趴下都可能被算成一下。
+    posture_feature: str | None = None
+    posture_band: tuple[float, float] | None = None
 
     @model_validator(mode="after")
     def _ordering(self) -> FsmCfg:
@@ -219,9 +250,29 @@ class FsmCfg(Strict):
         return self
 
 
+class HoldCfg(Strict):
+    """HoldFSM 參數（T3.2，棒式）：計的是「有效張力時間」而不是次數。"""
+
+    signal: str = "body_line_deg"
+    band: tuple[float, float] = (-10.0, 8.0)   # 合格帶；+ = 塌腰、− = 翹臀
+    posture_feature: str | None = "incline_deg"
+    posture_band: tuple[float, float] | None = (-35.0, 40.0)   # 不在此範圍 = 不在棒式姿勢（例如站起來）
+    enter_s: float = Field(0.6, ge=0)           # 第一次進入合格帶要持續多久才開始計時
+    break_confirm_s: float = Field(0.4, ge=0)   # 超出合格帶持續多久才算中斷（不對稱遲滯：偏嚴格）
+    resume_confirm_s: float = Field(0.6, ge=0)  # 回到合格帶持續多久才恢復計時
+    max_gap_s: float = Field(0.5, gt=0)         # 訊號消失超過此時間 → 中斷（LOST_TRACKING）
+
+    @model_validator(mode="after")
+    def _band(self) -> HoldCfg:
+        if not self.band[0] < self.band[1]:
+            raise ValueError(f"hold band must be (lo, hi) with lo < hi, got {self.band}")
+        return self
+
+
 class EngineCfg(Strict):
     detectors: dict[str, DetectorCfg] = {}
     fsm: dict[str, FsmCfg] = {}
+    hold: dict[str, HoldCfg] = {}
 
 
 # ───────────────────────────── root ─────────────────────────────
@@ -236,6 +287,7 @@ class AppCfg(Strict):
     setup: SetupCfg = Field(default_factory=SetupCfg)
     recording: RecordingCfg = Field(default_factory=RecordingCfg)
     ui: UiCfg = Field(default_factory=UiCfg)
+    audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)

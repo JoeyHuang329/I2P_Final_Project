@@ -2,8 +2,9 @@
 
 [English](README.md)
 
-> 狀態：**第 2 週**（版本 0.2.0）。W0–W1 地基 + 在您筆電上實測到的 Windows 問題修正 + W2：特徵層、深蹲計數 FSM、
-> 架機檢核器、自動錄檔、最小 Replay。語音、伏地挺身/棒式、偵測器、處方是 W3 以後的事。
+> 狀態：**第 3 週**（版本 0.3.0）。W0–W2 地基（幾何、深蹲計數、架機檢核、錄檔、Replay）+ W3：伏地挺身（含姿勢閘門）、
+> 棒式計時（HoldFSM：總時間／有效時間）、中英雙語畫面與 cue 庫、預合成反射語音與低延遲音訊、第一個 L0 偵測器（棒式塌腰）、
+> 延遲量測工具。其餘偵測器在 W4、處方在 W6。
 
 ## 30 秒上手（Windows PowerShell）
 
@@ -11,11 +12,13 @@
 # 第一次：安裝工具、設定環境變數、建 .venv、下載模型、跑測試（跑完開新終端機）
 powershell -ExecutionPolicy Bypass -File .\tools\setup\bootstrap.ps1
 
-uv run python -m pytest -q                                             # 約 200 個測試、20 秒，不需要相機
+uv run python -m pytest -q                                             # 約 260 個測試、40 秒，不需要相機
 uv run python -m coach --print-config                                  # 合併後的設定（含套用了哪幾層）
 uv run python -m coach                                                 # W1：骨架 + 方位角 + 膝角（c 校準、p 延遲）
 uv run python -m coach --exercise squat --view lateral --subject s01   # W2：架機檢核 → 計數 → 自動錄檔
-uv run python -m coach --profile synthetic --exercise squat            # 沒有相機也能跑（合成骨架，已知真值）
+uv run python -m coach --exercise plank --view lateral                 # W3：棒式計時 + 塌腰語音提醒（l 切換語言）
+uv run python tools/synth_cues.py --lang all --engine sapi             # W3：建立語音快取（一次）
+uv run python -m coach --profile synthetic --exercise pushup           # 沒有相機也能跑（合成骨架，已知真值）
 ```
 
 **一律 `uv run python -m …`**，不要 `uv run pytest` / `uv run coach`——Smart App Control 會擋未簽章的啟動器
@@ -23,15 +26,16 @@ uv run python -m coach --profile synthetic --exercise squat            # 沒有�
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/setup/00_overview.md`](docs/setup/00_overview.md) | 環境建置（00–06） |
-| [`docs/runbook_w2.md`](docs/runbook_w2.md) | **本週照著做**：W1 修正 + T2.1–T2.9 + 驗收 |
+| [`docs/setup/00_overview.md`](docs/setup/00_overview.md) | 環境建置（00–07；07 = 音訊與語音合成） |
+| [`docs/runbook_w3.md`](docs/runbook_w3.md) | **本週照著做**：W0–W2 回補清單 + T3.0–T3.7 + 驗收 |
+| [`docs/runbook_w2.md`](docs/runbook_w2.md) | W2 |
 | [`docs/runbook_w0_w1.md`](docs/runbook_w0_w1.md) | W0–W1 |
-| [`docs/NEEDS_FROM_YOU_v2.md`](docs/NEEDS_FROM_YOU_v2.md) | 我需要您提供的東西、與計畫書的差異 |
+| [`docs/NEEDS_FROM_YOU_v3.md`](docs/NEEDS_FROM_YOU_v3.md) | 我需要您提供的東西、暫代值、與計畫書的差異 |
 | [`docs/conventions.md`](docs/conventions.md) | 座標與符號約定（唯一版本） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 版本紀錄 |
 | `docs/en/` | 重要文件的英文版（quickstart、conventions、recording format） |
 
-## 第 0–2 週做了什麼
+## 第 0–3 週做了什麼
 
 | 計畫任務 | 對應程式 | 驗收方式 |
 |---|---|---|
@@ -48,12 +52,21 @@ uv run python -m coach --profile synthetic --exercise squat            # 沒有�
 | T2.7 除錯 UI | `app/overlay.py` | `tests/test_overlay.py` |
 | **T2.8（新增）** Replay-first 回歸 | `source/replay.py` | `tests/test_session_e2e.py` |
 | **T2.9（新增）** 錄製協定與資料衛生 | `tools/session_meta.py`、runbook_w2 §4 | — |
+| T3.1 伏地挺身 + 姿勢閘門 | `engine/fsm.py`、`features/core.py` | `tests/test_session_e2e.py` |
+| T3.2 棒式 HoldFSM | `engine/hold.py` | `tests/test_hold.py` |
+| T3.3 i18n + cue 庫 | `i18n/`、`knowledge/cues/`、`i18n.py`、`app/text.py` | `tests/test_cues.py`、`test_overlay.py` |
+| T3.4 預合成語音 | `tools/synth_cues.py`、`audio/bank.py` | `tests/test_audio.py` |
+| T3.5 音訊引擎 | `audio/engine.py`、`tools/audio_check.py` | `tests/test_audio.py` |
+| T3.6 高速攝影延遲 | `tools/latency_report.py`、`latency_hs.py`、`--flash` | `docs/devlog/w3_latency/` |
+| T3.7 第一個 L0 偵測器（棒式塌腰） | `engine/detectors/` | `tests/test_detectors.py` |
+| **（新增）** 黃金錄檔回歸 | `tools/golden.py`、`tests/data/golden/` | `tests/test_golden.py` |
 
 ## 目錄
 
 ```
 config/            defaults.yaml + profiles/（laptop_demo, gpu_full, headless_eval, synthetic, replay）
-knowledge/         view_contract.yaml（W2）；W3 cue 庫、W6 動作知識
+knowledge/         view_contract.yaml（W2）、cues/（W3）；W6 動作知識
+i18n/              畫面字串（zh_TW、en）
 src/coach/
   core/            registry, config, profiler, capabilities, paths, version
   perception/      PoseFrame、具名索引、模型、tier1/
@@ -61,7 +74,8 @@ src/coach/
   filtering/       One Euro
   geometry/        angles, frames（ISB）, scale, calibration, view
   features/        具名、可回 None 的特徵
-  engine/          RepFSM、架機檢核、視角合約
+  engine/          RepFSM、HoldFSM、detectors/、架機檢核、視角合約
+  audio/           WAV 工具、語音庫、低延遲播放
   recording/       SessionRecorder、讀檔
   sim/             合成骨架測試台
   app/             pipeline（不做 I/O）, session, live（視窗）, overlay
@@ -78,4 +92,5 @@ data/  models/     不進 Git（只有 README 與 models.lock.json）
 
 ## 授權
 
-課程專案。第三方：MediaPipe（Apache-2.0）、OpenCV contrib（Apache-2.0）。
+課程專案。第三方：MediaPipe（Apache-2.0）、OpenCV contrib（Apache-2.0）、Pillow（MIT-CMU）、sounddevice／PortAudio（MIT）。
+僅建置期：edge-tts（微軟線上服務的非官方用戶端；課程可行，商業化須更換）、Kokoro（Apache-2.0）。

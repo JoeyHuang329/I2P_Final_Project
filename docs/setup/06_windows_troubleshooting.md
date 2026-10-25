@@ -85,7 +85,15 @@ uv run python -m pytest -q
 
 ## 2. 相機
 
-### 2.1 為什麼 DSHOW 打不開您的內建鏡頭
+### 2.0 W3 更新：您的鏡頭實際上是什麼
+
+2026-10-25 的診斷顯示，您的內建鏡頭是 **ACER FHD User Facing（USB 介面，VID_0408）**，另有一顆 Windows Hello 用的
+IR 鏡頭；不是先前推測的 MIPI 鏡頭。目前 MSMF 與 DSHOW 都打得開 index 0（MSMF 約 0.6–0.9 s、DSHOW 約 3 s），
+所以 `laptop_demo.yaml` 已寫死 `index: 0, api: msmf`。上週打不開的原因無法事後確定；最常見的是
+**其他程式占用鏡頭**——診斷當下 Microsoft Teams 正在執行，Teams 在背景也可能占用鏡頭。開 coach 前請完全結束 Teams。
+下面 §2.1 的 MIPI 說明對其他機型仍成立，保留作參考。
+
+### 2.1 為什麼 DSHOW 打不開某些筆電的內建鏡頭
 
 AMD Ryzen AI / Intel Core Ultra 世代的筆電內建鏡頭多半是 **MIPI** 鏡頭，經由 Windows 的
 「Camera Frame Server」以 **Media Foundation（MSMF）** 提供，DirectShow 看不到它。
@@ -186,4 +194,6 @@ uv run python -m coach --set source.camera.index=1                    # 或直�
 | 從 zip 解壓的 .ps1 被擋 | `Get-ChildItem -Recurse .\tools\setup\*.ps1 \| Unblock-File` |
 | `uv sync` 很慢 | Defender 排除 `D:\proj` 與 `D:\Projects`（01 §6） |
 | 中文 YAML 讀出亂碼 | 確認 `PYTHONUTF8=1`（新終端機才生效） |
-| `num_poses: 2` 之後 FPS 掉很多 | `--set perception.tier1.num_poses=1`，並把數字回報給我（runbook_w2 §T2.6） |
+| `num_poses: 2` 之後 FPS 掉很多 | W3 起預設已是 1；要改 2 前先 `uv run python tools/bench_infer.py --session <錄檔>` 量代價 |
+| CodeIntegrity 記錄擋了 McAfee 的 DLL | 與本專案無關（McAfee 自己的外掛未通過 SAC）；若 McAfee 運作異常請更新或洽廠商 |
+| 沒聲音 / 聲音延遲很大 | `docs/setup/07_audio_tts.md`；**不要用藍牙耳機量延遲**（藍牙多 150–250 ms） |

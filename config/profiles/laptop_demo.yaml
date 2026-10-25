@@ -2,6 +2,9 @@
 run: {profile: laptop_demo}
 source:
   kind: camera
+  # W3：您的內建鏡頭（ACER FHD User Facing，USB 介面）已可用；camera_probe：index 0 MSMF 約 0.6–0.9 s 開啟，
+  # DSHOW 約 3 s。寫死可以省掉自動掃描的時間。換成 USB webcam 時改回 index: auto + prefer_external: true。
+  camera: {index: 0, api: msmf}
 perception:
   tier1: {backend: mediapipe, model: full, device: cpu}
   tier2: {enabled: false}

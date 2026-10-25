@@ -1,0 +1,9 @@
+{
+  "exercise": "plank",
+  "view": "lateral",
+  "source": "synthetic:plank",
+  "note": "synthetic placeholder: sag 6-9 s, pike 14-16 s",
+  "breaks": 2,
+  "effective_s": 13.8,
+  "tol_s": 1.0
+}

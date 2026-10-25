@@ -104,13 +104,19 @@ def test_pipeline_runs_without_camera_model_or_tier2():
     assert s.frames == 60 and s.pose_ok == 60
 
 
-def test_mediapipe_backend_fails_loudly_without_model(tmp_path):
-    """缺模型檔時要在建構時清楚報錯並告訴使用者怎麼補，而不是第一幀才崩潰。"""
+def test_mediapipe_backend_fails_loudly_without_model(tmp_path, monkeypatch):
+    """缺模型檔時要在建構時清楚報錯並告訴使用者怎麼補，而不是第一幀才崩潰。
+
+    環境變數 COACH_MODELS_DIR 優先於參數（resolve_dir 的設計：使用者層級的設定勝過 config 預設）。
+    bootstrap 會在您的筆電設這個變數，所以測試必須先把它拿掉，否則會找到真的模型而不報錯
+    （W3 前在 Windows 上失敗、CI 上通過的原因）。
+    """
     from coach.core.config import load_config
     from coach.core.registry import POSE_BACKENDS
     from coach.perception.models import ModelMissingError
     from coach.plugins import load_all
 
+    monkeypatch.delenv("COACH_MODELS_DIR", raising=False)
     load_all()
     cfg = load_config()
     with pytest.raises(ModelMissingError, match="fetch_models"):

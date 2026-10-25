@@ -13,7 +13,8 @@ import time
 
 import numpy as np
 
-STAGES = ("capture", "infer", "filter", "geometry", "features", "fsm", "setup", "record",
+STAGES = ("capture", "infer", "filter", "geometry", "features", "fsm", "detect", "setup", "record",
+          "audio",
           "overlay", "ui", "frame")
 
 

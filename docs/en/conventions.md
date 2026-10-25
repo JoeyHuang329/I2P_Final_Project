@@ -66,3 +66,6 @@ pair, and everything still *looks* fine — until knee valgus is only ever detec
 | Invalid reasons | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / violation codes (e.g. `SQ_VALGUS`); tempo reasons are not added to a half rep |
 | View freeze | φ at the instant the setup check passes is used for `can_diagnose` for the whole set; live φ is only a UI hint |
 | Recording alignment | row i of `tier1.npz` ↔ frame `video_idx[i]` of `video.mp4` (−1 = not written). **Always align by integer index, never by float timestamps** |
+| Plank timing (W3) | total = time in position after the hold started (HOLD or BROKEN); effective = HOLD with `body_line_deg` inside the band; unconfirmed brief excursions count neither as effective time nor as a break |
+| Detection timing (W3) | `t_onset` = first frame over threshold; `t_confirm` = frame where it has stayed over for `confirm_ms`; the same detector stays silent for `cooldown_s` afterwards |
+| `support_incline_deg` (W3) | elevation of the line from the foot contact to the hand contact; + = hands higher; ≈ 0 with hands and feet on the floor. **The knowledge base's "hands elevated 12–35°" means this**, not `incline_deg` (≈ 20° at the top of a floor push-up) |

@@ -33,14 +33,16 @@ source:
   synthetic:
     fps: 30
     seconds: 10
-    motion: squat           # squat | turn | idle
+    motion: auto            # auto（= session.exercise）| squat | pushup | plank | turn | idle
     yaw_deg: 90             # 相機看到的方位角（0=正面、90=側面）
     roll_deg: 0             # 模擬相機傾斜
     noise_px: 1.5
-    squat_depths: [1.0]     # 每一下的深度 0–1，循環；例 [1,1,0.45] = 每三下一個半程
+    squat_depths: [1.0]     # 每一下的深度 0–1，循環；例 [1,1,0.45] = 每三下一個半程（伏地挺身共用）
     period_s: 2.5
     stand_s: 1.5            # 開始前先站立的秒數
     n_persons: 1
+    distance_m: null        # null = 站姿 3.0 m、俯臥（伏地挺身／棒式）2.2 m
+    sag_events: []          # 棒式：[[開始秒, 持續秒, 度數], ...]；+ = 塌腰（測 HoldFSM 與 PL_SAG 用）
   replay:                   # W2 提前實作的最小 Replay（T2.4 擬合、回歸測試用；W5 擴充）
     session: null
     with_video: false
@@ -51,7 +53,7 @@ perception:
     backend: mediapipe      # mediapipe | synthetic | replay   （W8: rtmpose）
     model: full             # lite | full | heavy
     device: cpu             # cpu | gpu   （MediaPipe Tasks 的 delegate；Windows 上 GPU delegate 不可用）
-    num_poses: 2            # 2：偵測背景有人、鎖定主角（W1 修正）；延遲若明顯增加改回 1（見 runbook）
+    num_poses: 1            # W3：您確認背景無人 → 1（省延遲）。背景會有人時改 2，並用 tools/bench_infer.py 量代價
     min_detection_conf: 0.5
     min_presence_conf: 0.5
     min_tracking_conf: 0.5
@@ -123,9 +125,36 @@ ui:
   show_raw: false           # 同時畫未濾波骨架（濾波前後疊圖，W1 驗收用）
   window_scale: 1.0
   sparkline_s: 6.0          # 主訊號小圖時間窗（含閾值線，T2.4 調參時很好用）
+  font: null                # 中文字型檔路徑；null = 自動（Windows：C:\Windows\Fonts\msjh.ttc 微軟正黑體）
+  flash_on_cue: false       # true：L0 提示觸發時畫面閃白框——T3.6 高速攝影量測時打開
+
+audio:                      # T3.5：反射軌只播預合成 WAV（tools/synth_cues.py 產生）
+  enabled: true
+  backend: sounddevice      # sounddevice | null（null = 不出聲只記事件；CI 與測試用）
+  hostapi: auto             # auto：Windows 優先 WASAPI（延遲最低）；也可填 MME / DirectSound
+  device: null              # null = 該 host API 的預設輸出；可填編號或名稱片段（例 "AT2020"）
+  samplerate: 24000
+  blocksize: 256            # T0.1 audio_latency 的結果決定；128 更低但較容易爆音
+  latency: low
+  cache_dir: cache/audio    # 相對 COACH_DATA_DIR：<cache_dir>/<lang>/<cue_id>.wav + manifest.json
+  beep_ms: 80               # 先響 80 ms 警示音，語音緊接在後
+  beep_hz: 880
+  gain: 0.8
+  cooldown_s: 4.0           # 同一句 4 秒內不重複
+  missing_cue: beep         # 快取缺檔：只響警示音（silent = 不出聲）
 
 engine:
-  detectors: {}             # W4 起填入（SQ_VALGUS、PU_FLARE…）；此處保留型別位置
+  detectors:                # W3：第一個 L0 偵測器；W4 補齊其餘（SQ_VALGUS、PU_FLARE…）
+    PL_SAG:
+      enabled: true
+      level: L0
+      exercises: [plank]
+      cue: cue_pl_sag
+      confirm_ms: 80        # 超標持續 80 ms 才喊（時間窗，不用幀數）
+      cooldown_s: 4.0
+      min_kp_conf: 0.4
+      degraded_relax: 1.25  # 視角合約 degraded 時閾值 × 1.25
+      thresholds: {max_deg: 8.0}   # body_line_deg > 8° = 塌腰（知識庫 §9 的 PL_SAG.max_deg）
   fsm:                      # RepFSM 參數（T2.2）。起點值來自 04 §8.2；T2.4 用 tools/fit_fsm.py 擬合
     squat:
       signal: knee_angle
@@ -149,3 +178,15 @@ engine:
       min_con_s: 0.25
       max_gap_s: 0.5
       max_rep_s: 10.0
+      posture_feature: incline_deg     # 姿勢閘門：身體要接近水平才算（站著時手臂也是直的）
+      posture_band: [-40, 45]          # 涵蓋腳墊高（−）到手撐高（+）
+  hold:                     # HoldFSM（T3.2）：計有效張力時間
+    plank:
+      signal: body_line_deg # + = 塌腰、− = 翹臀（三點內角無法超過 180°，所以不用 hip_angle）
+      band: [-10, 8]
+      posture_feature: incline_deg
+      posture_band: [-35, 40]
+      enter_s: 0.6          # 第一次合格持續 0.6 s 才開始計時
+      break_confirm_s: 0.4  # 超出合格帶 0.4 s 才算中斷（不對稱遲滯，偏嚴格）
+      resume_confirm_s: 0.6 # 回到合格帶 0.6 s 才恢復
+      max_gap_s: 0.5

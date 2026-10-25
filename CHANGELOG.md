@@ -3,6 +3,41 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [0.3.0] — 2026-10-25 — Week 3
+
+### Fixed
+- `test_mediapipe_backend_fails_loudly_without_model` failed on machines with `COACH_MODELS_DIR` set (the environment
+  variable rightly overrides the argument). The test now removes it; every test runs with an isolated
+  `COACH_DATA_DIR`, so test runs no longer leave sessions in the user's data folder.
+- View estimation for lying bodies: the shoulder/hip-width method is meaningless when prone, so the 3D method is
+  trusted when torso lean exceeds 55°.
+- With `num_poses: 1` the "single person" setup check is reported as `unknown` (cannot be observed), not `pass`.
+
+### Added
+- Push-up counting with a posture gate (`engine.fsm.<ex>.posture_feature/posture_band`) so standing up or lying down
+  is never counted as a rep (T3.1). New feature `support_incline_deg` (foot→hand support line).
+- `engine.hold.HoldFSM`: plank total / effective time under tension with asymmetric hysteresis, break reasons
+  `SAG`/`PIKE`/`LOST_TRACKING`/`OUT_OF_POSITION` (T3.2).
+- Bilingual UI strings (`i18n/`) and cue library (`knowledge/cues/`, 94 cues, 44 reflex) with run-time language
+  switching (`l`); CJK text rendering via Pillow with an English fallback (T3.3).
+- `tools/synth_cues.py` (engines `sapi`, `edge`, `kokoro`, `tone`) and a manifest-verified WAV cache (T3.4);
+  `notebooks/02_synth_cues_colab.ipynb` for Kokoro.
+- `coach.audio`: PortAudio callback engine (WASAPI preferred, device sample rate), beep prefix, cooldown, L0
+  pre-emption, per-cue timestamps; `null` backend for headless runs; `tools/audio_check.py` (T3.5).
+- Latency tools: `--flash` screen marker, `tools/latency_report.py` (internal breakdown), `tools/latency_hs.py`
+  (high-speed-video trials), `tools/bench_infer.py` (`num_poses` / model cost) (T3.6).
+- First L0 detector `PL_SAG` on the low-latency feature branch, with phase, view-contract, time-window confirmation,
+  cooldown and keypoint-confidence gates (T3.7).
+- Golden-session regression: `tools/golden.py`, `tests/data/golden/` (three synthetic placeholders, skeleton only).
+- Recording format: new event kinds `hold_break`, `detection`, `cue`; `meta.lang`, `meta.audio` (still schema 1).
+- Docs: `docs/runbook_w3.md`, `docs/setup/07_audio_tts.md`, `docs/NEEDS_FROM_YOU_v3.md`.
+
+### Changed
+- `perception.tier1.num_poses` default 2 → 1 (empty background); `laptop_demo` pins the camera to index 0 / MSMF.
+- Synthetic rig supports prone poses (`pushup`, `plank`, with scripted sag events).
+  `source.synthetic.motion: auto` (new default) follows `--exercise`.
+- New dependency `pillow`; build-time dependency group `tts` (`uv sync --group tts`).
+
 ## [0.2.0] — 2026-10-11 — Week 1 fixes + Week 2
 
 ### Fixed (found on the author's Windows 11 laptop)

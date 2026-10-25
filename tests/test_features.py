@@ -10,7 +10,7 @@ from coach.sim.rig import RigParams, render
 # W4 偵測器 / W6 知識庫會引用的名稱：改名會讓下游靜默失效，所以在這裡釘住。
 REQUIRED_NAMES = {"knee_angle", "elbow_angle", "hip_angle", "body_line_deg", "torso_lean_deg",
                   "incline_deg", "hip_knee_dy", "kasr", "stance_width_ratio",
-                  "hand_width_ratio", "heel_lift", "torso_len_px"}
+                  "hand_width_ratio", "heel_lift", "torso_len_px", "support_incline_deg"}
 
 
 def ctx_from(params: RigParams, **kw) -> FeatureContext:
@@ -122,3 +122,29 @@ def test_frontal_ratios():
     out = compute_all(ctx_from(RigParams(yaw_deg=0)))
     assert out["kasr"].value == pytest.approx(1.0, abs=0.1)
     assert out["stance_width_ratio"].value == pytest.approx(1.0, abs=0.1)
+
+
+def test_support_incline_zero_on_floor_and_positive_when_hands_raised():
+    """W3 發現：incline_deg（髖→肩）在標準伏地挺身頂端約 20°，知識庫的「手撐高 12–35°」指的是支撐線。"""
+    floor = compute_all(ctx_from(RigParams(yaw_deg=90, pose="pushup", distance_m=2.2)))
+    assert abs(floor["support_incline_deg"].value) < 4
+    assert floor["incline_deg"].value > 12          # 這就是不能拿 incline_deg 驗證處方的原因
+
+
+@pytest.mark.parametrize("pose,depth", [("pushup", 0.0), ("pushup", 1.0), ("plank", 0.0)])
+def test_prone_poses_produce_expected_signals(pose, depth):
+    out = compute_all(ctx_from(RigParams(yaw_deg=90, pose=pose, depth=depth, distance_m=2.2)))
+    assert abs(out["body_line_deg"].value) < 1
+    elbow = out["elbow_angle"].value
+    if pose == "plank":
+        assert 80 < elbow < 100
+    elif depth == 0:
+        assert elbow > 170
+    else:
+        assert elbow < 75
+
+
+@pytest.mark.parametrize("sag", [12.0, -10.0])
+def test_plank_body_line_matches_truth(sag):
+    out = compute_all(ctx_from(RigParams(yaw_deg=90, pose="plank", sag_deg=sag, distance_m=2.2)))
+    assert out["body_line_deg"].value == pytest.approx(sag, abs=0.5)
