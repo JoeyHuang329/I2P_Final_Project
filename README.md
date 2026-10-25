@@ -110,7 +110,7 @@ data/ models/    not in Git (only README and models.lock.json)
 ## Privacy
 
 Recordings are written to `COACH_DATA_DIR`, outside the repository, and are never committed. Subjects are identified
-by codes (`s01`, …). Recordings of other people are not uploaded to cloud services until the consent form covers it.
+by codes (`s01`, …). Recordings of other people are not uploaded to cloud services.
 
 ## License
 
