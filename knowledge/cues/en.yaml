@@ -208,3 +208,7 @@ cues:
   cue_prescription_give_up:
     text: "That's fine. Let's start where you are and adjust as we go."
     track: cognitive
+  # ── v1（程式碼包 A）：新卡片的開場指示＋兩段式深蹲的轉身指示 ──
+  cue_pu_wall:           {text: "Face the wall, hands on it at shoulder height, bring your chest in and push back.", track: cognitive}
+  cue_sq_chair:          {text: "Stand in front of the chair, sit back until you touch the seat without sitting, then stand up.", track: cognitive}
+  cue_turn_lateral:      {text: "Your stance is set. Now turn side-on to the camera and we will start.", track: cognitive}

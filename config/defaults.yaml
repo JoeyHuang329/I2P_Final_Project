@@ -42,7 +42,10 @@ source:
     stand_s: 1.5            # 開始前先站立的秒數
     n_persons: 1
     distance_m: null        # null = 站姿 3.0 m、俯臥（伏地挺身／棒式）2.2 m
-    sag_events: []          # 棒式：[[開始秒, 持續秒, 度數], ...]；+ = 塌腰（測 HoldFSM 與 PL_SAG 用）
+    sag_events: []          # 棒式／伏地挺身：[[開始秒, 持續秒, 度數], ...]；+ = 塌腰（測 HoldFSM、PL_SAG、PU_SAG）
+    valgus_events: []       # v1 深蹲：[[開始秒, 持續秒, 膝距下降比例], ...]（測 SQ_VALGUS）
+    yaw_schedule: []        # v1：[[秒, yaw], ...] 線性內插；空 = 固定 yaw_deg（兩段式卡片會自動產生）
+    rig: {}                 # v1：額外的 RigParams；空 = 有 session.variation 時用該卡的 demo 參數
   replay:                   # W2 提前實作的最小 Replay（T2.4 擬合、回歸測試用；W5 擴充）
     session: null
     with_video: false
@@ -92,11 +95,13 @@ geometry:
 
 session:                    # 一次錄製 = 一組；CLI：--exercise --view --subject --condition
   exercise: null            # squat | pushup | plank；null = W1 幾何檢視模式
-  view: lateral             # frontal | lateral | oblique（此組要求的視角）
+  view: lateral             # frontal | lateral | oblique | oblique_lateral（此組要求的視角）
   subject_id: s00
   condition: normal         # normal | half | error:SQ_VALGUS …（裁決 8：刻意的誇張版本）
   equipment: []
   notes: ""
+  variation: null           # v1：變化卡 ID（catalog/*.yaml），例 pu_incline；CLI：--variation
+  slow_eccentric: false     # v1：K4「慢慢下」開關；CLI：--slow
 
 setup:                      # 架機檢核器（T2.6）
   enabled: true
@@ -110,6 +115,7 @@ setup:                      # 架機檢核器（T2.6）
   view_ranges:              # |φ| 合格區間（度）
     frontal: [0, 25]
     oblique: [30, 60]
+    oblique_lateral: [45, 65]   # v1：窄距伏地挺身（2D 手距比在 ≤55° 準、2D 肘角在 ≥55° 準；view_sweep.md）
     lateral: [65, 90]
 
 recording:                  # SessionRecorder（T2.5）
@@ -155,6 +161,37 @@ engine:
       min_kp_conf: 0.4
       degraded_relax: 1.25  # 視角合約 degraded 時閾值 × 1.25
       thresholds: {max_deg: 8.0}   # body_line_deg > 8° = 塌腰（知識庫 §9 的 PL_SAG.max_deg）
+    PU_SAG:                 # v1：伏地挺身塌腰（03 §4）。跪姿卡把 signal 換成 body_line_knee_deg（catalog）
+      enabled: true
+      level: L0
+      exercises: [pushup]
+      cue: cue_pu_sag
+      confirm_ms: 100
+      cooldown_s: 4.0
+      min_kp_conf: 0.4
+      degraded_relax: 1.25
+      thresholds: {max_deg: 10.0}
+      phases: [DESCEND, BOTTOM, ASCEND]
+    SQ_VALGUS:              # v1：深蹲膝內夾 = kasr（2D 膝距÷踝距）相對同組站姿基準的下降比例（03 §4）
+      enabled: true
+      level: L0
+      exercises: [squat]
+      cue: cue_sq_valgus
+      confirm_ms: 120
+      cooldown_s: 4.0
+      min_kp_conf: 0.5
+      degraded_relax: 1.25  # 斜側 45° 為 degraded → 門檻 0.25 × 1.25 = 0.3125
+      thresholds: {drop_L0: 0.25}
+      phases: [DESCEND, BOTTOM]
+  prescription:             # v1 處方迴圈（03 §3；D8：不符照樣計數）
+    setup_hold_s: 1.0
+    setup_timeout_s: 10.0
+    setup_cue_every_s: 3.0
+    setup_grace_s: 2.0
+    mismatch_reps: 2
+    mismatch_cooldown_s: 8.0
+    slow_ecc_s: [2.5, 4.0]
+    min_kp_conf: 0.4
   fsm:                      # RepFSM 參數（T2.2）。起點值來自 04 §8.2；T2.4 用 tools/fit_fsm.py 擬合
     squat:
       signal: knee_angle

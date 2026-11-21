@@ -15,6 +15,10 @@
     uv run python -m coach --set perception.tier1.model=lite  # 一次性覆寫
     uv run python -m coach --log-csv data/traces/turn.csv     # 逐幀紀錄（轉圈 / 0-45-90 驗證）
     uv run python -m coach --list                             # 已註冊的 backend / source
+    uv run python -m coach --list-variations                  # v1：13 張變化卡
+    uv run python -m coach --variation pu_incline             # v1：處方迴圈（擺位由卡片決定）
+    uv run python -m coach --variation sq_std --slow          # v1：加上 K4「慢慢下」
+    uv run python -m coach --profile synthetic --variation sq_wide --headless   # v1：無鏡頭驗證
 """
 
 from __future__ import annotations
@@ -45,7 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--calib", type=Path, help="load a saved standing calibration JSON")
     ap.add_argument("--exercise", choices=["squat", "pushup", "plank"],
                     help="W2 set mode: setup check -> rep counting -> recording")
-    ap.add_argument("--view", choices=["frontal", "lateral", "oblique"])
+    ap.add_argument("--view", choices=["frontal", "lateral", "oblique", "oblique_lateral"])
+    ap.add_argument("--variation", help="v1: variation card id from catalog/*.yaml, e.g. pu_incline")
+    ap.add_argument("--slow", action="store_true", help="v1: K4 slow-eccentric switch (~3 s down)")
+    ap.add_argument("--list-variations", action="store_true", help="v1: list catalog cards")
     ap.add_argument("--subject", help="subject id written to meta.json, e.g. s01")
     ap.add_argument("--condition", help="normal | half | pattern:FFHFFH... | error:<CODE>")
     ap.add_argument("--lang", choices=["zh_TW", "en"], help="UI and voice language (key l toggles)")
@@ -60,6 +67,33 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
                         format="%(levelname)s %(name)s: %(message)s")
     cli = list(a.cli)
+    if a.list_variations:
+        from coach.catalog import load_catalog
+        for v in sorted(load_catalog().values(), key=lambda v: (v.exercise, v.difficulty, v.id)):
+            knobs = ", ".join(f"{k.knob}:{k.metric}{list(k.expect)}" for k in v.knobs) or "-"
+            view = f"{v.setup_view}->{v.view}" if v.two_stage else v.view
+            print(f"{v.id:11s} {v.exercise:6s} {v.axis:10s} d{v.difficulty} view={view:16s} {knobs}")
+        return 0
+    if a.variation:
+        from coach.catalog import CatalogError, load_catalog, variation_cli
+        try:
+            cat = load_catalog()
+        except CatalogError as e:
+            print(e, file=sys.stderr)
+            return 2
+        if a.variation not in cat:
+            print(f"unknown variation '{a.variation}'. Known: {sorted(cat)}", file=sys.stderr)
+            return 2
+        if a.exercise and a.exercise != cat[a.variation].exercise:
+            print(f"--exercise {a.exercise} conflicts with {a.variation}", file=sys.stderr)
+            return 2
+        cli = variation_cli(a.variation, cat) + cli
+        a.exercise = None
+        a.view = a.view if a.view else None
+        if a.view:
+            print(f"[warn] --view {a.view} overrides the card's camera placement", file=sys.stderr)
+    if a.slow:
+        cli.append("session.slow_eccentric=true")
     for flag, key in ((a.exercise, "session.exercise"), (a.view, "session.view"),
                       (a.subject, "session.subject_id"), (a.condition, "session.condition"),
                       (a.lang, "run.lang")):

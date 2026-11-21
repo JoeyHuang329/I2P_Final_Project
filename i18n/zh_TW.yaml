@@ -57,3 +57,19 @@ hud.help: q 結束 | c 校準 | p 效能 | l 語言 | m 鏡像 | s 截圖 | a �
 audio.on: 聲音：開
 audio.off: 聲音：關
 audio.missing: 語音快取缺 {n} 句（只響提示音）
+reason.PU_SAG: 塌腰
+reason.SQ_VALGUS: 膝內夾
+reason.PL_SAG: 塌腰
+# ── v1 處方迴圈（程式碼包 A）──
+phase.PRESCRIBE: 處方確認
+phase.TURN: 轉成側面
+presc.title: 處方確認
+presc.turn: 請轉成側面對著鏡頭
+presc.undetermined: 此視角無法判斷
+presc.ready_ok: 起始姿勢符合
+presc.ready_timeout: 起始姿勢未完全符合
+knob.contact: 膝著地
+knob.incline: 傾角
+knob.width: 寬度
+knob.rom: 行程
+knob.tempo: 節奏

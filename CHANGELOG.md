@@ -3,6 +3,32 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — v1 branch, code pack A (Day 1 morning) — 2026-11-21
+
+### Added
+- Variation catalog: `catalog/{pushup,squat,plank}.yaml` (13 MVP cards) and `coach.catalog` (`VariationSpec`,
+  loader with cross-checks: cue ids in both languages, registered metrics, view contract, detectors, FSM overrides).
+- Prescription loop `engine/prescription.py` (03 §3, D8): intro cue → static knobs at the start position
+  (`contact`/`incline`/`width`, 1 s hold, correction cue every 3 s, 10 s timeout) → per-rep `rom`/`tempo`/width drift
+  checks → `variation_mismatch` after 2 consecutive misses. Counting is never changed by the loop.
+- Two-stage squat flow (E2): stance measured frontally, then a second setup check and view freeze side-on.
+- Detectors `PU_SAG` (body line, 10°, 100 ms, DESCEND/BOTTOM/ASCEND) and `SQ_VALGUS` (drop of the 2D knee/ankle
+  ratio vs. the same set's standing baseline, 25 %, 120 ms, DESCEND/BOTTOM). Detector `phases`/`signal` config keys;
+  per-card detector overrides (knee push-up uses `body_line_knee_deg`).
+- Features: `hand_width_ratio_3d`, `stance_width_ratio_3d`, `stance_width_ratio_sh`, `kasr_3d`, `knee_angle_3d`,
+  `elbow_angle_3d`, `split_length_ratio`, `front_knee_angle`, `knee_floor_gap`, `body_line_knee_deg`.
+- Synthetic rig: body height, supports (chair/box/knees/wall), hand and stance width, valgus injection, split stance,
+  yaw schedules; push-up sag events.
+- Tools: `tools/view_sweep.py` (view-angle error sweep with a persistent-bias noise model) and `tools/k1_sweep.py`
+  (support-line geometry vs. height and chair height); reports in `docs/mvp/`.
+- CLI: `--variation`, `--slow`, `--list-variations`; session view `oblique_lateral` (45–65°).
+- Cues `cue_pu_wall`, `cue_sq_chair`, `cue_turn_lateral` (cognitive, both languages) → 97 cues.
+
+### Changed
+- View contract: `knee_angle` reliable 60–90° (was 55–90°), `elbow_angle` 55–90° (was 45–90°),
+  `hand_width_ratio` 0–55° (was 0–30°), based on `docs/mvp/view_sweep.md`.
+- CI also runs on pushes to `v1` and smoke-tests two variation cards.
+
 ## [0.3.0] — 2026-10-25 — Week 3
 
 ### Fixed

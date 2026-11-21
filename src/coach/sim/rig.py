@@ -25,6 +25,7 @@ from coach.perception.types import PoseFrame
 # ── 站姿模板（ISB：前, 上, 右），粗略的成人比例 ──
 SHANK, THIGH, TORSO = 0.43, 0.45, 0.52
 HIP_HALF, SHOULDER_HALF = 0.10, 0.19
+REF_HEIGHT_M = 1.73     # 模板的等效身高（踝高 0.08 + 踝→肩 1.40 + 肩→頭頂 0.25）；height_m 依此縮放
 
 
 @dataclass(frozen=True)
@@ -39,20 +40,40 @@ class RigParams:
     cam_height_m: float = 0.0     # 相機相對髖的高度（+ = 高於髖）
     image_wh: tuple[int, int] = (1280, 720)
     hfov_deg: float = 65.0
+    # ── v1（程式碼包 A）：變化參數。預設值 = W3 的行為，舊測試與黃金錄檔不受影響 ──
+    height_m: float | None = None       # 身高；None = 模板原尺寸（約 REF_HEIGHT_M）
+    support: str = "floor"              # 伏地挺身支點：floor | chair | box（腳墊高）| knees | wall
+    support_height_m: float = 0.45      # chair：手撐的高度；box：腳墊的高度（不隨身高縮放）
+    feet_to_wall_m: float = 0.8         # wall：腳尖到牆的水平距離
+    hand_width_ratio: float | None = None    # 兩腕距 ÷ 兩肩距（None = W3 的 1.1）
+    stance_width_ratio: float | None = None  # 兩踝距 ÷ 兩肩距（None = W3 的與髖同寬）
+    valgus: float = 0.0                 # 膝內夾：膝距相對同一站距中立位置的下降比例（0.35 = 下降 35%）
+    split_ratio: float | None = None    # 分腿蹲：前後踝距 ÷ 腿長；None = 雙腳平行站
+    front_leg: str = "left"             # 分腿蹲哪一腳在前
 
 
-def _template(squat: float) -> np.ndarray:
-    """回傳 (33,3) ISB 座標的關節位置（髖中點為原點）。"""
+def _template(squat: float, stance_width_ratio: float | None = None,
+              valgus: float = 0.0) -> np.ndarray:
+    """回傳 (33,3) ISB 座標的關節位置（髖中點為原點）。
+
+    stance_width_ratio：兩踝距 ÷ 兩肩距（None = W3：踝與髖同寬）；膝的橫向位置在髖與踝之間線性內插。
+    valgus：膝距相對中立位置下降的比例（SQ_VALGUS 的注入，真值 = kasr 的下降比例）。
+    """
     P = np.zeros((33, 3))
+    ankle_half = HIP_HALF if stance_width_ratio is None else stance_width_ratio * SHOULDER_HALF
+    knee_half = HIP_HALF + (ankle_half - HIP_HALF) * THIGH / (THIGH + SHANK)
+    knee_half *= 1.0 - float(np.clip(valgus, 0.0, 0.9))
     flex = 105.0 * float(np.clip(squat, 0, 1))      # 膝屈曲角（內角 = 180 − flex）
     a = np.radians(0.40 * flex)                       # 脛骨前傾
     b = np.radians(0.60 * flex)                       # 股骨相對鉛直後傾
     g = np.radians(0.40 * flex)                       # 軀幹前傾
 
     for side, z in (("left", -1.0), ("right", +1.0)):
-        ankle = np.array([0.0, 0.0, z * HIP_HALF])
+        ankle = np.array([0.0, 0.0, z * ankle_half])
         knee = ankle + SHANK * np.array([np.sin(a), np.cos(a), 0.0])
+        knee[2] = z * knee_half
         hip = knee + THIGH * np.array([-np.sin(b), np.cos(b), 0.0])
+        hip[2] = z * HIP_HALF
         P[getattr(J, f"ankle_{side}")] = ankle
         P[getattr(J, f"knee_{side}")] = knee
         P[getattr(J, f"hip_{side}")] = hip
@@ -187,6 +208,174 @@ def _template_prone(kind: str, depth: float, sag_deg: float) -> np.ndarray:
     return P - hip_c
 
 
+# ── v1（程式碼包 A）：分腿蹲與「有支撐物」的伏地挺身 ──
+ANKLE_STAND_H = 0.08          # 站姿時踝離地高度（模板的踝在 y = 0，地面在 y = −0.08）
+KNEE_FLOOR_H = 0.06           # 跪姿：膝著地時的關節中心高度
+PUSHUP_BOTTOM_REACH = 0.28    # 最低點時肩到腕的距離（m，REF 身高）：肘內角約 60°，與 W3 一致
+
+
+def _ik_knee(hip: np.ndarray, ankle: np.ndarray, thigh: float, shank: float) -> np.ndarray:
+    """矢狀面兩節逆運動學（X 前、Y 上）：膝蓋朝前。"""
+    d = ankle - hip
+    D = float(np.clip(np.linalg.norm(d), 1e-6, thigh + shank - 1e-9))
+    u = d / D
+    along = (thigh ** 2 - shank ** 2 + D ** 2) / (2 * D)
+    hh = np.sqrt(max(thigh ** 2 - along ** 2, 0.0))
+    n = np.array([-u[1], u[0]])
+    if n[0] < 0:
+        n = -n
+    return hip + along * u + hh * n
+
+
+def _template_split(depth: float, split_ratio: float, front_leg: str) -> np.ndarray:
+    """分腿蹲（ISB，髖中點為原點）。depth 0 = 頂端、1 = 前腳膝內角約 90°。後腳踮腳尖。"""
+    P = _template(0.0)                                # 上半身沿用站姿模板（軀幹直立）
+    leg = SHANK + THIGH
+    step = split_ratio * leg
+    xf, xb = 0.55 * step, -0.45 * step                # 髖略偏前腳
+    back_lift = 0.08                                   # 後腳跟抬起 → 踝高 0.08
+    reach = 0.985 * leg
+    h_top = min(np.sqrt(max(reach ** 2 - xf ** 2, 0.01)),
+                np.sqrt(max(reach ** 2 - xb ** 2, 0.01)) + back_lift)
+    d90 = np.sqrt(THIGH ** 2 + SHANK ** 2)             # 前腳膝 90° 時髖到踝的距離
+    h_bot = np.sqrt(max(d90 ** 2 - xf ** 2, 0.01))
+    h = h_top - float(np.clip(depth, 0, 1.2)) * (h_top - h_bot)
+    back = "right" if front_leg == "left" else "left"
+    for side, z in (("left", -1.0), ("right", +1.0)):
+        front = side != back
+        hip2 = np.array([0.0, 0.0])
+        ankle2 = np.array([xf, -h]) if front else np.array([xb, -h + back_lift])
+        knee2 = _ik_knee(hip2, ankle2, THIGH, SHANK)
+        P[getattr(J, f"hip_{side}")] = np.array([0.0, 0.0, z * HIP_HALF])
+        P[getattr(J, f"knee_{side}")] = np.array([*knee2, z * HIP_HALF])
+        P[getattr(J, f"ankle_{side}")] = np.array([*ankle2, z * HIP_HALF])
+        if front:
+            heel, toe = ankle2 + np.array([-0.06, -0.05]), ankle2 + np.array([0.16, -0.06])
+        else:
+            heel, toe = ankle2 + np.array([-0.06, 0.02]), ankle2 + np.array([0.12, -0.13])
+        P[getattr(J, f"heel_{side}")] = np.array([*heel, z * HIP_HALF])
+        P[getattr(J, f"foot_index_{side}")] = np.array([*toe, z * HIP_HALF])
+    hip_c = (P[J.hip_left] + P[J.hip_right]) / 2
+    return P - hip_c
+
+
+def _circle_intersect(c0: np.ndarray, r0: float, c1: np.ndarray, r1: float) -> np.ndarray:
+    """兩圓交點中 y 較大者；不相交時退回 c0 圓上最接近 c1 的點。"""
+    d = c1 - c0
+    D = float(np.linalg.norm(d))
+    if D < 1e-9 or D > r0 + r1 or D < abs(r0 - r1):
+        return c0 + r0 * d / max(D, 1e-9)
+    a = (r0 ** 2 - r1 ** 2 + D ** 2) / (2 * D)
+    h = np.sqrt(max(r0 ** 2 - a ** 2, 0.0))
+    m = c0 + a * d / D
+    n = np.array([-d[1], d[0]]) / D
+    p1, p2 = m + h * n, m - h * n
+    return p1 if p1[1] >= p2[1] else p2
+
+
+def _template_pushup_support(depth: float, sag_deg: float, support: str, support_h: float,
+                             feet_to_wall: float, hand_width_ratio: float | None,
+                             scale: float) -> np.ndarray:
+    """有支撐物的伏地挺身（座標同 _template_prone：X = 頭的方向、Y = 上、地面 y = 0）。
+
+    floor / chair / box / knees：頂端時手臂鉛直（手腕在肩正下方），支點（腳尖或膝）在地面或墊高物上；
+    wall：手撐牆（高度 ≈ 站姿肩高），腳尖離牆 feet_to_wall。
+    肩的位置 = 「以支點為圓心、半徑 = 支點→肩」與「以手腕為圓心、半徑 = 手臂伸展長」兩圓的交點。
+    除了 support_h 與 feet_to_wall 之外，所有長度都乘上 scale（身高 / REF_HEIGHT_M）。
+    """
+    sh_, th_, to_ = SHANK * scale, THIGH * scale, TORSO * scale
+    ua, fa = UPPER_ARM * scale, FOREARM * scale
+    d_top, d_bot = 0.995 * (ua + fa), PUSHUP_BOTTOM_REACH * scale
+    reach = d_top - float(np.clip(depth, 0, 1)) * (d_top - d_bot)
+    knees = support == "knees"
+    lb = th_ + to_ if knees else sh_ + th_ + to_       # 支點 → 肩
+    if support == "wall":
+        wrist = np.array([0.0, ANKLE_STAND_H + 0.95 * (sh_ + th_ + to_)])
+        pivot = np.array([-feet_to_wall, ANKLE_STAND_H])
+    else:
+        wrist = np.array([0.0, WRIST_H + (support_h if support == "chair" else 0.0)])
+        piv_y = KNEE_FLOOR_H if knees else ANKLE_H + (support_h if support == "box" else 0.0)
+        sh_top = wrist + np.array([0.0, d_top])
+        dy = sh_top[1] - piv_y
+        pivot = np.array([sh_top[0] - np.sqrt(max(lb ** 2 - dy ** 2, 1e-6)), piv_y])
+    sh = _circle_intersect(pivot, lb, wrist, reach)
+    e = (sh - pivot) / np.linalg.norm(sh - pivot)
+    up = np.array([-e[1], e[0]])
+    if knees:
+        knee = pivot
+        hip_line = knee + th_ * e
+        d = _sag_offset(sh, knee, hip_line, sag_deg)
+        hip = hip_line - d * up
+        ankle = np.array([knee[0] - sh_, KNEE_FLOOR_H + 0.02])
+        toe = ankle + np.array([-0.10, -0.06])
+        heel = ankle + np.array([0.02, 0.07])
+    else:
+        ankle = pivot
+        hip_line = ankle + (sh_ + th_) * e
+        d = _sag_offset(sh, ankle, hip_line, sag_deg)
+        hip = hip_line - d * up
+        knee = ankle + sh_ * (hip - ankle) / np.linalg.norm(hip - ankle)
+        heel = ankle + np.array([-0.05, 0.04])
+        toe = ankle + np.array([0.05, -0.08])
+
+    D = float(np.clip(np.linalg.norm(sh - wrist), 1e-6, ua + fa - 1e-9))
+    u = (sh - wrist) / D
+    along = (fa ** 2 - ua ** 2 + D ** 2) / (2 * D)
+    hh = np.sqrt(max(fa ** 2 - along ** 2, 0.0))
+    n = np.array([-u[1], u[0]])
+    if (support == "wall" and n[1] > 0) or (support != "wall" and n[0] > 0):
+        n = -n                                         # 手肘朝下（牆）／朝腳的方向（地面）
+    elbow = wrist + along * u + hh * n
+    fingers = wrist + (np.array([0.0, 0.08]) if support == "wall" else np.array([0.08, -0.01]))
+
+    head = sh + 0.22 * scale * e
+    nose = head + 0.06 * scale * e - 0.08 * scale * up
+    sh_half = SHOULDER_HALF * scale
+    w_half = (1.105 if hand_width_ratio is None else hand_width_ratio) * sh_half
+    e_half = max(w_half, sh_half) + 0.03 * scale
+    P = np.zeros((33, 3))
+
+    def put(name: str, xy: np.ndarray, z: float) -> None:
+        P[getattr(J, name)] = np.array([xy[0], xy[1], z])
+
+    for side, s_ in (("left", -1.0), ("right", 1.0)):
+        put(f"shoulder_{side}", sh, s_ * sh_half)
+        put(f"elbow_{side}", elbow, s_ * e_half)
+        put(f"wrist_{side}", wrist, s_ * w_half)
+        put(f"hip_{side}", hip, s_ * HIP_HALF * scale)
+        put(f"knee_{side}", knee, s_ * HIP_HALF * scale)
+        put(f"ankle_{side}", ankle, s_ * 0.12 * scale)
+        put(f"heel_{side}", heel, s_ * 0.12 * scale)
+        put(f"foot_index_{side}", toe, s_ * 0.13 * scale)
+        put(f"ear_{side}", head + 0.02 * up, s_ * 0.08 * scale)
+    P[J.nose] = np.array([nose[0], nose[1], 0.0])
+    for i, z in ((1, -.02), (2, -.035), (3, -.05), (4, .02), (5, .035), (6, .05)):
+        P[i] = np.array([*(head + 0.07 * scale * e - 0.05 * scale * up), z])
+    P[9] = np.array([*(nose - 0.02 * e), -0.025])
+    P[10] = np.array([*(nose - 0.02 * e), 0.025])
+    for base, s_ in ((17, -1.0), (18, 1.0)):
+        P[base] = P[base + 2] = P[base + 4] = np.array([*fingers, s_ * w_half])
+    hip_c = (P[J.hip_left] + P[J.hip_right]) / 2
+    return P - hip_c
+
+
+def _pose_points(params: RigParams) -> np.ndarray:
+    """依 RigParams 選模板。W3 的參數組合走原本的程式路徑（黃金錄檔與舊測試的數字不變）。"""
+    scale = 1.0 if params.height_m is None else params.height_m / REF_HEIGHT_M
+    if params.pose == "stand":
+        if params.split_ratio is not None:
+            P = _template_split(params.squat, params.split_ratio, params.front_leg)
+        else:
+            P = _template(params.squat, params.stance_width_ratio, params.valgus)
+        return P * scale
+    if params.pose == "pushup" and (params.support != "floor" or params.hand_width_ratio is not None
+                                    or params.height_m is not None):
+        return _template_pushup_support(params.depth, params.sag_deg, params.support,
+                                        params.support_height_m, params.feet_to_wall_m,
+                                        params.hand_width_ratio, scale)
+    return _template_prone(params.pose, params.depth, params.sag_deg) * scale
+
+
 def isb_to_camera(yaw_deg: float) -> np.ndarray:
     """回傳 3x3 矩陣 M，使 p_cam = M @ p_isb（只含方位角，不含 roll）。"""
     t = np.radians(yaw_deg)
@@ -208,8 +397,7 @@ def render(params: RigParams, t: float = 0.0, frame_idx: int = 0,
            noise_z_m: float = 0.0) -> PoseFrame:
     """產生一幀「完美 MediaPipe」輸出（可加雜訊）。"""
     W, H = params.image_wh
-    P = _template(params.squat) if params.pose == "stand" else \
-        _template_prone(params.pose, params.depth, params.sag_deg)
+    P = _pose_points(params)
     M = roll_matrix(params.roll_deg) @ isb_to_camera(params.yaw_deg)
     world = P @ M.T                                   # MediaPipe world：髖中心原點、相機對齊
 
@@ -253,13 +441,15 @@ def plank_sag(t: float, events) -> float:
 
 def motion_params(motion: str, base: RigParams, t: float, period_s: float = 2.5,
                   depths: tuple[float, ...] | list[float] = (1.0,), stand_s: float = 0.0,
-                  sag_events=()) -> RigParams:
+                  sag_events=(), valgus_events=()) -> RigParams:
     """依時間產生動作參數。
 
     squat ：先站 stand_s 秒，之後每 period_s 一下；第 k 下的深度 = depths[k % len(depths)]
             （1.0 ≈ 膝角 75°，0.45 ≈ 膝角 133° 的半程）。
     pushup：先撐在頂端 stand_s 秒，之後同上（1.0 ≈ 肘角 60°，0.45 ≈ 肘角 125°）。
     plank ：前臂棒式，身體線偏折由 sag_events 決定（見 plank_sag()）。
+    v1：sag_events 也套用在伏地挺身（PU_SAG 測試）；valgus_events = [[開始秒, 持續秒, 下降比例], ...]
+        套用在深蹲（SQ_VALGUS 測試）。事件之外沿用 base 的 sag_deg / valgus。
     turn  ：原地轉一圈（12 秒），W1 驗收用。
     idle  ：不動。
     """
@@ -271,16 +461,19 @@ def motion_params(motion: str, base: RigParams, t: float, period_s: float = 2.5,
         k = int((t - stand_s) // period_s)
         phase = ((t - stand_s) % period_s) / period_s
         d = float(depths[k % len(depths)])
-        return replace(base, pose="pushup", depth=d * (0.5 - 0.5 * np.cos(2 * np.pi * phase)))
+        sag = plank_sag(t, sag_events) if sag_events else base.sag_deg
+        return replace(base, pose="pushup", depth=d * (0.5 - 0.5 * np.cos(2 * np.pi * phase)),
+                       sag_deg=sag)
     if motion == "plank":
         return replace(base, pose="plank", sag_deg=plank_sag(t, sag_events))
     if motion == "squat":
+        vg = plank_sag(t, valgus_events) if valgus_events else base.valgus
         if t < stand_s:
-            return replace(base, squat=0.0)
+            return replace(base, squat=0.0, valgus=vg)
         k = int((t - stand_s) // period_s)
         phase = ((t - stand_s) % period_s) / period_s
         d = float(depths[k % len(depths)])
-        return replace(base, squat=d * (0.5 - 0.5 * np.cos(2 * np.pi * phase)))
+        return replace(base, squat=d * (0.5 - 0.5 * np.cos(2 * np.pi * phase)), valgus=vg)
     if motion == "turn":
         return replace(base, yaw_deg=(base.yaw_deg + 360.0 * t / 12.0 + 180) % 360 - 180)
     return base

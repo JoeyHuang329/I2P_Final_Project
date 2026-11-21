@@ -2,6 +2,11 @@
 # reliable / degraded 為方位角 |φ| 的區間（度）。0 = 正面，90 = 側面。
 # 不在 reliable 也不在 degraded 的視角 → "off"：完全不輸出該項診斷（拒絕比亂喊好）。
 # W2 用到：SQ_* 的合約、setup 檢核器的視角檢查。偵測器本身在 W4。
+# v1（程式碼包 A）：新增處方迴圈的旋鈕特徵；knee_angle／elbow_angle 依 tools/view_sweep.py 收緊。
+#   依據：docs/mvp/view_sweep.md（合成測試台＋假設的雜訊模型，需在實機確認）。
+#   準則：中雜訊下「1 秒中位數」誤差 P95 ≤ 容許值 → reliable；只在低雜訊下過 → degraded。
+#   ★ 2D 寬度比（手距／站距 ÷ 肩距）：兩個距離都在身體左右軸上，投影一起縮短，比值幾乎不受視角影響，
+#     而且不依賴 MediaPipe 的深度；所以 K2 用 2D 比值，3D 比值只留作對照（側面時深度雜訊太大）。
 schema_ver: 1
 view_requirements:
   squat:
@@ -13,15 +18,24 @@ view_requirements:
     SQ_GM:      {reliable: [65, 90], degraded: [40, 65]}
     stance_width_ratio: {reliable: [0, 25], degraded: [25, 45]}
     foot_angle_deg:     {reliable: [0, 25], degraded: [25, 45]}
-    knee_angle:         {reliable: [55, 90], degraded: [30, 55]}   # FSM 主訊號（W2 新增）
+    knee_angle:         {reliable: [60, 90], degraded: [50, 60]}   # FSM 主訊號（W2；v1 依掃描收緊：45° 時 2D 低估約 16°）
+    stance_width_ratio_sh: {reliable: [0, 40], degraded: [40, 55]} # v1 K2（2D 踝距 ÷ 肩距）
+    stance_width_ratio_3d: {reliable: [0, 5],  degraded: [5, 30]}  # v1 對照組：深度雜訊大，不用於旋鈕
+    knee_angle_3d:      {reliable: [35, 90], degraded: [0, 35]}    # v1 對照組
+    front_knee_angle:   {reliable: [75, 90], degraded: [45, 75]}   # v1 分腿蹲 FSM 訊號（3D）
+    split_length_ratio: {reliable: [70, 90], degraded: [45, 70]}   # v1 分腿蹲 K2（3D）
   pushup:
     PU_SAG:     {reliable: [65, 90], degraded: [40, 65]}
     PU_PIKE:    {reliable: [65, 90], degraded: [40, 65]}
     PU_HALF:    {reliable: [50, 90], degraded: [30, 50]}
     PU_FLARE:   {reliable: [0, 40],  degraded: [40, 65]}
-    hand_width_ratio: {reliable: [0, 30], degraded: [30, 50]}
+    hand_width_ratio: {reliable: [0, 55], degraded: [55, 62]}     # v1 K2（2D 腕距 ÷ 肩距；依掃描放寬）
     incline_deg:      {reliable: [60, 90], degraded: [40, 60]}
-    elbow_angle:      {reliable: [45, 90], degraded: [20, 45]}    # FSM 主訊號（W2 新增）
+    elbow_angle:      {reliable: [55, 90], degraded: [45, 55]}    # FSM 主訊號（W2；v1 依掃描收緊）
+    support_incline_deg: {reliable: [65, 90], degraded: [50, 65]} # v1 K1（2D 腳尖→手腕）
+    knee_floor_gap:   {reliable: [55, 90], degraded: [40, 55]}    # v1 跪姿檢查（2D 垂直差）
+    hand_width_ratio_3d: {reliable: [0, 15], degraded: [15, 35]}  # v1 對照組
+    elbow_angle_3d:   {reliable: [80, 90], degraded: [0, 80]}     # v1 對照組
   plank:
     PL_SAG:     {reliable: [65, 90], degraded: [45, 65]}
     PL_PIKE:    {reliable: [65, 90], degraded: [45, 65]}

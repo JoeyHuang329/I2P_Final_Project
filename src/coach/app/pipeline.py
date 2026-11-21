@@ -26,7 +26,7 @@ from coach.perception.tier1.base import PoseBackend
 from coach.perception.types import PoseFrame
 from coach.source.base import RawFrame
 
-L0_FEATURES = ["body_line_deg"]   # W4 會加 kasr、elbow_flare_deg…
+L0_FEATURES = ["body_line_deg", "body_line_knee_deg", "kasr"]   # v1：PU_SAG（跪姿）、SQ_VALGUS
 LYING_LEAN_DEG = 55.0  # 軀幹偏離鉛直超過此角度 = 躺著（伏地挺身、棒式）
 RESET_GAP_S = 0.5      # 人消失超過這麼久，濾波器重置（避免回來時從舊位置「滑」過來）
 

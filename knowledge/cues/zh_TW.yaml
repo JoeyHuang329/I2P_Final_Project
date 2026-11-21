@@ -208,3 +208,7 @@ cues:
   cue_prescription_give_up:
     text: 沒關係，我們先用現在這個位置開始，之後再慢慢調整。
     track: cognitive
+  # ── v1（程式碼包 A）：新卡片的開場指示＋兩段式深蹲的轉身指示 ──
+  cue_pu_wall:           {text: 面對牆站好，雙手撐牆與肩同高，胸口靠近牆再推回來。, track: cognitive}
+  cue_sq_chair:          {text: 站在椅子前，臀部往後坐到碰到椅緣，不要坐下，再站起來。, track: cognitive}
+  cue_turn_lateral:      {text: 站距可以了。請轉成側面對著鏡頭，我們開始。, track: cognitive}

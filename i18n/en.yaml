@@ -57,3 +57,19 @@ hud.help: q quit | c calibrate | p profiler | l language | m mirror | s screensh
 audio.on: "audio: on"
 audio.off: "audio: off"
 audio.missing: "voice cache missing {n} cues (beep only)"
+reason.PU_SAG: hips sagged
+reason.SQ_VALGUS: knees caved in
+reason.PL_SAG: hips sagged
+# ── v1 處方迴圈（程式碼包 A）──
+phase.PRESCRIBE: prescription
+phase.TURN: turn side-on
+presc.title: PRESCRIPTION
+presc.turn: Turn side-on to the camera
+presc.undetermined: not measurable from this view
+presc.ready_ok: start position OK
+presc.ready_timeout: start position not fully matched
+knob.contact: knees down
+knob.incline: incline
+knob.width: width
+knob.rom: depth
+knob.tempo: tempo

@@ -15,7 +15,8 @@ from coach.source.base import RawFrame, SourceMeta
 @FRAME_SOURCES.register("synthetic")
 class SyntheticSource:
     def __init__(self, cfg, seed: int = 42, realtime: bool = False,
-                 exercise: str | None = None, **_):
+                 exercise: str | None = None, variation: dict | None = None, **_):
+        """variation：v1，catalog.synthetic_overrides() 的結果（卡片的示範參數）。"""
         s = cfg.synthetic
         if s.motion == "auto":
             # auto：跟著 session.exercise 走（`--exercise plank` 就產生棒式）；不知道動作時用深蹲
@@ -26,6 +27,21 @@ class SyntheticSource:
         dist = s.distance_m if s.distance_m is not None else (2.2 if lying else 3.0)
         self.base = RigParams(yaw_deg=s.yaw_deg, roll_deg=s.roll_deg, distance_m=dist,
                               pose={"pushup": "pushup", "plank": "plank"}.get(s.motion, "stand"))
+        v = variation or {}
+        rig = dict(v.get("rig", {})) | dict(s.rig)          # config 的 rig 優先於卡片 demo
+        if rig:
+            from dataclasses import replace
+            self.base = replace(self.base, **rig)
+        upd = {}
+        if v.get("depths") and s.squat_depths == [1.0]:
+            upd["squat_depths"] = v["depths"]
+        if v.get("yaw_schedule") and not s.yaw_schedule:
+            upd["yaw_schedule"] = v["yaw_schedule"]
+        if v.get("stand_s") is not None and v["stand_s"] > s.stand_s:
+            upd["stand_s"] = v["stand_s"]
+        if upd:
+            s = s.model_copy(update=upd)
+            self.cfg = s
         self.rng = np.random.default_rng(seed)
         self.realtime = realtime
         W, H = self.base.image_wh
@@ -47,7 +63,12 @@ class SyntheticSource:
                 if delay > 0:
                     time.sleep(delay)
             p = motion_params(self.cfg.motion, self.base, t, self.cfg.period_s,
-                              self.cfg.squat_depths, self.cfg.stand_s, self.cfg.sag_events)
+                              self.cfg.squat_depths, self.cfg.stand_s, self.cfg.sag_events,
+                              self.cfg.valgus_events)
+            if self.cfg.yaw_schedule:
+                from dataclasses import replace
+                ts, ys = zip(*self.cfg.yaw_schedule, strict=True)
+                p = replace(p, yaw_deg=float(np.interp(t, ts, ys)))
             truth = render(p, t=t, frame_idx=i, rng=self.rng, noise_px=self.cfg.noise_px,
                            noise_z_m=0.02 if self.cfg.noise_px > 0 else 0.0)
             if self.cfg.n_persons != 1:

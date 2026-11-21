@@ -78,4 +78,7 @@ def test_build_detectors_filters_by_exercise():
 
     cfg = load_config(profile="synthetic")
     assert set(build_detectors(cfg.engine, "plank")) == {"PL_SAG"}
-    assert build_detectors(cfg.engine, "squat") == {}
+    # v1：深蹲有 SQ_VALGUS、伏地挺身有 PU_SAG；變化卡可以只開其中幾個
+    assert set(build_detectors(cfg.engine, "squat")) == {"SQ_VALGUS"}
+    assert set(build_detectors(cfg.engine, "pushup")) == {"PU_SAG"}
+    assert build_detectors(cfg.engine, "pushup", only=[]) == {}

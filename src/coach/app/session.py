@@ -5,6 +5,12 @@
               偵測器（W3：PL_SAG）在同一幀判定，結果變成「提示請求」交給 app 層播音
     done      summary()：回傳摘要（錄檔由 live.py 收尾）
 
+v1（程式碼包 A）：有 session.variation（變化卡）時，流程變成
+    setup → prescribe（處方迴圈：開場指示、量靜態旋鈕、修正提示）
+          → [兩段式深蹲：turn（請轉成側面；用計數擺位再做一次架機檢核，重新凍結視角）]
+          → counting（每一下結束時量 K3／K4／K2 漂移；不符照樣計數，D8）
+    沒有變化卡時與 W3 完全相同。
+
 ★ 視角在進入 counting 的那一刻「凍結」：can_diagnose() 一律用凍結的視角。
 ★ 這個類別不播音、不畫圖：它回傳 SessionTick（含 cues），由 app/live.py 交給音訊與疊圖。
   所以在錄檔上重播時，次數、計時、偵測結果都能確定性地重現。
@@ -12,10 +18,14 @@
 
 from __future__ import annotations
 
+import time
+from collections import deque
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from coach.app.pipeline import FrameState
-from coach.core.config import AppCfg
+from coach.core.config import AppCfg, FsmCfg, HoldCfg
 from coach.core.profiler import PROF
 from coach.engine.detectors import Detection, build_detectors
 from coach.engine.fsm import FsmEvent, RepFSM
@@ -85,20 +95,34 @@ class SessionSummary:
     duration_s: float = 0.0
     hold: dict | None = None                    # 棒式：total_s / effective_s / breaks（W3）
     detections: dict[str, int] = field(default_factory=dict)   # 代碼 → 次數（W3）
+    variation: str | None = None                # v1：變化卡 ID
+    prescription: dict | None = None            # v1：處方確認結果與各旋鈕符合度
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
 
 
 class SetSession:
-    def __init__(self, cfg: AppCfg, view_contract: ViewContract | None = None, recorder=None):
-        ex = cfg.session.exercise
+    def __init__(self, cfg: AppCfg, view_contract: ViewContract | None = None, recorder=None,
+                 catalog=None):
+        self.spec = None
+        if cfg.session.variation:
+            from coach.catalog import load_catalog
+            self.spec = (catalog or load_catalog())[cfg.session.variation]
+        ex = cfg.session.exercise or (self.spec.exercise if self.spec else None)
         if ex is None:
-            raise ValueError("session.exercise is not set (use --exercise squat)")
+            raise ValueError("session.exercise is not set (use --exercise squat or --variation pu_std)")
+        if self.spec is not None and self.spec.exercise != ex:
+            raise ValueError(f"variation {self.spec.id} is a {self.spec.exercise} card, "
+                             f"but session.exercise={ex}")
         self.cfg = cfg
         self.exercise = ex
         self.fsm_cfg = cfg.engine.fsm.get(ex)
         self.hold_cfg = cfg.engine.hold.get(ex)
+        if self.spec is not None and self.fsm_cfg is not None and self.spec.fsm_overrides:
+            self.fsm_cfg = FsmCfg(**(self.fsm_cfg.model_dump() | self.spec.fsm_overrides))
+        if self.spec is not None and self.hold_cfg is not None and self.spec.hold_overrides:
+            self.hold_cfg = HoldCfg(**(self.hold_cfg.model_dump() | self.spec.hold_overrides))
         if self.fsm_cfg is None and self.hold_cfg is None:
             raise ValueError(f"no engine.fsm or engine.hold config for exercise '{ex}' "
                              f"(fsm: {sorted(cfg.engine.fsm)}, hold: {sorted(cfg.engine.hold)})")
@@ -106,10 +130,27 @@ class SetSession:
         self.fsm = RepFSM(self.fsm_cfg) if not self.is_hold else None
         self.hold = HoldFSM(self.hold_cfg) if self.is_hold else None
         self.vc = view_contract or ViewContract.load()
-        self.validator = SetupValidator(cfg.setup, ex, cfg.session.view,
-                                        cfg.filtering.min_visibility,
-                                        cfg.perception.tier1.num_poses)
-        self.detectors = build_detectors(cfg.engine, ex)
+        count_view = self.spec.view if self.spec is not None else cfg.session.view
+        first_view = (self.spec.setup_view or count_view) if self.spec is not None else count_view
+        mk = lambda v: SetupValidator(cfg.setup, ex, v, cfg.filtering.min_visibility,  # noqa: E731
+                                      cfg.perception.tier1.num_poses)
+        self.validator = mk(first_view)
+        self.turn_validator = mk(count_view) if first_view != count_view else None
+        if self.spec is not None:
+            self.detectors = build_detectors(cfg.engine, ex, only=self.spec.detectors,
+                                             overrides=self.spec.detector_overrides)
+        else:
+            self.detectors = build_detectors(cfg.engine, ex)
+        self.presc = None
+        if self.spec is not None:
+            from coach.engine.prescription import PrescriptionLoop
+            sig = self.fsm_cfg.signal if self.fsm_cfg is not None else self.hold_cfg.signal
+            self.presc = PrescriptionLoop(self.spec, cfg.engine.prescription,
+                                          cfg.session.slow_eccentric, self.can_diagnose, sig)
+        self._top: dict[str, deque] = {}
+        if self.presc is not None:
+            self._top = {k.metric: deque(maxlen=30) for k in self.presc.setup_knobs
+                         if k.knob == "width"}
         self.recorder = recorder
         self.state = "setup" if cfg.setup.enabled else "counting"
         self.frozen: FrozenView | None = None
@@ -119,6 +160,7 @@ class SetSession:
         self.history: list[tuple[float, float | None, str]] = []   # (t, signal, phase)：UI 小圖
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
+        self.last_presc_cue: tuple[str, float] | None = None   # 疊圖：最近一次處方提示
         self._t_first: float | None = None
         self._t_last: float = 0.0
 
@@ -129,6 +171,8 @@ class SetSession:
 
     @property
     def phase(self) -> str:
+        if self.state in ("prescribe", "turn"):
+            return self.state.upper()
         return self.hold.phase.value if self.is_hold else self.fsm.phase.value
 
     def can_diagnose(self, code: str) -> str:
@@ -155,35 +199,63 @@ class SetSession:
         self.last_report = rep
 
         events: list[FsmEvent] = []
+        cues: list[CueRequest] = []
         if self.state == "setup":
             if rep.ready:
-                self.state = "counting"
                 self.setup_passed_at = t
                 if st.view is not None:
                     self.frozen = FrozenView(st.view.phi, st.view.conf, t)
-                events.append(FsmEvent("phase", t, "SETUP_CHECK", "COUNTING"))
+                self._after_setup(t, events, cues)
         elif self.frozen is None and st.view is not None:
             self.frozen = FrozenView(st.view.phi, st.view.conf, t)   # setup 關閉時
+            if self.presc is not None and self.presc.state == "IDLE":
+                self._after_setup(t, events, cues)
+        elif self.state == "prescribe":
+            feats = {k.metric: st.feature(k.metric) for k in self.presc.setup_knobs}
+            # 架機檢核任何一項沒過（例：使用者已經轉身、出框）→ 這一幀不量靜態旋鈕
+            usable = st.pose_raw.ok and rep.all_pass
+            r = self.presc.step_setup(t, feats if usable else {}, st.kp_conf)
+            self._absorb(r, t, events, cues)
+            if r.done:
+                if self.turn_validator is not None:
+                    self.state = "turn"
+                    self.validator = self.turn_validator
+                    events.append(FsmEvent("phase", t, "PRESCRIBE", "TURN"))
+                    cues.append(CueRequest("cue_turn_lateral", "cognitive", "PRESCRIPTION", t,
+                                           time.perf_counter()))
+                else:
+                    self.state = "counting"
+                    events.append(FsmEvent("phase", t, "PRESCRIBE", "COUNTING"))
+        elif self.state == "turn" and rep.ready:
+            if st.view is not None:
+                self.frozen = FrozenView(st.view.phi, st.view.conf, t)   # 計數擺位重新凍結
+            self.state = "counting"
+            events.append(FsmEvent("phase", t, "TURN", "COUNTING"))
 
         in_pos = self._in_position(st) if st.pose_raw.ok else False
         signal = st.feature(self.signal_name) if st.pose_raw.ok else None
         gated = signal if in_pos else None
 
+        prepared = {code: det.prepare(st.feature_l0(det.signal) if st.pose_raw.ok else None,
+                                      self.phase) for code, det in self.detectors.items()}
         detections: list[Detection] = []
         if self.state == "counting":
             with PROF["detect"]:
-                detections = self._detect(st, t, in_pos)
+                detections = self._detect(st, t, in_pos, prepared)
             with PROF["fsm"]:
                 if self.is_hold:
                     events += self.hold.update(signal, t, in_pos)
                 else:
-                    events += self.fsm.update(gated, t, frozenset(d.code for d in detections))
+                    new = self.fsm.update(gated, t, frozenset(d.code for d in detections))
+                    events += new
+                    if self.presc is not None:
+                        self._prescription_reps(st, t, new, events, cues)
         for d in detections:
             events.append(FsmEvent("detection", t, info=d.as_dict()))
             self.det_counts[d.code] = self.det_counts.get(d.code, 0) + 1
             self.last_detection = d
         cues = [CueRequest(d.cue, d.level, d.code, d.t_confirm, d.t_decided)
-                for d in detections if d.cue]
+                for d in detections if d.cue] + cues           # L0 排在前面
 
         self.replog.feed(events)
         self.history.append((t, gated if not self.is_hold else signal, self.phase))
@@ -196,14 +268,56 @@ class SetSession:
                 self.recorder.add(st.raw, st.pose_raw, [e.as_dict() for e in events])
         return SessionTick(self.state, rep, events, signal, self.frozen, detections, cues, in_pos)
 
-    def _detect(self, st: FrameState, t: float, in_pos: bool) -> list[Detection]:
+    # ─────────────── v1：處方迴圈 ───────────────
+    def _after_setup(self, t: float, events: list[FsmEvent], cues: list[CueRequest]) -> None:
+        if self.presc is None:
+            self.state = "counting"
+            events.append(FsmEvent("phase", t, "SETUP_CHECK", "COUNTING"))
+            return
+        self.state = "prescribe"
+        events.append(FsmEvent("phase", t, "SETUP_CHECK", "PRESCRIBE"))
+        r = self.presc.start(t)
+        self._absorb(r, t, events, cues)
+        if r.done and self.turn_validator is None:      # 沒有靜態旋鈕 → 直接開始
+            self.state = "counting"
+            events.append(FsmEvent("phase", t, "PRESCRIBE", "COUNTING"))
+
+    def _absorb(self, r, t: float, events: list[FsmEvent], cues: list[CueRequest]) -> None:
+        for e in r.events:
+            info = {k: v for k, v in e.items() if k not in ("kind", "t")}
+            events.append(FsmEvent(e["kind"], e["t"], info=info))
+            if e["kind"] in ("prescription_cue", "variation_mismatch") and e.get("cue"):
+                self.last_presc_cue = (e["cue"], e["t"])
+        now = time.perf_counter()
+        for cue_id, level in r.cues:
+            cues.append(CueRequest(cue_id, level, "PRESCRIPTION", t, now))
+
+    def _prescription_reps(self, st: FrameState, t: float, new: list[FsmEvent],
+                           events: list[FsmEvent], cues: list[CueRequest]) -> None:
+        if self.fsm.phase.value == "TOP":
+            for m, dq in self._top.items():
+                v = st.feature(m)
+                if v is not None:
+                    dq.append(v)
+        for e in new:
+            if e.kind == "rep" and e.rep is not None:
+                top = {m: (float(np.median(dq)) if dq else None) for m, dq in self._top.items()}
+                for dq in self._top.values():
+                    dq.clear()
+                self._absorb(self.presc.on_rep(t, e.rep, top), t, events, cues)
+
+    def _detect(self, st: FrameState, t: float, in_pos: bool,
+                prepared: dict[str, float | None]) -> list[Detection]:
         out = []
         if self.is_hold:
-            phase_ok = in_pos and self.hold.phase in (HoldPhase.HOLD, HoldPhase.BROKEN)
+            default_ok = in_pos and self.hold.phase in (HoldPhase.HOLD, HoldPhase.BROKEN)
+            cur = self.hold.phase.value
         else:
-            phase_ok = in_pos and self.fsm.phase.value in ("DESCEND", "BOTTOM", "ASCEND")
+            default_ok = in_pos and self.fsm.phase.value in ("DESCEND", "BOTTOM", "ASCEND")
+            cur = self.fsm.phase.value
         for code, det in self.detectors.items():
-            d = det.step(st.feature_l0(det.signal), t, phase_ok=phase_ok,
+            phase_ok = (in_pos and cur in det.cfg.phases) if det.cfg.phases else default_ok
+            d = det.step(prepared.get(code), t, phase_ok=phase_ok,
                          view_mode=self.can_diagnose(code), kp_conf=st.kp_conf)
             if d is not None:
                 out.append(d)
@@ -223,4 +337,6 @@ class SetSession:
             setup_passed_at=self.setup_passed_at,
             frozen_view=None if self.frozen is None else self.frozen.__dict__.copy(),
             duration_s=(self._t_last - self._t_first) if self._t_first is not None else 0.0,
-            hold=hold, detections=dict(self.det_counts))
+            hold=hold, detections=dict(self.det_counts),
+            variation=None if self.spec is None else self.spec.id,
+            prescription=None if self.presc is None else self.presc.summary())

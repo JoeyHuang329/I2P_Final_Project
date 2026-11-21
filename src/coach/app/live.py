@@ -54,8 +54,12 @@ def build(cfg: AppCfg, realtime_synthetic: bool = True):
 
     load_all()
 
+    variation = None
+    if cfg.session.variation and cfg.source.kind == "synthetic":
+        from coach.catalog import load_catalog, synthetic_overrides
+        variation = synthetic_overrides(load_catalog()[cfg.session.variation], cfg.source.synthetic)
     source = FRAME_SOURCES.build(cfg.source, seed=cfg.run.seed, realtime=realtime_synthetic,
-                                 exercise=cfg.session.exercise)
+                                 exercise=cfg.session.exercise, variation=variation)
     backend = POSE_BACKENDS.build(cfg.perception.tier1, models_dir=cfg.paths.models_dir)
     caps = PerceptionCapabilities.probe(backend)
     return source, backend, caps
@@ -235,10 +239,32 @@ def _print_events(tick) -> None:
             print(f"[rep {r.index}] {'VALID' if r.valid else 'INVALID'} "
                   f"{','.join(r.reasons)} min={r.rom_min:.0f} "
                   f"ecc={r.ecc_s:.2f}s pause={r.pause_s:.2f}s con={r.con_s:.2f}s")
-        elif e.kind == "phase" and e.phase_to == "COUNTING":
+        elif e.kind == "phase" and e.phase_from == "SETUP_CHECK":
             fv = tick.frozen_view
             print(f"[setup] passed at t={e.t:.1f}s; view frozen at "
-                  f"{fv.phi if fv else float('nan'):.0f} deg")
+                  f"{fv.phi if fv else float('nan'):.0f} deg -> {e.phase_to}")
+        elif e.kind == "phase" and e.phase_to == "TURN":
+            print(f"[prescription] stance measured; turn side-on to the camera (t={e.t:.1f}s)")
+        elif e.kind == "phase" and e.phase_from == "TURN":
+            fv = tick.frozen_view
+            print(f"[setup] counting view frozen at {fv.phi if fv else float('nan'):.0f} deg "
+                  f"(t={e.t:.1f}s)")
+        elif e.kind == "prescription_start":
+            ks = ", ".join(f"{k['knob']}{k['expect']}" for k in e.info["knobs"])
+            print(f"[prescription] {e.info['variation']} slow={e.info['slow_eccentric']}  {ks}")
+        elif e.kind == "prescription_cue":
+            print(f"[prescription] fix {e.info['knob']} -> {e.info['cue']} (t={e.t:.1f}s)")
+        elif e.kind == "prescription_ready":
+            i = e.info
+            print(f"[prescription] ready ok={i['ok']} timeout={i['timeout']} at t={e.t:.1f}s")
+        elif e.kind == "knob_check":
+            i = e.info
+            v = "n/a" if i["value"] is None else f"{i['value']:.2f}"
+            tag = f"rep {i['rep']}" if "rep" in i else i["phase"]
+            ok = {True: "OK", False: "MISS", None: "UNDETERMINED"}[i["ok"]]
+            print(f"[knob] {tag:7s} {i['knob']:8s} {v:>7s} expect={i['expect']} {ok} ({i['mode']})")
+        elif e.kind == "variation_mismatch":
+            print(f"[prescription] {e.info['knob']} off for consecutive reps -> {e.info['cue']}")
         elif e.kind == "hold_break":
             print(f"[hold] break #{e.info['index']} {e.info['reason']} at t={e.info['t_start']:.1f}s")
         elif e.kind == "phase" and e.phase_to in ("HOLD", "BROKEN") and e.phase_from == "SETUP":
@@ -265,6 +291,8 @@ def make_audio(cfg: AppCfg, data_dir: Path, headless: bool):
     print(eng.describe())
     rep = eng.bank().report
     print(rep.short())
+    print(f"[audio] cognitive cues with voice: {eng.bank().cognitive_loaded} "
+          f"(others = beep; synthesize with tools/synth_cues.py --scope all)")
     if rep.problems:
         print("        → build the voice cache: uv run python tools/synth_cues.py --lang all "
               "(see docs/runbook_w3.md T3.4)")

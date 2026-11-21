@@ -71,7 +71,11 @@ class SyntheticCfg(Strict):
     stand_s: float = Field(1.5, ge=0)           # 開始前先站多久（讓 FSM 進入 TOP）
     n_persons: int = Field(1, ge=1)             # >1 模擬背景有人（架機檢核器測試用）
     distance_m: float | None = None             # 相機距離；None = 站姿 3.0 m、俯臥 2.2 m
-    sag_events: list[list[float]] = []          # 棒式：[[開始秒, 持續秒, 度數], ...]，+ = 塌腰
+    sag_events: list[list[float]] = []          # 棒式／伏地挺身：[[開始秒, 持續秒, 度數], ...]，+ = 塌腰
+    valgus_events: list[list[float]] = []       # v1 深蹲：[[開始秒, 持續秒, 膝距下降比例], ...]
+    yaw_schedule: list[list[float]] = []        # v1：[[秒, yaw], ...] 線性內插（兩段式：先正面再轉側面）
+    rig: dict[str, Any] = {}                    # v1：額外的 RigParams（support、hand_width_ratio…）；
+    #                                             空 = 若有 session.variation 就用該卡的 demo 參數
 
 
 class ReplayCfg(Strict):
@@ -149,11 +153,13 @@ class SessionCfg(Strict):
     """一次錄製＝一組。這些欄位會寫進 meta.json；CLI 旗標 --exercise/--subject/... 對應到這裡。"""
 
     exercise: Literal["squat", "pushup", "plank"] | None = None
-    view: Literal["frontal", "lateral", "oblique"] = "lateral"
+    view: Literal["frontal", "lateral", "oblique", "oblique_lateral"] = "lateral"
     subject_id: str = "s00"
     condition: str = "normal"        # normal | half | error:<CODE>（裁決 8：只收刻意的誇張版本）
     equipment: list[str] = []
     notes: str = ""
+    variation: str | None = None     # v1：變化卡 ID（catalog/*.yaml）；設定後 exercise/view 由卡片決定
+    slow_eccentric: bool = False     # v1：K4「慢慢下」開關（ecc_s 目標見 engine.prescription）
 
 
 class SetupCfg(Strict):
@@ -168,7 +174,8 @@ class SetupCfg(Strict):
     min_luma: float = 45.0
     max_jitter: float = 0.03                    # 1 秒內原始關鍵點抖動 RMS（軀幹長單位）
     view_ranges: dict[str, tuple[float, float]] = {
-        "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "lateral": (65.0, 90.0)}
+        "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "oblique_lateral": (45.0, 65.0),
+        "lateral": (65.0, 90.0)}
 
 
 class RecordingCfg(Strict):
@@ -221,6 +228,8 @@ class DetectorCfg(Strict):
     min_kp_conf: float = Field(0.4, ge=0, le=1) # 關鍵點信心低於此 → 不發（寧可漏也不要亂喊）
     degraded_relax: float = Field(1.25, ge=1)   # 視角合約為 degraded 時，閾值放寬的倍數
     thresholds: dict[str, float] = {}
+    phases: list[str] = []                      # v1：只在這些 FSM 相位判定（空 = 該動作的預設）
+    signal: str | None = None                   # v1：覆寫偵測器的訊號特徵（例：跪姿用 body_line_knee_deg）
 
 
 class FsmCfg(Strict):
@@ -269,10 +278,30 @@ class HoldCfg(Strict):
         return self
 
 
+class PrescriptionCfg(Strict):
+    """v1 處方迴圈（03 §3；D8）。"""
+
+    setup_hold_s: float = Field(1.0, ge=0)      # 靜態旋鈕要連續達標多久
+    setup_timeout_s: float = Field(10.0, gt=0)  # 逾時照樣開始計數（不懲罰）
+    setup_cue_every_s: float = Field(3.0, gt=0) # 不在範圍內時，每隔多久提醒一次
+    setup_grace_s: float = Field(2.0, ge=0)     # 開場指示後多久才開始提醒（先讓使用者照著做）
+    mismatch_reps: int = Field(2, ge=1)         # 同一旋鈕連續幾下不符才提醒
+    mismatch_cooldown_s: float = Field(8.0, ge=0)
+    slow_ecc_s: tuple[float, float] = (2.5, 4.0)  # K4 開啟時的離心秒數目標
+    min_kp_conf: float = Field(0.4, ge=0, le=1)   # 關鍵點信心低於此 → 這一幀不量
+
+    @model_validator(mode="after")
+    def _range(self) -> PrescriptionCfg:
+        if not self.slow_ecc_s[0] < self.slow_ecc_s[1]:
+            raise ValueError(f"slow_ecc_s must be (lo, hi) with lo < hi, got {self.slow_ecc_s}")
+        return self
+
+
 class EngineCfg(Strict):
     detectors: dict[str, DetectorCfg] = {}
     fsm: dict[str, FsmCfg] = {}
     hold: dict[str, HoldCfg] = {}
+    prescription: PrescriptionCfg = Field(default_factory=PrescriptionCfg)
 
 
 # ───────────────────────────── root ─────────────────────────────

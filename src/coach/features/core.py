@@ -257,3 +257,156 @@ def support_incline_deg(ctx: FeatureContext) -> Feature | None:
     # 影像 y 向下 → 手比腳高 = w_y < f_y = 正值；只看水平距離的絕對值（頭朝左或朝右都一樣）
     return _f(float(np.degrees(np.arctan2(-d[1], abs(d[0]) + 1e-9))),
               ctx.conf_of(f"wrist_{side}", foot) * 0.8)
+
+
+# ─────────────────────────────── v1 · 3D 特徵（程式碼包 A；03 §2） ───────────────────────────────
+# 為什麼用 MediaPipe world 3D：兩腕距 ÷ 兩肩距在 2D 影像中會隨視角縮短（側面時接近 0），
+# 3D 比值在理想情況下與視角無關；代價是 world z（深度）的雜訊。可信的視角區間由
+# tools/view_sweep.py 掃描決定，寫在 knowledge/view_contract.yaml，不寫在程式裡。
+VIS3D_FLOOR = 0.3   # 3D 特徵對可見度的下限：遠側肢體在側面視角本來就不清楚，但 world 座標仍可用
+
+
+def _conf3d(ctx: FeatureContext, *names: str) -> float:
+    v = min(float(ctx.vis[ctx.idx(n)]) for n in names)
+    if v < VIS3D_FLOOR:
+        return 0.0
+    return float(np.clip(0.4 + 0.6 * (v - VIS3D_FLOOR) / (1.0 - VIS3D_FLOOR), 0.0, 1.0))
+
+
+def _pair_ratio_3d(ctx: FeatureContext, num: str, den: str) -> Feature | None:
+    names = [f"{num}_left", f"{num}_right", f"{den}_left", f"{den}_right"]
+    if ctx.kp3d is None or not ctx.has(*names):
+        return None
+    P = ctx.kp3d
+    d_num = float(np.linalg.norm(P[ctx.idx(names[0])] - P[ctx.idx(names[1])]))
+    d_den = float(np.linalg.norm(P[ctx.idx(names[2])] - P[ctx.idx(names[3])]))
+    if d_den < 1e-6:
+        return None
+    return _f(d_num / d_den, _conf3d(ctx, *names))
+
+
+@feature("hand_width_ratio_3d", RATIO,
+         "|wristL-wristR| / |shoulderL-shoulderR| in MediaPipe world 3D (K2 for push-ups).")
+def hand_width_ratio_3d(ctx: FeatureContext) -> Feature | None:
+    return _pair_ratio_3d(ctx, "wrist", "shoulder")
+
+
+@feature("stance_width_ratio_3d", RATIO,
+         "|ankleL-ankleR| / |shoulderL-shoulderR| in world 3D (K2 for squats). Note: the 2D "
+         "stance_width_ratio divides by HIP width; this one divides by SHOULDER width (03 §2).")
+def stance_width_ratio_3d(ctx: FeatureContext) -> Feature | None:
+    return _pair_ratio_3d(ctx, "ankle", "shoulder")
+
+
+@feature("kasr_3d", RATIO,
+         "|kneeL-kneeR| / |ankleL-ankleR| in world 3D. SQ_VALGUS uses its drop relative to the "
+         "standing baseline of the same set.")
+def kasr_3d(ctx: FeatureContext) -> Feature | None:
+    return _pair_ratio_3d(ctx, "knee", "ankle")
+
+
+def _fused_3d(ctx: FeatureContext, a: str, b: str, c: str) -> Feature | None:
+    if ctx.kp3d is None or not ctx.has(f"{a}_left", f"{b}_left", f"{c}_left"):
+        return None
+    J = ctx.J
+    tri = lambda s: (getattr(J, f"{a}_{s}"), getattr(J, f"{b}_{s}"), getattr(J, f"{c}_{s}"))
+    v, conf = fused_angle(ctx.kp3d, ctx.vis, tri("left"), tri("right"), VIS3D_FLOOR)
+    return None if v is None else _f(v, conf)
+
+
+@feature("knee_angle_3d", DEG,
+         "hip-knee-ankle interior angle in world 3D, L/R visibility-weighted. View-independent "
+         "alternative FSM signal for oblique squats (E2).")
+def knee_angle_3d(ctx: FeatureContext) -> Feature | None:
+    return _fused_3d(ctx, "hip", "knee", "ankle")
+
+
+@feature("elbow_angle_3d", DEG, "shoulder-elbow-wrist interior angle in world 3D, fused.")
+def elbow_angle_3d(ctx: FeatureContext) -> Feature | None:
+    return _fused_3d(ctx, "shoulder", "elbow", "wrist")
+
+
+def _forward_3d(ctx: FeatureContext) -> np.ndarray | None:
+    from coach.geometry.frames import body_frame
+
+    if ctx.kp3d is None:
+        return None
+    bf = body_frame(ctx.kp3d, ctx.J)
+    return bf.forward if bf.valid else None
+
+
+def _front_side(ctx: FeatureContext) -> tuple[str, float] | None:
+    """分腿蹲：哪一腳在前（沿身體前方軸，踝的位置較前者）。回傳 (side, 前後距 m)。"""
+    fwd = _forward_3d(ctx)
+    if fwd is None:
+        return None
+    P, J = ctx.kp3d, ctx.J
+    d = float(np.dot(P[J.ankle_left] - P[J.ankle_right], fwd))
+    return ("left" if d > 0 else "right"), abs(d)
+
+
+@feature("split_length_ratio", RATIO,
+         "split squat: front-back ankle distance along the body's forward axis / mean leg length "
+         "(hip-knee + knee-ankle), world 3D.")
+def split_length_ratio(ctx: FeatureContext) -> Feature | None:
+    fs = _front_side(ctx)
+    if fs is None:
+        return None
+    P, J = ctx.kp3d, ctx.J
+    legs = [float(np.linalg.norm(P[getattr(J, f"hip_{s}")] - P[getattr(J, f"knee_{s}")])
+                  + np.linalg.norm(P[getattr(J, f"knee_{s}")] - P[getattr(J, f"ankle_{s}")]))
+            for s in ("left", "right")]
+    leg = float(np.mean(legs))
+    if leg < 1e-6:
+        return None
+    return _f(fs[1] / leg, _conf3d(ctx, "ankle_left", "ankle_right", "hip_left", "hip_right"))
+
+
+@feature("front_knee_angle", DEG,
+         "split squat FSM signal: hip-knee-ankle angle (world 3D) of the leg whose ankle is in front.")
+def front_knee_angle(ctx: FeatureContext) -> Feature | None:
+    fs = _front_side(ctx)
+    if fs is None:
+        return None
+    s = fs[0]
+    P, J = ctx.kp3d, ctx.J
+    a = angle_at(P[getattr(J, f"hip_{s}")], P[getattr(J, f"knee_{s}")], P[getattr(J, f"ankle_{s}")])
+    return _f(a, _conf3d(ctx, f"hip_{s}", f"knee_{s}", f"ankle_{s}"))
+
+
+@feature("knee_floor_gap", RATIO,
+         "knee push-up contact check: (wrist_y - knee_y) / torso length on the more visible side "
+         "(2D, roll-corrected; y down). ~0 = knee as low as the hands (on the floor); "
+         "standard push-up ≈ 0.4-0.5.")
+def knee_floor_gap(ctx: FeatureContext) -> Feature | None:
+    side = ctx.best_side("wrist", "knee")
+    if side is None:
+        return None
+    tl = float(np.linalg.norm(ctx.mid("shoulder") - ctx.mid("hip")))
+    if tl < 1e-6:
+        return None
+    w, k = ctx.px[ctx.idx(f"wrist_{side}")], ctx.px[ctx.idx(f"knee_{side}")]
+    return _f((w[1] - k[1]) / tl, ctx.conf_of(f"wrist_{side}", f"knee_{side}"))
+
+
+@feature("body_line_knee_deg", DEG,
+         "body_line_deg with the KNEE as the distal point (shoulder-hip-knee): knee push-up / knee "
+         "plank, where the shins lie on the floor and the ankle is not on the body line.")
+def body_line_knee_deg(ctx: FeatureContext) -> Feature | None:
+    side = ctx.best_side("shoulder", "hip", "knee")
+    if side is None:
+        return None
+    sh, hp, kn = (ctx.px[ctx.idx(f"{n}_{side}")] for n in ("shoulder", "hip", "knee"))
+    mag = 180.0 - angle_at(sh, hp, kn)
+    d = kn - sh
+    t = float(np.dot(hp - sh, d) / (np.dot(d, d) + 1e-9))
+    sign = 1.0 if hp[1] > (sh + t * d)[1] else -1.0
+    return _f(sign * mag, ctx.conf_of(f"shoulder_{side}", f"hip_{side}", f"knee_{side}"))
+
+
+@feature("stance_width_ratio_sh", RATIO,
+         "|ankleL-ankleR| / |shoulderL-shoulderR| in 2D (roll-corrected px). Both separations lie "
+         "along the body's left-right axis, so their projections shrink together: the ratio is "
+         "~view-independent from frontal to ~70 deg and needs no depth estimate (view_sweep.py).")
+def stance_width_ratio_sh(ctx: FeatureContext) -> Feature | None:
+    return _pair_ratio(ctx, "ankle", "shoulder")

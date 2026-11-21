@@ -4,7 +4,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, v1]
   pull_request:
 
 concurrency:
@@ -35,3 +35,8 @@ jobs:
           uv run python -m coach --print-config
           uv run python -m coach --profile synthetic --headless --max-frames 90
           uv run python -m coach --profile synthetic --headless --exercise squat --set recording.enabled=false source.synthetic.seconds=12
+      - name: v1 catalog + prescription smoke
+        run: |
+          uv run python -m coach --list-variations
+          uv run python -m coach --profile synthetic --headless --no-record --variation pu_incline --set source.synthetic.seconds=12
+          uv run python -m coach --profile synthetic --headless --no-record --variation sq_std --set source.synthetic.seconds=14

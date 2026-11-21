@@ -248,14 +248,42 @@ def draw_status_line(img: np.ndarray, audio_on: bool | None, missing: int = 0) -
     put_text(img, "  |  ".join(parts), (w - 520, h - 14), 0.45, GREY)
 
 
+def draw_prescription(img: np.ndarray, session, now: float | None) -> None:
+    """v1：處方確認面板——靜態旋鈕的即時值與範圍、最近一次修正提示、兩段式的轉身指示。"""
+    p = getattr(session, "presc", None)
+    if p is None:
+        return
+    h, w = img.shape[:2]
+    x0, y0 = w - 360, 56
+    rows = p.live_values() if session.state == "prescribe" else []
+    _panel(img, x0 - 6, y0 - 4, w - 6, y0 + 58 + 26 * len(rows))
+    title = f"{i18n.t('presc.title')}  {session.spec.id}"
+    if p.ready is not None:
+        title += "  " + i18n.t("presc.ready_timeout" if p.ready["timeout"] else "presc.ready_ok")
+    put_text(img, title, (x0, y0 + 20), 0.55, WHITE)
+    for i, (knob, v, (lo, hi), ok) in enumerate(rows):
+        y = y0 + 46 + 26 * i
+        if v is None:
+            txt, col = f"{i18n.t('knob.' + knob)}: {i18n.t('presc.undetermined')}", GREY
+        else:
+            txt, col = f"{i18n.t('knob.' + knob)}: {v:.2f}  [{lo:g}, {hi:g}]", GREEN if ok else RED
+        put_text(img, txt, (x0, y), 0.5, col)
+    yb = y0 + 46 + 26 * len(rows)
+    if session.state == "turn":
+        put_text(img, i18n.t("presc.turn"), (x0, yb), 0.6, YELLOW, 2)
+    elif session.last_presc_cue is not None and now is not None and now - session.last_presc_cue[1] < 3:
+        put_text(img, i18n.cue_text(session.last_presc_cue[0]), (x0, yb), 0.6, YELLOW, 2)
+
+
 def draw_session(img: np.ndarray, session, tick, mirror: bool, now: float | None = None) -> None:
     if session.state == "setup":
         draw_guide(img, session.exercise, tuple(session.cfg.setup.body_extent))
     draw_checklist(img, tick.setup if tick is not None else None)
+    draw_prescription(img, session, now)
     draw_counter(img, session)
     draw_sparkline(img, session)
     if now is not None:
         draw_warning(img, session, now)
-    if session.state == "setup":
+    if session.state in ("setup", "turn"):
         h, w = img.shape[:2]
         put_text(img, i18n.t("setup.get_into_position"), (w // 2 - 150, 40), 0.9, YELLOW, 2)
