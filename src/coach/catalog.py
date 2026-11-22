@@ -81,7 +81,9 @@ class VariationSpec(Strict):
     names: dict[str, str] = {}
     muscles: list[dict] = []
     how_to: dict[str, list[str]] = {}
-    review_status: Literal["draft", "reviewed"] = "draft"
+    cautions: list[dict] = []
+    evidence: list[dict] = []
+    review_status: Literal["draft", "reviewed", "pending"] = "draft"
 
     @property
     def two_stage(self) -> bool:
@@ -104,6 +106,8 @@ class CatalogError(ValueError):
 
 
 class Catalog(dict[str, VariationSpec]):
+    knowledge_report = None          # coach.kb.merge.MergeReport（load_catalog_with_knowledge 設定）
+
     def by_exercise(self, exercise: str) -> list[VariationSpec]:
         return sorted((v for v in self.values() if v.exercise == exercise),
                       key=lambda v: (v.axis != "difficulty", v.difficulty, v.id))

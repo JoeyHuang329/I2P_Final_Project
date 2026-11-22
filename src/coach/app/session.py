@@ -214,7 +214,8 @@ class SetSession:
             feats = {k.metric: st.feature(k.metric) for k in self.presc.setup_knobs}
             # 架機檢核任何一項沒過（例：使用者已經轉身、出框）→ 這一幀不量靜態旋鈕
             usable = st.pose_raw.ok and rep.all_pass
-            r = self.presc.step_setup(t, feats if usable else {}, st.kp_conf)
+            in_pos = st.pose_raw.ok and self._in_position(st)   # 還站著 → 等，不量也不計時
+            r = self.presc.step_setup(t, feats if usable else {}, st.kp_conf, in_pos)
             self._absorb(r, t, events, cues)
             if r.done:
                 if self.turn_validator is not None:

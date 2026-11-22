@@ -1,0 +1,30 @@
+{
+  "by_code": {},
+  "rows": [],
+  "latency": {
+    "onset_to_confirm_ms": {
+      "n": 0
+    },
+    "confirm_to_decided_ms": {
+      "n": 0
+    },
+    "decided_to_request_ms": {
+      "n": 0
+    },
+    "request_to_write_ms": {
+      "n": 0
+    },
+    "dac_ms": {
+      "n": 0
+    },
+    "confirm_to_sound_ms": {
+      "n": 0
+    },
+    "internal_total_ms": {
+      "n": 0
+    }
+  },
+  "latency_rows": [],
+  "within_target": null,
+  "target_ms": 200.0
+}

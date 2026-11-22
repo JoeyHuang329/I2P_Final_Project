@@ -5,8 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-build/
-dist/
+# only the root packaging output; src/coach/build/ is source code (v1 pack B)
+/build/
+/dist/
 
 # 模型檔（用 tools/fetch_models.py 下載，靠 models/models.lock.json 驗證）
 models/*

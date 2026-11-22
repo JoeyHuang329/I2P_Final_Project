@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{ 'zh-Hant-TW' if get_lang() == 'zh_TW' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ t('web.title') }}{% endblock %}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-idle="{{ web.idle_home_s|int }}" data-page="{% block page %}{% endblock %}">
+<header class="top">
+  <a class="brand" href="/">{{ t('web.title') }}</a>
+  <nav>
+    {% if running %}<a class="pill live" href="/live">● {{ t('web.nav.live') }}</a>{% endif %}
+    <form method="post" action="/api/lang" class="inline">
+      <input type="hidden" name="back" value="{{ request.url.path }}">
+      <button class="ghost" type="submit">{{ t('web.lang_other') }}</button>
+    </form>
+  </nav>
+</header>
+<main>{% block main %}{% endblock %}</main>
+<footer>{{ t('web.footer') }}</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

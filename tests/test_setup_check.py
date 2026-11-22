@@ -126,3 +126,35 @@ def test_squatting_person_level_unknown_not_fail():
     """蹲著時軀幹前傾不能被誤判成相機歪。"""
     rep = run_setup(squat=1.0)
     assert status(rep, "level").status == "unknown"
+
+
+
+# ── v1 包 C：「保持不動」從「光線」拆出來，並附上數值與關節名稱 ──
+def test_lighting_and_steady_are_separate_checks():
+    rep = run_setup(seconds=2.0)
+    names = [c.name for c in rep.checks]
+    assert names == ["full_body", "distance", "level", "view", "lighting", "steady", "single_person"]
+    assert status(rep, "lighting").lim == (45.0, 255.0)
+    assert status(rep, "steady").status == "pass"
+
+
+def test_dark_room_fails_lighting_not_steady():
+    dark = np.full((720, 1280, 3), 20, np.uint8)
+    rep = run_setup(bg=dark)
+    assert status(rep, "lighting").status == "fail" and status(rep, "steady").status == "pass"
+
+
+def test_describe_shows_numbers_and_joint_names():
+    from coach import i18n
+    from coach.app.setup_text import describe
+    from coach.engine.setup_check import CheckResult
+
+    i18n.set_lang("zh_TW")
+    c = CheckResult("lighting", "fail", 38.0, "", "too_dark", (45.0, 255.0))
+    assert "38" in describe(c) and "45" in describe(c)
+    c = CheckResult("full_body", "fail", 0.8, "", "joints_not_visible", joints=("wrist_right", "ankle_left"))
+    d = describe(c)
+    assert "右手腕" in d and "左腳踝" in d
+    i18n.set_lang("en")
+    assert "right wrist" in describe(c)
+    i18n.set_lang("zh_TW")

@@ -3,6 +3,32 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — v1 branch, code pack B (Day 1 afternoon) — 2026-11-22
+
+### Added
+- Browser UI `python -m coach.web` (FastAPI + Jinja + ~75 lines of JS): home with self-check, exercise rows
+  (difficulty / muscle), variation card page ("Which muscles?" with evidence level and sources, how-to, cautions,
+  camera placement diagram, slow-down switch), live page (server-side MJPEG preview + SSE counters, cues, setup
+  checklist, start-position knobs), summary page (valid/attempted, invalid reasons, per-knob variation match,
+  safety alerts, muscle map). Bilingual; language switch changes screen and voice.
+- `EngineService`: the same capture → inference → engine → audio loop as `live.run()` in a background thread;
+  camera reconnect every `web.camera_retry_s`; exceptions become an `error` event and the set is saved;
+  standing-calibration mode; replay mode (a recorded set through the same pipeline).
+- `/health` self-check (catalog, knowledge, card images incl. staleness, voice cache, pose model, camera probe,
+  calibration, font, data folder) with fix instructions on the home page.
+- Knowledge packs `coach.kb`: schema (07 §3), validator (07 §7 hard failures / warnings), field-level merge
+  (07 §10, conflicts mark a card `pending`), CLI `validate` / `diff` / `schema --json`; `vanilla_v0.yaml` in repo;
+  `knowledge/muscles.yaml` vocabulary.
+- Build tools `python -m coach.build {all|musclemap|mannequin|cues}`: self-drawn body map polygons
+  (`assets/bodymap/`), per-card front/back muscle maps (dashed outline = practice-level evidence), rig-driven
+  2-second mannequin GIFs with props (chair, wall, box), voice synthesis wrapper (edge → SAPI fallback).
+- Profile `judge` (skeleton-only preview, 60 s idle → home, no debug controls); `tools/setup/start_coach.cmd`,
+  `start_judge.cmd`; `tools/lang_share.py` (Python share of the GitHub language bar).
+- Dependencies: fastapi, uvicorn, jinja2, python-multipart; dev: httpx.
+
+### Changed
+- Prescription overlay panel moved to the left so it no longer covers the setup checklist.
+
 ## [Unreleased] — v1 branch, code pack A (Day 1 morning) — 2026-11-21
 
 ### Added

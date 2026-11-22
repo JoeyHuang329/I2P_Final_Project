@@ -22,7 +22,7 @@ reason.no_view_estimate: 無法判斷
 reason.turn_more_sideways: 請再側身一點
 reason.turn_more_frontal: 請再轉正一點
 reason.too_dark: 太暗
-reason.unstable_keypoints: 骨架不穩
+reason.unstable_keypoints: 身體還在動，停住約 1 秒
 reason.nobody: 沒有人
 reason.others_in_frame: 背景有其他人
 reason.single_pose_mode: 單人模式未檢查
@@ -73,3 +73,143 @@ knob.incline: 傾角
 knob.width: 寬度
 knob.rom: 行程
 knob.tempo: 節奏
+presc.get_into_position: "請先擺好起始姿勢（伏地挺身：撐在頂端）"
+# ── v1 網頁（程式碼包 B）──
+web.title: 徒手訓練教練
+web.home: 首頁
+web.lang_other: English
+web.choose_exercise: 選一個動作
+web.exercise.pushup: 伏地挺身
+web.exercise.squat: 深蹲
+web.exercise.plank: 棒式
+web.ex.cards: '{n} 張卡'
+web.health.title: 開機自檢
+web.health.checking: 檢查中…
+web.health.recheck: 重新檢查
+web.health.all_ok: 一切正常，可以開始
+web.health.has_errors: 有項目需要處理（見下方紅色）
+web.calibrate: 站立校準
+web.calibrate.help: 面對鏡頭站直、手自然下垂，按下後站著不動 3 秒。移動鏡頭後要重做。
+web.calibrate.last: 上次校準：{t}
+web.calibrate.none: 尚未校準
+web.calibrate.running: 校準中：面對鏡頭站直、不要動…
+web.calibrate.done_ok: 校準完成
+web.calibrate.done_fail: 校準沒有成功（{s}），請再試一次
+web.replay: 錄播模式
+web.replay.help: 鏡頭出問題時，播放之前錄好的一組；流程與現場完全相同。
+web.replay.empty: 還沒有可播放的錄檔
+web.replay.play: 播放
+web.synthetic.help: 不開鏡頭，用合成人偶跑同一張卡（測試用）
+web.row.difficulty: 由易到難
+web.row.muscle: 換個部位
+web.beginner: 初學者
+web.difficulty: 難度
+web.which_muscles: 這是哪些肌肉？
+web.muscles.primary: 主要
+web.muscles.secondary: 次要
+web.muscles.dashed: 虛線框：這個區塊依力學推論或教練實務，尚無直接的肌電圖研究。
+web.muscles.disclaimer: 紅色表示這個版本相對更常用到的肌肉，不代表只練這裡；肌電圖活化程度也不等於增肌效果。
+web.basis.emg: 肌電圖研究
+web.basis.biomech: 力學
+web.basis.practice: 實務
+web.sources: 出處
+web.how_to: 怎麼做
+web.cautions: 注意
+web.knowledge.draft: 內容為草稿，尚未審閱
+web.knowledge.pending: 內容有待確認的衝突
+web.knowledge.reviewed: 內容已審閱
+web.camera.title: 鏡頭擺位
+web.camera.lateral: 鏡頭在您的正側面
+web.camera.oblique: 鏡頭在斜前方約 45°
+web.camera.oblique_lateral: 鏡頭在側面，再往頭的方向轉約 30°
+web.camera.frontal: 鏡頭在正前方
+web.camera.two_stage: 先面對鏡頭量站距，聽到提示後原地轉成側面
+web.camera.distance: 距離約 {d} 公尺，鏡頭高度：{h}
+web.camera.h.low: 約 0.5 公尺（貼近地面）
+web.camera.h.waist: 腰高
+web.camera.you: 您
+web.camera.cam: 鏡頭
+web.equipment.chair: 椅子
+web.equipment.wall: 牆
+web.equipment.mat: 墊子
+web.equipment.none: 不需器材
+web.slow: 慢慢下（約 3 秒）
+web.start: 開始
+web.start_synthetic: 用合成人偶試跑
+web.stop: 結束這一組
+web.live.connecting: 連線中…
+web.live.camera_retrying: 鏡頭中斷，正在重新連線…
+web.live.waiting_position: 請先擺好起始姿勢
+web.live.last_cue: 提示
+web.live.reps: 每一下
+web.live.knobs: 起始姿勢
+web.live.setup: 架機檢核
+web.live.ended: 這一組結束了
+web.summary.title: 結算
+web.summary.valid: 有效
+web.summary.attempted: 嘗試
+web.summary.invalid: 不計的原因
+web.summary.none_invalid: 每一下都有效
+web.summary.compliance: 變化符合度
+web.summary.knob: 旋鈕
+web.summary.match: 符合
+web.summary.undetermined: 這個旋鈕這組無法判斷
+web.summary.start_ok: 起始姿勢符合
+web.summary.start_timeout: 起始姿勢未完全符合（10 秒後照樣開始）
+web.summary.detections: 安全提醒
+web.summary.no_detections: 沒有觸發安全提醒
+web.summary.hold: 撐住時間（有效／總計）
+web.summary.again: 再來一組
+web.summary.choose_other: 換一張卡
+web.summary.debug: 詳細資料
+web.summary.missing: 找不到這一組的結果
+web.summary.muscles: 這組練到的肌群
+web.summary.rep: 第幾下
+web.summary.result: 結果
+web.summary.depth: 最深角度
+web.summary.ecc: 下放秒數
+web.error.engine: 引擎發生錯誤，這一組已自動結束並存檔。
+web.error.busy: 已經有一組在進行中
+web.check.catalog: 變化目錄
+web.check.knowledge: 知識包
+web.check.assets: 卡片圖片
+web.check.voice: 語音
+web.check.model: 姿勢模型
+web.check.camera: 鏡頭
+web.check.calibration: 站立校準
+web.check.font: 中文字型
+web.check.data: 資料夾
+web.fix.catalog: 執行 uv run python -m coach --list-variations 看錯誤訊息
+web.fix.knowledge: 執行 uv run python -m coach.kb validate knowledge/packs/*.yaml
+web.fix.assets: 執行 uv run python -m coach.build musclemap mannequin
+web.fix.voice: 執行 uv run python -m coach.build cues（需要網路）
+web.fix.model: 執行 uv run python tools/fetch_models.py
+web.fix.camera: 關掉 Teams、Zoom 等佔用鏡頭的程式；Windows 設定 → 隱私權與安全性 → 相機 → 允許桌面應用程式；再按「重新檢查」
+web.fix.calibration: 按首頁的「站立校準」
+web.fix.font: 確認 C:\Windows\Fonts\msjh.ttc 存在，或設定環境變數 COACH_FONT
+web.fix.data: 確認 COACH_DATA_DIR 指向可寫入的資料夾
+web.check.in_use: 使用中（一組正在進行）
+web.check.skipped: 此設定不使用鏡頭
+web.footer: 單一鏡頭徒手訓練教練 · 離線執行
+web.nav.live: 進行中
+# ── v1 包 C：架機檢核的數值說明 ──
+check.steady: 保持不動
+check.show.distance: 佔畫面 {v:.0%}，需要 {lo:.0%}–{hi:.0%}
+check.show.level: 相機翻滾 {v:.1f}°，需要 ≤ {hi:.0f}°
+check.show.view: 朝向 {v:.0f}°，需要 {lo:.0f}–{hi:.0f}°
+check.show.lighting: 亮度 {v:.0f}，需要 ≥ {lo:.0f}
+check.show.steady: 抖動 {v:.3f}，需要 ≤ {hi:.3f}
+check.show.hidden: 看不到：{joints}
+check.show.outside: 太靠近畫面邊緣：{joints}
+joint.side.left: 左
+joint.side.right: 右
+joint.shoulder: 肩
+joint.elbow: 手肘
+joint.wrist: 手腕
+joint.hip: 髖
+joint.knee: 膝
+joint.ankle: 腳踝
+joint.heel: 腳跟
+joint.foot_index: 腳尖
+joint.nose: 鼻子
+joint.sep: '、'

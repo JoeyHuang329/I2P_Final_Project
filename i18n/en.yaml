@@ -22,7 +22,7 @@ reason.no_view_estimate: unknown
 reason.turn_more_sideways: turn more sideways
 reason.turn_more_frontal: turn more to face me
 reason.too_dark: too dark
-reason.unstable_keypoints: unstable skeleton
+reason.unstable_keypoints: still moving, freeze for ~1 s
 reason.nobody: nobody
 reason.others_in_frame: someone else in view
 reason.single_pose_mode: not checked (single-person mode)
@@ -73,3 +73,143 @@ knob.incline: incline
 knob.width: width
 knob.rom: depth
 knob.tempo: tempo
+presc.get_into_position: "Get into the start position first (push-up: arms straight)"
+# ── v1 網頁（程式碼包 B）──
+web.title: Bodyweight Coach
+web.home: Home
+web.lang_other: 中文
+web.choose_exercise: Choose an exercise
+web.exercise.pushup: Push-up
+web.exercise.squat: Squat
+web.exercise.plank: Plank
+web.ex.cards: '{n} cards'
+web.health.title: Self-check
+web.health.checking: Checking…
+web.health.recheck: Check again
+web.health.all_ok: All good — ready to go
+web.health.has_errors: Some items need attention (red below)
+web.calibrate: Standing calibration
+web.calibrate.help: Stand straight facing the camera, arms relaxed, and stay still for 3 s. Redo after moving the camera.
+web.calibrate.last: 'Last calibration: {t}'
+web.calibrate.none: Not calibrated yet
+web.calibrate.running: 'Calibrating: stand straight facing the camera and keep still…'
+web.calibrate.done_ok: Calibration saved
+web.calibrate.done_fail: Calibration failed ({s}). Please try again.
+web.replay: Replay mode
+web.replay.help: If the camera fails, replay a recorded set through exactly the same pipeline.
+web.replay.empty: No recordings to replay yet
+web.replay.play: Play
+web.synthetic.help: Run the card on a synthetic body, no camera (for testing)
+web.row.difficulty: Easier to harder
+web.row.muscle: Shift the focus
+web.beginner: Beginner
+web.difficulty: Difficulty
+web.which_muscles: Which muscles?
+web.muscles.primary: Main
+web.muscles.secondary: Also used
+web.muscles.dashed: 'Dashed outline: based on mechanics or coaching practice, with no direct EMG study.'
+web.muscles.disclaimer: Red marks the muscles this version uses more. It does not mean only these work, and EMG activity is not the same as muscle growth.
+web.basis.emg: EMG study
+web.basis.biomech: Mechanics
+web.basis.practice: Coaching practice
+web.sources: Sources
+web.how_to: How to do it
+web.cautions: Cautions
+web.knowledge.draft: Draft content, not yet reviewed
+web.knowledge.pending: Content has an unresolved conflict
+web.knowledge.reviewed: Reviewed content
+web.camera.title: Camera placement
+web.camera.lateral: Camera directly to your side
+web.camera.oblique: Camera about 45° in front of your side
+web.camera.oblique_lateral: Camera at your side, turned about 30° towards your head
+web.camera.frontal: Camera straight in front of you
+web.camera.two_stage: Face the camera first for the stance check, then turn side-on when told
+web.camera.distance: 'About {d} m away; camera height: {h}'
+web.camera.h.low: about 0.5 m (close to the floor)
+web.camera.h.waist: waist height
+web.camera.you: You
+web.camera.cam: Camera
+web.equipment.chair: chair
+web.equipment.wall: wall
+web.equipment.mat: mat
+web.equipment.none: no equipment
+web.slow: Slow down (about 3 s)
+web.start: Start
+web.start_synthetic: Try with a synthetic body
+web.stop: End set
+web.live.connecting: Connecting…
+web.live.camera_retrying: Camera disconnected, reconnecting…
+web.live.waiting_position: Get into the start position first
+web.live.last_cue: Cue
+web.live.reps: Reps
+web.live.knobs: Start position
+web.live.setup: Camera check
+web.live.ended: This set has ended
+web.summary.title: Summary
+web.summary.valid: Valid
+web.summary.attempted: Attempted
+web.summary.invalid: Why some reps did not count
+web.summary.none_invalid: Every rep counted
+web.summary.compliance: Variation match
+web.summary.knob: Knob
+web.summary.match: Matched
+web.summary.undetermined: Could not be judged this set
+web.summary.start_ok: Start position matched
+web.summary.start_timeout: Start position not fully matched (started anyway after 10 s)
+web.summary.detections: Safety alerts
+web.summary.no_detections: No safety alerts
+web.summary.hold: Hold time (effective / total)
+web.summary.again: Another set
+web.summary.choose_other: Choose another card
+web.summary.debug: Details
+web.summary.missing: This set's result was not found
+web.summary.muscles: Muscles this set used
+web.summary.rep: Rep
+web.summary.result: Result
+web.summary.depth: Deepest angle
+web.summary.ecc: Lowering (s)
+web.error.engine: The engine hit an error; this set was stopped and saved.
+web.error.busy: A set is already running
+web.check.catalog: Variation catalog
+web.check.knowledge: Knowledge pack
+web.check.assets: Card images
+web.check.voice: Voice
+web.check.model: Pose model
+web.check.camera: Camera
+web.check.calibration: Calibration
+web.check.font: Chinese font
+web.check.data: Data folder
+web.fix.catalog: Run uv run python -m coach --list-variations to see the error
+web.fix.knowledge: Run uv run python -m coach.kb validate knowledge/packs/*.yaml
+web.fix.assets: Run uv run python -m coach.build musclemap mannequin
+web.fix.voice: Run uv run python -m coach.build cues (needs internet)
+web.fix.model: Run uv run python tools/fetch_models.py
+web.fix.camera: Close Teams, Zoom or other apps using the camera; Windows Settings → Privacy & security → Camera → allow desktop apps; then press Check again
+web.fix.calibration: Press Standing calibration on the home page
+web.fix.font: Make sure C:\Windows\Fonts\msjh.ttc exists, or set COACH_FONT
+web.fix.data: Make sure COACH_DATA_DIR points to a writable folder
+web.check.in_use: In use (a set is running)
+web.check.skipped: Not used by this profile
+web.footer: Single-camera bodyweight coach · runs offline
+web.nav.live: In progress
+# ── v1 包 C：架機檢核的數值說明 ──
+check.steady: Hold still
+check.show.distance: fills {v:.0%} of the frame, needs {lo:.0%}–{hi:.0%}
+check.show.level: camera roll {v:.1f}°, needs ≤ {hi:.0f}°
+check.show.view: facing {v:.0f}°, needs {lo:.0f}–{hi:.0f}°
+check.show.lighting: brightness {v:.0f}, needs ≥ {lo:.0f}
+check.show.steady: jitter {v:.3f}, needs ≤ {hi:.3f}
+check.show.hidden: 'not visible: {joints}'
+check.show.outside: 'too close to the edge: {joints}'
+joint.side.left: 'left '
+joint.side.right: 'right '
+joint.shoulder: shoulder
+joint.elbow: elbow
+joint.wrist: wrist
+joint.hip: hip
+joint.knee: knee
+joint.ankle: ankle
+joint.heel: heel
+joint.foot_index: toes
+joint.nose: nose
+joint.sep: ', '

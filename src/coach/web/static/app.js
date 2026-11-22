@@ -1,0 +1,73 @@
+// coach v1 web：(1) 首頁自檢 (2) 進行中頁面接 SSE (3) 評審模式閒置回首頁。不做影像處理。
+"use strict";
+const $ = (id) => document.getElementById(id);
+const page = document.body.dataset.page;
+
+// ── 評審模式：閒置 N 秒回首頁（進行中頁面不算）──
+const idle = Number(document.body.dataset.idle || 0);
+if (idle > 0 && page !== "live" && page !== "home") {
+  let last = Date.now();
+  ["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach((e) =>
+    window.addEventListener(e, () => (last = Date.now()), { passive: true }));
+  setInterval(() => { if (Date.now() - last > idle * 1000) location.href = "/"; }, 1000);
+}
+
+// ── 首頁：自檢 ──
+async function health(probe) {
+  const rows = $("health-rows"), sum = $("health-summary");
+  try {
+    const h = await (await fetch("/health" + (probe ? "?probe=1" : ""))).json();
+    rows.innerHTML = "";
+    for (const c of h.checks) {
+      const tr = document.createElement("tr");
+      const mark = { ok: "✓", error: "✗", warn: "!", info: "·" }[c.level] || "·";
+      tr.innerHTML = `<td class="lvl lvl-${c.level}">${mark}</td><td>${c.label}</td>` +
+        `<td class="muted">${c.detail}</td><td>${c.fix_text || ""}</td>`;
+      rows.appendChild(tr);
+    }
+    sum.textContent = sum.dataset[h.ok ? "ok" : "bad"] || "";
+    sum.className = h.ok ? "ok" : "lvl-error";
+  } catch (e) { sum.textContent = String(e); }
+}
+if (page === "home") {
+  health(true);
+  $("recheck").addEventListener("click", () => health(true));
+}
+
+// ── 進行中：SSE ──
+if (page === "live") {
+  const L = window.COACH || {};
+  const banner = (text, cls) => { const b = $("banner"); b.hidden = !text; b.textContent = text || ""; b.className = "banner " + (cls || ""); };
+  if (new URLSearchParams(location.search).get("mode") === "calibrate") banner(L.calibrating);
+  const list = (el, items, cls) => { el.innerHTML = ""; for (const it of items) { const li = document.createElement("li"); li.className = cls(it); li.textContent = it.text; el.appendChild(li); } };
+  const es = new EventSource("/events");
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    switch (e.type) {
+      case "tick":
+        if (e.valid !== undefined) { $("valid").textContent = e.valid; $("attempted").textContent = e.attempted; }
+        if (e.hold_total_s !== undefined) { $("valid").textContent = Math.round(e.hold_effective_s); $("attempted").textContent = Math.round(e.hold_total_s) + " s"; $("count-label").textContent = L.holdLabel; }
+        $("phase").textContent = e.phase_text;
+        $("setup-box").hidden = !e.setup;
+        if (e.setup) list($("setup"), e.setup.map((c) => ({ ...c, text: `${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "·"} ${c.label} ${c.hint}` })), (c) => c.status);
+        $("knob-box").hidden = !e.knobs;
+        $("waiting").hidden = !e.waiting_position;
+        if (e.knobs) list($("knobs"), e.knobs.map((k) => ({ ...k, text: `${k.label}: ${k.value === null ? "—" : k.value} [${k.lo}, ${k.hi}]` })), (k) => k.ok === null ? "" : k.ok ? "ok" : "miss");
+        break;
+      case "cue": $("cue").textContent = e.text; break;
+      case "rep": {
+        const li = document.createElement("li");
+        li.textContent = e.valid ? `${L.valid} · ${e.rom}°` : `${e.reasons.join(", ")} · ${e.rom}°`;
+        li.className = e.valid ? "" : "bad";
+        $("reps").prepend(li); break;
+      }
+      case "camera": banner(e.status === "retrying" ? L.retrying : "", "bad"); break;
+      case "error": banner(L.error, "bad"); break;
+      case "calib": if (e.status && e.status !== "collecting") banner(""); break;
+      case "done": es.close(); location.href = "/summary/" + encodeURIComponent(e.session_id); break;
+      case "status":
+        if (["idle", "done", "error"].includes(e.state) && !e.running_hint) { banner(L.ended); $("phase").textContent = ""; }
+        break;
+    }
+  };
+}

@@ -227,3 +227,16 @@ engine:
       break_confirm_s: 0.4  # 超出合格帶 0.4 s 才算中斷（不對稱遲滯，偏嚴格）
       resume_confirm_s: 0.6 # 回到合格帶 0.6 s 才恢復
       max_gap_s: 0.5
+
+web:                        # v1 網頁介面（程式碼包 B）：uv run python -m coach.web
+  host: 127.0.0.1           # 只聽本機
+  port: 8765
+  open_browser: true
+  mjpeg_fps: 15             # 預覽影格（瀏覽器端）；引擎本身照常 30 fps
+  jpeg_quality: 70
+  preview: full             # full = W3 的除錯疊圖；skeleton = 只畫骨架（評審模式）
+  idle_home_s: 0            # >0：閒置這麼久回首頁（評審模式 60）
+  show_debug: true
+  camera_retry_s: 2.0
+  synthetic_seconds: 30     # 首頁「合成示範」的長度
+

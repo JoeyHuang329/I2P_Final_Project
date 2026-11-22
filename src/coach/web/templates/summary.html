@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block page %}summary{% endblock %}
+{% block main %}
+{% if s is none %}
+  <h1>{{ t('web.summary.title') }}</h1><p>{{ t('web.summary.missing') }} <code>{{ sid }}</code></p>
+{% else %}
+<h1>{{ t('web.summary.title') }}{% if card %} · {{ card.name }}{% endif %}</h1>
+<div class="summary">
+  <div>
+    {% if s.hold %}
+      <div class="count">{{ '%.0f' % s.hold.effective_s }}<small>/{{ '%.0f' % s.hold.total_s }} s</small></div>
+      <div class="muted">{{ t('web.summary.hold') }}</div>
+    {% else %}
+      <div class="count">{{ s.reps_valid }}<small>/{{ s.reps_attempted }}</small></div>
+      <div class="muted">{{ t('web.summary.valid') }} / {{ t('web.summary.attempted') }}</div>
+    {% endif %}
+
+    <h3>{{ t('web.summary.invalid') }}</h3>
+    {% if s.invalid_reasons %}
+      <ul>{% for k, n in s.invalid_reasons.items() %}<li>{{ t('reason.' ~ k) }} × {{ n }}</li>{% endfor %}</ul>
+    {% else %}<p>{{ t('web.summary.none_invalid') }}</p>{% endif %}
+
+    {% set p = s.prescription %}
+    {% if p %}
+    <h3>{{ t('web.summary.compliance') }}{% if p.compliance is not none %} · {{ p.compliance | pct }}{% endif %}</h3>
+    {% if p.ready %}<p class="{{ 'ok' if p.ready.ok else 'warn' }}">{{ t('web.summary.start_ok') if p.ready.ok else t('web.summary.start_timeout') }}</p>{% endif %}
+    <table class="knobs-table">
+      <thead><tr><th>{{ t('web.summary.knob') }}</th><th>{{ t('web.summary.match') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for k, v in p.knobs.items() %}
+        <tr><td>{{ t('knob.' ~ k) }}</td>
+        {% if v.n == 0 %}<td colspan="2" class="muted">{{ t('web.summary.undetermined') }}</td>
+        {% else %}<td>{{ v.ok }}/{{ v.n }}</td><td><span class="bar"><span style="width: {{ (100 * v.compliance) | round }}%"></span></span></td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <h3>{{ t('web.summary.detections') }}</h3>
+    {% if s.detections %}<ul>{% for k, n in s.detections.items() %}<li>{{ t('reason.' ~ k) }} × {{ n }}</li>{% endfor %}</ul>
+    {% else %}<p>{{ t('web.summary.no_detections') }}</p>{% endif %}
+
+    <p class="actions">
+      {% if card %}
+      <form method="post" action="/api/start" class="inline">
+        <input type="hidden" name="variation" value="{{ card.spec.id }}">
+        {% if p and p.slow_eccentric %}<input type="hidden" name="slow" value="1">{% endif %}
+        <button class="primary" name="source" value="{{ 'synthetic' if s.source == 'synthetic' else 'camera' }}">{{ t('web.summary.again') }}</button>
+      </form>
+      <a class="button ghost" href="/exercise/{{ card.spec.exercise }}">{{ t('web.summary.choose_other') }}</a>
+      {% endif %}
+    </p>
+  </div>
+  {% if card %}
+  <div>
+    <h3>{{ t('web.summary.muscles') }}</h3>
+    <div class="maps big"><img src="{{ card.img_front }}" alt=""><img src="{{ card.img_back }}" alt=""></div>
+  </div>
+  {% endif %}
+</div>
+{% if web.show_debug and s.reps %}
+<details class="debug"><summary>{{ t('web.summary.debug') }}</summary>
+  <table class="reps-table"><thead><tr><th>{{ t('web.summary.rep') }}</th><th>{{ t('web.summary.result') }}</th><th>{{ t('web.summary.depth') }}</th><th>{{ t('web.summary.ecc') }}</th></tr></thead><tbody>
+  {% for r in s.reps %}<tr><td>{{ r.index }}</td><td>{% if r.valid %}{{ t('rep.valid') }}{% else %}{% for x in r.reasons %}{{ t('reason.' ~ x) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td><td>{{ '%.0f' % r.rom_min }}°</td><td>{{ '%.2f' % r.ecc_s }}</td></tr>{% endfor %}
+  </tbody></table>
+  <pre>{{ {'session': sid, 'audio': s.get('audio'), 'frames': s.get('frames'), 'wall_s': s.get('wall_s'), 'recording': s.get('recording_dir')} | tojson(indent=1) }}</pre>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -133,7 +133,7 @@ def draw_guide(img: np.ndarray, exercise: str, extent: tuple[float, float]) -> N
 
 def draw_checklist(img: np.ndarray, report) -> None:
     h, w = img.shape[:2]
-    x0, y0 = w - 360, 10
+    x0, y0 = w - 470, 10                       # v1：說明含數值，面板加寬
     rows = report.checks if report is not None else []
     _panel(img, x0 - 8, y0, w - 6, y0 + 36 + 26 * len(rows))
     title = i18n.t("setup.title")
@@ -142,7 +142,9 @@ def draw_checklist(img: np.ndarray, report) -> None:
     put_text(img, title, (x0, y0 + 24), 0.6, WHITE)
     for i, c in enumerate(rows):
         y = y0 + 50 + 26 * i
-        txt = f"[{STATUS_MARK[c.status]}] {i18n.t('check.' + c.name)}  {_reason_text(c.reason)}"
+        from coach.app.setup_text import describe
+        txt = f"[{STATUS_MARK[c.status]}] {i18n.t('check.' + c.name)}  " + \
+            (describe(c) if c.status == "fail" else "")
         put_text(img, txt, (x0, y), 0.5, STATUS_COLOR[c.status])
 
 
@@ -254,9 +256,9 @@ def draw_prescription(img: np.ndarray, session, now: float | None) -> None:
     if p is None:
         return
     h, w = img.shape[:2]
-    x0, y0 = w - 360, 56
+    x0, y0 = 18, 200                          # 左側中段：右上是架機檢核清單、左上是 HUD
     rows = p.live_values() if session.state == "prescribe" else []
-    _panel(img, x0 - 6, y0 - 4, w - 6, y0 + 58 + 26 * len(rows))
+    _panel(img, x0 - 6, y0 - 4, x0 + 380, y0 + 58 + 26 * len(rows))
     title = f"{i18n.t('presc.title')}  {session.spec.id}"
     if p.ready is not None:
         title += "  " + i18n.t("presc.ready_timeout" if p.ready["timeout"] else "presc.ready_ok")
@@ -271,6 +273,8 @@ def draw_prescription(img: np.ndarray, session, now: float | None) -> None:
     yb = y0 + 46 + 26 * len(rows)
     if session.state == "turn":
         put_text(img, i18n.t("presc.turn"), (x0, yb), 0.6, YELLOW, 2)
+    elif session.state == "prescribe" and p._t_in_pos is None:
+        put_text(img, i18n.t("presc.get_into_position"), (x0, yb), 0.55, YELLOW, 2)
     elif session.last_presc_cue is not None and now is not None and now - session.last_presc_cue[1] < 3:
         put_text(img, i18n.cue_text(session.last_presc_cue[0]), (x0, yb), 0.6, YELLOW, 2)
 

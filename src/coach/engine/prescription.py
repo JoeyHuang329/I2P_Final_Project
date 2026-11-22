@@ -92,6 +92,7 @@ class PrescriptionLoop:
                                                              for k in self.setup_knobs}
         self.ready: dict | None = None
         self._last_mismatch_t = -1e9
+        self._t_in_pos: float | None = None     # 第一次就位的時間（提醒與逾時從這裡算）
 
     # ─────────────── 開始 ───────────────
     def start(self, t: float) -> PrescriptionResult:
@@ -117,11 +118,21 @@ class PrescriptionLoop:
             return "off"
 
     # ─────────────── 起始姿勢 ───────────────
-    def step_setup(self, t: float, feats: dict[str, float | None], kp_conf: float
-                   ) -> PrescriptionResult:
+    def step_setup(self, t: float, feats: dict[str, float | None], kp_conf: float,
+                   in_position: bool = True) -> PrescriptionResult:
+        """in_position：使用者是否已經在這個動作的姿勢裡（RepFSM／HoldFSM 的 posture 閘門）。
+        還沒就位時（例：伏地挺身卡架機檢核通過時人還站著）不量、不提醒、不計逾時——
+        提醒間隔與 10 秒逾時都從「第一次就位」開始算（Day 1 實機回報 #1）。"""
         r = PrescriptionResult()
         if self.state != "SETUP_KNOBS":
             return r
+        if not in_position:
+            for buf in self._buf.values():
+                buf.clear()
+            self._since_ok = None
+            return r
+        if self._t_in_pos is None:
+            self._t_in_pos = t
         judged: list[tuple[KnobTarget, bool, str | None]] = []
         for k in self.setup_knobs:
             v = feats.get(k.metric)
@@ -146,7 +157,7 @@ class PrescriptionLoop:
                 return self._finish(t, timeout=False, r=r)
         else:
             self._since_ok = None
-            elapsed = t - (self.t_start or t)
+            elapsed = t - self._t_in_pos
             if elapsed >= self.cfg.setup_grace_s and t - self._last_setup_cue >= self.cfg.setup_cue_every_s:
                 first = next((x for x in judged if not x[1]), None)
                 if first is not None and first[2]:
@@ -154,7 +165,7 @@ class PrescriptionLoop:
                     self._last_setup_cue = t
                     r.events.append({"kind": "prescription_cue", "t": t, "knob": first[0].knob,
                                      "cue": first[2]})
-        if t - (self.t_start or t) >= self.cfg.setup_timeout_s:
+        if t - self._t_in_pos >= self.cfg.setup_timeout_s:
             return self._finish(t, timeout=True, r=r)
         return r
 

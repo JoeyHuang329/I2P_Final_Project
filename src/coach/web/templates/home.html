@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page %}home{% endblock %}
+{% block main %}
+{% if msg %}
+  {% if msg == 'calib_ok' %}<div class="banner ok">{{ t('web.calibrate.done_ok') }}</div>
+  {% elif msg.startswith('calib_fail') %}<div class="banner bad">{{ t('web.calibrate.done_fail', s=msg.split(':',1)[1]) }}</div>{% endif %}
+{% endif %}
+<h1>{{ t('web.choose_exercise') }}</h1>
+<div class="tiles">
+  {% for ex, n in counts.items() %}
+  <a class="tile" href="/exercise/{{ ex }}" data-ex="{{ ex }}">
+    <img src="/static/generated/mannequin/{{ {'pushup': 'pu_std', 'squat': 'sq_std', 'plank': 'pl_std'}[ex] }}.png" alt="">
+    <span class="tile-name">{{ t('web.exercise.' ~ ex) }}</span>
+    <span class="muted">{{ t('web.ex.cards', n=n) }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<section class="panel" id="health">
+  <h2>{{ t('web.health.title') }} <button class="ghost small" id="recheck">{{ t('web.health.recheck') }}</button></h2>
+  <p id="health-summary" class="muted" data-ok="{{ t('web.health.all_ok') }}" data-bad="{{ t('web.health.has_errors') }}">{{ t('web.health.checking') }}</p>
+  <table class="checks"><tbody id="health-rows"></tbody></table>
+</section>
+
+<section class="panel row2">
+  <div>
+    <h2>{{ t('web.calibrate') }}</h2>
+    <p class="muted">{{ t('web.calibrate.help') }}</p>
+    <p>{{ t('web.calibrate.last', t=calib_t) if calib_t else t('web.calibrate.none') }}</p>
+    <form method="post" action="/api/calibrate"><button {{ 'disabled' if running }}>{{ t('web.calibrate') }}</button></form>
+  </div>
+  <div>
+    <h2>{{ t('web.replay') }}</h2>
+    <p class="muted">{{ t('web.replay.help') }}</p>
+    {% if replays %}
+    <ul class="replays">
+      {% for r in replays %}
+      <li><form method="post" action="/api/replay" class="inline">
+        <input type="hidden" name="session" value="{{ r.dir }}">
+        <button class="ghost small" {{ 'disabled' if running }}>{{ t('web.replay.play') }}</button></form>
+        <code>{{ r.variation }}</code> <span class="muted">{{ r.dir }} · {{ r.condition }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">{{ t('web.replay.empty') }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

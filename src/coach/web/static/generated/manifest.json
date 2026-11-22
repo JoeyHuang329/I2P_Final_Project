@@ -1,0 +1,34 @@
+{
+ "inputs_hash": "a78d73cbdf867dc1",
+ "built_at": "2026-11-23 01:33:47",
+ "cards": [
+  "pl_knee",
+  "pl_long",
+  "pl_side",
+  "pl_std",
+  "pu_incline",
+  "pu_knee",
+  "pu_narrow",
+  "pu_std",
+  "pu_wall",
+  "sq_chair",
+  "sq_split",
+  "sq_std",
+  "sq_wide"
+ ],
+ "knowledge": {
+  "pl_knee": "draft",
+  "pl_std": "draft",
+  "pl_side": "draft",
+  "pl_long": "draft",
+  "pu_wall": "draft",
+  "pu_incline": "draft",
+  "pu_knee": "draft",
+  "pu_std": "draft",
+  "pu_narrow": "draft",
+  "sq_chair": "draft",
+  "sq_std": "draft",
+  "sq_wide": "draft",
+  "sq_split": "draft"
+ }
+}

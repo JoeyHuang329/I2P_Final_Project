@@ -40,3 +40,9 @@ jobs:
           uv run python -m coach --list-variations
           uv run python -m coach --profile synthetic --headless --no-record --variation pu_incline --set source.synthetic.seconds=12
           uv run python -m coach --profile synthetic --headless --no-record --variation sq_std --set source.synthetic.seconds=14
+      - name: v1 knowledge pack + build + web smoke
+        shell: bash
+        run: |
+          for f in knowledge/packs/*.yaml; do uv run python -m coach.kb validate "$f"; done
+          uv run python -m coach.build musclemap mannequin --out "$RUNNER_TEMP/generated"
+          uv run python tools/lang_share.py --warn-below 70

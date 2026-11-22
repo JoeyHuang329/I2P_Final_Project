@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block page %}live{% endblock %}
+{% block main %}
+<div id="banner" class="banner" hidden></div>
+<div class="live">
+  <div class="preview"><img id="preview" src="/stream.mjpg" alt=""></div>
+  <aside class="side">
+    <div class="count"><span id="valid">0</span><small>/<span id="attempted">0</span></small></div>
+    <div class="muted" id="count-label">{{ t('counter.valid_attempted') }}</div>
+    <div class="phase" id="phase">{{ t('web.live.connecting') }}</div>
+    <div class="cue" id="cue" aria-live="polite"></div>
+    <div id="waiting" class="note" hidden>{{ t('web.live.waiting_position') }}</div>
+    <div id="setup-box" hidden><h3>{{ t('web.live.setup') }}</h3><ul id="setup"></ul></div>
+    <div id="knob-box" hidden><h3>{{ t('web.live.knobs') }}</h3><ul id="knobs"></ul></div>
+    <h3>{{ t('web.live.reps') }}</h3>
+    <ol id="reps" class="reps"></ol>
+    <form method="post" action="/api/stop"><button class="primary big" id="stop">{{ t('web.stop') }}</button></form>
+  </aside>
+</div>
+<script>
+window.COACH = {
+  retrying: {{ t('web.live.camera_retrying')|tojson }},
+  ended: {{ t('web.live.ended')|tojson }},
+  error: {{ t('web.error.engine')|tojson }},
+  calibrating: {{ t('web.calibrate.running')|tojson }},
+  valid: {{ t('rep.valid')|tojson }},
+  holdLabel: {{ t('web.summary.hold')|tojson }}
+};
+</script>
+{% endblock %}

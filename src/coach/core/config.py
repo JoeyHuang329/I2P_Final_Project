@@ -305,6 +305,21 @@ class EngineCfg(Strict):
 
 
 # ───────────────────────────── root ─────────────────────────────
+class WebCfg(Strict):
+    """v1 網頁介面（程式碼包 B；02 §6）：uv run python -m coach.web"""
+
+    host: str = "127.0.0.1"                     # 只聽本機（不會跳防火牆提示）
+    port: int = Field(8765, ge=1024, le=65535)
+    open_browser: bool = True
+    mjpeg_fps: float = Field(15.0, gt=0, le=30)
+    jpeg_quality: int = Field(70, ge=30, le=95)
+    preview: Literal["full", "skeleton"] = "full"   # full：W3 的除錯疊圖；skeleton：只畫骨架
+    idle_home_s: float = Field(0.0, ge=0)       # >0：這麼久沒有操作就回首頁（評審模式）
+    show_debug: bool = True                     # 結算頁的逐下表格、事件數等
+    camera_retry_s: float = Field(2.0, gt=0)    # 鏡頭中斷後多久重試一次
+    synthetic_seconds: float = Field(30.0, gt=0)  # 「合成示範」來源的長度
+
+
 class AppCfg(Strict):
     run: RunCfg = Field(default_factory=RunCfg)
     paths: PathsCfg = Field(default_factory=PathsCfg)
@@ -318,6 +333,7 @@ class AppCfg(Strict):
     ui: UiCfg = Field(default_factory=UiCfg)
     audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
+    web: WebCfg = Field(default_factory=WebCfg)
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)
     _layers: list[str] = PrivateAttr(default_factory=list)

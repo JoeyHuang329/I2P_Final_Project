@@ -12,6 +12,7 @@
 *.mp4        binary
 *.avi        binary
 *.png        binary
+*.gif        binary
 *.jpg        binary
 *.task       binary
 *.onnx       binary
@@ -21,3 +22,6 @@
 # ── GitHub 語言統計不要把文件算進去 ──
 docs/**      linguist-documentation
 notebooks/** linguist-documentation
+
+# ── v1：建置產物（coach.build 產生；F9：圖與動畫進 repo、語音不進）──
+src/coach/web/static/generated/** linguist-generated

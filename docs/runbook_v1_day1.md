@@ -122,8 +122,8 @@ uv run python -m coach --variation sq_wide    --subject s01 --calib $calib
 
 | 階段 | 您做 | 終端機 |
 |---|---|---|
-| 架機檢核 | 照畫面左上的清單調整位置，直到全部 ✓ 維持 1 秒 | `[setup] passed at t=… view frozen at 88 deg -> PRESCRIBE` |
-| 處方確認 | 照開場指示擺好起始姿勢（伏地挺身：撐在頂端；深蹲：面對鏡頭站好） | `[prescription] pu_incline …`；不對時 `[prescription] fix incline -> cue_raise_hands_more` |
+| 架機檢核 | 照畫面左上的清單調整位置，直到全部 ✓ 維持 1 秒（站著做即可） | `[setup] passed at t=… view frozen at 88 deg -> PRESCRIBE` |
+| 處方確認 | **檢核通過後再**照開場指示擺好起始姿勢（伏地挺身：趴下撐在頂端；深蹲：面對鏡頭站好）。系統會等您就位才開始量 | `[prescription] pu_incline …`；不對時 `[prescription] fix incline -> cue_raise_hands_more` |
 | 達標 | 保持 1 秒 | `[knob] setup incline 27.10 expect=[10.0, 32.0] OK (full)`、`[prescription] ready ok=True` |
 | （深蹲）轉身 | 原地轉成側面 | `[prescription] stance measured; turn side-on …` → `[setup] counting view frozen at 87 deg` |
 | 計數 | 做 5 下 | 每一下 `[rep n] VALID …` 與 `[knob] rep n rom …` |
@@ -159,6 +159,7 @@ uv run python -m coach --exercise squat --view frontal --subject s01 --calib $ca
 
 | 狀況 | 可能原因 | 先試 |
 |---|---|---|
+| 處方確認「請先擺好起始姿勢」不消失 | 還沒進入動作姿勢（伏地挺身要趴下、手臂打直撐在頂端） | 趴好後停 1 秒；10 秒逾時從趴好那一刻才開始算（包 A.1） |
 | 架機檢核一直不過「視角」 | 擺位不在該卡的範圍 | 看清單上的提示（再側身／轉正）；窄距卡最容易 |
 | 架機檢核「太遠／太近」 | 人在畫面中的佔比 | 牆壁卡要退到 3 m；窄距卡靠近到 2 m |
 | 處方確認一直說同一句、10 秒後逾時 | 範圍與真人不合，或量測偏差 | **照下方格式回報**，附上 `[knob] setup …` 那一行的數值；這正是上午 2 要找的東西 |
