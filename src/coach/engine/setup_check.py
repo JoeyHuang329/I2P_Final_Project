@@ -5,7 +5,7 @@
     3 level       相機水平：|roll| ≤ max_roll_deg（有站立校準用校準值；否則站姿動作用即時估計）
     4 view        視角符合：|φ| 落在這一組要求的視角區間（frontal / oblique / lateral）
     5 lighting    光線充足：人體範圍平均亮度 ≥ min_luma
-    6 steady      保持不動：原始與穩定骨架的 1 秒抖動 RMS ≤ max_jitter（軀幹長單位）
+    6 steady      保持不動：可靠關節的短時間位移 ≤ max_jitter（軀幹長單位）
                   ★ v1 包 C 從 lighting 拆出來：W3 把兩者放在同一格，使用者一動「光線」就失敗，
                     以為是燈光問題（Day 1 實機回報）。光線差時抖動也會變大，所以兩格常一起亮。
     7 single      背景無他人：n_persons == 1（需要 perception.tier1.num_poses ≥ 2 才判得出來；
@@ -27,10 +27,13 @@ import numpy as np
 from coach.app.pipeline import FrameState
 from coach.geometry.calibration import image_roll_deg
 
-STANDING = {"squat"}           # 預備姿勢是站著的動作：可以即時估翻滾角
+STANDING = {"squat", "burpee", "jack"}           # 預備姿勢是站著的動作：可以即時估翻滾角
 
 REQUIRED = {
     "squat": ("shoulder", "hip", "knee", "ankle"),
+    "burpee": ("shoulder", "elbow", "wrist", "hip", "knee", "ankle"),
+    "jack": ("shoulder", "elbow", "wrist", "hip", "knee", "ankle"),
+    "leg_raise": ("shoulder", "hip", "knee", "ankle"),
     "pushup": ("shoulder", "elbow", "wrist", "hip", "ankle"),
     "plank": ("shoulder", "elbow", "hip", "ankle"),
 }
@@ -67,7 +70,10 @@ class SetupValidator:
         self.view = view
         self.min_vis = min_vis
         self._since: float | None = None
-        self._jit: collections.deque[tuple[float, float]] = collections.deque()
+        # Raw pixel positions, masked by visibility, rather than the residual
+        # between raw and filtered landmarks (filter lag is not body motion).
+        self._motion: collections.deque[tuple[float, np.ndarray, float]] = collections.deque()
+        self._last_sample: float | None = None
 
     # ─────────────── 各項檢查 ───────────────
     def _required_idx(self, st: FrameState) -> list[int]:
@@ -160,28 +166,108 @@ class SetupValidator:
             roi = img[::8, ::8]
         luma = float(np.mean(roi @ np.array([0.114, 0.587, 0.299]))) if roi.size else 0.0
 
-        # 抖動：原始與穩定支線的差（軀幹長單位）——靜止時只剩雜訊，光線差雜訊就大
-        t = st.raw.ts
-        if st.torso_px and np.isfinite(st.torso_px) and st.pose.ok:
-            d = (p.kp2d_px()[idx] - st.pose.kp2d_px()[idx]) / st.torso_px
-            self._jit.append((t, float(np.sqrt(np.mean(d ** 2)))))
-        while self._jit and t - self._jit[0][0] > 1.0:
-            self._jit.popleft()
-        self._jitter = float(np.sqrt(np.mean([j ** 2 for _, j in self._jit]))) if self._jit else 0.0
         lim = (self.cfg.min_luma, 255.0)
         if luma < self.cfg.min_luma:
             return CheckResult("lighting", "fail", luma, f">= {self.cfg.min_luma:.0f}", "too_dark", lim)
         return CheckResult("lighting", "pass", luma, f">= {self.cfg.min_luma:.0f}", "", lim)
 
-    def _steady(self) -> CheckResult:
-        """必須在 _lighting 之後呼叫（共用同一個抖動視窗）。"""
-        j, hi = getattr(self, "_jitter", 0.0), self.cfg.max_jitter
+    def _reset_motion(self) -> None:
+        self._motion.clear()
+        self._last_sample = None
+
+    def _steady(self, st: FrameState, idx: list[int]) -> CheckResult:
+        """Measure actual position drift, robust to landmark noise and occlusion.
+
+        Compare median positions in short time slices, in original pixel space.
+        Ignore poorly observed sides and individual outlier joints. Comparing
+        across slices catches a sustained move even when the pose filter quickly
+        follows it. The other setup checks and their hold duration are unchanged.
+        """
+        from coach.perception.skeletons import joints
+
+        p, t = st.pose_raw, st.raw.ts
+        hi = self.cfg.max_jitter
+        target = f"motion <= {hi}"
+        # A long pause in camera delivery is not evidence of stillness.
+        if self._last_sample is not None and (t <= self._last_sample or t - self._last_sample > .6):
+            self._reset_motion()
+            self._since = None
+        self._last_sample = t
+
+        px = p.kp2d_px()
+        conf = p.vis[idx].copy()
+        valid = (conf >= max(self.cfg.min_vis, self.min_vis)) & np.isfinite(px[idx]).all(axis=1)
+        conf = np.where(valid, conf, 0.)
+        # A side-view user's near side can be tracked well while the far side
+        # is guessed by the model. Only compare the far side if it is reliable.
+        scores = conf.reshape(-1, 2)
+        best = scores.max(axis=1, keepdims=True)
+        valid &= ((scores >= best - .20) | (scores >= .80)).ravel()
+        pts = np.where(valid[:, None], px[idx], np.nan)
+
+        # Estimate scale from a visible shoulder/hip pair. Bad far-side
+        # coordinates must not distort the denominator either.
+        J = joints(p.skeleton)
+        scales = []
+        for side in ("left", "right"):
+            sh, hp = getattr(J, f"shoulder_{side}"), getattr(J, f"hip_{side}")
+            if min(p.vis[sh], p.vis[hp]) >= max(self.cfg.min_vis, self.min_vis):
+                size = float(np.linalg.norm(px[sh] - px[hp]))
+                if np.isfinite(size) and size > 5:
+                    scales.append(size)
+        scale = float(np.median(scales)) if scales else st.torso_px
+        if valid.sum() < 3 or not np.isfinite(scale) or scale <= 5:
+            self._motion.clear()
+            return CheckResult("steady", "fail", None, target, "too_few_joints", (0., hi))
+
+        self._motion.append((t, pts, scale))
+        while self._motion and t - self._motion[0][0] > .78:
+            self._motion.popleft()
+
+        # Do not judge the startup frame as motion. The separate setup hold
+        # timer still requires continuous observations before starting.
+        if len(self._motion) < 2 or t - self._motion[0][0] < .30:
+            return CheckResult("steady", "pass", 0., target, "", (0., hi))
+
+        times = np.array([row[0] for row in self._motion])
+        points = np.stack([row[1] for row in self._motion])
+        scale = float(np.median([row[2] for row in self._motion]))
+        # Median positions in two or three consecutive time slices reject
+        # single-frame spikes, but detect both drift and repeated movement.
+        n_bins = 3 if len(times) >= 9 else 2
+        edges = np.linspace(times[0], t + 1e-6, n_bins + 1)
+        medians = []
+        for lo, end in zip(edges[:-1], edges[1:], strict=True):
+            chunk = points[(times >= lo) & (times < end)]
+            mid = np.full_like(pts, np.nan)
+            if len(chunk):
+                visible = np.isfinite(chunk).all(axis=2).sum(axis=0)
+                usable = visible >= max(1, (len(chunk) + 1) // 2)
+                if usable.any():
+                    mid[usable] = np.nanmedian(chunk[:, usable], axis=0)
+            medians.append(mid)
+
+        motions = []
+        for a in range(len(medians)):
+            for b in range(a + 1, len(medians)):
+                delta = np.linalg.norm(medians[a] - medians[b], axis=1)
+                delta = delta[np.isfinite(delta)]
+                if len(delta) >= 3:
+                    # A single unreliable landmark cannot decide the check.
+                    motions.append(float(np.percentile(delta, 75)) / scale)
+        if not motions:
+            return CheckResult("steady", "fail", None, target, "too_few_joints", (0., hi))
+        j = max(motions)
         ok = j <= hi
-        return CheckResult("steady", "pass" if ok else "fail", j, f"jitter <= {hi}",
-                           "" if ok else "unstable_keypoints", (0.0, hi))
+        return CheckResult("steady", "pass" if ok else "fail", j, target,
+                           "" if ok else "unstable_keypoints", (0., hi))
 
     def _single(self, st: FrameState) -> CheckResult:
         n = st.pose_raw.n_persons
+        # With a locked, unambiguous live target, other detected people do not
+        # prevent setup, prescription checks or a two-stage turn.
+        if st.pose_raw.tracking_status == "locked" and st.pose_raw.ok:
+            return CheckResult("single_person", "pass", n, "locked")
         if n == 1 and self.num_poses < 2:
             return CheckResult("single_person", "unknown", 1, "1", "single_pose_mode")
         if n == 1:
@@ -193,12 +279,13 @@ class SetupValidator:
     def step(self, st: FrameState, roll_calib: float | None = None) -> SetupReport:
         if not st.pose_raw.ok:
             self._since = None
+            self._reset_motion()
             checks = [CheckResult("full_body", "fail", 0.0, "", "nobody"),
                       self._single(st)]
             return SetupReport(checks=checks)
         idx = self._required_idx(st)
         checks = [self._full_body(st, idx), self._distance(st, idx), self._level(st, roll_calib),
-                  self._view(st), self._lighting(st, idx), self._steady(), self._single(st)]
+                  self._view(st), self._lighting(st, idx), self._steady(st, idx), self._single(st)]
         all_pass = all(c.status != "fail" for c in checks)
         t = st.raw.ts
         if all_pass:

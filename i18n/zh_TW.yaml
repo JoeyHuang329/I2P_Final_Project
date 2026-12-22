@@ -9,7 +9,7 @@ check.distance: 距離
 check.level: 相機水平
 check.view: 視角
 check.lighting: 光線
-check.single_person: 單人
+check.single_person: 主體追蹤
 reason.out_of_frame: 有部位出框
 reason.joints_not_visible: 關節看不清楚
 reason.too_far: 太遠
@@ -22,7 +22,7 @@ reason.no_view_estimate: 無法判斷
 reason.turn_more_sideways: 請再側身一點
 reason.turn_more_frontal: 請再轉正一點
 reason.too_dark: 太暗
-reason.unstable_keypoints: 身體還在動，停住約 1 秒
+reason.unstable_keypoints: 保持舒適穩定的姿勢約 1 秒
 reason.nobody: 沒有人
 reason.others_in_frame: 背景有其他人
 reason.single_pose_mode: 單人模式未檢查
@@ -198,7 +198,7 @@ check.show.distance: 佔畫面 {v:.0%}，需要 {lo:.0%}–{hi:.0%}
 check.show.level: 相機翻滾 {v:.1f}°，需要 ≤ {hi:.0f}°
 check.show.view: 朝向 {v:.0f}°，需要 {lo:.0f}–{hi:.0f}°
 check.show.lighting: 亮度 {v:.0f}，需要 ≥ {lo:.0f}
-check.show.steady: 抖動 {v:.3f}，需要 ≤ {hi:.3f}
+check.show.steady: 移動量為軀幹長度的 {v:.1%}，需要 ≤ {hi:.1%}
 check.show.hidden: 看不到：{joints}
 check.show.outside: 太靠近畫面邊緣：{joints}
 joint.side.left: 左
@@ -213,3 +213,34 @@ joint.heel: 腳跟
 joint.foot_index: 腳尖
 joint.nose: 鼻子
 joint.sep: '、'
+
+
+phase.REST: 起始
+phase.LIFT: 舉起
+phase.PEAK: 頂點
+phase.LOWER: 放下
+web.extension.detector_limitation: 動作計數為測試版；此卡尚無專屬安全警示。
+
+
+tracking.acquiring: "請獨自在鏡頭前，等待鎖定追蹤。"
+tracking.ambiguous: "暫停追蹤：有人靠近，請等畫面清楚。"
+tracking.lost: "暫停追蹤：請回到原本位置，必要時重新開始這組。"
+tracking.reacquiring: "正在重新確認姿勢，請短暫保持不動。"
+tracking.inference_error: "感測錯誤，暫停追蹤。若持續發生，請重新開始這組。"
+
+web.exercise.burpee: 波比跳
+web.exercise.leg_raise: 抬腿
+web.exercise.jack: 開合跳
+phase.OPEN: 打開
+phase.CLOSE: 收回
+phase.BURPEE_READY: 站直
+phase.BURPEE_CROUCH: 雙手撐地
+phase.BURPEE_PLANK: 高棒式
+phase.BURPEE_LOW: 伏地挺身下放
+phase.BURPEE_PUSHED: 推起
+phase.BURPEE_RETURN: 收回雙腳
+phase.BURPEE_STAND: 跳躍
+phase.BURPEE_AIR: 落地
+web.extension.no_equipment: 不需運動器材。
+web.extension.tracking_hint: 請保持全身入鏡，並配合示範動作。
+web.extension.min_signal: 最低追蹤值

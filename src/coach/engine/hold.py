@@ -118,6 +118,17 @@ class HoldFSM:
     def _reason(self, s: float) -> str:
         return "SAG" if s > self.cfg.band[1] else "PIKE"
 
+    def interrupt_tracking(self, t: float) -> list[FsmEvent]:
+        """Do not accrue time during a subject-lock interruption."""
+        events: list[FsmEvent] = []
+        if self.phase is HoldPhase.HOLD:
+            self._open("LOST_TRACKING", self._t_last_signal or t, events, None)
+            self._go(HoldPhase.BROKEN, t, events, {"reason": "LOST_TRACKING"})
+        self._pending.clear()
+        self._t_prev = t
+        self._t_last_signal = None
+        return events
+
     # ─────────────── 主更新 ───────────────
     def update(self, s: float | None, t: float, in_position: bool = True) -> list[FsmEvent]:
         c, ev = self.cfg, []

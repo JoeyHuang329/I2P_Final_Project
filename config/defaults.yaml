@@ -56,7 +56,7 @@ perception:
     backend: mediapipe      # mediapipe | synthetic | replay   （W8: rtmpose）
     model: full             # lite | full | heavy
     device: cpu             # cpu | gpu   （MediaPipe Tasks 的 delegate；Windows 上 GPU delegate 不可用）
-    num_poses: 1            # W3：您確認背景無人 → 1（省延遲）。背景會有人時改 2，並用 tools/bench_infer.py 量代價
+    num_poses: 2            # Detect a second person and keep the current subject locked.
     min_detection_conf: 0.5
     min_presence_conf: 0.5
     min_tracking_conf: 0.5
@@ -111,7 +111,7 @@ setup:                      # 架機檢核器（T2.6）
   body_extent: [0.45, 0.85] # 人體在畫面中的佔比（高或寬取大者）
   max_roll_deg: 8
   min_luma: 45              # 人體範圍平均亮度（0–255）
-  max_jitter: 0.03          # 靜止時原始關鍵點 1 秒抖動 RMS（軀幹長單位）
+  max_jitter: 0.065         # robust short-window landmark displacement / torso length
   view_ranges:              # |φ| 合格區間（度）
     frontal: [0, 25]
     oblique: [30, 60]
@@ -217,6 +217,39 @@ engine:
       max_rep_s: 10.0
       posture_feature: incline_deg     # 姿勢閘門：身體要接近水平才算（站著時手臂也是直的）
       posture_band: [-40, 45]          # 涵蓋腳墊高（−）到手撐高（+）
+    leg_raise:
+      signal: leg_raise_double
+      top_enter: 160
+      descend_enter: 148
+      bottom_enter: 110
+      bottom_exit: 122
+      min_dwell_s: 0.10
+      min_ecc_s: 0.25
+      min_con_s: 0.25
+      max_gap_s: 0.5
+      max_rep_s: 10.0
+    jack:
+      signal: jack_standard
+      top_enter: 165
+      descend_enter: 160
+      bottom_enter: 45
+      bottom_exit: 65
+      min_dwell_s: 0.07
+      min_ecc_s: 0.12
+      min_con_s: 0.12
+      max_gap_s: 0.5
+      max_rep_s: 8.0
+    burpee:
+      signal: burpee_posture
+      top_enter: 165
+      descend_enter: 155
+      bottom_enter: 95
+      bottom_exit: 105
+      min_dwell_s: 0.07
+      min_ecc_s: 0.2
+      min_con_s: 0.2
+      max_gap_s: 0.5
+      max_rep_s: 20.0
   hold:                     # HoldFSM（T3.2）：計有效張力時間
     plank:
       signal: body_line_deg # + = 塌腰、− = 翹臀（三點內角無法超過 180°，所以不用 hip_angle）

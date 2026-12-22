@@ -60,6 +60,8 @@ def draw_hud(img: np.ndarray, st: FrameState, fps: float, drops: int, mirror: bo
         f"pose {'OK' if st.pose_raw.ok else '--'}  kp_conf {st.kp_conf:.2f}  "
         f"mirror {'on' if mirror else 'off'}",
     ]
+    if st.pose_raw.tracking_status and st.pose_raw.tracking_status != "locked":
+        lines.append("Tracking paused: " + st.pose_raw.tracking_status)
     if v is not None:
         lines.append(f"phi {v.phi:6.1f}  (A {v.phi_a:5.1f}  B {v.phi_b:6.1f})  conf {v.conf:.2f}"
                      f"{'' if v.calibrated else '  [uncalibrated]'}")
@@ -115,7 +117,7 @@ def draw_guide(img: np.ndarray, exercise: str, extent: tuple[float, float]) -> N
     """半透明人形引導框：人應該在框內、大小介於內外框之間（body_extent）。"""
     h, w = img.shape[:2]
     lo, hi = extent
-    lying = exercise in ("pushup", "plank")
+    lying = exercise in ("pushup", "plank", "leg_raise")
     overlay = img.copy()
     for frac, th in ((hi, 2), (lo, 1)):
         if lying:
@@ -152,7 +154,7 @@ def draw_counter(img: np.ndarray, session) -> None:
     h, w = img.shape[:2]
     _panel(img, w - 360, h - 200, w - 6, h - 40)
     ph = session.phase
-    put_text(img, i18n.t(f"phase.{ph}"), (w - 150, h - 168), 0.7, PHASE_COLOR.get(ph, WHITE), 2)
+    put_text(img, i18n.t(f"phase.{session.phase_label}"), (w - 345 if session.exercise == "burpee" else w - 150, h - 168), 0.7, PHASE_COLOR.get(ph, WHITE), 2)
     if session.is_hold:
         hs = session.hold
         cv2.putText(img, f"{hs.total_s:4.0f}s / {hs.effective_s:4.0f}s", (w - 345, h - 120),
@@ -178,6 +180,8 @@ def draw_counter(img: np.ndarray, session) -> None:
 
 
 def _threshold_lines(session):
+    if session.exercise == "burpee":
+        return [], (-0.5, 4.5)
     if session.is_hold:
         lo, hi = session.hold_cfg.band
         return [(hi, RED, "sag"), (0.0, GREY, "0"), (lo, ORANGE, "pike")], (lo - 15, hi + 15)

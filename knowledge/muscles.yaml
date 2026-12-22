@@ -16,3 +16,7 @@ muscles:
   quads:       {zh_TW: 大腿前側, en: Front of thighs, view: [front], regions: [quads]}
   hamstrings:  {zh_TW: 大腿後側, en: Back of thighs, view: [back], regions: [hamstrings]}
   calves:      {zh_TW: 小腿, en: Calves, view: [back], regions: [calves]}
+
+  biceps: {zh_TW: 手臂前側, en: Biceps, view: [front], regions: [biceps]}
+  deltoids: {zh_TW: 肩部, en: Deltoids, view: [front], regions: [front_delts]}
+  hip_flexors: {zh_TW: 髖屈肌（前髖深層）, en: Hip flexors (deep front of hips), view: [front], regions: [hip_flexors]}

@@ -21,7 +21,8 @@ PACKS_DIR = REPO_ROOT / "knowledge" / "packs"
 # 07 §5：封閉清單（新的變化請放 proposals:）
 VARIATION_IDS = ("pu_wall", "pu_incline", "pu_knee", "pu_std", "pu_narrow", "pu_decline",
                  "sq_chair", "sq_std", "sq_wide", "sq_split", "sq_narrow",
-                 "pl_knee", "pl_std", "pl_side", "pl_long", "pl_leglift")
+                 "pl_knee", "pl_std", "pl_side", "pl_long", "pl_leglift",
+                 "bu_std", "bu_no_jump", "bu_pushup", "lr_double", "lr_single", "lr_bent", "jj_std", "jj_step", "jj_cross")
 
 
 class Strict(BaseModel):

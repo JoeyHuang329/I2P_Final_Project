@@ -212,3 +212,46 @@ cues:
   cue_pu_wall:           {text: 面對牆站好，雙手撐牆與肩同高，胸口靠近牆再推回來。, track: cognitive}
   cue_sq_chair:          {text: 站在椅子前，臀部往後坐到碰到椅緣，不要坐下，再站起來。, track: cognitive}
   cue_turn_lateral:      {text: 站距可以了。請轉成側面對著鏡頭，我們開始。, track: cognitive}
+
+
+
+
+
+
+
+  cue_bu_std:
+    text: 站直，彎膝並將雙手撐地。 雙腳向後移成高棒式，再收回雙腳。
+    track: cognitive
+    level: L3
+  cue_bu_no_jump:
+    text: 彎膝，雙手撐地。 雙腳向後移成高棒式，再收回。
+    track: cognitive
+    level: L3
+  cue_bu_pushup:
+    text: 從站姿移成高棒式。 完成伏地挺身，再收回雙腳。
+    track: cognitive
+    level: L3
+  cue_lr_double:
+    text: 仰躺，雙腿伸直，雙手放身旁。 穩定地將雙腿同時抬起。
+    track: cognitive
+    level: L3
+  cue_lr_single:
+    text: 仰躺，雙腿伸直。 抬起一腿，另一腿留在地面。
+    track: cognitive
+    level: L3
+  cue_lr_bent:
+    text: 仰躺，雙膝彎曲，雙腳靠近地面。 雙膝保持彎曲，將腿抬向身體。
+    track: cognitive
+    level: L3
+  cue_jj_std:
+    text: 雙腳併攏，雙手自然下垂。 跳開雙腳，同時將雙手舉過頭頂。
+    track: cognitive
+    level: L3
+  cue_jj_step:
+    text: 雙腳併攏，雙手自然下垂。 一腳向側踏出，同時舉起雙手。
+    track: cognitive
+    level: L3
+  cue_jj_cross:
+    text: 雙腳交叉，雙手交叉於胸前。 跳開雙腳，雙手舉過頭頂。
+    track: cognitive
+    level: L3

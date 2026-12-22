@@ -14,7 +14,7 @@ import numpy as np
 
 from coach.core.config import AppCfg
 from coach.core.profiler import PROF
-from coach.features.core import FeatureContext, compute_all
+from coach.features.core import FEATURE_REGISTRY, FeatureContext, compute_all
 from coach.filtering.one_euro import make_filter
 from coach.geometry.angles import angle_between
 from coach.geometry.calibration import Calibration, CalibrationError, StandingCalibrator
@@ -87,6 +87,20 @@ class _PoseFilter:
 class Tier1Pipeline:
     def __init__(self, cfg: AppCfg, backend: PoseBackend):
         self.cfg = cfg
+        # Keep original exercises on their existing feature budget. Compute only
+        # the relevant extension signal (including overridden catalog variants).
+        ex = cfg.session.exercise
+        added = {n for n in FEATURE_REGISTRY if n.startswith(("burpee_", "leg_raise_", "jack_"))}
+        self.feature_names = [n for n in FEATURE_REGISTRY if n not in added]
+        if ex in ("burpee", "leg_raise", "jack"):
+            if cfg.session.variation:
+                from coach.catalog import load_catalog
+                spec = load_catalog()[cfg.session.variation]
+                signal = spec.fsm_overrides.get("signal", cfg.engine.fsm[ex].signal)
+            else:
+                signal = cfg.engine.fsm[ex].signal
+            if signal in added:
+                self.feature_names.append(signal)
         self.backend = backend
         self.J = joints(backend.skeleton)
         fc = cfg.filtering
@@ -130,9 +144,13 @@ class Tier1Pipeline:
         infer_ms = (time.perf_counter() - t0) * 1000.0
 
         if not pose_raw.ok:
-            if self._last_ok_ts is not None and raw.ts - self._last_ok_ts > RESET_GAP_S:
+            if (self._last_ok_ts is not None
+                    and raw.ts - self._last_ok_ts > RESET_GAP_S):
                 self.stable.reset()
                 self.l0.reset()
+                if pose_raw.tracking_status:
+                    self.scale_px.reset()
+                    self.scale_m.reset()
             return FrameState(raw, pose_raw, pose_raw, pose_raw, infer_ms,
                               calib_status=self.calib_status)
         self._last_ok_ts = raw.ts
@@ -172,12 +190,22 @@ class Tier1Pipeline:
                 view_lean = lean_cam if lean_cam > LYING_LEAN_DEG else None
             view = estimate_view(px, pose.kp3d, J, ref, self.cfg.geometry.view.disagree_deg,
                                  kp_conf, g_up, view_lean)
+            if self.cfg.session.exercise == "leg_raise" and pose.kp3d is not None:
+                # A supine person's anterior axis points at the ceiling, not
+                # towards the camera. Use the horizontal head-to-hip axis
+                # for side-view placement instead of standing-facing azimuth.
+                axis = (pose.kp3d[J.shoulder_left] + pose.kp3d[J.shoulder_right]
+                        - pose.kp3d[J.hip_left] - pose.kp3d[J.hip_right]) / 2
+                if np.isfinite(axis).all() and np.linalg.norm(axis[[0, 2]]) > .03:
+                    phi = float(np.degrees(np.arctan2(abs(axis[0]), abs(axis[2]))))
+                    view = ViewEstimate(phi, phi, phi, 1.0, kp_conf * .8,
+                                        self.calibration is not None)
             self._feed_calibration(pose_raw)
 
         with PROF["features"]:
             ctx = FeatureContext(px=px, vis=pose.vis, J=J, kp3d=pose.kp3d, gravity_up=g_up,
                                  min_vis=self.cfg.filtering.min_visibility)
-            feats = compute_all(ctx)
+            feats = compute_all(ctx, self.feature_names)
             # L0 支線（輕濾波、延遲低）只算 L0 偵測器需要的幾個特徵（W3：PL_SAG 用 body_line_deg）
             px_l0 = pose_l0.kp2d_px()
             if self.calibration is not None:

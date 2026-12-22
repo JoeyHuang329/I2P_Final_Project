@@ -24,8 +24,9 @@ def cat():
     return load_catalog()
 
 
-def test_thirteen_mvp_cards(cat):
-    assert sorted(cat) == sorted(MVP_PUSHUP + MVP_SQUAT + MVP_PLANK)
+def test_twenty_two_mvp_cards(cat):
+    extra = ["bu_std", "bu_no_jump", "bu_pushup", "lr_double", "lr_single", "lr_bent", "jj_std", "jj_step", "jj_cross"]
+    assert sorted(cat) == sorted(MVP_PUSHUP + MVP_SQUAT + MVP_PLANK + extra)
     assert [v.id for v in cat.by_exercise("pushup")][0] == "pu_wall"   # 難度排在前
 
 

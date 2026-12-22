@@ -81,6 +81,7 @@ class SessionTick:
     detections: list[Detection] = field(default_factory=list)
     cues: list[CueRequest] = field(default_factory=list)
     in_position: bool = True
+    tracking_status: str = ""
 
 
 @dataclass
@@ -127,7 +128,12 @@ class SetSession:
             raise ValueError(f"no engine.fsm or engine.hold config for exercise '{ex}' "
                              f"(fsm: {sorted(cfg.engine.fsm)}, hold: {sorted(cfg.engine.hold)})")
         self.is_hold = self.hold_cfg is not None
-        self.fsm = RepFSM(self.fsm_cfg) if not self.is_hold else None
+        if ex == "burpee":
+            from coach.engine.burpee import BurpeeFSM
+            mode = self.spec.demo.get("burpee_mode", "standard") if self.spec else "standard"
+            self.fsm = BurpeeFSM(self.fsm_cfg, mode)
+        else:
+            self.fsm = RepFSM(self.fsm_cfg, concentric_first=ex in ("leg_raise", "jack")) if not self.is_hold else None
         self.hold = HoldFSM(self.hold_cfg) if self.is_hold else None
         self.vc = view_contract or ViewContract.load()
         count_view = self.spec.view if self.spec is not None else cfg.session.view
@@ -163,6 +169,7 @@ class SetSession:
         self.last_presc_cue: tuple[str, float] | None = None   # 疊圖：最近一次處方提示
         self._t_first: float | None = None
         self._t_last: float = 0.0
+        self._tracking_lost_since: float | None = None
 
     # ─────────────── 查詢 ───────────────
     @property
@@ -174,6 +181,16 @@ class SetSession:
         if self.state in ("prescribe", "turn"):
             return self.state.upper()
         return self.hold.phase.value if self.is_hold else self.fsm.phase.value
+
+    @property
+    def phase_label(self) -> str:
+        if self.exercise == "leg_raise":
+            return {"TOP": "REST", "DESCEND": "LIFT", "BOTTOM": "PEAK",
+                    "ASCEND": "LOWER"}.get(self.phase, self.phase)
+        if self.exercise == "jack":
+            return {"TOP": "REST", "DESCEND": "OPEN", "BOTTOM": "PEAK",
+                    "ASCEND": "CLOSE"}.get(self.phase, self.phase)
+        return self.phase
 
     def can_diagnose(self, code: str) -> str:
         """偵測器用：以「凍結」的視角查合約。凍結前一律 off（架機時不說話）。"""
@@ -244,13 +261,27 @@ class SetSession:
             with PROF["detect"]:
                 detections = self._detect(st, t, in_pos, prepared)
             with PROF["fsm"]:
+                missing = not st.pose_raw.ok and bool(st.pose_raw.tracking_status)
+                self._tracking_lost_since = (t if self._tracking_lost_since is None
+                                             else self._tracking_lost_since) if missing else None
+                max_gap = (self.hold_cfg if self.is_hold else self.fsm_cfg).max_gap_s
+                interrupted = (missing and t - self._tracking_lost_since > max_gap)
                 if self.is_hold:
-                    events += self.hold.update(signal, t, in_pos)
+                    events += (self.hold.interrupt_tracking(t) if interrupted
+                               else self.hold.update(signal, t, in_pos))
                 else:
-                    new = self.fsm.update(gated, t, frozenset(d.code for d in detections))
+                    if self.exercise == "burpee":
+                        new = (self.fsm.interrupt_tracking(t) if interrupted
+                               else self.fsm.update_frame(st, t))
+                    else:
+                        new = (self.fsm.interrupt_tracking(t) if interrupted
+                               else self.fsm.update(gated, t, frozenset(d.code for d in detections)))
                     events += new
-                    if self.presc is not None:
+                    if self.presc is not None and not missing:
                         self._prescription_reps(st, t, new, events, cues)
+                    if interrupted:
+                        for dq in self._top.values():
+                            dq.clear()
         for d in detections:
             events.append(FsmEvent("detection", t, info=d.as_dict()))
             self.det_counts[d.code] = self.det_counts.get(d.code, 0) + 1
@@ -267,7 +298,8 @@ class SetSession:
         if self.recorder is not None:
             with PROF["record"]:
                 self.recorder.add(st.raw, st.pose_raw, [e.as_dict() for e in events])
-        return SessionTick(self.state, rep, events, signal, self.frozen, detections, cues, in_pos)
+        return SessionTick(self.state, rep, events, signal, self.frozen, detections, cues, in_pos,
+                           st.pose_raw.tracking_status)
 
     # ─────────────── v1：處方迴圈 ───────────────
     def _after_setup(self, t: float, events: list[FsmEvent], cues: list[CueRequest]) -> None:

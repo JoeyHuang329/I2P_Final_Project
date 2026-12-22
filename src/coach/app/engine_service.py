@@ -275,7 +275,7 @@ class EngineService:
                     if recorder is not None:
                         recorder.log_event(e)
                 for e in tick.events:
-                    ev = _event_to_web(e)
+                    ev = _event_to_web(e, session.exercise)
                     if ev is not None:
                         self._publish(ev)
                 now = time.perf_counter()
@@ -371,14 +371,14 @@ class EngineService:
 
 
 # ─────────────── 事件 → 網頁 ───────────────
-def _event_to_web(e) -> dict | None:
+def _event_to_web(e, exercise=None) -> dict | None:
     from coach import i18n
 
     if e.kind == "rep" and e.rep is not None:
         r = e.rep
         return {"type": "rep", "index": r.index, "valid": r.valid,
                 "reasons": [i18n.t(f"reason.{x}") for x in r.reasons],
-                "rom": round(r.rom_min, 1), "ecc_s": round(r.ecc_s, 2)}
+                "rom": round(r.rom_min, 1), "rom_unit": "" if exercise == "jack" else "°", "ecc_s": round(r.ecc_s, 2)}
     if e.kind == "phase":
         return {"type": "phase", "from": e.phase_from, "to": e.phase_to, "t": round(e.t, 3)}
     if e.kind in ("prescription_start", "prescription_cue", "prescription_ready", "knob_check",
@@ -400,8 +400,14 @@ def _tick_to_web(session, tick, fps: float) -> dict:
     from coach import i18n
 
     out = {"type": "tick", "state": session.state, "phase": session.phase,
-           "phase_text": i18n.t(f"phase.{session.phase}"), "fps": round(fps, 1),
+           "phase_text": i18n.t(f"phase.{session.phase_label}"), "fps": round(fps, 1),
            "in_position": bool(tick.in_position)}
+    status = tick.tracking_status
+    out["tracking_hint"] = (i18n.t(f"tracking.{status}")
+                            if status and status != "locked" else "")
+    if session.exercise in ("leg_raise", "jack", "burpee") and session.state == "counting":
+        out["exercise_tracking_hint"] = i18n.t("web.extension.tracking_hint") if (
+            tick.signal is None or not tick.in_position) else ""
     if session.is_hold:
         h = session.hold
         out |= {"hold_total_s": round(h.total_s, 1), "hold_effective_s": round(h.effective_s, 1)}

@@ -14,9 +14,10 @@ from coach import i18n
 from coach.app.engine_service import EngineBusy
 
 router = APIRouter()
-EXERCISES = ("pushup", "squat", "plank")
+EXERCISES = ("pushup", "squat", "plank", "burpee", "leg_raise", "jack")
 CAMERA_HEIGHT = {"pushup": "web.camera.h.low", "plank": "web.camera.h.low",
-                 "squat": "web.camera.h.waist"}
+                 "squat": "web.camera.h.waist", "burpee": "web.camera.h.waist",
+                 "leg_raise": "web.camera.h.low", "jack": "web.camera.h.waist"}
 CAMERA_ANGLE = {"lateral": 90, "oblique": 45, "oblique_lateral": 60, "frontal": 0}
 
 
@@ -77,7 +78,7 @@ def variation(request: Request, vid: str):
         raise HTTPException(404)
     spec = cat[vid]
     lang = i18n.get_lang()
-    dist = spec.demo.get("distance_m") or (3.0 if spec.exercise == "squat" else 2.3)
+    dist = spec.demo.get("distance_m") or (3.0 if spec.exercise in ("squat", "burpee", "jack") else 2.3)
     return render(request, "variation.html", card=_card(spec), spec=spec, lang=lang,
                   cam_angle=CAMERA_ANGLE[spec.view],
                   cam_angle0=None if not spec.two_stage else CAMERA_ANGLE[spec.setup_view],

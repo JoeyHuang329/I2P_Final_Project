@@ -62,7 +62,7 @@ class VideoCfg(Strict):
 class SyntheticCfg(Strict):
     fps: float = 30.0
     seconds: float = 10.0
-    motion: Literal["auto", "squat", "pushup", "plank", "turn", "idle"] = "auto"
+    motion: Literal["auto", "squat", "pushup", "plank", "burpee", "leg_raise", "jack", "turn", "idle"] = "auto"
     yaw_deg: float = 90.0
     roll_deg: float = 0.0
     noise_px: float = 1.5
@@ -97,7 +97,7 @@ class Tier1Cfg(Strict):
     backend: str = "mediapipe"
     model: Literal["lite", "full", "heavy"] = "full"
     device: Literal["cpu", "gpu"] = "cpu"
-    num_poses: int = Field(1, ge=1, le=4)       # 1：您確認背景無人（W3）；2：偵測背景有人並鎖定主角
+    num_poses: int = Field(2, ge=1, le=4)       # 1：您確認背景無人（W3）；2：偵測背景有人並鎖定主角
     min_detection_conf: float = Field(0.5, ge=0, le=1)
     min_presence_conf: float = Field(0.5, ge=0, le=1)
     min_tracking_conf: float = Field(0.5, ge=0, le=1)
@@ -152,7 +152,7 @@ class GeometryCfg(Strict):
 class SessionCfg(Strict):
     """一次錄製＝一組。這些欄位會寫進 meta.json；CLI 旗標 --exercise/--subject/... 對應到這裡。"""
 
-    exercise: Literal["squat", "pushup", "plank"] | None = None
+    exercise: Literal["squat", "pushup", "plank", "burpee", "leg_raise", "jack"] | None = None
     view: Literal["frontal", "lateral", "oblique", "oblique_lateral"] = "lateral"
     subject_id: str = "s00"
     condition: str = "normal"        # normal | half | error:<CODE>（裁決 8：只收刻意的誇張版本）
@@ -172,7 +172,7 @@ class SetupCfg(Strict):
     body_extent: tuple[float, float] = (0.45, 0.85)
     max_roll_deg: float = 8.0
     min_luma: float = 45.0
-    max_jitter: float = 0.03                    # 1 秒內原始關鍵點抖動 RMS（軀幹長單位）
+    max_jitter: float = Field(0.065, gt=0)       # robust short-window landmark displacement / torso length
     view_ranges: dict[str, tuple[float, float]] = {
         "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "oblique_lateral": (45.0, 65.0),
         "lateral": (65.0, 90.0)}

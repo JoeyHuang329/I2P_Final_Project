@@ -410,3 +410,142 @@ def body_line_knee_deg(ctx: FeatureContext) -> Feature | None:
          "~view-independent from frontal to ~70 deg and needs no depth estimate (view_sweep.py).")
 def stance_width_ratio_sh(ctx: FeatureContext) -> Feature | None:
     return _pair_ratio(ctx, "ankle", "shoulder")
+
+
+# Bodyweight extension. These signals are deliberately conservative: a hidden
+# relevant joint or the wrong movement cannot be used as proof of a repetition.
+def _leg_measure(ctx: FeatureContext, side: str) -> tuple[float, float, float] | None:
+    names = tuple(f"{n}_{side}" for n in ("shoulder", "hip", "knee", "ankle"))
+    conf = ctx.conf_of(*names)
+    if conf <= 0:
+        return None
+    sh, hp, kn, an = (ctx.px[ctx.idx(n)] for n in names)
+    if not np.isfinite([sh, hp, kn, an]).all():
+        return None
+    trunk = sh - hp
+    # The torso must remain close to horizontal, and a lifted thigh must move
+    # towards the ceiling (image-up), rather than underneath the body.
+    if abs(trunk[1]) > 0.38 * np.linalg.norm(trunk) or kn[1] > hp[1] + .12 * np.linalg.norm(trunk):
+        return None
+    thigh = angle_at(sh, hp, kn)
+    knee = angle_at(hp, kn, an)
+    return (thigh, knee, conf) if np.isfinite([thigh, knee]).all() else None
+
+
+def _leg_signal(ctx: FeatureContext, mode: str) -> Feature | None:
+    left, right = (_leg_measure(ctx, side) for side in ("left", "right"))
+    if left is None or right is None:
+        return None
+    a, b = left[0], right[0]
+    if mode == "bent":
+        if not (75 <= left[1] <= 155 and 75 <= right[1] <= 155) or abs(a-b) > 30:
+            return None
+        return _f(max(a, b), min(left[2], right[2]))
+    if min(left[1], right[1]) < 145:
+        return None
+    if mode == "single":
+        # One leg stays down. Alternating sides is allowed, simultaneous lifts
+        # cannot satisfy the single-leg card.
+        if max(a,b) < 153:
+            return None
+        return _f(min(a,b), min(left[2], right[2]))
+    if abs(a-b) > 30:
+        return None
+    return _f(max(a,b), min(left[2], right[2]))
+
+
+@feature("leg_raise_double", DEG, "Supine bilateral straight-leg hip angle.")
+def leg_raise_double(ctx: FeatureContext) -> Feature | None:
+    return _leg_signal(ctx, "double")
+
+
+@feature("leg_raise_single", DEG, "Supine one-leg hip angle; other leg stays low.")
+def leg_raise_single(ctx: FeatureContext) -> Feature | None:
+    return _leg_signal(ctx, "single")
+
+
+@feature("leg_raise_bent", DEG, "Bilateral bent-knee thigh elevation.")
+def leg_raise_bent(ctx: FeatureContext) -> Feature | None:
+    return _leg_signal(ctx, "bent")
+
+
+def _jack_signal(ctx: FeatureContext, mode: str) -> Feature | None:
+    names = tuple(f"{n}_{s}" for n in ("shoulder","hip","wrist","ankle") for s in ("left","right"))
+    conf = ctx.conf_of(*names)
+    if conf <= 0:
+        return None
+    shl, shr, hl, hr, wl, wr, al, ar = (ctx.px[ctx.idx(n)] for n in names)
+    width = abs(shr[0]-shl[0])
+    trunk = (shl+shr-hl-hr)/2
+    if width < 5 or np.linalg.norm(trunk) < 10 or abs(trunk[0]) > .35*np.linalg.norm(trunk):
+        return None
+    if not np.isfinite([shl,shr,hl,hr,wl,wr,al,ar]).all():
+        return None
+    direction = np.sign(shr[0]-shl[0])
+    leg_width = direction*(ar[0]-al[0])/width
+    arm_l, arm_r = (angle_between(w-s, -trunk) for w,s in ((wl,shl),(wr,shr)))
+    if not np.isfinite([arm_l,arm_r]).all():
+        return None
+    arm_open = min(arm_l, arm_r)
+    l_out = direction*(hl[0]-al[0])/width
+    r_out = direction*(ar[0]-hr[0])/width
+    if mode == "cross":
+        crossed = direction*(wr[0]-wl[0])/width < -.06 and leg_width < -.06
+        closed = crossed
+    else:
+        closed = abs(leg_width) < .83 and max(arm_l,arm_r) < 35
+    if mode == "step":
+        opened = leg_width > 1.1 and min(abs(l_out),abs(r_out)) < .30 and max(l_out,r_out) > .62
+    else:
+        opened = leg_width > 1.45 and min(l_out,r_out) > .35
+    if closed:
+        return _f(180, conf)
+    if opened and arm_open >= 125:
+        return _f(30, conf)
+    # This is a dimensionless tracking score, not an anatomical angle.
+    # If only hands or only feet move, do not fabricate an open/closed pose.
+    progress = min(1., max(0., arm_open/150), max(0., (leg_width-.5)/1.4))
+    return _f(float(np.clip(155-100*progress, 70, 155)), conf)
+
+
+@feature("jack_standard", "score", "Symmetric wide stance and raised arms; closed at rest.")
+def jack_standard(ctx: FeatureContext) -> Feature | None:
+    return _jack_signal(ctx, "standard")
+
+
+@feature("jack_step", "score", "One leg remains planted while the other steps outward.")
+def jack_step(ctx: FeatureContext) -> Feature | None:
+    return _jack_signal(ctx, "step")
+
+
+@feature("jack_cross", "score", "Crossed wrists and ankles at closure, open arms and legs at peak.")
+def jack_cross(ctx: FeatureContext) -> Feature | None:
+    return _jack_signal(ctx, "cross")
+
+
+@feature("burpee_posture", "stage", "Posture: 0 stand, 1 hands-down crouch, 2 high plank, 3 low plank, 4 transition.")
+def burpee_posture(ctx: FeatureContext) -> Feature | None:
+    side = ctx.best_side("shoulder", "elbow", "wrist", "hip", "knee", "ankle")
+    if side is None:
+        return None
+    names = tuple(f"{n}_{side}" for n in ("shoulder","elbow","wrist","hip","knee","ankle"))
+    sh, el, wr, hp, kn, an = (ctx.px[ctx.idx(n)] for n in names)
+    conf = ctx.conf_of(*names)
+    tl = float(np.linalg.norm(sh-hp))
+    if tl < 6 or not np.isfinite([sh,el,wr,hp,kn,an]).all():
+        return None
+    tilt = angle_between(sh-hp, np.array([0.,-1.]))
+    knee = angle_at(hp,kn,an)
+    hip = angle_at(sh,hp,an)
+    elbow = angle_at(sh,el,wr)
+    hands_down = abs(wr[1]-an[1]) < .60*tl
+    if tilt < 35 and knee > 150 and hip > 145:
+        return _f(0,conf)
+    if knee < 130 and hands_down and tilt < 100:
+        return _f(1,conf)
+    if tilt > 48 and knee > 140 and hip > 140 and hands_down:
+        if elbow >= 145:
+            return _f(2,conf)
+        if elbow <= 117:
+            return _f(3,conf)
+    return _f(4,conf)

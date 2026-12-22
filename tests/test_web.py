@@ -9,7 +9,7 @@ from coach import i18n
 from coach.app.engine_service import EngineService
 from coach.web.app import create_app
 
-PAGES = ["/", "/exercise/pushup", "/exercise/squat", "/exercise/plank", "/live"]
+PAGES = ["/", "/exercise/pushup", "/exercise/squat", "/exercise/plank", "/exercise/burpee", "/exercise/leg_raise", "/exercise/jack", "/live"]
 
 
 @pytest.fixture

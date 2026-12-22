@@ -20,6 +20,9 @@ def rank(pack: Pack, v: VariationKnowledge) -> int:
     reviewed = v.review.status == "reviewed"
     if pack.is_vanilla:
         return 2 if reviewed else 1
+    # The bundled extension is usable as a draft, never falsely marked reviewed.
+    if pack.pack.id == "bodyweight_extension" and pack.pack.provenance.generator == "manual":
+        return 3 if reviewed else 1
     return 3 if reviewed else 0
 
 

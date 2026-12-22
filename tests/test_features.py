@@ -22,7 +22,7 @@ def ctx_from(params: RigParams, **kw) -> FeatureContext:
 def test_registry_has_required_names_and_units():
     assert REQUIRED_NAMES <= set(FEATURE_REGISTRY)
     for spec in FEATURE_REGISTRY.values():
-        assert spec.unit in {"deg", "ratio", "px"}
+        assert spec.unit in {"deg", "ratio", "px", "score", "stage"}
         assert spec.doc
 
 

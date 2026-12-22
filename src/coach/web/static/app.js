@@ -52,12 +52,16 @@ if (page === "live") {
         if (e.setup) list($("setup"), e.setup.map((c) => ({ ...c, text: `${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "·"} ${c.label} ${c.hint}` })), (c) => c.status);
         $("knob-box").hidden = !e.knobs;
         $("waiting").hidden = !e.waiting_position;
+        $("subject-tracking-hint").hidden = !e.tracking_hint;
+        $("subject-tracking-hint").textContent = e.tracking_hint || "";
+        $("exercise-tracking-hint").hidden = !e.exercise_tracking_hint;
+        $("exercise-tracking-hint").textContent = e.exercise_tracking_hint || "";
         if (e.knobs) list($("knobs"), e.knobs.map((k) => ({ ...k, text: `${k.label}: ${k.value === null ? "—" : k.value} [${k.lo}, ${k.hi}]` })), (k) => k.ok === null ? "" : k.ok ? "ok" : "miss");
         break;
       case "cue": $("cue").textContent = e.text; break;
       case "rep": {
         const li = document.createElement("li");
-        li.textContent = e.valid ? `${L.valid} · ${e.rom}°` : `${e.reasons.join(", ")} · ${e.rom}°`;
+        li.textContent = e.valid ? `${L.valid} · ${e.rom}${e.rom_unit ?? "°"}` : `${e.reasons.join(", ")} · ${e.rom}${e.rom_unit ?? "°"}`;
         li.className = e.valid ? "" : "bad";
         $("reps").prepend(li); break;
       }

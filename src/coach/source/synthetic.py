@@ -20,10 +20,10 @@ class SyntheticSource:
         s = cfg.synthetic
         if s.motion == "auto":
             # auto：跟著 session.exercise 走（`--exercise plank` 就產生棒式）；不知道動作時用深蹲
-            s = s.model_copy(update={"motion": exercise if exercise in ("squat", "pushup", "plank")
+            s = s.model_copy(update={"motion": exercise if exercise in ("squat", "pushup", "plank", "burpee", "leg_raise", "jack")
                                      else "squat"})
         self.cfg = s
-        lying = s.motion in ("pushup", "plank")
+        lying = s.motion in ("pushup", "plank", "leg_raise")
         dist = s.distance_m if s.distance_m is not None else (2.2 if lying else 3.0)
         self.base = RigParams(yaw_deg=s.yaw_deg, roll_deg=s.roll_deg, distance_m=dist,
                               pose={"pushup": "pushup", "plank": "plank"}.get(s.motion, "stand"))
@@ -33,6 +33,8 @@ class SyntheticSource:
             from dataclasses import replace
             self.base = replace(self.base, **rig)
         upd = {}
+        if v.get("period_s") is not None and s.period_s == 2.5:
+            upd["period_s"] = v["period_s"]
         if v.get("depths") and s.squat_depths == [1.0]:
             upd["squat_depths"] = v["depths"]
         if v.get("yaw_schedule") and not s.yaw_schedule:

@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--log-csv", type=Path)
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--calib", type=Path, help="load a saved standing calibration JSON")
-    ap.add_argument("--exercise", choices=["squat", "pushup", "plank"],
+    ap.add_argument("--exercise", choices=["squat", "pushup", "plank", "burpee", "leg_raise", "jack"],
                     help="W2 set mode: setup check -> rep counting -> recording")
     ap.add_argument("--view", choices=["frontal", "lateral", "oblique", "oblique_lateral"])
     ap.add_argument("--variation", help="v1: variation card id from catalog/*.yaml, e.g. pu_incline")
@@ -74,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
             view = f"{v.setup_view}->{v.view}" if v.two_stage else v.view
             print(f"{v.id:11s} {v.exercise:6s} {v.axis:10s} d{v.difficulty} view={view:16s} {knobs}")
         return 0
+    if a.exercise in ("burpee", "leg_raise", "jack") and not a.variation:
+        a.variation = {"burpee": "bu_std", "leg_raise": "lr_double", "jack": "jj_std"}[a.exercise]
     if a.variation:
         from coach.catalog import CatalogError, load_catalog, variation_cli
         try:

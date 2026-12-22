@@ -212,3 +212,55 @@ cues:
   cue_pu_wall:           {text: "Face the wall, hands on it at shoulder height, bring your chest in and push back.", track: cognitive}
   cue_sq_chair:          {text: "Stand in front of the chair, sit back until you touch the seat without sitting, then stand up.", track: cognitive}
   cue_turn_lateral:      {text: "Your stance is set. Now turn side-on to the camera and we will start.", track: cognitive}
+
+
+
+
+
+
+
+  cue_bu_std:
+    text: Stand, bend your knees and place your hands on the floor. Move both feet back
+      to a high plank, then return them beneath you.
+    track: cognitive
+    level: L3
+  cue_bu_no_jump:
+    text: Bend your knees and place your hands on the floor. Move or step your feet
+      back into a high plank, then return.
+    track: cognitive
+    level: L3
+  cue_bu_pushup:
+    text: Move from standing to a high plank. Lower and push back up before returning
+      your feet.
+    track: cognitive
+    level: L3
+  cue_lr_double:
+    text: Lie on your back, legs extended and arms by your sides. Raise both straight
+      legs together with control.
+    track: cognitive
+    level: L3
+  cue_lr_single:
+    text: Lie on your back with both legs extended. Raise one straight leg while the
+      other stays down.
+    track: cognitive
+    level: L3
+  cue_lr_bent:
+    text: Lie on your back with both knees bent and feet near the floor. Lift both knees
+      toward your torso, keeping the knees bent.
+    track: cognitive
+    level: L3
+  cue_jj_std:
+    text: Start with feet together and arms down. Jump feet apart as both arms rise
+      overhead.
+    track: cognitive
+    level: L3
+  cue_jj_step:
+    text: Start with feet together and arms down. Step one foot sideways while raising
+      both arms.
+    track: cognitive
+    level: L3
+  cue_jj_cross:
+    text: Start with ankles crossed and arms crossed in front of the chest. Jump feet
+      apart and lift both arms overhead.
+    track: cognitive
+    level: L3

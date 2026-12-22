@@ -51,11 +51,11 @@ def test_catalog_gets_knowledge_fields():
     assert {m["id"] for m in s.muscles} >= {"triceps", "chest"}
     assert all("zh_TW" in m for m in s.muscles) and s.evidence
     assert all(v.names for v in cat.values())
-    assert cat.knowledge_report.packs == ["vanilla_v0"]          # _fixtures/ 不會被載入
+    assert cat.knowledge_report.packs == ["vanilla_v0", "bodyweight_extension"]          # _fixtures/ 不會被載入
 
 
 def test_load_packs_ignores_fixtures():
-    assert [p.pack.id for p in load_packs()] == ["vanilla_v0"]
+    assert [p.pack.id for p in load_packs()] == ["vanilla_v0", "bodyweight_extension"]
 
 
 def test_json_schema_is_exportable():

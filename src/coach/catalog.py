@@ -61,7 +61,7 @@ class KnobTarget(Strict):
 
 class VariationSpec(Strict):
     id: str
-    exercise: Literal["pushup", "squat", "plank"]
+    exercise: Literal["pushup", "squat", "plank", "burpee", "leg_raise", "jack"]
     axis: Literal["base", "difficulty", "muscle"]
     difficulty: int = Field(ge=1, le=5)
     beginner: bool = False
@@ -221,6 +221,10 @@ def synthetic_overrides(spec: VariationSpec, syn_cfg) -> dict[str, Any]:
     out: dict[str, Any] = {"rig": rig}
     if "depths" in spec.demo:
         out["depths"] = list(spec.demo["depths"])
+    if "period_s" in spec.demo:
+        out["period_s"] = float(spec.demo["period_s"])
+    if spec.exercise in ("burpee", "leg_raise", "jack"):
+        out["stand_s"] = max(float(syn_cfg.stand_s), 3.0)
     if spec.setup_knobs():
         out["stand_s"] = max(float(syn_cfg.stand_s), 3.5)        # 等處方確認做完才開始動
     if spec.two_stage:

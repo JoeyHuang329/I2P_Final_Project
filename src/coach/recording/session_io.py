@@ -34,7 +34,8 @@ class Session:
                             image_wh=wh,
                             kp3d=t["kp3d"][i].astype(np.float64) if t["has_kp3d"][i] else None,
                             frame_idx=int(t["frame_idx"][i]), backend="replay",
-                            n_persons=int(t["n_persons"][i]))
+                            n_persons=int(t["n_persons"][i]),
+                            tracking_status=str(t["tracking_status"][i]) if "tracking_status" in t else "")
 
     def rep_events(self) -> list[dict]:
         return [e["rep"] for e in self.events if e.get("kind") == "rep"]

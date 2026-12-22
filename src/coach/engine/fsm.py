@@ -92,9 +92,10 @@ class _Rep:
 
 
 class RepFSM:
-    def __init__(self, cfg, pause_band_deg: float = 5.0):
+    def __init__(self, cfg, pause_band_deg: float = 5.0, concentric_first: bool = False):
         self.cfg = cfg
         self.pause_band = pause_band_deg
+        self.concentric_first = concentric_first
         self.reset()
 
     def reset(self) -> None:
@@ -140,6 +141,8 @@ class RepFSM:
         pause = float(ts[hi] - ts[lo])
         ecc = t_min - r.t_start
         con = t_end - t_min
+        if self.concentric_first:
+            ecc, con = con, ecc
         reasons = list(extra)
         if not reasons:
             if not r.reached_bottom:
@@ -159,6 +162,17 @@ class RepFSM:
         self.last_rep = res
         self._rep = None
         ev.append(FsmEvent("rep", t_end, rep=res))
+
+    def interrupt_tracking(self, t: float) -> list[FsmEvent]:
+        """Abort an unobservable rep and retain all completed counts."""
+        events: list[FsmEvent] = []
+        if self._rep is not None:
+            self._close(t, ["LOST_TRACKING"], events)
+        self._go(Phase.SETUP, t, events)
+        self._pending.clear()
+        self._t_top_last = None
+        self._t_last_signal = None
+        return events
 
     # ─────────────── 主更新 ───────────────
     def update(self, s: float | None, t: float, violations: set[str] | frozenset = frozenset()

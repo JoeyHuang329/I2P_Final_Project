@@ -124,7 +124,8 @@ class SessionRecorder:
         k = self._n_joints
         kp3d = pose.kp3d if pose.kp3d is not None else np.full((k, 3), np.nan)
         self._rows.append((pose.ts, raw.frame_idx, video_idx, bool(pose.ok), pose.kp2d,
-                           pose.vis, kp3d, pose.kp3d is not None, int(pose.n_persons)))
+                           pose.vis, kp3d, pose.kp3d is not None, int(pose.n_persons),
+                           pose.tracking_status))
         for e in events or ():
             self.log_event(e)
 
@@ -140,7 +141,7 @@ class SessionRecorder:
         n, k = len(self._rows), self._n_joints
         if n == 0:
             return {"schema_ver": np.array(SCHEMA_VER), "n": np.array(0)}
-        ts, fidx, vidx, ok, kp2d, vis, kp3d, has3d, npers = zip(*self._rows, strict=True)
+        ts, fidx, vidx, ok, kp2d, vis, kp3d, has3d, npers, tracking = zip(*self._rows, strict=True)
         return {
             "schema_ver": np.array(SCHEMA_VER),
             "skeleton": np.array(self._skeleton),
@@ -154,6 +155,7 @@ class SessionRecorder:
             "kp3d": np.stack(kp3d).astype(np.float32).reshape(n, k, 3),
             "has_kp3d": np.asarray(has3d, dtype=bool),
             "n_persons": np.asarray(npers, dtype=np.int16),
+            "tracking_status": np.asarray(tracking, dtype=str),
         }
 
     def finalize(self, extra_meta: dict | None = None) -> Path:

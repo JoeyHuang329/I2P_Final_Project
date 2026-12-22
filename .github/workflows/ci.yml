@@ -4,7 +4,7 @@ name: ci
 
 on:
   push:
-    branches: [main, v1]
+    branches: [main, v1, 'amar/**']
   pull_request:
 
 concurrency:
@@ -30,6 +30,10 @@ jobs:
       # 一律 `python -m`：與筆電上 Smart App Control 的限制一致（不經過 .venv\Scripts\*.exe 啟動器）
       - name: Tests
         run: uv run python -m pytest -m "not camera and not model"
+      - name: Desktop server smoke
+        env:
+          COACH_DATA_DIR: ${{ runner.temp }}/coach-desktop-smoke
+        run: uv run python -m coach.desktop --smoke-test
       - name: CLI smoke
         run: |
           uv run python -m coach --print-config

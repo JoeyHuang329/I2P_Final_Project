@@ -49,6 +49,11 @@ class RigParams:
     stance_width_ratio: float | None = None  # 兩踝距 ÷ 兩肩距（None = W3 的與髖同寬）
     valgus: float = 0.0                 # 膝內夾：膝距相對同一站距中立位置的下降比例（0.35 = 下降 35%）
     split_ratio: float | None = None    # 分腿蹲：前後踝距 ÷ 腿長；None = 雙腳平行站
+    leg_mode: str = "double"
+    jack_mode: str = "standard"
+    burpee_mode: str = "standard"
+    cycle: float = 0.0
+    cycle_side: str = "left"
     front_leg: str = "left"             # 分腿蹲哪一腳在前
 
 
@@ -362,6 +367,12 @@ def _template_pushup_support(depth: float, sag_deg: float, support: str, support
 def _pose_points(params: RigParams) -> np.ndarray:
     """依 RigParams 選模板。W3 的參數組合走原本的程式路徑（黃金錄檔與舊測試的數字不變）。"""
     scale = 1.0 if params.height_m is None else params.height_m / REF_HEIGHT_M
+    if params.pose == "leg_raise":
+        return _template_leg_raise(params) * scale
+    if params.pose == "jack":
+        return _template_jack(params) * scale
+    if params.pose == "burpee":
+        return _template_burpee(params) * scale
     if params.pose == "stand":
         if params.split_ratio is not None:
             P = _template_split(params.squat, params.split_ratio, params.front_leg)
@@ -399,9 +410,12 @@ def render(params: RigParams, t: float = 0.0, frame_idx: int = 0,
     W, H = params.image_wh
     P = _pose_points(params)
     M = roll_matrix(params.roll_deg) @ isb_to_camera(params.yaw_deg)
-    world = P @ M.T                                   # MediaPipe world：髖中心原點、相機對齊
+    projected = P @ M.T
+    world = projected
+    if params.pose in ("burpee", "jack"):
+        world = projected - (projected[J.hip_left] + projected[J.hip_right]) / 2
 
-    cam = world + np.array([0.0, params.cam_height_m, params.distance_m])
+    cam = projected + np.array([0.0, params.cam_height_m, params.distance_m])
     f = (W / 2) / np.tan(np.radians(params.hfov_deg / 2))
     u = f * cam[:, 0] / cam[:, 2] + W / 2
     v = f * cam[:, 1] / cam[:, 2] + H / 2
@@ -455,6 +469,14 @@ def motion_params(motion: str, base: RigParams, t: float, period_s: float = 2.5,
     """
     from dataclasses import replace
 
+    if motion in ("leg_raise", "jack", "burpee"):
+        elapsed = max(0.0, t - stand_s)
+        k = int(elapsed // period_s)
+        phase = (elapsed % period_s) / period_s
+        d = float(depths[k % len(depths)])
+        return replace(base, pose=motion, cycle=phase,
+                       depth=d if motion == "burpee" else d * (0.5 - 0.5 * np.cos(2 * np.pi * phase)),
+                       cycle_side="left" if k % 2 == 0 else "right")
     if motion == "pushup":
         if t < stand_s:
             return replace(base, pose="pushup", depth=0.0)
@@ -494,3 +516,136 @@ def blank_frame(image_wh: tuple[int, int]) -> np.ndarray:
     img = np.full((H, W, 3), 105, dtype=np.uint8)
     img[int(H * 0.82):, :] = 130
     return img
+
+
+
+def _template_leg_raise(params: RigParams) -> np.ndarray:
+    """Supine torso with a fixed hip/shoulder line and lifted legs."""
+    standing = _template(0.)
+    # Rotate standing coordinates to face upward, shoulder to the right.
+    P = np.stack([standing[:, 1], standing[:, 0], standing[:, 2]], axis=1)
+    d = float(np.clip(params.depth, 0, 1))
+    for side, sign in (("left", -1), ("right", 1)):
+        hip = P[getattr(J, f"hip_{side}")]
+        active = params.leg_mode != "single" or side == params.cycle_side
+        theta = np.radians(84 * d if active else 0.)
+        thigh = np.array([-np.cos(theta), np.sin(theta), 0.])
+        knee = hip + THIGH * thigh
+        bend = np.radians(75 if params.leg_mode == "bent" else 0.)
+        shank_theta = theta - bend
+        shin = np.array([-np.cos(shank_theta), np.sin(shank_theta), 0.])
+        # Bent-knee version starts with thighs already slightly raised so the
+        # shins can remain bent without intersecting the floor in the demo.
+        if params.leg_mode == "bent":
+            theta = np.radians(40 + 44 * d)
+            thigh = np.array([-np.cos(theta), np.sin(theta), 0.])
+            knee = hip + THIGH * thigh
+            shank_theta = theta - np.radians(75)
+            shin = np.array([-np.cos(shank_theta), np.sin(shank_theta), 0.])
+        ankle = knee + SHANK * shin
+        P[getattr(J, f"knee_{side}")] = knee
+        P[getattr(J, f"ankle_{side}")] = ankle
+        P[getattr(J, f"heel_{side}")] = ankle + [-.04, -.04, 0]
+        P[getattr(J, f"foot_index_{side}")] = ankle + [-.11, .02, .01 * sign]
+        sh = P[getattr(J, f"shoulder_{side}")]
+        elbow = sh + [-UPPER_ARM, -.02, sign*.045]
+        wrist = elbow + [-FOREARM, 0, sign*.04]
+        P[getattr(J, f"elbow_{side}")] = elbow
+        P[getattr(J, f"wrist_{side}")] = wrist
+        finger = 17 if side == "left" else 18
+        P[finger] = P[finger+2] = P[finger+4] = wrist + [-.04, 0, 0]
+    return P
+
+
+def _template_jack(params: RigParams) -> np.ndarray:
+    """Open and closed jumping/stepping jack shapes."""
+    P = _template(0.)
+    d = float(np.clip(params.depth, 0, 1))
+    mode = params.jack_mode
+    for side, sign in (("left", -1), ("right", 1)):
+        # Both legs travel symmetrically in a jack; only the stepping leg moves
+        # in a step jack. Cross jacks close with crossed ankles and wrists.
+        active = mode != "step" or side == params.cycle_side
+        leg_angle = np.radians(25 * d if active else 0.)
+        knee = P[getattr(J, f"hip_{side}")] + THIGH * np.array([0, -np.cos(leg_angle), sign*np.sin(leg_angle)])
+        ankle = knee + SHANK * np.array([0, -np.cos(leg_angle), sign*np.sin(leg_angle)])
+        if mode == "cross":
+            ankle[2] -= sign * .22 * (1-d)
+            knee[2] -= sign * .10 * (1-d)
+        P[getattr(J, f"knee_{side}")] = knee
+        P[getattr(J, f"ankle_{side}")] = ankle
+        P[getattr(J, f"heel_{side}")] = ankle + [-.06, -.05, 0]
+        P[getattr(J, f"foot_index_{side}")] = ankle + [.16, -.06, 0]
+        sh = P[getattr(J, f"shoulder_{side}")]
+        a = np.radians(155 * d)
+        direction = np.array([0., -np.cos(a), sign*np.sin(a)])
+        elbow = sh + UPPER_ARM * direction
+        wrist = elbow + FOREARM * direction
+        if mode == "cross":
+            closed_el = sh + [.12, -.13, -sign*.18]
+            closed_wr = closed_el + [.14, 0., -sign*.24]
+            elbow = (1-d)*closed_el + d*elbow
+            wrist = (1-d)*closed_wr + d*wrist
+        P[getattr(J, f"elbow_{side}")] = elbow
+        P[getattr(J, f"wrist_{side}")] = wrist
+        finger = 17 if side == "left" else 18
+        P[finger] = P[finger+2] = P[finger+4] = wrist
+    # Keep floor height stable while the stance changes.
+    ground = min(P[J.ankle_left,1], P[J.ankle_right,1])
+    P[:,1] += -(THIGH + SHANK) - ground
+    if mode != "step":
+        P[:,1] += .12 * (np.sin(2*np.pi*params.cycle) ** 8)
+    return P
+
+
+def _floor_anchored(P: np.ndarray) -> np.ndarray:
+    Q = P.copy()
+    # Feet/heels in standing or prone point to ground.
+    floor = min(Q[J.foot_index_left,1], Q[J.foot_index_right,1],
+                Q[J.heel_left,1], Q[J.heel_right,1])
+    Q[:,1] -= floor + THIGH + SHANK + .06
+    return Q
+
+
+def _template_burpee(params: RigParams) -> np.ndarray:
+    """Continuous standing -> hands-down crouch -> plank -> return -> jump rig."""
+    stand = _floor_anchored(_template(0.))
+    crouch = _floor_anchored(_template(1.))
+    # Hands beside the feet, elbows bent, both feet underneath the hips.
+    for side in ("left", "right"):
+        wr = crouch[getattr(J, f"ankle_{side}")].copy() + [.23, -.06, 0]
+        sh = crouch[getattr(J, f"shoulder_{side}")]
+        crouch[getattr(J, f"wrist_{side}")] = wr
+        crouch[getattr(J, f"elbow_{side}")] = (wr+sh)/2 + [-.07, 0, 0]
+        f = 17 if side == "left" else 18
+        crouch[f] = crouch[f+2] = crouch[f+4] = wr
+    plank = _floor_anchored(_template_prone("pushup", 0, 0))
+    low = _floor_anchored(_template_prone("pushup", 1, 0))
+    # Align hands across crouch and plank (feet move, not camera).
+    shift = crouch[J.wrist_left,0] - plank[J.wrist_left,0]
+    plank[:,0] += shift
+    low[:,0] += shift
+    jump = stand.copy()
+    jump[:,1] += .19
+    for side in ("left", "right"):
+        sh = jump[getattr(J, f"shoulder_{side}")]
+        jump[getattr(J, f"elbow_{side}")] = sh + [0, UPPER_ARM, 0]
+        jump[getattr(J, f"wrist_{side}")] = sh + [0, UPPER_ARM+FOREARM, 0]
+        f = 17 if side == "left" else 18
+        jump[f] = jump[f+2] = jump[f+4] = jump[getattr(J, f"wrist_{side}")]
+    if params.depth < .8:
+        # A shallow attempt never extends to the plank.
+        seq = [(0.,stand),(.24,crouch),(.55,crouch),(.8,stand),(1.,stand)]
+    elif params.burpee_mode == "pushup":
+        seq = [(0.,stand),(.08,crouch),(.17,crouch),(.25,plank),(.34,plank),
+               (.44,low),(.51,low),(.60,plank),(.67,plank),(.75,crouch),
+               (.83,crouch),(.90,stand),(.95,jump),(1.,stand)]
+    else:
+        seq = [(0.,stand),(.12,crouch),(.21,crouch),(.32,plank),(.48,plank),
+               (.60,crouch),(.69,crouch),(.80,stand),(.85,stand)]
+        seq += [(1.,stand)] if params.burpee_mode == "no_jump" else [(.92,jump),(1.,stand)]
+    for (a,A),(b,B) in zip(seq,seq[1:], strict=False):
+        if params.cycle <= b:
+            q = (params.cycle-a)/(b-a)
+            return (1-q)*A + q*B
+    return stand

@@ -9,7 +9,7 @@
 <div class="tiles">
   {% for ex, n in counts.items() %}
   <a class="tile" href="/exercise/{{ ex }}" data-ex="{{ ex }}">
-    <img src="/static/generated/mannequin/{{ {'pushup': 'pu_std', 'squat': 'sq_std', 'plank': 'pl_std'}[ex] }}.png" alt="">
+    <img src="/static/generated/mannequin/{{ {'pushup': 'pu_std', 'squat': 'sq_std', 'plank': 'pl_std', 'burpee': 'bu_std', 'leg_raise': 'lr_double', 'jack': 'jj_std'}[ex] }}.png" alt="">
     <span class="tile-name">{{ t('web.exercise.' ~ ex) }}</span>
     <span class="muted">{{ t('web.ex.cards', n=n) }}</span>
   </a>

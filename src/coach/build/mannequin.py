@@ -20,8 +20,8 @@ FRAMES, MS = 20, 100                       # 20 幀 × 100 ms = 2 秒
 NEAR, FAR, HEAD = (58, 63, 71), (160, 166, 174), (58, 63, 71)
 PROP, FLOOR = (205, 170, 125), (190, 190, 190)
 # 投影角（度）：0 = 正側面；越大越看得到左右寬度（深蹲站距、窄距手距）
-VIEW_ANGLE = {"squat": 50.0, "pushup": 0.0, "plank": 0.0}
-VIEW_ANGLE_CARD = {"pu_narrow": 40.0, "sq_split": 12.0, "pl_side": 70.0}
+VIEW_ANGLE = {"squat": 50.0, "pushup": 0.0, "plank": 0.0, "burpee": 10.0, "leg_raise": 28.0, "jack": 88.0}
+VIEW_ANGLE_CARD = {"pu_narrow": 40.0, "sq_split": 12.0, "pl_side": 70.0, "lr_single": 35.0, "jj_cross": 80.0}
 
 
 def _params(spec, phase: float) -> RigParams:
@@ -29,6 +29,8 @@ def _params(spec, phase: float) -> RigParams:
     p = replace(RigParams(), **rig)
     depth = float(spec.demo.get("depths", [1.0])[0])
     x = depth * (0.5 - 0.5 * np.cos(2 * np.pi * phase))
+    if p.pose in ("leg_raise", "jack", "burpee"):
+        return replace(p, depth=depth if p.pose == "burpee" else x, cycle=phase)
     if p.pose == "pushup":
         return replace(p, depth=x)
     if p.pose == "stand":
@@ -43,6 +45,8 @@ def _project(P: np.ndarray, a_deg: float) -> np.ndarray:
 
 def _anchor(spec, P: np.ndarray) -> np.ndarray:
     """地面接觸點：rig 的座標以髖為原點，做動作時髖會動；以接觸點對齊才不會「整個人飄」。"""
+    if spec.exercise in ("burpee", "jack", "leg_raise"):
+        return np.zeros(3)
     names = ("knee",) if spec.demo.get("support") == "knees" else \
         ("foot_index",) if spec.exercise in ("pushup", "plank") else ("ankle",)
     return np.mean([P[getattr(J, f"{n}_{s}")] for n in names for s in ("left", "right")], axis=0)
@@ -142,8 +146,12 @@ def build(catalog, out_dir: Path) -> list[Path]:
     for spec in catalog.values():
         frames = render(spec)
         p = out_dir / f"{spec.id}.gif"
-        frames[0].save(p, save_all=True, append_images=frames[1:], duration=MS, loop=0,
+        frames[0].save(p, save_all=True, append_images=frames[1:], duration=round(1000 * spec.demo["period_s"] / len(frames))
+                       if spec.exercise in ("burpee", "leg_raise", "jack") else MS, loop=0,
                        optimize=True, disposal=2)
-        frames[0].save(out_dir / f"{spec.id}.png", optimize=True)   # 靜態版（砍除順序 2 的退路）
+        peak = {"bu_std": .90, "bu_no_jump": .40, "bu_pushup": .45,
+                "lr_double": .5, "lr_single": .5, "lr_bent": .5,
+                "jj_std": .5, "jj_step": .5}.get(spec.id, 0)
+        frames[min(len(frames)-1, int(peak*len(frames)))].save(out_dir / f"{spec.id}.png", optimize=True)   # 靜態版（砍除順序 2 的退路）
         out += [p, out_dir / f"{spec.id}.png"]
     return out

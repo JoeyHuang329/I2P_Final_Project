@@ -9,7 +9,7 @@ check.distance: Distance
 check.level: Camera level
 check.view: View
 check.lighting: Lighting
-check.single_person: One person
+check.single_person: Subject tracking
 reason.out_of_frame: out of frame
 reason.joints_not_visible: joints hidden
 reason.too_far: too far
@@ -22,7 +22,7 @@ reason.no_view_estimate: unknown
 reason.turn_more_sideways: turn more sideways
 reason.turn_more_frontal: turn more to face me
 reason.too_dark: too dark
-reason.unstable_keypoints: still moving, freeze for ~1 s
+reason.unstable_keypoints: hold a comfortable, steady pose for about 1 second
 reason.nobody: nobody
 reason.others_in_frame: someone else in view
 reason.single_pose_mode: not checked (single-person mode)
@@ -198,7 +198,7 @@ check.show.distance: fills {v:.0%} of the frame, needs {lo:.0%}–{hi:.0%}
 check.show.level: camera roll {v:.1f}°, needs ≤ {hi:.0f}°
 check.show.view: facing {v:.0f}°, needs {lo:.0f}–{hi:.0f}°
 check.show.lighting: brightness {v:.0f}, needs ≥ {lo:.0f}
-check.show.steady: jitter {v:.3f}, needs ≤ {hi:.3f}
+check.show.steady: movement {v:.1%} of torso length, needs ≤ {hi:.1%}
 check.show.hidden: 'not visible: {joints}'
 check.show.outside: 'too close to the edge: {joints}'
 joint.side.left: 'left '
@@ -213,3 +213,35 @@ joint.heel: heel
 joint.foot_index: toes
 joint.nose: nose
 joint.sep: ', '
+
+
+phase.REST: REST
+phase.LIFT: LIFT
+phase.PEAK: PEAK
+phase.LOWER: LOWER
+web.extension.detector_limitation: Prototype rep tracking; dedicated safety alerts are not available for this card.
+
+
+tracking.acquiring: "Stand alone in the camera view to lock tracking."
+tracking.ambiguous: "Tracking paused: another person is near you. Wait until the view is clear."
+tracking.lost: "Tracking paused: return to your previous position. Restart this set if needed."
+tracking.reacquiring: "Finding your pose again. Hold still briefly."
+tracking.inference_error: "Pose tracking paused after a sensor error. Restart the set if it persists."
+
+web.exercise.burpee: Burpee
+web.exercise.leg_raise: Leg raises
+web.exercise.jack: Jumping jacks
+phase.OPEN: OPEN
+phase.CLOSE: CLOSE
+phase.BURPEE_READY: STAND
+phase.BURPEE_CROUCH: HANDS DOWN
+phase.BURPEE_PLANK: HIGH PLANK
+phase.BURPEE_LOW: LOW PUSH-UP
+phase.BURPEE_PUSHED: PUSH UP
+phase.BURPEE_RETURN: FEET IN
+phase.BURPEE_STAND: JUMP
+phase.BURPEE_AIR: LAND
+web.extension.no_equipment: No exercise equipment required.
+web.extension.tracking_hint: Keep your full body in frame and match the demonstrated
+  movement.
+web.extension.min_signal: Minimum tracking value
