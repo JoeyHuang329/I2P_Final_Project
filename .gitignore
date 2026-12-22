@@ -45,3 +45,17 @@ desktop.ini
 
 # devlog 裡的大型截圖請壓縮後再放；原始影片不進 repo
 docs/devlog/**/*.mp4
+
+# Local desktop build outputs and private device diagnostics
+.venv-build/
+/release/
+*.exe
+*.msi
+*.log
+*.zip
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+/docs/devlog/env/

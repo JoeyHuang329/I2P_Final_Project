@@ -3,6 +3,24 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - Training and Windows desktop extension - 2026-12-22
+
+### Added
+- Nine new exercise variations: three burpees, three leg raises and three jumping jacks (22 cards total).
+- Exercise-specific prototype counting, generated muscle maps/mannequin demonstrations and bilingual text.
+- Subject locking for background passersby, short tracking gaps and detection-order changes.
+- One-click browser launcher, desktop window, portable Windows build and optional Inno Setup installer.
+- Manual Windows portable-build workflow and push preparation report.
+
+### Fixed
+- Setup stillness gate uses reliable, visible landmark displacement over a short window instead of filter residuals.
+- Packaged models are included even when a developer has a separate model directory configured.
+
+### Validation
+- Prior source startup smoke test and 32 setup/asset regression checks passed.
+- Windows EXE, installer, physical webcam and audio remain to be tested.
+- See PACKING_REPORT.md for current validation status and remaining checks.
+
 ## [Unreleased] — v1 branch, code pack B (Day 1 afternoon) — 2026-11-22
 
 ### Added

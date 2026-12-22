@@ -2,6 +2,53 @@
 
 [繁體中文](README.zh-TW.md)
 
+## Training and desktop extension (December 22, 2026)
+
+This separate source copy is based on v1 at commit `3608244`. It retains the
+13 original cards and replaces the previous arm drills with nine new
+equipment-free cards (22 total).
+
+- Burpees: standard with jump, no-jump, and push-up burpees.
+- Leg raises: double-leg, single-leg, and bent-knee.
+- Jumping jacks: standard, step, and cross jacks.
+
+The subject-lock sensor upgrade and hold-still fix are included (see
+[SENSOR_UPDATE.md](SENSOR_UPDATE.md) and [STILLNESS_UPDATE.md](STILLNESS_UPDATE.md)).
+
+**Windows:** after initial setup, double-click `Launch_Coach.bat` to open the browser UI.
+For the standalone desktop application, run `Build_Windows.bat` and follow
+[WINDOWS_APP.md](WINDOWS_APP.md). The package contains build scripts, not a
+precompiled EXE. See [PACKING_REPORT.md](PACKING_REPORT.md) for the consolidated
+changes and validation limits. The original v1 history below is retained.
+The burpee detector checks a complete posture sequence and requires a
+jump for jumping variants; push-up burpees also require the push-up.
+Leg raises check torso orientation, leg geometry and movement range.
+Jacks check coordinated arm/leg poses, not airborne time or ground contact.
+Keep the entire body visible, including hands and feet. These are prototype
+detectors tested with synthetic movements, not validated on a real webcam.
+New dedicated safety detectors are not included. Muscle maps are approximate
+and the new knowledge cards are marked draft.
+
+Run on Windows from this extracted directory:
+
+```powershell
+uv sync --locked
+uv run python tools/fetch_models.py --variant full
+uv run python -m coach.web --lang en
+```
+
+Try a camera-free demo on any card, or run:
+
+```powershell
+uv run python -m coach --profile synthetic --variation bu_std --headless --no-audio --no-record
+uv run python -m pytest tests/test_bodyweight.py tests/test_subject_lock.py
+```
+
+Animated demonstrations and muscle maps are included. New bilingual cue
+text is included; new spoken cue WAVs can be generated with
+`uv sync --locked --group tts` then `uv run python -m coach.build cues`.
+Original historical 13-card and test-count statements below describe v1.
+
 > **Status: v1 MVP (branch `v1`, code packs A → C, November 2026).** 13 variation cards for push-ups, squats and
 > planks, a camera-verified prescription loop (four knobs), three safety detectors, bilingual voice (zh-TW / en),
 > a mouse-only browser UI, and an evaluation toolchain that turns recordings into an English report.
