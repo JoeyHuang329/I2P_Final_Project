@@ -78,3 +78,11 @@ details summary { cursor: pointer; font-weight: 700; color: var(--red); }
 .actions { margin-top: 1.5rem; display: flex; gap: .8rem; }
 details.debug { margin-top: 2rem; font-size: .85rem; } pre { background: #fff; padding: .8rem; overflow: auto; }
 @media (max-width: 860px) { .detail, .live, .summary, .row2, .tiles { grid-template-columns: 1fr; } }
+
+/* Weekly planner */
+#planner select { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line);
+                  border-radius: 8px; padding: .4rem .55rem; max-width: 100%; }
+#planner .row2 { gap: .8rem 1.6rem; }
+#planner li > p { margin-top: .35rem; }
+header.top, header.top nav { flex-wrap: wrap; }
+#planner [hidden] { display: none !important; }

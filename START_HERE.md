@@ -30,6 +30,12 @@ The Local AI setup card opens on first launch if models are missing. Choose **In
 
 Complete a set, then choose **Gemma 3 4B** or **GPT-OSS 20B** on the summary screen. Normal summary data remains visible even without a model. A rule-based preview appears immediately, then the selected model writes a short analysis and next-set focus using measured evidence and vetted exercise cues. You can try the other model after the first finishes. If inference fails, the preview remains. A new workout/replay/calibration cannot start during inference; models are requested to unload after their response. No camera frames, raw video, or subject names are sent to Ollama.
 
+## Weekly workout planner
+
+Open **Workout planner** from the navigation, or **Plan my next workouts** on a set summary. Choose a goal, experience level, 2 or 3 training days, 15/20/30 minutes per session and optional equipment. A rule-based plan appears first. When enabled, the selected local model picks eligible catalog variations and explains the weekly plan; the app controls set targets and recovery days. If the model's output is incomplete, the entire plan is regenerated once. If local AI is missing, busy or the retry fails, the rule-based plan remains available.
+
+Click an exercise in the plan to open its card and start a set manually. Use the optional prior-set checkbox to consider accepted/attempted reps from the selected completed camera set; replay and synthetic results are excluded. No camera frames or names are sent to Ollama. Download a plain-text plan for later use. Plans are suggestions, not medical assessments or automatic progression prescriptions.
+
 Click **Workout insights** for recorded history, daily progress, per-rep feedback and ghost skeleton comparison. The reference is a previously accepted rep from the same subject/card/view, not an expert-certified ideal. Use distinct subject IDs for different people. Plank history is supported, but ghost comparison is for rep-based exercises only. AI commentary is prompted to stay within measured evidence and vetted cues, with rule-based advice as a fallback. AI wording is not a clinical or definitive form assessment.
 
 

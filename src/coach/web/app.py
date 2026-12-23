@@ -47,4 +47,6 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(insights_router)
     from coach.web.ai_setup import router as ai_setup_router
     app.include_router(ai_setup_router)
+    from coach.web.workout_plan import router as planner_router
+    app.include_router(planner_router)
     return app

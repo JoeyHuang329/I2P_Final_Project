@@ -5,7 +5,7 @@ const page = document.body.dataset.page;
 
 // ── 評審模式：閒置 N 秒回首頁（進行中頁面不算）──
 const idle = Number(document.body.dataset.idle || 0);
-if (idle > 0 && page !== "live" && page !== "home") {
+if (idle > 0 && page !== "live" && page !== "home" && page !== "planner") {
   let last = Date.now();
   ["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach((e) =>
     window.addEventListener(e, () => (last = Date.now()), { passive: true }));

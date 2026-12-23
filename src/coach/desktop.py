@@ -103,7 +103,8 @@ def run_desktop(smoke_test: bool = False) -> int:
             # Exercise the actual frozen HTTP server, HTML templates and status endpoint.
             urlopen = build_opener(ProxyHandler({})).open
             for route, marker in [("/", b"ai-setup"), ("/variation/sq_std?battle=1", b"challenge"),
-                                  ("/insights", b"ins-grid"), ("/static/battle.js", b"updateBattle")]:
+                                  ("/insights", b"ins-grid"), ("/static/battle.js", b"updateBattle"),
+                                  ("/planner", b"planner-form"), ("/static/planner.js", b"X-Coach-Plan")]:
                 with urlopen(url + route, timeout=15) as response:
                     if response.status != 200 or marker not in response.read():
                         raise RuntimeError("Desktop startup check failed at " + route)

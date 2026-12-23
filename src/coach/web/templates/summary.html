@@ -8,6 +8,7 @@
 {% if s.interrupted %}<p class="warn">This workout was interrupted. The results below are partial.</p>{% endif %}
 {% if s.battle %}{% set fight = s.battle %}{% set finished = true %}{% include "_battle.html" %}{% endif %}
 {% include "analysis.html" %}
+<p><a class="button ghost" href="/planner?sid={{ sid | urlencode }}">{{ "規劃下次訓練" if get_lang() == "zh_TW" else "Plan my next workouts" }}</a></p>
 <div class="summary">
   <div>
     {% if s.hold %}
