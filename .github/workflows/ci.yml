@@ -1,7 +1,9 @@
 # CI：每次 push / PR 在 Windows（Demo 平台）與 Linux（Colab/工作站）上各跑一次。
 # 不需要攝影機與模型檔：camera / model 標記的測試會自動跳過，管線由 synthetic 來源覆蓋。
 name: ci
-
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
 on:
   push:
     branches: [main, v1, v2, V3, 'V3.*', 'amar/**']
