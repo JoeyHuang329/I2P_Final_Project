@@ -245,3 +245,31 @@ web.extension.no_equipment: No exercise equipment required.
 web.extension.tracking_hint: Keep your full body in frame and match the demonstrated
   movement.
 web.extension.min_signal: Minimum tracking value
+
+# Weekly workout planner
+planner.day.monday: "Monday"
+planner.day.tuesday: "Tuesday"
+planner.day.wednesday: "Wednesday"
+planner.day.thursday: "Thursday"
+planner.day.friday: "Friday"
+planner.day.saturday: "Saturday"
+planner.day.sunday: "Sunday"
+planner.goal.balanced: "General fitness"
+planner.goal.strength: "Bodyweight strength"
+planner.goal.conditioning: "Low-impact conditioning"
+planner.reason.balanced: "Combine lower-body, upper-body and core practice at a manageable pace."
+planner.reason.strength: "Prioritize controlled lower-body and upper-body movements with core practice."
+planner.reason.conditioning: "Alternate gentle stepping and bodyweight movements without racing the clock."
+planner.role.squat: "Lower-body practice"
+planner.role.pushup: "Upper-body practice"
+planner.role.plank: "Core stability practice"
+planner.role.leg_raise: "Controlled core movement"
+planner.role.jack: "Gentle whole-body stepping"
+planner.role.burpee: "Low-impact movement sequence"
+planner.mode.rules: "Rule-based plan"
+planner.overview: "A simple weekly plan with recovery days between sessions."
+planner.note: "Start with a few easy movements, take breaks, and stop earlier if uncomfortable. Targets are optional starting points; use the exercise card and stop the set yourself. Rest on the other days. Timing is approximate."
+planner.mode.busy: "Rule-based plan · AI is busy"
+planner.mode.wait: "Rule-based plan · finish your workout or AI setup first"
+planner.mode.fallback: "Rule-based plan · AI unavailable or could not complete a usable plan"
+planner.mode.ai: "Local AI plan · {model}"

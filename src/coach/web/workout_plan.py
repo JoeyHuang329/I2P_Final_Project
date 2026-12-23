@@ -32,35 +32,17 @@ class PlanRequest(BaseModel):
     sid: str | None = Field(default=None, max_length=200)
 
 
-DAY_NAMES = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
-DAY_NAMES_ZH = ('週一', '週二', '週三', '週四', '週五', '週六', '週日')
+DAY_NAMES = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 DAY_INDEX = {2: (0, 3), 3: (0, 2, 5)}
-GOALS = {
-    'balanced': ('General fitness', '全身體能'),
-    'strength': ('Bodyweight strength', '徒手肌力'),
-    'conditioning': ('Low-impact conditioning', '低衝擊體能'),
-}
-REASONS = {
-    'balanced': ('Combine lower-body, upper-body and core practice at a manageable pace.',
-                 '結合下肢、上肢與核心動作，以可控制的速度練習。'),
-    'strength': ('Prioritize controlled lower-body and upper-body movements with core practice.',
-                 '優先練習控制良好的下肢及上肢動作，搭配核心訓練。'),
-    'conditioning': ('Alternate gentle stepping and bodyweight movements without racing the clock.',
-                     '交替進行輕柔踏步及徒手動作，不追求速度。'),
-}
-ROLES = {
-    'squat': ('Lower-body practice', '下肢練習'), 'pushup': ('Upper-body practice', '上肢練習'),
-    'plank': ('Core stability practice', '核心穩定練習'), 'leg_raise': ('Controlled core movement', '核心控制練習'),
-    'jack': ('Gentle whole-body stepping', '全身輕柔踏步'), 'burpee': ('Low-impact movement sequence', '低衝擊連續動作'),
-}
+ROLES = {'squat', 'pushup', 'plank', 'leg_raise', 'jack', 'burpee'}
 
 
 class InvalidPlan(ValueError):
     """The local model answered but the result is not a usable plan."""
 
 
-def _word(pair, zh):
-    return pair[1 if zh else 0]
+def _word(key, zh, **kwargs):
+    return i18n.t('planner.' + key, lang='zh_TW' if zh else 'en', **kwargs)
 
 
 def _slots(req: PlanRequest, day_index: int):
@@ -112,7 +94,7 @@ def _dose(req, family):
 
 
 def _selection(req, layout, zh):
-    reason = _word(REASONS[req.goal], zh)
+    reason = _word('reason.' + req.goal, zh)
     selections = []
     for day in layout:
         ids = []
@@ -123,8 +105,7 @@ def _selection(req, layout, zh):
                 preferred = choices[0]
             ids.append(preferred.id)
         selections.append((ids, reason))
-    return _word(('A simple weekly plan with recovery days between sessions.',
-                  '每週安排簡單的訓練，並在訓練日之間保留休息時間。'), zh), selections
+    return _word('overview', zh), selections
 
 
 def _schema(layout, zh):
@@ -251,7 +232,7 @@ def _selected_workout(svc, sid, cat):
 
 
 def _render_plan(req, cat, overview, selections, evidence, zh, mode, source):
-    names = DAY_NAMES_ZH if zh else DAY_NAMES
+    names = [_word('day.' + name, zh) for name in DAY_NAMES]
     days = []
     for weekday, (ids, reason) in zip(DAY_INDEX[req.days], selections, strict=True):
         exercises = []
@@ -259,14 +240,13 @@ def _render_plan(req, cat, overview, selections, evidence, zh, mode, source):
             c = cat[card_id]
             sets, target, unit = _dose(req, c.exercise)
             exercises.append(dict(id=c.id, name=c.names.get('zh_TW' if zh else 'en') or c.id,
-                                  role=_word(ROLES[c.exercise], zh), sets=sets, target=target, unit=unit,
+                                  role=_word('role.' + c.exercise, zh), sets=sets, target=target, unit=unit,
                                   rest_s=90 if req.level == 'beginner' else 60))
         days.append(dict(day=names[weekday], reason=reason, exercises=exercises))
-    return dict(mode=mode, source=source, goal=_word(GOALS[req.goal], zh), minutes=req.minutes,
+    return dict(mode=mode, source=source, goal=_word('goal.' + req.goal, zh), minutes=req.minutes,
                 overview=overview, days=days, rest_days=[n for i, n in enumerate(names) if i not in DAY_INDEX[req.days]],
                 prior=dict(accepted=evidence['accepted'], attempted=evidence['attempted'], exercise=evidence['exercise']) if evidence else None,
-                note=_word(('Start with a few easy movements, take breaks, and stop earlier if uncomfortable. Targets are optional starting points; use the exercise card and stop the set yourself. Rest on the other days. Timing is approximate.',
-                            '先做輕鬆熱身，適時休息；不適時應提早停止。目標僅供練習參考，請依動作卡操作並自行結束每組。其他天可休息，時間為估計。'), zh))
+                note=_word('note', zh))
 
 
 @router.get('/planner', response_class=HTMLResponse)
@@ -287,25 +267,23 @@ def workout_plan(request: Request, req: PlanRequest):
     evidence = _selected_workout(svc, req.sid, cat)
     layout = _layout(req, cat, evidence)
     overview, selections = _selection(req, layout, zh)
-    mode = _word(('Rule-based plan', '規則式訓練計畫'), zh)
+    mode = _word('mode.rules', zh)
     source = 'rules'
     if req.use_ai:
         if not ca.busy.acquire(False):
-            mode = _word(('Rule-based plan · AI is busy', '規則式計畫 · AI 使用中'), zh)
+            mode = _word('mode.busy', zh)
         else:
             try:
                 setup = getattr(request.app.state, 'ai_setup', None)
                 if svc.running or (setup is not None and setup.running):
-                    mode = _word(('Rule-based plan · finish your workout or AI setup first',
-                                  '規則式計畫 · 請先完成訓練或 AI 設定'), zh)
+                    mode = _word('mode.wait', zh)
                 else:
                     overview, selections = _generate(req, layout, evidence, zh)
                     source = 'ai'
-                    mode = _word(('Local AI plan · ', '本機 AI 計畫 · '), zh) + ca.MODELS[req.model]
+                    mode = _word('mode.ai', zh, model=ca.MODELS[req.model])
             except (OSError, ProtocolError, ValueError, RuntimeError, TypeError, KeyError, AttributeError):
                 log.warning('Local AI plan unavailable; returning rule-based plan')
-                mode = _word(('Rule-based plan · AI unavailable or could not complete a usable plan',
-                              '規則式計畫 · AI 無法取得完整計畫'), zh)
+                mode = _word('mode.fallback', zh)
             finally:
                 ca.busy.release()
     return _render_plan(req, cat, overview, selections, evidence, zh, mode, source)

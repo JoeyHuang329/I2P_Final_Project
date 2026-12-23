@@ -165,3 +165,19 @@ def test_selected_camera_evidence_only(client, monkeypatch):
     for update in [{"source": "replay"}, {"interrupted": True}, {"reps_attempted": 0}]:
         wp.ca.load.return_value[0].update(update)
         assert api(client, use_ai=False, sid="selected").json()["prior"] is None
+
+
+@pytest.mark.parametrize("lang,day,goal", [
+    ("en", "Monday", "General fitness"),
+    ("zh_TW", "週一", "全身體能"),
+])
+def test_localized_rule_plan(client, lang, day, goal):
+    i18n.set_lang(lang)
+    plan = api(client, use_ai=False).json()
+    assert plan["goal"] == goal
+    assert plan["days"][0]["day"] == day
+    texts = [plan["overview"], plan["mode"], plan["note"], *plan["rest_days"]]
+    for training_day in plan["days"]:
+        texts.extend([training_day["day"], training_day["reason"]])
+        texts.extend(ex["role"] for ex in training_day["exercises"])
+    assert all(text and not text.startswith("planner.") for text in texts)

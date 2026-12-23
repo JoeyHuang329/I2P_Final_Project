@@ -244,3 +244,31 @@ phase.BURPEE_AIR: 落地
 web.extension.no_equipment: 不需運動器材。
 web.extension.tracking_hint: 請保持全身入鏡，並配合示範動作。
 web.extension.min_signal: 最低追蹤值
+
+# Weekly workout planner
+planner.day.monday: "週一"
+planner.day.tuesday: "週二"
+planner.day.wednesday: "週三"
+planner.day.thursday: "週四"
+planner.day.friday: "週五"
+planner.day.saturday: "週六"
+planner.day.sunday: "週日"
+planner.goal.balanced: "全身體能"
+planner.goal.strength: "徒手肌力"
+planner.goal.conditioning: "低衝擊體能"
+planner.reason.balanced: "結合下肢、上肢與核心動作，以可控制的速度練習。"
+planner.reason.strength: "優先練習控制良好的下肢及上肢動作，搭配核心訓練。"
+planner.reason.conditioning: "交替進行輕柔踏步及徒手動作，不追求速度。"
+planner.role.squat: "下肢練習"
+planner.role.pushup: "上肢練習"
+planner.role.plank: "核心穩定練習"
+planner.role.leg_raise: "核心控制練習"
+planner.role.jack: "全身輕柔踏步"
+planner.role.burpee: "低衝擊連續動作"
+planner.mode.rules: "規則式訓練計畫"
+planner.overview: "每週安排簡單的訓練，並在訓練日之間保留休息時間。"
+planner.note: "先做輕鬆熱身，適時休息；不適時應提早停止。目標僅供練習參考，請依動作卡操作並自行結束每組。其他天可休息，時間為估計。"
+planner.mode.busy: "規則式計畫 · AI 使用中"
+planner.mode.wait: "規則式計畫 · 請先完成訓練或 AI 設定"
+planner.mode.fallback: "規則式計畫 · AI 無法取得完整計畫"
+planner.mode.ai: "本機 AI 計畫 · {model}"
