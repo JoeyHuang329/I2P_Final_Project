@@ -6,7 +6,7 @@ env:
   PYTHONIOENCODING: "utf-8"
 on:
   push:
-    branches: [main, v1, v2, V3, 'V3.*', 'amar/**']
+    branches: [main, v1, v2, V3, 'V3.*', v4, 'amar/**']
   pull_request:
 
 concurrency:

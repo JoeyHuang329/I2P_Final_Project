@@ -1,0 +1,209 @@
+// 手機鏡頭（v4 W1）：鏡頭 → MediaPipe → /ws/cam。影像不離開手機，只送 33 個關節點與亮度。
+const $ = (id) => document.getElementById(id);
+const C = JSON.parse($("cfg").textContent), T = C.text;
+const query = new URLSearchParams(location.search);          // 除錯用：?model=lite&delegate=cpu
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+const VENDOR = "/static/vendor/mediapipe";
+const MAX_BUFFER = 512 * 1024;                               // 網路卡住時最多積這麼多，再多就丟幀
+const EDGES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25],
+  [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
+
+let facing = "environment", stream = null, vision = null, lib = null, marker = null, info = "";
+let modelName = query.get("model") === "lite" ? "lite" : "full";
+let ws = null, opened = false, failures = 0, stopped = false;
+let lastTs = 0, luma = null, frames = 0, sinceLuma = 0, rtt = null, swapping = false, stats = 0;
+
+const say = (text) => { $("msg").textContent = text || ""; };
+const r5 = (v) => Math.round(v * 1e5) / 1e5;
+
+// ── 鏡頭 ──
+async function openCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(T.needHttps);
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
+    facingMode: { ideal: facing }, width: { ideal: C.width }, height: { ideal: C.height }, frameRate: { ideal: C.fps } } });
+  video.srcObject = stream;
+  await video.play();
+  $("stage").classList.toggle("mirror", facing === "user");  // 只翻轉顯示，送進模型的永遠是原始方向
+}
+
+async function keepAwake() {
+  try { await navigator.wakeLock?.request("screen"); } catch { /* 低電量模式會拒絕，不影響計數 */ }
+}
+
+// ── 模型 ──
+async function loadModel(name) {
+  lib ??= await import(`${VENDOR}/vision_bundle.mjs`);
+  vision ??= await lib.FilesetResolver.forVisionTasks(`${VENDOR}/wasm`);
+  const [det, presence, track] = C.conf;
+  const make = (delegate) => lib.PoseLandmarker.createFromOptions(vision, {
+    baseOptions: { modelAssetPath: `/models/pose_landmarker_${name}.task`, delegate },
+    runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: det, minPosePresenceConfidence: presence,
+    minTrackingConfidence: track });
+  let made, used = query.get("delegate") === "cpu" ? "CPU" : "GPU";
+  try { made = await make(used); } catch (e) {
+    if (used === "CPU") throw e;
+    console.warn("GPU delegate failed, using CPU", e);
+    used = "CPU";
+    made = await make(used);
+  }
+  marker?.close();
+  marker = made;
+  info = `${name}/${used}`;
+}
+
+// ── 連線 ──
+const send = (obj) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); };
+const hello = () => send({ t: "hello", w: video.videoWidth, h: video.videoHeight, facing });
+
+function connect() {
+  const mine = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/cam?k=${encodeURIComponent(C.token)}`);
+  ws = mine;
+  mine.onopen = () => { opened = true; failures = 0; say(T.ready); hello(); };
+  mine.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.t === "pong") rtt = performance.now() - d.c0;
+    else if (d.t === "ev") onEvent(d.e);
+  };
+  mine.onclose = (e) => {
+    if (mine !== ws) return;
+    rtt = null;
+    if (e.code === 4409) { stopped = true; say(T.replaced); $("start").disabled = false; return; }
+    failures += 1;
+    // 從來沒連上過 = 多半是 token 過期（筆電重新啟動過）；仍繼續試，因為也可能只是網路慢
+    say(!opened && failures >= 3 ? T.badLink : T.reconnecting);
+    setTimeout(() => { if (!stopped && mine === ws) connect(); }, 1000);
+  };
+}
+
+function onEvent(e) {
+  if (e.type === "tick") {
+    $("count").hidden = false;
+    const hold = e.hold_total_s !== undefined;
+    $("valid").textContent = hold ? Math.round(e.hold_effective_s) : e.valid;
+    $("attempted").textContent = "/" + (hold ? Math.round(e.hold_total_s) + " s" : e.attempted);
+    $("phase").textContent = e.phase_text;
+    if (e.setup) say(e.setup.filter((c) => c.hint).map((c) => `${c.label}: ${c.hint}`).join(" · "));
+    else if (e.waiting_position) say(T.waiting);
+    else if ($("msg").dataset.cue !== "1") say("");
+  } else if (e.type === "cue") {
+    say(e.text);
+    $("msg").dataset.cue = "1";
+    clearTimeout(onEvent.timer);
+    onEvent.timer = setTimeout(() => { $("msg").dataset.cue = ""; }, 3000);
+  } else if (e.type === "rep") {
+    $("last").textContent = `#${e.index} ${e.valid ? T.valid : e.reasons.join(", ")} · ${e.rom}${e.rom_unit}`;
+    $("last").className = e.valid ? "ok" : "bad";
+  } else if (e.type === "status" && e.state === "running") { $("last").textContent = ""; say("");
+  } else if (e.type === "done") say(T.ended);
+  else if (e.type === "error") say(T.error);
+}
+
+// ── 每一幀 ──
+const small = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+function measureLuma(p) {                                    // 人體範圍的平均亮度，權重與筆電端相同
+  const w = small.canvas.width = 96, h = small.canvas.height = 96;
+  small.drawImage(video, 0, 0, w, h);
+  const xs = p.map((q) => Math.min(Math.max(q.x, 0), 1) * w), ys = p.map((q) => Math.min(Math.max(q.y, 0), 1) * h);
+  const x = Math.min(Math.floor(Math.min(...xs)), w - 1), y = Math.min(Math.floor(Math.min(...ys)), h - 1);
+  const d = small.getImageData(x, y, Math.max(1, Math.ceil(Math.max(...xs)) - x), Math.max(1, Math.ceil(Math.max(...ys)) - y)).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return Math.round(sum / (d.length / 4));
+}
+
+function draw(p) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!p) return;
+  ctx.lineWidth = Math.max(3, canvas.width / 250);
+  for (const [a, b] of EDGES) {
+    if (Math.min(p[a].visibility, p[b].visibility) < 0.3) continue;
+    ctx.strokeStyle = a % 2 !== b % 2 ? "#aaa" : a % 2 ? "#288ce6" : "#f59628";   // 左藍、右橘，同筆電
+    ctx.beginPath();
+    ctx.moveTo(p[a].x * canvas.width, p[a].y * canvas.height);
+    ctx.lineTo(p[b].x * canvas.width, p[b].y * canvas.height);
+    ctx.stroke();
+  }
+}
+
+function onFrame(now) {
+  if (stopped) return;
+  next();
+  if (!marker || !video.videoWidth || now <= lastTs) return;
+  lastTs = now;                                              // 擷取時間：在推論與傳送之前就決定
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;           // 開始，或手機轉向
+    hello();
+  }
+  let res;
+  try { res = marker.detectForVideo(video, now); } catch (e) { console.warn(e); return; }
+  const p = res.landmarks[0], w = res.worldLandmarks[0];
+  frames += 1;
+  if (p && sinceLuma++ % 10 === 0) luma = measureLuma(p);
+  draw(p);
+  if (ws?.bufferedAmount > MAX_BUFFER) return;
+  send({ t: "lm", ts: now, luma, k: p ? p.map((q) => [r5(q.x), r5(q.y), r5(q.visibility ?? 0)]) : null,
+    w3: p && w ? w.map((q) => [r5(q.x), r5(q.y), r5(q.z)]) : null });
+}
+
+let lastVideoTime = -1;
+function next() {
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(onFrame);
+  else requestAnimationFrame((now) => {                      // 舊瀏覽器：畫面沒換就等下一次
+    if (stopped || video.currentTime === lastVideoTime) { if (!stopped) next(); return; }
+    lastVideoTime = video.currentTime;
+    onFrame(now);
+  });
+}
+
+setInterval(async () => {                                    // 每 5 秒更新 fps 與往返延遲
+  if (stopped || !marker || document.hidden || swapping) { frames = 0; return; }
+  const fps = frames / 5;
+  frames = 0;
+  $("stat").textContent = `${fps.toFixed(0)} fps · ${rtt === null ? "–" : rtt.toFixed(0)} ms · ${info}`;
+  // 第一個區間含暖機，不拿來判斷
+  if (++stats > 1 && modelName === "full" && query.get("model") !== "full" && fps > 0 && fps < C.liteBelowFps) {
+    swapping = true;
+    try { await loadModel("lite"); modelName = "lite"; } catch (e) { console.warn(e); modelName = "lite?"; }
+    swapping = false;
+  }
+}, 5000);
+setInterval(() => send({ t: "ping", c0: performance.now() }), 2000);
+
+// ── 按鈕 ──
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  stopped = true;                                            // 停掉前一輪的迴圈（被別支手機接手後再按一次）
+  try {
+    await openCamera();
+  } catch (e) {
+    say(e.message === T.needHttps ? T.needHttps : `${T.noCamera} (${e.name})`);
+    $("start").disabled = false;
+    return;
+  }
+  keepAwake();
+  say(T.loading);
+  try {
+    if (!marker) await loadModel(modelName);
+  } catch (e) {
+    say(`${T.noModel} (${e.message || e.type || e})`);
+    $("start").disabled = false;
+    return;
+  }
+  stopped = false; opened = false; failures = 0; stats = 0; frames = 0;
+  say(T.connecting);
+  connect();
+  next();
+};
+$("flip").onclick = async () => {
+  facing = facing === "environment" ? "user" : "environment";
+  if (stream) try { await openCamera(); hello(); } catch (e) { say(`${T.noCamera} (${e.name})`); }
+};
+document.addEventListener("visibilitychange", async () => {  // iOS 切到背景會停掉鏡頭與螢幕常亮
+  if (document.hidden || stopped || !stream) return;
+  keepAwake();
+  try {
+    if (stream.getVideoTracks()[0].readyState === "ended") await openCamera();
+    else await video.play();
+  } catch (e) { say(`${T.noCamera} (${e.name})`); }
+});

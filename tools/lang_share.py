@@ -4,7 +4,7 @@
     uv run python tools/lang_share.py --warn-below 70 # CI：低於 70% 時印出警告（不讓 CI 失敗）
 
 規則（與 Linguist 大致相同）：只算 git 追蹤的檔案；排除 linguist-documentation（docs/、notebooks/）、
-linguist-generated（web/static/generated/）、資料格式（YAML、JSON、Markdown、CSV、圖片、音檔）。
+linguist-generated（web/static/generated/）、linguist-vendored（web/static/vendor/）、資料格式（YAML、JSON、Markdown、CSV、圖片、音檔）。
 計量單位是位元組（Linguist 也是）。
 """
 
@@ -17,9 +17,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LANG = {".py": "Python", ".html": "HTML", ".css": "CSS", ".js": "JavaScript", ".ps1": "PowerShell",
+LANG = {".py": "Python", ".html": "HTML", ".css": "CSS", ".js": "JavaScript", ".mjs": "JavaScript", ".ps1": "PowerShell",
         ".cmd": "Batchfile", ".bat": "Batchfile", ".sh": "Shell", ".ipynb": "Jupyter Notebook"}
-EXCLUDE_PREFIX = ("docs/", "notebooks/", "src/coach/web/static/generated/")
+EXCLUDE_PREFIX = ("docs/", "notebooks/", "src/coach/web/static/generated/",
+                  "src/coach/web/static/vendor/")
 
 
 def files() -> list[str]:

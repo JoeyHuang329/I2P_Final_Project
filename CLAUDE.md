@@ -18,7 +18,7 @@ Branch `v4` (= `V3` + PL_SAG fix + v4 features). The task list and designs are i
 - Keep Python ≥ 50% of the GitHub language bar: vendored JS goes under `src/coach/web/static/vendor/` (marked `linguist-vendored`); no front-end build step, no npm runtime dependency.
 
 ## Definition of done (every task)
-1. `uv run python -m pytest -m "not camera and not model"` all green; `uv run ruff check src tests` clean.
+1. `uv run python -m pytest -m "not camera and not model"` all green; `uv run python -m ruff check src tests tools` clean (same as CI).
 2. New logic has tests (synthetic source or recorded fixtures; tests must not call a real Ollama).
 3. Both languages work.
 4. `git commit` on `v4` with a clear message, then `git tag v4-cpN` (N increments). **Do not push** — the user reviews and pushes.
@@ -27,6 +27,7 @@ Branch `v4` (= `V3` + PL_SAG fix + v4 features). The task list and designs are i
 ## Useful commands
 ```powershell
 uv run python -m coach.web                                   # browser UI (http://127.0.0.1:8765; web.host/web.port in config)
+uv run python -m coach.web --set features.phone_camera=true   # phone camera: prints the /cam?k=<token> path
 uv run python -m coach --profile synthetic --variation sq_std --headless --no-audio --no-record
 uv run python -m coach --variation pu_std --subject s01      # record a real set
 uv run python tools/eval.py --help                           # ground truth, replay, reports
@@ -40,6 +41,7 @@ uv run python tools/check_model.py gemma3:4b                 # local Ollama chec
 - `src/coach/engine/` RepFSM (`fsm.py`), HoldFSM, BurpeeFSM, detectors, setup checks, prescription
 - `src/coach/app/` pipeline, session (SetSession), engine_service, overlay, battle
 - `src/coach/web/` FastAPI routes, templates, static JS, V3 AI (coach_analysis, workout_plan, ai_setup)
+- Phone camera (v4 W1): `source/remote.py`, `perception/tier1/remote_backend.py`, `web/remote_routes.py`, `web/static/cam.js`. **`web/access.py` decides which pages are reachable through the tunnel** — a new page is 403 there until it is added. Frames from the phone have `bgr=None`
 - `src/coach/recording/` recorder, replay, insights · `src/coach/sim/` synthetic rig · `tools/` CLI tools · `tests/`
 
 ## Communication

@@ -17,7 +17,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("COACH_DATA_DIR", str(tmp_path))
     svc = EngineService(profile="synthetic", cli=["web.synthetic_seconds=10"], realtime=False,
                         audio=False)
-    with TestClient(create_app(svc)) as c:
+    with TestClient(create_app(svc), base_url="http://127.0.0.1") as c:
         c.svc = svc
         yield c
     svc.stop(wait=True)
@@ -111,7 +111,7 @@ def test_judge_profile_hides_debug_controls(tmp_path, monkeypatch):
     monkeypatch.setenv("COACH_DATA_DIR", str(tmp_path))
     svc = EngineService(profile="judge", cli=["source.kind=synthetic",
                                               "perception.tier1.backend=synthetic"], audio=False)
-    with TestClient(create_app(svc)) as c:
+    with TestClient(create_app(svc), base_url="http://127.0.0.1") as c:
         page = c.get("/variation/pu_std").text
         assert 'value="synthetic"' not in page and 'data-idle="60"' in page
 

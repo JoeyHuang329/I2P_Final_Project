@@ -11,6 +11,7 @@ SetSession、AudioEngine、SessionRecorder）；網頁只讀取：
 
 Robustness（02 §8）：
 * 鏡頭中斷：每 web.camera_retry_s 秒重新開一次；這段期間這一組不會結束、計數保留
+* 手機鏡頭（v4）：骨架佇列 self.remote 屬於 service 而不是來源，手機重連後接著同一組
 * 例外：記 log、送 {"type": "error"}、自動結束這一組並存檔（錄檔照常收尾）
 * 站立校準：首頁「校準」按鈕 → mode="calibrate"，存到 data/calib/last_standing.json；
   之後網頁開的每一組自動載入（CLI 仍需 --calib，裁決 G7）
@@ -34,6 +35,7 @@ log = logging.getLogger("coach.engine_service")
 SUB_QUEUE = 512                 # 每個 SSE 訂閱者的佇列長度（滿了丟最舊的）
 TICK_HZ = 5.0                   # 「狀態」事件的頻率（計數、相位、架機清單、旋鈕即時值）
 CALIB_TIMEOUT_S = 20.0
+RETRY_KINDS = ("camera", "remote")  # 中斷後會重試、計數保留的即時來源
 
 
 class EngineBusy(RuntimeError):
@@ -50,6 +52,10 @@ def _source_cli(source: str, cfg: AppCfg, replay: str | None) -> list[str]:
         return ["source.kind=replay", "perception.tier1.backend=replay",
                 f"source.replay.session={Path(replay).as_posix()}", "source.replay.realtime=true",
                 "source.replay.with_video=true", "recording.enabled=false"]
+    if source == "remote":
+        # 手機只送一個人的骨架、沒有影像 → 單人模式、不錄影片（骨架照錄，可重播）
+        return ["source.kind=remote", "perception.tier1.backend=remote",
+                "perception.tier1.num_poses=1", "recording.save_video=false"]
     return []
 
 
@@ -66,6 +72,8 @@ class EngineService:
         self.audio_enabled = audio
         self.data_dir = resolve_dir(self.cfg.paths.data_dir, "COACH_DATA_DIR")
         self.calib_path = self.data_dir / "calib" / "last_standing.json"
+        from coach.source.remote import RemoteChannel
+        self.remote = RemoteChannel(self.cfg.source.remote)
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._lock = threading.Lock()
@@ -103,6 +111,7 @@ class EngineService:
         self._battle = Battle(battle_level) if battle_level else None
         self.current_id = sid
         self._stop.clear()
+        self.remote.clear()
         self._jpeg, self.last_error = None, None
         self._status = {"state": "starting", "session_id": sid, "variation": variation,
                         "mode": mode, "source": source, "lang": lang}
@@ -164,6 +173,11 @@ class EngineService:
     def _open_source(self, cfg: AppCfg, attempt: int):
         if self.source_factory is not None:
             return self.source_factory(cfg, attempt)
+        if cfg.source.kind == "remote":
+            from coach.source.remote import RemoteSource
+            if attempt > 0 and not self.remote.pending():
+                raise ConnectionError("no landmarks from the phone yet")
+            return RemoteSource(cfg.source, channel=self.remote, stop=self._stop)
         from coach.app.live import build
         source, _, _ = build(cfg, realtime_synthetic=self.realtime)
         return source
@@ -211,7 +225,7 @@ class EngineService:
                     yield raw
             finally:
                 source.close()
-            if finished() or cfg.source.kind != "camera":
+            if finished() or cfg.source.kind not in RETRY_KINDS:
                 return
             self._status |= {"camera": "retrying"}
             self._publish({"type": "camera", "status": "retrying"})
@@ -219,7 +233,8 @@ class EngineService:
                 delay = cfg.web.camera_retry_s
                 if deadline is not None:
                     delay = min(delay, max(0, deadline - time.monotonic()))
-                if self._stop.wait(delay) or finished():
+                self._wait_retry(cfg, delay)
+                if finished():
                     return
                 attempt += 1
                 try:
@@ -231,6 +246,16 @@ class EngineService:
                 return
             self._status |= {"camera": "ok"}
             self._publish({"type": "camera", "status": "ok"})
+
+    def _wait_retry(self, cfg: AppCfg, delay: float) -> None:
+        """兩次重試之間的等待；手機一恢復傳送就提早結束，不必等滿。"""
+        if cfg.source.kind != "remote":
+            self._stop.wait(delay)
+            return
+        end = time.monotonic() + delay
+        while time.monotonic() < end and not self.remote.pending():
+            if self._stop.wait(0.05):
+                return
 
     # ─────────────── 一組訓練 ───────────────
     def _run_session(self, cfg: AppCfg, sid: str) -> None:
@@ -356,14 +381,11 @@ class EngineService:
                 self._publish({"type": "done", "session_id": sid})
 
     def _draw(self, cfg: AppCfg, st, fps: float, session, tick, roll):
-        from coach.app.overlay import draw_session, draw_skeleton, render
+        from coach.app.overlay import base_image, draw_session, draw_skeleton, render
 
         mirror = cfg.geometry.mirror_display
         if cfg.web.preview == "skeleton":
-            import cv2
-            img = st.raw.bgr.copy()
-            if mirror:
-                img = cv2.flip(img, 1)
+            img = base_image(st, mirror)
             if st.pose_raw.ok:
                 draw_skeleton(img, st.pose.kp2d_px(), st.pose.vis, st.pose.skeleton, mirror)
             return img

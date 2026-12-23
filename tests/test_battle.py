@@ -44,7 +44,7 @@ def test_battle_during_model_download(tmp_path, monkeypatch):
     def download(*args):
         started.set()
         release.wait(90)
-    with TestClient(create_app(svc)) as c, patch('coach.web.ai_setup.ensure_server'), \
+    with TestClient(create_app(svc), base_url="http://127.0.0.1") as c, patch('coach.web.ai_setup.ensure_server'), \
          patch('coach.web.ai_setup.installed_models',return_value=set()), \
          patch('coach.web.ai_setup.pull_model',side_effect=download):
         setup = c.app.state.ai_setup = Setup(tmp_path)

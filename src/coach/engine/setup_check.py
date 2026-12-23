@@ -156,6 +156,8 @@ class SetupValidator:
     def _lighting(self, st: FrameState, idx: list[int]) -> CheckResult:
         p = st.pose_raw
         img = st.raw.bgr
+        if img is None:                          # 手機鏡頭：亮度由手機量好送來
+            return self._luma_result(st.raw.luma)
         sel = p.kp2d_px()[idx][p.vis[idx] >= self.cfg.min_vis]
         h, w = img.shape[:2]
         if len(sel) >= 2:
@@ -165,7 +167,11 @@ class SetupValidator:
         else:
             roi = img[::8, ::8]
         luma = float(np.mean(roi @ np.array([0.114, 0.587, 0.299]))) if roi.size else 0.0
+        return self._luma_result(luma)
 
+    def _luma_result(self, luma: float | None) -> CheckResult:
+        if luma is None:
+            return CheckResult("lighting", "unknown", None, f">= {self.cfg.min_luma:.0f}")
         lim = (self.cfg.min_luma, 255.0)
         if luma < self.cfg.min_luma:
             return CheckResult("lighting", "fail", luma, f">= {self.cfg.min_luma:.0f}", "too_dark", lim)

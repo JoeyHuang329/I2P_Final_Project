@@ -16,10 +16,14 @@ def load_all() -> None:
     if _loaded:
         return
     # ── Tier-1 pose backends ──
-    from coach.perception.tier1 import mediapipe_backend, synthetic_backend  # noqa: F401
+    from coach.perception.tier1 import (  # noqa: F401
+        mediapipe_backend,
+        remote_backend,
+        synthetic_backend,
+    )
 
     # ── Frame sources（replay 模組同時註冊 source 與 backend）──
-    from coach.source import camera, replay, synthetic, video  # noqa: F401
+    from coach.source import camera, remote, replay, synthetic, video  # noqa: F401
     # W8: from coach.perception.tier1 import rtmpose_backend
     # W8: from coach.perception.tier2 import rtmw_backend
     _loaded = True

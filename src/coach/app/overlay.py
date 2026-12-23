@@ -20,6 +20,7 @@ from coach.perception.skeletons import EDGES, joints
 
 BLUE, ORANGE, GREEN, GREY, RED, WHITE = (
     (230, 140, 40), (40, 150, 245), (80, 200, 80), (150, 150, 150), (60, 60, 230), (240, 240, 240))
+CANVAS_GREY = 40
 
 
 def _side_color(a: str, b: str) -> tuple[int, int, int]:
@@ -82,11 +83,18 @@ def draw_hud(img: np.ndarray, st: FrameState, fps: float, drops: int, mirror: bo
     put_text(img, i18n.t("hud.help"), (12, img.shape[0] - 14), 0.5, GREY)
 
 
+def base_image(st: FrameState, mirror: bool) -> np.ndarray:
+    """疊圖的底：原始影像（依設定鏡像）；手機鏡頭沒有影像 → 同尺寸的深色底。"""
+    if st.raw.bgr is None:
+        w, h = st.raw.size
+        return np.full((h, w, 3), CANVAS_GREY, np.uint8)
+    img = st.raw.bgr.copy()
+    return cv2.flip(img, 1) if mirror else img
+
+
 def render(st: FrameState, fps: float, drops: int, mirror: bool, show_raw: bool,
            roll: float | None) -> np.ndarray:
-    img = st.raw.bgr.copy()
-    if mirror:
-        img = cv2.flip(img, 1)
+    img = base_image(st, mirror)
     if st.pose_raw.ok:
         if show_raw:
             draw_skeleton(img, st.pose_raw.kp2d_px(), st.pose_raw.vis, st.pose_raw.skeleton,

@@ -16,7 +16,7 @@ paths:
   models_dir: models
 
 source:
-  kind: camera              # camera | video | synthetic | replay   （W8 後才可能加 dataset）
+  kind: camera              # camera | video | synthetic | replay | remote（手機，只能從網頁啟動）  （W8 後才可能加 dataset）
   camera:
     index: auto             # auto：從 0 往上試，第一個「讀得到非全黑畫面」者勝 → 內建優先、USB 備援
     max_index: 4
@@ -50,6 +50,14 @@ source:
     session: null
     with_video: false
     realtime: false
+  remote:                   # v4 W1：手機鏡頭（只送骨架）；需要 features.phone_camera=true
+    width: 1280             # 請手機開的解析度；實際值以手機回報為準
+    height: 720
+    fps: 30
+    stall_s: 2.0            # 這麼久沒收到骨架 → 顯示「鏡頭重試中」
+    gap_s: 0.5              # 時間戳跳這麼多 → 視為追蹤中斷（做到一半的那一下記 LOST_TRACKING）
+    queue_size: 600         # 佇列上限（幀，約 20 秒）；滿了丟最舊的
+    lite_below_fps: 15      # 手機推論低於此 fps → 自動改用 lite 模型；0 = 不換
 
 perception:
   tier1:

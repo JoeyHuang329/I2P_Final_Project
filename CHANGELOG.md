@@ -3,6 +3,21 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 W1: phone camera spike - 2026-12-24
+
+### Added
+- `/cam` + `/ws/cam`: a phone runs MediaPipe and sends skeletons only; the laptop counts, speaks and records
+  (`features.phone_camera`, off by default). Counts and cues return on the same WebSocket.
+- Vendored `@mediapipe/tasks-vision` 1.5.0 (hashes in `VENDOR.json`); its usage metrics are blocked by CSP.
+- Dependency: `websockets`.
+
+### Changed
+- Requests with a non-local Host (tunnel, LAN IP) can only reach the phone page and its files; everything else is 403.
+- CI also runs on pushes to `v4`.
+
+### Not yet verified
+- Real iPhone / Android browsers and the live Cloudflare tunnel.
+
 ## [Unreleased] - Training and Windows desktop extension - 2026-12-22
 
 ### Added

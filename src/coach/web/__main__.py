@@ -25,14 +25,19 @@ def main(argv=None) -> int:
 
     svc = EngineService(profile=a.profile, cli=a.cli)
     i18n.set_lang(a.lang or svc.cfg.run.lang)
+    app = create_app(svc)
     w = svc.cfg.web
     port = a.port or w.port
     url = f"http://{w.host}:{port}/"
     print(f"[web] {url}  profile={svc.cfg.run.profile} source={svc.cfg.source.kind}  (Ctrl+C to quit)")
+    if svc.cfg.features.phone_camera:
+        print(f"[cam] phone page: https://<your-tunnel>.trycloudflare.com/cam?k={app.state.phone_token}\n"
+              f"      tunnel:     cloudflared tunnel --url http://127.0.0.1:{port}\n"
+              "      (the k= token changes every time this server restarts)")
     if w.open_browser and not a.no_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     try:
-        uvicorn.run(create_app(svc), host=w.host, port=port, log_level="warning")
+        uvicorn.run(app, host=w.host, port=port, log_level="warning", ws_max_size=65536)
     finally:
         svc.stop(wait=True, timeout=10)
     return 0

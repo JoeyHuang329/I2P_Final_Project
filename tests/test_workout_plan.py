@@ -19,7 +19,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("COACH_DATA_DIR", str(tmp_path))
     svc = EngineService(profile="synthetic", realtime=False, audio=False)
     i18n.set_lang("en")
-    with TestClient(create_app(svc)) as c:
+    with TestClient(create_app(svc), base_url="http://127.0.0.1") as c:
         c.svc = svc
         yield c
     svc.stop(wait=True)

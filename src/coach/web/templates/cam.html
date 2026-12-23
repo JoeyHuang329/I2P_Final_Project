@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ 'zh-Hant-TW' if lang == 'zh_TW' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ t('web.cam.title', lang) }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/cam.css">
+</head>
+<body>
+<div id="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
+<div id="hud">
+  <div id="count" hidden><b id="valid">0</b><small id="attempted">/0</small></div>
+  <div id="phase"></div>
+  <div id="msg" role="status" aria-live="polite">{{ t('web.cam.intro', lang) }}</div>
+  <div id="last"></div>
+</div>
+<div id="bar">
+  <button id="start">{{ t('web.cam.start', lang) }}</button>
+  <button id="flip" class="ghost">{{ t('web.cam.flip', lang) }}</button>
+  <a class="ghost" id="lang" href="/cam?k={{ token|urlencode }}&amp;lang={{ other }}">{{ t('lang.name', other) }}</a>
+  <span id="stat"></span>
+</div>
+<script type="application/json" id="cfg">{{ {
+  'token': token, 'width': rc.width, 'height': rc.height, 'fps': rc.fps, 'liteBelowFps': rc.lite_below_fps,
+  'conf': [pc.min_detection_conf, pc.min_presence_conf, pc.min_tracking_conf],
+  'text': {
+    'loading': t('web.cam.loading', lang), 'noCamera': t('web.cam.no_camera', lang),
+    'needHttps': t('web.cam.need_https', lang), 'noModel': t('web.cam.no_model', lang),
+    'connecting': t('web.live.connecting', lang), 'reconnecting': t('web.cam.reconnecting', lang),
+    'badLink': t('web.cam.bad_link', lang), 'replaced': t('web.cam.replaced', lang),
+    'ready': t('web.cam.ready', lang), 'waiting': t('web.live.waiting_position', lang),
+    'ended': t('web.live.ended', lang), 'error': t('web.error.engine', lang), 'valid': t('rep.valid', lang)
+  }
+}|tojson }}</script>
+<script type="module" src="/static/cam.js"></script>
+</body>
+</html>

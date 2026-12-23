@@ -13,7 +13,7 @@ from coach.web.routes import catalog
 def test_live_squat_setup(tmp_path, monkeypatch, vid, front):
     monkeypatch.setenv("COACH_DATA_DIR",str(tmp_path))
     svc=EngineService(profile="synthetic",cli=["web.synthetic_seconds=11"],realtime=False,audio=False)
-    with TestClient(create_app(svc)) as c:
+    with TestClient(create_app(svc), base_url="http://127.0.0.1") as c:
         page=c.get("/variation/"+vid).text
         assert ('name="stance_check"' in page)==(vid!="sq_split")
         data={"variation":vid, "source":"synthetic"}

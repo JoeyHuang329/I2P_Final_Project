@@ -12,35 +12,61 @@ from fastapi.templating import Jinja2Templates
 
 from coach import i18n
 from coach.app.engine_service import EngineService
+from coach.web import access
 
 WEB_DIR = Path(__file__).resolve().parent
+# 不依賴 mimetypes：它在 Windows 上會讀登錄檔，別的軟體可能把 .js 改成 text/plain，
+# 瀏覽器就會拒絕載入 ES module 與 WebAssembly
+CONTENT_TYPES = {".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+                 ".wasm": "application/wasm"}
+
+
+class CoachStaticFiles(StaticFiles):
+    def file_response(self, full_path, *args, **kwargs):
+        r = super().file_response(full_path, *args, **kwargs)
+        p = Path(full_path)
+        if p.suffix.lower() in CONTENT_TYPES:
+            r.headers["content-type"] = CONTENT_TYPES[p.suffix.lower()]
+        if "vendor" in p.parts:
+            r.headers["cache-control"] = "public, max-age=86400"
+        elif p.stem == "cam":
+            r.headers["cache-control"] = "no-cache"       # Cloudflare 不要快取到舊版
+        return r
 
 
 def create_app(service: EngineService) -> FastAPI:
     app = FastAPI(title="coach", docs_url=None, redoc_url=None)
     app.state.service = service
+    app.state.phone_token = access.new_token()        # 每次啟動都不同
 
     @app.middleware("http")
     async def reject_cross_site(request, call_next):
         # This also covers browser mode, not only the desktop wrapper.
-        if request.headers.get("sec-fetch-site") == "cross-site":
+        path, headers = request.url.path, request.headers
+        if not access.allowed(path, headers, app.state.phone_token, request.query_params.get("k"),
+                              service.cfg.features.phone_camera):
+            text = i18n.t("web.cam.bad_link") if path == "/cam" else "Forbidden"
+            return PlainTextResponse(text, status_code=403)
+        # 從聊天軟體或信件裡點開 /cam 連結也算 cross-site；它只是一個頁面，不會改任何狀態
+        opening_cam = path == "/cam" and request.method == "GET"
+        if headers.get("sec-fetch-site") == "cross-site" and not opening_cam:
             return PlainTextResponse("Forbidden", status_code=403)
-        origin = request.headers.get("origin")
-        if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
-            if origin != f"{request.url.scheme}://{request.url.netloc}":
+        if request.method not in ("GET", "HEAD", "OPTIONS") and headers.get("origin"):
+            if not access.same_origin(headers, request.url.scheme):
                 return PlainTextResponse("Forbidden", status_code=403)
         return await call_next(request)
 
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
     templates.env.globals.update(t=i18n.t, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
-                                 web=service.cfg.web)
+                                 web=service.cfg.web, features=service.cfg.features)
     templates.env.filters.update(sin_=math.sin, cos_=math.cos, pct=lambda x: f"{100 * x:.0f}%")
     app.state.templates = templates
-    app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
-    from coach.web import routes, sse
+    app.mount("/static", CoachStaticFiles(directory=str(WEB_DIR / "static")), name="static")
+    from coach.web import remote_routes, routes, sse
 
     app.include_router(routes.router)
     app.include_router(sse.router)
+    app.include_router(remote_routes.router)
     from coach.web.coach_analysis import router as analysis_router
     app.include_router(analysis_router)
     from coach.web.insights_routes import router as insights_router

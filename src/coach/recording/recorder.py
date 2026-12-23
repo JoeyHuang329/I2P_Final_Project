@@ -111,7 +111,7 @@ class SessionRecorder:
         if self._closed:
             return
         video_idx = -1
-        if self.save_video:
+        if self.save_video and raw.bgr is not None:      # 手機鏡頭沒有影像 → video_idx 維持 -1
             try:
                 self.q.put_nowait(("frame", raw.bgr))
                 video_idx = self._video_written
@@ -123,7 +123,10 @@ class SessionRecorder:
             self._n_joints = pose.n_joints
         k = self._n_joints
         kp3d = pose.kp3d if pose.kp3d is not None else np.full((k, 3), np.nan)
-        self._rows.append((pose.ts, raw.frame_idx, video_idx, bool(pose.ok), pose.kp2d,
+        kp2d = pose.kp2d
+        if tuple(pose.image_wh) != self._image_wh:       # 手機中途轉向：npz 只存一個尺寸，換算成同樣的像素
+            kp2d = pose.kp2d_px() / np.asarray(self._image_wh, dtype=np.float64)
+        self._rows.append((pose.ts, raw.frame_idx, video_idx, bool(pose.ok), kp2d,
                            pose.vis, kp3d, pose.kp3d is not None, int(pose.n_persons),
                            pose.tracking_status))
         for e in events or ():

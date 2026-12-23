@@ -22,6 +22,7 @@ dependencies = [
     "soundfile>=0.12",
     "fastapi>=0.115",
     "uvicorn>=0.30",
+    "websockets>=13",              # v4：uvicorn 的 WebSocket（手機鏡頭 /ws/cam）
     "jinja2>=3.1",
     "python-multipart>=0.0.9",
 ]

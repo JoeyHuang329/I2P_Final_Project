@@ -5,6 +5,9 @@
 *.bat        text eol=crlf
 *.cmd        text eol=crlf
 
+# ── v4：第三方前端檔案，逐位元組保留（VENDOR.json 有雜湊）、不算進語言統計 ──
+src/coach/web/static/vendor/** linguist-vendored -text
+
 # ── 二進位：不做換行轉換、不做 diff ──
 *.wav        binary
 *.npz        binary
@@ -15,6 +18,7 @@
 *.gif        binary
 *.jpg        binary
 *.task       binary
+*.wasm       binary
 *.onnx       binary
 *.engine     binary
 *.sqlite     binary

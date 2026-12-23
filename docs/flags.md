@@ -24,11 +24,11 @@
 ## v4 功能開關（`features.*`，T0.4 建立；2026-12-24）
 
 > 打開方式：`uv run python -m coach.web --set features.<名稱>=true`。設計見 `docs/v4/E00`～`E06`。
-> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果。
+> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果（目前已實作：`phone_camera`）。
 
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
-| `features.phone_camera` | false | W1/W2 | 手機當鏡頭；iPhone 實測通過後改 true |
+| `features.phone_camera` | false | W1/W2 | 手機當鏡頭（W1 已實作）；iPhone 實測通過後改 true。關閉時 `/cam`、`/ws/cam`、`/models` 都不開放 |
 | `features.live_explain` | true | C1 | 無效下的即時解說 |
 | `features.plan_runner` | true | A1–A3 | 今天的菜單、自動停、休息倒數 |
 | `features.goal_chat` | true | L2 | 目標釐清對話 |

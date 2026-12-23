@@ -117,8 +117,10 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
     svc = request.app.state.service
     if variation not in catalog():
         raise HTTPException(404, f"unknown variation {variation}")
-    if source not in ("camera", "synthetic", "replay"):
+    if source not in ("camera", "synthetic", "replay", "remote"):
         raise HTTPException(400, "bad source")
+    if source == "remote" and not svc.cfg.features.phone_camera:
+        raise HTTPException(400, "features.phone_camera is off")
     if source == "replay":
         # Use the validated replay endpoint instead of accepting arbitrary local paths.
         raise HTTPException(400, "Use Workout history or the replay endpoint.")

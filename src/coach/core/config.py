@@ -84,12 +84,25 @@ class ReplayCfg(Strict):
     realtime: bool = False                      # 依原始時間戳節流
 
 
+class RemoteCfg(Strict):
+    """手機鏡頭（v4 W1）：只有 `python -m coach.web` 能用，由首頁／卡片頁選擇。"""
+
+    width: int = Field(1280, ge=160, le=4096)   # 請手機開的解析度；實際值以 hello 訊息為準
+    height: int = Field(720, ge=160, le=4096)
+    fps: float = Field(30.0, gt=0, le=120)
+    stall_s: float = Field(2.0, gt=0)           # 這麼久沒收到骨架 → 顯示「鏡頭重試中」
+    gap_s: float = Field(0.5, gt=0)             # 時間戳跳這麼多 → 視為追蹤中斷（那一下 LOST_TRACKING）
+    queue_size: int = Field(600, ge=30)         # 佇列上限（幀）；滿了丟最舊的
+    lite_below_fps: float = Field(15.0, ge=0)   # 手機推論低於此 fps → 改用 lite 模型；0 = 不換
+
+
 class SourceCfg(Strict):
-    kind: Literal["camera", "video", "synthetic", "replay"] = "camera"
+    kind: Literal["camera", "video", "synthetic", "replay", "remote"] = "camera"
     camera: CameraCfg = Field(default_factory=CameraCfg)
     video: VideoCfg = Field(default_factory=VideoCfg)
     synthetic: SyntheticCfg = Field(default_factory=SyntheticCfg)
     replay: ReplayCfg = Field(default_factory=ReplayCfg)
+    remote: RemoteCfg = Field(default_factory=RemoteCfg)
 
 
 # ───────────────────────────── perception ─────────────────────────────
