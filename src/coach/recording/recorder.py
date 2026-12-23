@@ -19,6 +19,7 @@ session 目錄（格式規格：docs/en/recording_format.md）：
 """
 
 from __future__ import annotations
+
 import json
 import os
 import queue
@@ -27,6 +28,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
+
 import numpy as np
 
 SCHEMA_VER = 1
