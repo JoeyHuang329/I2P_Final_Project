@@ -72,11 +72,25 @@
       <div>
         <p>{{ cam_text }}</p>
         <p class="muted">{{ cam_dist }}</p>
-        {% if spec.two_stage %}<p class="note">{{ t('web.camera.two_stage') }}</p>{% endif %}
+        {% if spec.two_stage and spec.exercise == "squat" %}
+          <p class="note">{{ "預設從側面開始，保持全身入鏡。" if lang == "zh_TW" else "Start side-on with your whole body in frame." }}</p>
+        {% elif spec.two_stage %}<p class="note">{{ t('web.camera.two_stage') }}</p>{% endif %}
       </div>
     </div>
 
-    <form method="post" action="/api/start" class="start">
+    <form method="post" action="/api/start" class="start" id="challenge">
+      {% set zh = lang == "zh_TW" %}
+      {% if spec.two_stage and spec.exercise == "squat" %}
+      <label class="check"><input type="checkbox" name="stance_check" value="1">
+        {{ "加測站距（先面向鏡頭，再轉側面）" if zh else "Check stance width first (face the camera, then turn sideways)" }}
+      </label>
+      {% endif %}
+      <label class="fight-choice"><input type="checkbox" name="battle" value="1" {% if request.query_params.get("battle") == "1" %}checked{% endif %}>
+        <span><b>{{ "魔王戰" if zh else "Boss Battle" }} · Lv {{ spec.difficulty }}</b><br>
+        {% if spec.exercise == "plank" %}{{ "每累積 3 秒有效支撐攻擊一次。" if zh else "Strike every 3 seconds of effective hold time." }}
+        {% else %}{{ "有效動作造成傷害，失敗會中斷連擊。" if zh else "Valid reps hit. Rejected reps reset your combo." }}{% endif %}
+        {{ "連擊提升傷害，隨時可停止。" if zh else "Combos boost damage. Stop anytime." }}</span>
+      </label>
       <input type="hidden" name="variation" value="{{ spec.id }}">
       {% if has_tempo %}<label class="check"><input type="checkbox" name="slow" value="1"> {{ t('web.slow') }}</label>{% endif %}
       <button class="primary big" name="source" value="camera" {{ 'disabled' if running }}>{{ t('web.start') }}</button>

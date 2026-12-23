@@ -57,7 +57,8 @@ def build(cfg: AppCfg, realtime_synthetic: bool = True):
     variation = None
     if cfg.session.variation and cfg.source.kind == "synthetic":
         from coach.catalog import load_catalog, synthetic_overrides
-        variation = synthetic_overrides(load_catalog()[cfg.session.variation], cfg.source.synthetic)
+        spec = load_catalog()[cfg.session.variation].for_setup(cfg.session.side_only_squat)
+        variation = synthetic_overrides(spec, cfg.source.synthetic)
     source = FRAME_SOURCES.build(cfg.source, seed=cfg.run.seed, realtime=realtime_synthetic,
                                  exercise=cfg.session.exercise, variation=variation)
     backend = POSE_BACKENDS.build(cfg.perception.tier1, models_dir=cfg.paths.models_dir)

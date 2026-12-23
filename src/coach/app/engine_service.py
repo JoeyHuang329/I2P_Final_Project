@@ -84,7 +84,7 @@ class EngineService:
 
     def start(self, variation: str | None, lang: str = "zh_TW", source: str = "camera",
               slow: bool = False, replay: str | None = None, mode: str = "session",
-              extra_cli: list[str] | None = None) -> str:
+              extra_cli: list[str] | None = None, battle_level: int = 0) -> str:
         if self.running:
             raise EngineBusy("a set is already running; stop it first")
         cli = list(self.base_cli) + [f"run.lang={lang}"] + _source_cli(source, self.cfg, replay)
@@ -98,11 +98,15 @@ class EngineService:
         cli += list(extra_cli or [])
         cfg = load_config(profile=self.profile, cli=cli)
         sid = time.strftime("%Y%m%d_%H%M%S") + f"_{mode if mode != 'session' else variation}_{source}"
+        from coach.app.battle import Battle
+        self._battle = Battle(battle_level) if battle_level else None
         self.current_id = sid
         self._stop.clear()
         self._jpeg, self.last_error = None, None
         self._status = {"state": "starting", "session_id": sid, "variation": variation,
                         "mode": mode, "source": source, "lang": lang}
+        if self._battle:
+            self._status["battle"] = self._battle.snapshot()
         self._thread = threading.Thread(target=self._run_safe, args=(cfg, sid, mode),
                                         name="engine", daemon=True)
         self._thread.start()
@@ -266,6 +270,8 @@ class EngineService:
                 fps = fps_meter.tick()
                 roll = pipe.calibration.roll_deg if pipe.calibration else None
                 tick = session.step(st, roll)
+                if self._battle:
+                    self._battle.update(tick.events, session.hold.effective_s if session.is_hold else None)
                 for c in tick.cues:
                     audio.request(c)
                     self._publish({"type": "cue", "cue_id": c.cue_id, "level": c.level,
@@ -281,7 +287,10 @@ class EngineService:
                 now = time.perf_counter()
                 if now - last_tick >= 1.0 / TICK_HZ:
                     last_tick = now
-                    self._publish(_tick_to_web(session, tick, fps))
+                    message = _tick_to_web(session, tick, fps)
+                    if self._battle:
+                        self._status["battle"] = message["battle"] = self._battle.snapshot()
+                    self._publish(message)
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
                     self._encode(self._draw(cfg, st, fps, session, tick, roll), cfg)
@@ -295,6 +304,8 @@ class EngineService:
             source.close()
             backend.close()
             summ = session.summary().as_dict()
+            if self._battle:
+                self._status["battle"] = summ["battle"] = self._battle.snapshot()
             summ["audio"] = audio_stats(cue_log)
             summ["frames"], summ["pose_ok"] = frames, pose_ok
             summ["wall_s"] = round(time.perf_counter() - t0, 2)

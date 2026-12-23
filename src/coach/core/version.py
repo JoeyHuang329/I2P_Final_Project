@@ -13,7 +13,7 @@ from coach.core.paths import REPO_ROOT
 @functools.cache
 def app_version() -> str:
     """例：0.2.0+g7a2c91d、0.2.0+g7a2c91d.dirty；不在 git repo 時就只有 0.2.0。"""
-    if getattr(sys, "frozen", False):
+    if getattr(sys, "frozen", False) or not (REPO_ROOT / ".git").exists():
         return __version__
     try:
         sha = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"],

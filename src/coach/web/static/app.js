@@ -9,7 +9,7 @@ if (idle > 0 && page !== "live" && page !== "home") {
   let last = Date.now();
   ["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach((e) =>
     window.addEventListener(e, () => (last = Date.now()), { passive: true }));
-  setInterval(() => { if (Date.now() - last > idle * 1000) location.href = "/"; }, 1000);
+  setInterval(() => { if (document.getElementById("coach-review")?.dataset.busy !== "1" && Date.now() - last > idle * 1000) location.href = "/"; }, 1000);
 }
 
 // ── 首頁：自檢 ──
@@ -43,6 +43,7 @@ if (page === "live") {
   const es = new EventSource("/events");
   es.onmessage = (m) => {
     const e = JSON.parse(m.data);
+    if (e.battle && window.updateBattle) window.updateBattle(e.battle);
     switch (e.type) {
       case "tick":
         if (e.valid !== undefined) { $("valid").textContent = e.valid; $("attempted").textContent = e.attempted; }

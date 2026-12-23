@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block page %}home{% endblock %}
 {% block main %}
+{% set zh = get_lang() == 'zh_TW' %}
+<a class="duel invite" href="/variation/sq_std?battle=1#challenge">
+  {% include "_kiln.html" %}
+  <div><small>{{ "魔王戰" if zh else "BOSS BATTLE" }} &nbsp; / &nbsp; 01</small>
+  <strong>{{ "挑戰熔爐巨人" if zh else "Take down Kiln" }}</strong>
+  <span>{{ "從深蹲開始，或在任一動作頁選擇魔王戰。" if zh else "Try squats here, or select Boss Battle on any exercise." }}</span></div>
+  <b>{{ "挑戰深蹲" if zh else "Try squats" }} →</b>
+</a>
+{% include "ai_setup.html" %}
 {% if msg %}
   {% if msg == 'calib_ok' %}<div class="banner ok">{{ t('web.calibrate.done_ok') }}</div>
   {% elif msg.startswith('calib_fail') %}<div class="banner bad">{{ t('web.calibrate.done_fail', s=msg.split(':',1)[1]) }}</div>{% endif %}

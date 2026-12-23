@@ -1,5 +1,5 @@
-#define MyAppName "Bodyweight Coach"
-#define MyAppVersion "0.3.0"
+#define MyAppName "Bodyweight Coach V3"
+#define MyAppVersion "3.0.0"
 #define MyAppExeName "BodyweightCoach.exe"
 [Setup]
 AppId={{F26F840A-04AA-4BF7-A2A8-CF1FF077570E}
@@ -9,7 +9,7 @@ DefaultDirName={localappdata}\Programs\BodyweightCoach
 DefaultGroupName={#MyAppName}
 PrivilegesRequired=lowest
 OutputDir=..\release
-OutputBaseFilename=BodyweightCoach_Setup
+OutputBaseFilename=BodyweightCoach_V3_Setup
 SetupIconFile=coach.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2

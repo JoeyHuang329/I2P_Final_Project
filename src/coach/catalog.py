@@ -89,6 +89,15 @@ class VariationSpec(Strict):
     def two_stage(self) -> bool:
         return self.setup_view is not None and self.setup_view != self.view
 
+    def for_setup(self, side_only_squat: bool):
+        """Use a session-local card. Foot spacing is unreliable in a lateral view."""
+        if side_only_squat and self.exercise == "squat" and self.two_stage:
+            return self.model_copy(update={
+                "setup_view": None,
+                "knobs": [k for k in self.knobs if k.metric != "stance_width_ratio_sh"],
+            })
+        return self
+
     def setup_knobs(self) -> list[KnobTarget]:
         return sorted((k for k in self.knobs if k.phase == "setup"),
                       key=lambda k: KNOB_ORDER.index(k.knob))

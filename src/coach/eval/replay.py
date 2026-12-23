@@ -20,6 +20,8 @@ def replay_cli(m: dict, session_dir: Path) -> list[str]:
         cli += variation_cli(s["variation"])
     else:
         cli += [f"session.exercise={s.get('exercise')}", f"session.view={s.get('view', 'lateral')}"]
+    if s.get("side_only_squat"):
+        cli.append("session.side_only_squat=true")
     if s.get("slow_eccentric"):
         cli.append("session.slow_eccentric=true")
     return cli

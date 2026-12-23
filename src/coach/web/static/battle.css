@@ -1,0 +1,29 @@
+.duel { display:flex; align-items:center; gap:1.2rem; color:white; padding:.5rem 1.4rem;
+  background:radial-gradient(ellipse at 10% 90%,#692338,transparent 35%),linear-gradient(110deg,#25213b,#121323);
+  border-radius:16px; margin:0 0 1rem; text-decoration:none }
+.duel .kiln { width:148px; flex:none; overflow:visible }
+.duel .armor { transform-origin:center; animation:hover-kiln 3s ease-in-out infinite }
+.invite strong,.streak strong { display:block; font-size:1.55rem }
+.invite small,.streak { color:#ffcf7c; letter-spacing:.12em; font-size:.8rem; font-weight:750 }
+.invite span { color:#e1dff4; font-size:.9rem }
+.invite b { margin-left:auto; background:#ffcb71; padding:.65rem 1rem; border-radius:10px; color:#211730; white-space:nowrap }
+.invite:hover b { background:white }
+.fight-choice { flex:1 0 100%; display:flex; align-items:center; gap:.75rem; padding:.85rem; border:1px solid #d3d1dd; border-radius:12px; cursor:pointer; font-size:.92rem }
+.fight-choice:has(:checked) { background:#fff2ee; border-color:#e84538 }
+.fight-choice input { width:21px; height:21px; flex:none; accent-color:#ce253d }
+.battle-body { flex:1; min-width:0 }
+.battle-line { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; font-size:.92rem; font-variant-numeric:tabular-nums }
+.battle-line strong { font-size:1.2rem; letter-spacing:.05em }
+.streak { text-align:center; width:100px }
+.streak strong { font-size:2rem }
+#boss-bar { display:block; border:0; width:100%; height:16px; margin:.45rem 0; border-radius:5px; background:#47435e; overflow:hidden; accent-color:#fc5350 }
+#boss-bar::-webkit-progress-bar { background:#47435e }
+#boss-bar::-webkit-progress-value { background:linear-gradient(90deg,#ee2751,#ff994e); transition:width .25s }
+#boss-effect { color:#ffd492; font-weight:650 }
+.struck .armor { animation:impact .35s ease-out }
+[data-won="1"] .kiln { opacity:.5; transform:rotate(-10deg) }
+[data-won="1"] #boss-effect { color:#77f9c3 }
+@keyframes hover-kiln { 50% { transform:translateY(-4px) } }
+@keyframes impact { 30% { transform:translateX(8px) rotate(6deg); filter:brightness(2) } }
+@media(max-width:680px) { .duel { gap:.5rem; padding:.8rem; flex-wrap:wrap } .duel .kiln { width:72px } .invite div { flex:1 } .invite b { width:100%; text-align:center } .streak { width:auto } .streak strong { font-size:1.3rem } .battle-line { font-size:.76rem } }
+@media(prefers-reduced-motion:reduce) { .duel .armor { animation:none } }

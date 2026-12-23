@@ -159,6 +159,7 @@ class SessionCfg(Strict):
     equipment: list[str] = []
     notes: str = ""
     variation: str | None = None     # v1：變化卡 ID（catalog/*.yaml）；設定後 exercise/view 由卡片決定
+    side_only_squat: bool = False  # Older recordings used a frontal stance check.
     slow_eccentric: bool = False     # v1：K4「慢慢下」開關（ecc_s 目標見 engine.prescription）
 
 

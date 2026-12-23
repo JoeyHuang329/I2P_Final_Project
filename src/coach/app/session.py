@@ -109,7 +109,8 @@ class SetSession:
         self.spec = None
         if cfg.session.variation:
             from coach.catalog import load_catalog
-            self.spec = (catalog or load_catalog())[cfg.session.variation]
+            self.spec = (catalog or load_catalog())[cfg.session.variation].for_setup(
+                cfg.session.side_only_squat)
         ex = cfg.session.exercise or (self.spec.exercise if self.spec else None)
         if ex is None:
             raise ValueError("session.exercise is not set (use --exercise squat or --variation pu_std)")

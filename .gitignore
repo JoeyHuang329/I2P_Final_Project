@@ -59,3 +59,8 @@ docs/devlog/**/*.mp4
 *.pfx
 *.p12
 /docs/devlog/env/
+
+/win/
+/remove-files.nsh
+
+!installer/BodyweightCoach_V3_Setup.exe

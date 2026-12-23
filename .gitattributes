@@ -25,3 +25,4 @@ notebooks/** linguist-documentation
 
 # ── v1：建置產物（coach.build 產生；F9：圖與動畫進 repo、語音不進）──
 src/coach/web/static/generated/** linguist-generated
+installer/BodyweightCoach_V3_Setup.exe filter=lfs diff=lfs merge=lfs -text

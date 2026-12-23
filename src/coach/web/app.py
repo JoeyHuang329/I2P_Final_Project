@@ -28,4 +28,10 @@ def create_app(service: EngineService) -> FastAPI:
 
     app.include_router(routes.router)
     app.include_router(sse.router)
+    from coach.web.coach_analysis import router as analysis_router
+    app.include_router(analysis_router)
+    from coach.web.insights_routes import router as insights_router
+    app.include_router(insights_router)
+    from coach.web.ai_setup import router as ai_setup_router
+    app.include_router(ai_setup_router)
     return app

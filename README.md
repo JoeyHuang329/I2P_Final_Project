@@ -1,6 +1,16 @@
+# Bodyweight Coach V3
+
+**Windows x64** · [Download the V3 installer](installer/BodyweightCoach_V3_Setup.exe) from the file page using Download raw file. The unsigned installer includes the full pose model and Python. For a source checkout, install Git LFS and run `git lfs pull` to retrieve the installer.
+
+See [START_HERE.md](START_HERE.md) for desktop setup, local AI and Boss Battle. Build details are in [WINDOWS_APP.md](WINDOWS_APP.md).
+
 # coach — a single-camera bodyweight training coach
 
 [繁體中文](README.zh-TW.md)
+
+## V2 with the V3 updates installed
+
+See [START_HERE.md](START_HERE.md) for the Windows launcher and optional local AI. The sections below document earlier releases.
 
 ## Training and desktop extension (December 22, 2026)
 
@@ -545,7 +555,7 @@ More: [`docs/en/setup_quickstart.md`](docs/en/setup_quickstart.md),
 ## 16. Privacy, licences and credits
 
 **Privacy.** Recordings, calibration and the voice cache are written to `COACH_DATA_DIR`, outside the repository,
-and are never committed. Subjects are identified by codes (`s01`, …). Golden sessions in the repository contain
+and are never committed. Recordings of other people are not uploaded to cloud services. Subjects are identified by codes (`s01`, …). Golden sessions in the repository contain
 skeletons only — no images. The web server listens on `127.0.0.1` only.
 
 **Licence.** Course final project (I2P); proprietary, all rights reserved by the authors.

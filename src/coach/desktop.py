@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
 
 def data_directory() -> Path:
@@ -101,13 +101,17 @@ def run_desktop(smoke_test: bool = False) -> int:
             time.sleep(0.05)
         if smoke_test:
             # Exercise the actual frozen HTTP server, HTML templates and status endpoint.
-            with urlopen(url + "/", timeout=15) as response:
-                assert response.status == 200 and response.read()
+            urlopen = build_opener(ProxyHandler({})).open
+            for route, marker in [("/", b"ai-setup"), ("/variation/sq_std?battle=1", b"challenge"),
+                                  ("/insights", b"ins-grid"), ("/static/battle.js", b"updateBattle")]:
+                with urlopen(url + route, timeout=15) as response:
+                    if response.status != 200 or marker not in response.read():
+                        raise RuntimeError("Desktop startup check failed at " + route)
             with urlopen(url + "/api/status", timeout=5) as response:
                 assert json.load(response)["state"] == "idle"
             return 0
         import webview
-        webview.create_window("Bodyweight Coach", url, width=1200, height=800,
+        webview.create_window("Bodyweight Coach V3", url, width=1200, height=800,
                               min_size=(850, 600), text_select=True)
         webview.start(gui="edgechromium", private_mode=True, debug=False)
         return 0
@@ -137,7 +141,7 @@ def main() -> int:
         if sys.platform == "win32" and not args.smoke_test:
             import ctypes
             ctypes.windll.user32.MessageBoxW(None, f"Coach could not start.\n\n{details[-1200:]}\n\nLog: {log_path}",
-                                           "Bodyweight Coach", 0x10)
+                                           "Coach startup error", 0x10)
         else:
             print(details, file=sys.stderr)
         return 1

@@ -5,6 +5,8 @@
   <h1>{{ t('web.summary.title') }}</h1><p>{{ t('web.summary.missing') }} <code>{{ sid }}</code></p>
 {% else %}
 <h1>{{ t('web.summary.title') }}{% if card %} · {{ card.name }}{% endif %}</h1>
+{% if s.battle %}{% set fight = s.battle %}{% set finished = true %}{% include "_battle.html" %}{% endif %}
+{% include "analysis.html" %}
 <div class="summary">
   <div>
     {% if s.hold %}
@@ -46,6 +48,7 @@
       {% if card %}
       <form method="post" action="/api/start" class="inline">
         <input type="hidden" name="variation" value="{{ card.spec.id }}">
+        {% if card.spec.exercise == "squat" and p and "width" in p.knobs and card.spec.two_stage %}<input type="hidden" name="stance_check" value="1">{% endif %}
         {% if p and p.slow_eccentric %}<input type="hidden" name="slow" value="1">{% endif %}
         <button class="primary" name="source" value="{{ 'synthetic' if s.source == 'synthetic' else 'camera' }}">{{ t('web.summary.again') }}</button>
       </form>

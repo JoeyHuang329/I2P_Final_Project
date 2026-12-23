@@ -6,11 +6,13 @@
 <title>{% block title %}{{ t('web.title') }}{% endblock %}</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/battle.css">
 </head>
 <body data-idle="{{ web.idle_home_s|int }}" data-page="{% block page %}{% endblock %}">
 <header class="top">
-  <a class="brand" href="/">{{ t('web.title') }}</a>
+  <a class="brand" href="/">{{ t('web.title') }} · V3</a>
   <nav>
+    <a class="pill" href="/insights">{{ "訓練分析" if get_lang() == "zh_TW" else "Workout insights" }}</a>
     {% if running %}<a class="pill live" href="/live">● {{ t('web.nav.live') }}</a>{% endif %}
     <form method="post" action="/api/lang" class="inline">
       <input type="hidden" name="back" value="{{ request.url.path }}">

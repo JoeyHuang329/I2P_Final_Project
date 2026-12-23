@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from coach import i18n
 from coach.app.engine_service import EngineBusy
+from coach.web.coach_analysis import start_without_analysis
 
 router = APIRouter()
 EXERCISES = ("pushup", "squat", "plank", "burpee", "leg_raise", "jack")
@@ -111,14 +112,19 @@ def summary(request: Request, sid: str):
 # ─────────────── API ───────────────
 @router.post("/api/start")
 def api_start(request: Request, variation: str = Form(...), source: str = Form("camera"),
-              slow: str | None = Form(None), replay: str | None = Form(None)):
+              slow: str | None = Form(None), replay: str | None = Form(None),
+              battle: bool = Form(False), stance_check: bool = Form(False)):
     svc = request.app.state.service
     if variation not in catalog():
         raise HTTPException(404, f"unknown variation {variation}")
     if source not in ("camera", "synthetic", "replay"):
         raise HTTPException(400, "bad source")
+    card = catalog()[variation]
+    side_only = card.exercise == "squat" and card.two_stage and not stance_check and source != "replay"
     try:
-        svc.start(variation, lang=i18n.get_lang(), source=source, slow=bool(slow), replay=replay)
+        start_without_analysis(svc, variation, lang=i18n.get_lang(), source=source, slow=bool(slow), replay=replay,
+                               extra_cli=["session.side_only_squat=true"] if side_only else None,
+                               battle_level=card.difficulty if battle and source != "replay" else 0)
     except EngineBusy:
         return RedirectResponse("/live", status_code=303)
     return RedirectResponse("/live", status_code=303)
@@ -135,7 +141,8 @@ def api_replay(request: Request, session: str = Form(...)):
     if v is None:
         raise HTTPException(400, "this recording has no variation card")
     try:
-        svc.start(v, lang=i18n.get_lang(), source="replay", replay=str(d),
+        start_without_analysis(svc, v, lang=i18n.get_lang(), source="replay", replay=str(d),
+                  extra_cli=["session.side_only_squat=true"] if meta["session"].get("side_only_squat") else None,
                   slow=bool((meta.get("session") or {}).get("slow_eccentric")))
     except EngineBusy:
         pass
@@ -154,7 +161,7 @@ def api_stop(request: Request):
 def api_calibrate(request: Request):
     svc = request.app.state.service
     try:
-        svc.start(None, lang=i18n.get_lang(), mode="calibrate")
+        start_without_analysis(svc, None, lang=i18n.get_lang(), mode="calibrate")
     except EngineBusy:
         pass
     return RedirectResponse("/live?mode=calibrate", status_code=303)
