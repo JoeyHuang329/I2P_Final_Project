@@ -59,7 +59,7 @@ def home(request: Request, msg: str | None = None):
     calib_t = time.strftime("%Y-%m-%d %H:%M", time.localtime(calib.stat().st_mtime)) \
         if calib.exists() else None
     return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
-                  replays=_replays(svc.data_dir)[:8])
+                  replays=_replays(svc.data_dir / svc.cfg.recording.dir_name)[:8])
 
 
 @router.get("/exercise/{ex}", response_class=HTMLResponse)
@@ -97,7 +97,7 @@ def live(request: Request):
 @router.get("/summary/{sid}", response_class=HTMLResponse)
 def summary(request: Request, sid: str):
     svc = request.app.state.service
-    s = svc.summaries.get(sid) or _summary_from_disk(svc.data_dir, sid)
+    s = svc.summaries.get(sid) or _summary_from_disk(svc.data_dir / svc.cfg.recording.dir_name, sid)
     if s is None:
         return render(request, "summary.html", s=None, sid=sid, card=None)
     if "calibration" in s and "reps_valid" not in s:
@@ -119,6 +119,9 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
         raise HTTPException(404, f"unknown variation {variation}")
     if source not in ("camera", "synthetic", "replay"):
         raise HTTPException(400, "bad source")
+    if source == "replay":
+        # Use the validated replay endpoint instead of accepting arbitrary local paths.
+        raise HTTPException(400, "Use Workout history or the replay endpoint.")
     card = catalog()[variation]
     side_only = card.exercise == "squat" and card.two_stage and not stance_check and source != "replay"
     try:
@@ -133,13 +136,14 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
 @router.post("/api/replay")
 def api_replay(request: Request, session: str = Form(...)):
     svc = request.app.state.service
-    d = svc.data_dir / svc.cfg.recording.dir_name / Path(session).name
-    meta = _read_meta(d)
-    if meta is None:
+    root = svc.data_dir / svc.cfg.recording.dir_name
+    d = _recording_dir(root, session)
+    meta = _read_meta(d) if d is not None else None
+    if not meta or not d or not (d / "tier1.npz").is_file() or (d / "tier1.npz").is_symlink() or (meta.get("stats") or {}).get("frames") == 0:
         raise HTTPException(404)
     v = (meta.get("session") or {}).get("variation")
-    if v is None:
-        raise HTTPException(400, "this recording has no variation card")
+    if not isinstance(v, str) or v not in catalog():
+        raise HTTPException(400, "this recording has no valid variation card")
     try:
         start_without_analysis(svc, v, lang=i18n.get_lang(), source="replay", replay=str(d),
                   extra_cli=["session.side_only_squat=true"] if meta["session"].get("side_only_squat") else None,
@@ -153,6 +157,8 @@ def api_replay(request: Request, session: str = Form(...)):
 def api_stop(request: Request):
     svc = request.app.state.service
     svc.stop(wait=True)
+    if svc.running:
+        raise HTTPException(409, "Camera or recording is still stopping. Please wait and try again.")
     sid = svc.current_id
     return RedirectResponse(f"/summary/{sid}" if sid else "/", status_code=303)
 
@@ -171,8 +177,10 @@ def api_calibrate(request: Request):
 def api_lang(request: Request, lang: str | None = Form(None), back: str = Form("/")):
     svc = request.app.state.service
     new = lang or ("en" if i18n.get_lang() == "zh_TW" else "zh_TW")
+    if new not in ("en", "zh_TW"):
+        raise HTTPException(400, "Unsupported language")
     svc.set_lang(new)
-    return RedirectResponse(back if back.startswith("/") else "/", status_code=303)
+    return RedirectResponse(back if back.startswith("/") and not back.startswith("//") and "\\" not in back else "/", status_code=303)
 
 
 @router.get("/api/status")
@@ -196,32 +204,46 @@ def health(request: Request, probe: int = 0):
 
 
 # ─────────────── 錄檔 ───────────────
+def _recording_dir(root: Path, sid: str) -> Path | None:
+    if not sid or Path(sid).name != sid or sid in (".", "..") or "/" in sid or "\\" in sid:
+        return None
+    d = root / sid
+    return d if d.is_dir() and not d.is_symlink() else None
+
+
 def _read_meta(d: Path) -> dict | None:
     p = d / "meta.json"
-    if not p.exists():
+    if not p.is_file() or p.is_symlink():
         return None
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
+        value = json.loads(p.read_text(encoding="utf-8"))
+        if (isinstance(value, dict) and value.get("status") == "complete" and value.get("schema_ver") == 1
+                and isinstance(value.get("session") or {}, dict)
+                and isinstance(value.get("stats") or {}, dict)):
+            return value
+    except (OSError, ValueError):
+        pass
+    return None
 
 
-def _replays(data_dir: Path) -> list[dict]:
-    root = data_dir / "sessions"
-    if not root.exists():
+def _replays(root: Path) -> list[dict]:
+    if not root.is_dir():
         return []
     out = []
     for d in sorted(root.iterdir(), reverse=True):
-        m = _read_meta(d) if d.is_dir() else None
-        if m and m.get("status") == "complete" and (m.get("session") or {}).get("variation"):
+        m = _read_meta(d) if d.is_dir() and not d.is_symlink() else None
+        if (m and (d / "tier1.npz").is_file() and not (d / "tier1.npz").is_symlink()
+                and isinstance(m.get("session"), dict) and m["session"].get("variation")
+                and isinstance(m.get("summary"), dict) and (m.get("stats") or {}).get("frames") != 0):
             out.append({"dir": d.name, "variation": m["session"]["variation"],
                         "condition": m["session"].get("condition"),
-                        "valid": (m.get("summary") or {}).get("reps_valid")})
+                        "valid": m["summary"].get("reps_valid")})
     return out
 
 
-def _summary_from_disk(data_dir: Path, sid: str) -> dict | None:
-    m = _read_meta(data_dir / "sessions" / Path(sid).name)
-    if m is None or not m.get("summary"):
+def _summary_from_disk(root: Path, sid: str) -> dict | None:
+    d = _recording_dir(root, sid)
+    m = _read_meta(d) if d else None
+    if not m or not isinstance(m.get("summary"), dict):
         return None
     return dict(m["summary"]) | {"session_id": sid}

@@ -87,9 +87,11 @@ def test_empty(tmp_path):
 
 def test_route(tmp_path):
     from types import SimpleNamespace
+
     from fastapi import FastAPI
-    from fastapi.testclient import TestClient
     from fastapi.templating import Jinja2Templates
+    from fastapi.testclient import TestClient
+
     from coach.web.insights_routes import router
     root = tmp_path / 'sessions'
     p, _ = make_session(root, 'a')

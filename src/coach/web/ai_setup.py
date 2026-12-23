@@ -7,7 +7,8 @@ import shutil
 import subprocess
 import sys
 import time
-from http.client import HTTPConnection, HTTPException as ProtocolError
+from http.client import HTTPConnection
+from http.client import HTTPException as ProtocolError
 from pathlib import Path
 from threading import Lock, Thread
 

@@ -90,3 +90,34 @@ def test_standing_calibration_mode_saves_file(svc):
     s = svc.wait(60)
     assert s["calibration"]["status"] == "ok", s
     assert svc.calib_path.exists()
+
+
+def test_frame_stream_closes_reconnected_camera_on_early_exit(svc):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock, Mock
+
+    first = MagicMock()
+    first.__iter__ = Mock(return_value=iter([1]))
+    second = MagicMock()
+    second.__iter__ = Mock(return_value=iter([2, 3]))
+    cfg = SimpleNamespace(source=SimpleNamespace(kind="camera"),
+                          web=SimpleNamespace(camera_retry_s=0))
+    svc._open_source = Mock(return_value=second)
+    stream = svc._frames(cfg, first)
+    assert next(stream) == 1
+    assert next(stream) == 2
+    stream.close()
+    first.close.assert_called_once()
+    second.close.assert_called_once()
+
+
+def test_frame_stream_stop_during_reconnect_is_prompt(svc):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    first = MagicMock()
+    first.__iter__.return_value = iter([])
+    cfg = SimpleNamespace(source=SimpleNamespace(kind="camera"),
+                          web=SimpleNamespace(camera_retry_s=100))
+    assert list(svc._frames(cfg, first, deadline=time.monotonic() + 0.02)) == []
+    first.close.assert_called_once()

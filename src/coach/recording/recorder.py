@@ -19,7 +19,6 @@ session 目錄（格式規格：docs/en/recording_format.md）：
 """
 
 from __future__ import annotations
-
 import json
 import os
 import queue
@@ -27,7 +26,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-
+from uuid import uuid4
 import numpy as np
 
 SCHEMA_VER = 1
@@ -53,9 +52,8 @@ def _json_default(o):
 
 
 def session_dir_name(subject: str, exercise: str | None, view: str) -> str:
-    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
-    return f"{stamp}_{subject}_{exercise or 'free'}_{view}"
-
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S_%f")
+    return f"{stamp}_{uuid4().hex}_{subject}_{exercise or 'free'}_{view}"
 
 class SessionRecorder:
     def __init__(self, out_dir: Path, meta: dict, fps: float, save_video: bool = True,

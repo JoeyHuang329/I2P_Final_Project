@@ -52,7 +52,7 @@ for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\astral-sh.uv_*") do if 
 exit /b 0
 
 :incomplete
-echo Extract the complete V2 project and put this file next to pyproject.toml.
+echo Extract the complete V3 project and put this file next to pyproject.toml.
 goto fail
 :nowinget
 echo Install or update App Installer in Microsoft Store, then reopen this launcher.

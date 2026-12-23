@@ -1,6 +1,6 @@
 # Bodyweight Coach V3
 
-**Windows x64** · [Download the V3 installer](installer/BodyweightCoach_V3_Setup.exe) from the file page using Download raw file. The unsigned installer includes the full pose model and Python. For a source checkout, install Git LFS and run `git lfs pull` to retrieve the installer.
+**Windows x64** · The existing installer is the original V3 build; rebuild for source-only hotfixes. [Download the V3 installer](installer/BodyweightCoach_V3_Setup.exe) from the file page using Download raw file. The unsigned installer includes the full pose model and Python. For a source checkout, install Git LFS and run `git lfs pull` to retrieve the installer.
 
 See [START_HERE.md](START_HERE.md) for desktop setup, local AI and Boss Battle. Build details are in [WINDOWS_APP.md](WINDOWS_APP.md).
 

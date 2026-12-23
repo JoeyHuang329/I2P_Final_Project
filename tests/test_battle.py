@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 
 from coach.app.battle import Battle
 from coach.app.engine_service import EngineService
-from coach.web.app import create_app
 from coach.web.ai_setup import Setup
+from coach.web.app import create_app
 
 
 def rep(valid):

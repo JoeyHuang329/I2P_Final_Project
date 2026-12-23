@@ -25,6 +25,8 @@ class Session:
 
     def pose_frames(self):
         t = self.tier1
+        if not self.n:
+            return
         wh = tuple(int(x) for x in t["image_wh"])
         sk = str(t["skeleton"])
         for i in range(self.n):

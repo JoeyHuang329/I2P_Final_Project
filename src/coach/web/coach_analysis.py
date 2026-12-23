@@ -1,7 +1,10 @@
-"""Post-set analysis. Only allow measured facts and vetted cues in the report."""
+"""Post-set coaching: measured evidence, exercise-specific cues and optional local AI prose."""
 import json
+import logging
 import math
-from http.client import HTTPConnection, HTTPException as ProtocolError
+import re
+from http.client import HTTPConnection
+from http.client import HTTPException as ProtocolError
 from statistics import median
 from threading import Lock
 
@@ -11,8 +14,15 @@ router = APIRouter()
 MODELS = {'gemma3:4b': 'Gemma 3 4B', 'gpt-oss:20b': 'GPT-OSS 20B'}
 DEFAULT_MODEL = 'gemma3:4b'
 busy = Lock()
+log = logging.getLogger(__name__)
+
+
+class InvalidCoachingResponse(ValueError):
+    """Ollama responded, but the review was incomplete or invalid."""
+
+
 TIPS = {
-    'HALF_REP': 'Compare your turnaround point with the range shown on the exercise card.',
+    'HALF_REP': 'Complete the movement shown on the exercise card before starting another repetition.',
     'TOO_FAST': 'Use a steady count through the effort phase instead of rushing it.',
     'BOUNCING': 'Slow the lowering phase and make the change of direction smooth.',
     'LOST_TRACKING': 'Check that your hands and feet stay in frame throughout the movement.',
@@ -21,14 +31,30 @@ TIPS = {
     'PL_SAG': 'Review your shoulder, hip and ankle alignment in side view.',
     'PU_SAG': 'Check whether your shoulders and hips move together in the replay.',
     'tempo': 'Match the timing shown on the exercise card.',
-    'rom': 'Compare the movement endpoints with the exercise card.',
+    'rom': 'Repeat the movement with a comfortable, consistent range that matches your selected variation.',
     'width': 'Check your starting hand or foot spacing against the card.',
+}
+
+# These cues explain the engine's movement endpoints, not medical judgments.
+RANGE_CUES = {
+    'squat': 'Bend at your hips and knees to the comfortable depth shown on your selected squat card, then return to the starting position before repeating. Do not force extra depth.',
+    'pushup': 'Lower and return to the start position shown for your selected push-up variation. Finish each controlled repetition before beginning the next.',
+    'leg_raise': 'Raise and lower your legs through the comfortable range shown on your selected card. Reset to the starting position before repeating.',
+    'jack': 'Complete both the open and closed positions shown in the jumping-jack demo before starting again.',
+    'burpee': 'Complete each stage of the selected burpee variation and return to its starting position before repeating.',
+}
+LABELS = {
+    'HALF_REP': 'Incomplete movement', 'TOO_FAST': 'Too fast',
+    'BOUNCING': 'Abrupt change of direction', 'LOST_TRACKING': 'Tracking lost',
+    'TIMEOUT': 'Movement timeout', 'SQ_VALGUS': 'Knee alignment alert',
+    'PL_SAG': 'Plank alignment alert', 'PU_SAG': 'Push-up alignment alert',
+    'rom': 'Movement range', 'tempo': 'Movement timing', 'width': 'Starting stance',
 }
 
 
 def previous(root, sid, meta):
     session = meta.get('session') or {}
-    keys = ('subject_id', 'exercise', 'variation', 'view', 'condition', 'slow_eccentric')
+    keys = ('subject_id', 'exercise', 'variation', 'view', 'condition', 'slow_eccentric', 'side_only_squat')
     if not session.get('subject_id') or not session.get('exercise'):
         return
     for p in sorted(root.iterdir(), reverse=True):
@@ -36,7 +62,7 @@ def previous(root, sid, meta):
             continue
         try:
             old = metadata(p)
-            if old and all(old['session'].get(k) == session.get(k) for k in keys):
+            if old and not old['summary'].get('interrupted') and all(old['session'].get(k) == session.get(k) for k in keys):
                 yield old['summary']
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             continue
@@ -47,7 +73,7 @@ def metadata(p):
     if f.is_symlink() or not f.is_file():
         return
     m = json.loads(f.read_text(encoding='utf8'))
-    if (m.get('schema_ver') == 1 and m.get('status') == 'complete'
+    if (isinstance(m, dict) and m.get('schema_ver') == 1 and m.get('status') == 'complete'
             and isinstance(m.get('summary'), dict)
             and m['summary'].get('source', 'camera') == 'camera'
             and m.get('config_snapshot', {}).get('source', {}).get('kind','camera') == 'camera'):
@@ -89,8 +115,14 @@ def report(s, prior):
     if fight:
         facts.append(f"Level {fight['level']} battle: {fight['max_hp'] - fight['hp']} of "
                      f"{fight['max_hp']} damage, best combo {fight['best']}.")
-    def add(evidence, action):
-        options.append(dict(evidence=evidence, action=action))
+    if s.get('interrupted'):
+        facts.append('This workout was interrupted; measurements are partial.')
+    if s.get('source') in ('synthetic', 'replay'):
+        facts.append('This is a simulated or replayed set, not a new camera workout.')
+    def add(evidence, action, priority=3):
+        options.append(dict(evidence=evidence, action=action, priority=priority))
+    exercise = s.get('exercise', '')
+    range_cue = RANGE_CUES.get(exercise, TIPS['HALF_REP'])
 
     hold = s.get('hold')
     if hold:
@@ -99,13 +131,13 @@ def report(s, prior):
         if total <= 0:
             return facts, []
         if hold.get('breaks'):
-            add(f"{len(hold['breaks'])} hold interruptions.", 'Review the first interruption in replay and check the setup.')
+            add(f"{len(hold['breaks'])} hold interruptions.", 'Reset to the position shown on the plank card. When your position changes or tracking drops, pause and reposition before continuing.', 1)
         past = [x['hold']['effective_s'] for x in prior if (x.get('hold') or {}).get('total_s')]
         if past:
             facts.append(f'Previous matching hold averaged {sum(past)/len(past):.1f} effective seconds across {len(past)} set(s).')
     else:
         n, v = s['reps_attempted'], s['reps_valid']
-        facts.append(f'{v} of {n} reps accepted.')
+        facts.append(f'{v} of {n} reps accepted' + (f' ({v/n:.0%}).' if n else '.'))
         if not n:
             return facts, []
         past = [x for x in prior if x.get('reps_attempted')]
@@ -125,10 +157,15 @@ def report(s, prior):
             if angles:
                 joint = 'knee' if s['exercise']=='squat' else 'elbow'
                 facts.append(f'Median minimum {joint} angle across accepted reps was {median(angles):.0f}°.')
+                partial = [r['rom_min'] for r in reps if 'HALF_REP' in (r.get('reasons') or [])
+                           and isinstance(r.get('rom_min'), (int, float)) and math.isfinite(r['rom_min'])]
+                if partial:
+                    facts.append(f'Median minimum {joint} angle on incomplete attempts was {median(partial):.0f}°.')
         if len(reps)==n and n>=6:
             a,b = [sum(r.get('valid') is True for r in part) for part in (reps[:3],reps[-3:])]
-            if b<a:
-                add(f'{a}/3 accepted at the start and {b}/3 at the end.', 'Review the last three attempts for repeated flags before the next set.')
+            if a-b >= 2:
+                add(f'{a}/3 attempts accepted at the start and {b}/3 at the end.',
+                    'Try to finish with the same controlled movement as you started. Pause and rest if needed; the cause of the change is not measured.', 4)
     for key,label in [('invalid_reasons','rejected reps'),('detections','alerts')]:
         for code,count in sorted((s.get(key) or {}).items(),key=lambda pair:-pair[1]):
             if not count:
@@ -138,60 +175,135 @@ def report(s, prior):
                 continue
             repeat = sum(bool((x.get(key) or {}).get(code)) for x in prior)
             suffix = f' Also flagged in {repeat} earlier matching set(s).' if repeat else ''
-            add(f'{code.replace("_"," ").lower()} · {count} {label}.'+suffix,TIPS[code])
+            action = range_cue if code == 'HALF_REP' else TIPS[code]
+            add(f'{LABELS[code]}: {count} {label}.'+suffix, action,
+                0 if code == 'LOST_TRACKING' else 1 if key == 'invalid_reasons' else 2)
     for k,item in ((s.get('prescription') or {}).get('knobs') or {}).items():
         if k in TIPS and item.get('n') and item['ok']<item['n']:
-            add(f"{k} target met on {item['ok']} of {item['n']} checks.",TIPS[k])
+            # A half-rep and missed ROM check frequently describe the same issue.
+            if k == 'rom' and (s.get('invalid_reasons') or {}).get('HALF_REP'):
+                facts.append(f"Movement range matched the selected card on {item['ok']} of {item['n']} checks.")
+            else:
+                add(f"{LABELS[k]} matched the selected card on {item['ok']} of {item['n']} checks.",
+                    range_cue if k == 'rom' else TIPS[k], 2)
     if s.get('frames') and s.get('pose_ok',s['frames'])/s['frames']<.8:
-        add(f"Pose found in {s['pose_ok']/s['frames']:.0%} of frames, including setup.",TIPS['LOST_TRACKING'])
+        add(f"Pose found in {s['pose_ok']/s['frames']:.0%} of frames, including setup.",TIPS['LOST_TRACKING'], 0)
     if not options:
-        add('No specific correction identified from available measurements.', 'Compare a replay with the exercise card and check for consistent timing and positioning.')
+        add('No specific correction identified from available measurements.',
+            'Keep the same controlled movement and comfortable range of motion on your next set.')
+    options.sort(key=lambda option: option['priority'])
+    for option in options:
+        del option['priority']
     return facts, options
 
 
-def choose(facts, options, model=DEFAULT_MODEL):
+def choose(facts, options, model=DEFAULT_MODEL, context=None):
     try:
-        return _choose(facts, options, model)
-    except ConnectionRefusedError:
-        from coach.web.ai_setup import ensure_server
         try:
-            ensure_server(allow_install=False)
-        except RuntimeError as exc:
-            raise ValueError(str(exc)) from exc
-        return _choose(facts, options, model)
+            return _choose(facts, options, model, context)
+        except ConnectionRefusedError:
+            from coach.web.ai_setup import ensure_server
+            try:
+                ensure_server(allow_install=False)
+            except RuntimeError as exc:
+                raise ValueError(str(exc)) from exc
+            return _choose(facts, options, model, context)
+    except InvalidCoachingResponse:
+        log.info('Incomplete or invalid local coaching response; retrying once')
+        return _choose(facts, options, model, context, retry=True)
 
 
-def _choose(facts, options, model=DEFAULT_MODEL):
+def _choose(facts, options, model=DEFAULT_MODEL, context=None, *, retry=False):
     if model not in MODELS:
         raise ValueError('unsupported model')
-    # Constrain the output to grounded choices. No model prose reaches the page.
     ids = list(range(len(options)))
-    schema = {'type':'object','properties':{'priority':{'type':'integer','enum':ids},
-              'strategy':{'type':'string','enum':['review','practice']}},'required':['priority','strategy']}
-    prompt = 'Pick the most useful next-set coaching priority by zero-based index. Prefer tracking issues when visibility is poor, then recurring faults. Choose review for uncertain evidence or practice for a clear cue.'
-    payload = dict(model=model, stream=False, think="low" if model == "gpt-oss:20b" else False, keep_alive=0, format=schema,
-                   options=dict(temperature=0,num_predict=384 if model == "gpt-oss:20b" else 128,num_ctx=4096),
-                   messages=[dict(role='system',content=prompt),dict(role='user',content=json.dumps(
-                       dict(facts=facts, choices=dict(enumerate(options)))) )])
+    schema = {
+        'type': 'object',
+        'properties': {
+            'priority': {'type': 'integer', 'enum': ids},
+            'analysis': {'type': 'string', 'minLength': 30, 'maxLength': 600},
+            'next_set': {'type': 'string', 'minLength': 20, 'maxLength': 400},
+        },
+        'required': ['priority', 'analysis', 'next_set'],
+        'additionalProperties': False,
+    }
+    prompt = (
+        'You are a supportive bodyweight exercise coach writing a short post-set review. '
+        'The user already sees their statistics. Explain what mattered and why; do not merely '
+        'repeat all numbers or say to check the card. Choose one priority from the numbered '
+        'evidence/cue pairs, prioritizing lost tracking if visibility is poor, then recurring '
+        'rejection causes; small early/late differences are not proof of fatigue. '
+        'Write analysis in 2-3 natural sentences, recognizing something that went well if '
+        'supported. Write next_set in 1-2 concrete sentences using ONLY the supplied vetted '
+        'movement cues, adapted to the exercise. Explain uncertain evidence as a camera '
+        'measurement, not a definitive form judgment. Do not invent angles, measurements, '
+        'injuries, fatigue, muscles, targets, rep counts, timelines, health claims, or new '
+        'exercise instructions. Do not recommend pushing through pain or forcing range. '
+        'If simulated or replayed, explicitly say so. Plain text, no markdown. Return JSON.'
+    )
+    if retry:
+        prompt += (' Regenerate the entire review from the supplied evidence. Keep analysis to '
+                   'two short, complete sentences and next_set to one complete sentence. '
+                   'Put only the prose inside each string; do not repeat JSON field names '
+                   'inside strings. Finish every sentence before closing the JSON object.')
+    budget = (1536 if retry else 1024) if model == 'gpt-oss:20b' else (768 if retry else 512)
+    payload = dict(
+        model=model, stream=False, think="low" if model == "gpt-oss:20b" else False,
+        keep_alive=0, format=schema,
+        options=dict(temperature=0.2, num_predict=budget,
+                     num_ctx=4096),
+        messages=[dict(role='system', content=prompt), dict(role='user', content=json.dumps(
+            dict(workout=context or {}, facts=facts, choices=dict(enumerate(options)))))],
+    )
     conn = HTTPConnection('127.0.0.1',11434,timeout=240)
     try:
         conn.request('POST','/api/chat',json.dumps(payload),{'Content-Type':'application/json'})
         response = conn.getresponse()
         if response.status != 200:
             raise ValueError('model unavailable')
-        result = json.loads(json.loads(response.read(65536))['message']['content'])
-        i = result['priority']
-        if type(i) is not int or i not in ids or result['strategy'] not in ('review','practice'):
-            raise ValueError('invalid choice')
-        return i, result['strategy']
+        raw = response.read(65536)
+        try:
+            return _validate_response(raw, ids)
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+            raise InvalidCoachingResponse('model did not return a complete usable review') from exc
     finally:
         conn.close()
+
+
+def _validate_response(raw, ids):
+    envelope = json.loads(raw)
+    if envelope.get('done_reason') == 'length' or envelope.get('done') is False:
+        raise ValueError('model response was truncated')
+    result = json.loads(envelope['message']['content'])
+    if not isinstance(result, dict) or set(result) != {'priority', 'analysis', 'next_set'}:
+        raise ValueError('invalid review fields')
+    i = result['priority']
+    if type(i) is not int or i not in ids:
+        raise ValueError('invalid choice')
+    # Keep the original evidence and vetted action visible even when the model writes prose.
+    # Reject malformed, repetitive, or clearly unsafe responses and fall back to the cues.
+    prose = {}
+    for key, lo, hi in [('analysis', 30, 600), ('next_set', 20, 400)]:
+        value = result[key]
+        if not isinstance(value, str) or not lo <= len(value.strip()) <= hi:
+            raise ValueError('invalid coaching text')
+        value = ' '.join(value.split())
+        if re.search(r'(?i)\b(?:priority|analysis|next_set)["”’\']?\s*:', value):
+            raise ValueError('JSON formatting leaked into coaching text')
+        if not re.search(r'[.!?]$', value) or re.search(r'(?i)\b(?:and|or|but|because|while|then)\s*[.!?]$', value):
+            raise ValueError('unfinished coaching sentence')
+        if re.search(r'(?i)\b(push through pain|ignore pain|force yourself|guaranteed safe)\b', value):
+            raise ValueError('unsafe coaching text')
+        prose[key] = value
+    if prose['analysis'].casefold() == prose['next_set'].casefold():
+        raise ValueError('repetitive coaching text')
+    return i, prose
 
 
 @router.post('/api/coach-analysis/{sid}')
 def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
     svc = request.app.state.service
-    if request.headers.get('x-coach-review') != '1':
+    if request.headers.get('x-coach-review') != '1' or request.headers.get('sec-fetch-site') == 'cross-site':
         raise HTTPException(403)
     if model not in MODELS:
         raise HTTPException(400, 'Choose Gemma 3 4B or GPT-OSS 20B.')
@@ -210,14 +322,24 @@ def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
         mode = 'No measured attempts yet. Check the setup and finish a set.'
         if options and request.headers.get('x-coach-preview') == '1':
             return dict(mode='Rule-based preview · '+MODELS[model]+' is analysing your set…',facts=facts,tips=options)
+        coaching = None
+        setup = getattr(request.app.state, 'ai_setup', None)
+        if options and setup is not None and setup.running:
+            return dict(mode='Rule-based tips · AI setup is still running. Try again after the download finishes.',
+                        facts=facts, tips=options, model=model, coaching=None)
         if options:
             try:
-                index, strategy = choose(facts,options,model)
+                context = {k: s[k] for k in ('exercise', 'variation', 'source') if k in s}
+                index, coaching = choose(facts,options,model,context)
                 options.insert(0,options.pop(index))
-                mode = 'Local AI · '+MODELS[model]+(' · Review first' if strategy=='review' else ' · Next set focus')
-            except (OSError,ProtocolError,ValueError,TypeError,KeyError,IndexError):
+                mode = 'Local AI · '+MODELS[model]
+            except InvalidCoachingResponse:
+                log.warning('Local coaching unavailable: two invalid responses')
+                mode = 'Rule-based tips · AI could not produce a complete review after two attempts.'
+            except (OSError,ProtocolError,ValueError,TypeError,KeyError,IndexError,AttributeError) as exc:
+                log.warning('Local coaching unavailable: %s', type(exc).__name__)
                 mode = 'Rule-based tips · No usable Ollama response. Check that Ollama is running and '+model+' is installed.'
-        return dict(mode=mode, facts=facts, tips=options, model=model)
+        return dict(mode=mode, facts=facts, tips=options, model=model, coaching=coaching)
     finally:
         busy.release()
 

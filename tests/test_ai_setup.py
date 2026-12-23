@@ -4,8 +4,10 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
 from coach.web import ai_setup as a
 
 
@@ -81,10 +83,12 @@ class TestSetup(unittest.TestCase):
     def test_incomplete_stream(self,http):
         resp=http.return_value.getresponse.return_value
         resp.status=200;resp.readline.return_value=b''
-        with self.assertRaises(RuntimeError):a.pull_model('gpt-oss:20b',lambda _:None)
+        with self.assertRaises(RuntimeError):
+            a.pull_model('gpt-oss:20b',lambda _:None)
 
     def test_rejects_bad_choice_and_duplicate(self):
-        with self.assertRaises(ValueError):self.setup.start('arbitrary')
+        with self.assertRaises(ValueError):
+            self.setup.start('arbitrary')
         self.setup.running=True
         self.assertFalse(self.setup.start('both'))
 

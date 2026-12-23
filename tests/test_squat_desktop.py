@@ -1,10 +1,11 @@
 """Check the same start form as the desktop app with synthetic camera frames."""
 import pytest
 from fastapi.testclient import TestClient
+
 from coach.app.engine_service import EngineService
+from coach.eval.replay import replay_cli
 from coach.web.app import create_app
 from coach.web.routes import catalog
-from coach.eval.replay import replay_cli
 
 
 @pytest.mark.parametrize("vid,front", [("sq_chair",False),("sq_std",False),("sq_wide",False),

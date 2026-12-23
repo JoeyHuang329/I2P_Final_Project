@@ -23,6 +23,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from coach.core.config import AppCfg, load_config
@@ -97,7 +98,7 @@ class EngineService:
                 cli.append("session.slow_eccentric=true")
         cli += list(extra_cli or [])
         cfg = load_config(profile=self.profile, cli=cli)
-        sid = time.strftime("%Y%m%d_%H%M%S") + f"_{mode if mode != 'session' else variation}_{source}"
+        sid = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + f"_{mode if mode != 'session' else variation}_{source}"
         from coach.app.battle import Battle
         self._battle = Battle(battle_level) if battle_level else None
         self.current_id = sid
@@ -195,21 +196,31 @@ class EngineService:
         load_all()
         return POSE_BACKENDS.build(cfg.perception.tier1, models_dir=cfg.paths.models_dir)
 
-    def _frames(self, cfg: AppCfg, first_source):
-        """產生影格；鏡頭中斷時每 camera_retry_s 秒重開一次（只有 camera 來源會重試）。"""
+    def _frames(self, cfg: AppCfg, first_source, deadline=None):
+        """Own each camera source until it is closed, including reconnects."""
         source, attempt = first_source, 0
-        while not self._stop.is_set():
-            for raw in source:
-                yield raw
-                if self._stop.is_set():
-                    break
-            source.close()
-            if self._stop.is_set() or cfg.source.kind != "camera":
+        def finished():
+            return self._stop.is_set() or (deadline is not None and time.monotonic() >= deadline)
+        while True:
+            try:
+                if finished():
+                    return
+                for raw in source:
+                    if finished():
+                        return
+                    yield raw
+            finally:
+                source.close()
+            if finished() or cfg.source.kind != "camera":
                 return
             self._status |= {"camera": "retrying"}
             self._publish({"type": "camera", "status": "retrying"})
-            while not self._stop.is_set():
-                time.sleep(cfg.web.camera_retry_s)
+            while not finished():
+                delay = cfg.web.camera_retry_s
+                if deadline is not None:
+                    delay = min(delay, max(0, deadline - time.monotonic()))
+                if self._stop.wait(delay) or finished():
+                    return
                 attempt += 1
                 try:
                     source = self._open_source(cfg, attempt)
@@ -235,20 +246,37 @@ class EngineService:
         i18n.set_lang(cfg.run.lang)
         catalog = load_catalog_with_knowledge()
         backend = self._backend(cfg)
-        source = self._open_source(cfg, 0)
-        pipe = Tier1Pipeline(cfg, backend)
-        calib_loaded = False
-        if self.calib_path.exists() and cfg.source.kind == "camera":
-            pipe.set_calibration(Calibration.load(self.calib_path))
-            calib_loaded = True
-        audio = make_audio(cfg, self.data_dir, headless=not self.audio_enabled)
-        recorder = None
-        if cfg.recording.enabled:
-            caps = PerceptionCapabilities.probe(backend)
-            recorder = make_recorder(cfg, source, caps, pipe, self.data_dir, audio)
-            sid = recorder.dir.name
-            self.current_id = sid
-        session = SetSession(cfg, recorder=recorder, catalog=catalog)
+        try:
+            source = self._open_source(cfg, 0)
+        except Exception:
+            backend.close()
+            raise
+        audio = recorder = None
+        try:
+            pipe = Tier1Pipeline(cfg, backend)
+            calib_loaded = False
+            if self.calib_path.exists() and cfg.source.kind == "camera":
+                try:
+                    pipe.set_calibration(Calibration.load(self.calib_path))
+                    calib_loaded = True
+                except (OSError, ValueError, TypeError, KeyError):
+                    log.warning("Ignoring unreadable standing calibration; recalibrate from home.")
+            audio = make_audio(cfg, self.data_dir, headless=not self.audio_enabled)
+            recorder = None
+            if cfg.recording.enabled:
+                caps = PerceptionCapabilities.probe(backend)
+                recorder = make_recorder(cfg, source, caps, pipe, self.data_dir, audio)
+                sid = recorder.dir.name
+                self.current_id = sid
+            session = SetSession(cfg, recorder=recorder, catalog=catalog)
+        except Exception:
+            source.close()
+            backend.close()
+            if audio is not None:
+                audio.stop()
+            if recorder is not None:
+                recorder.finalize({"summary": None, "interrupted": True})
+            raise
         self._status |= {"state": "running", "session_id": sid, "calib_loaded": calib_loaded,
                          "camera": "ok", "recording_dir": None if recorder is None else str(recorder.dir)}
         self._publish({"type": "status", **self._status})
@@ -257,8 +285,10 @@ class EngineService:
         last_tick = last_jpeg = 0.0
         frames = pose_ok = 0
         t0 = time.perf_counter()
+        stream = self._frames(cfg, source)
+        interrupted = False
         try:
-            for raw in self._frames(cfg, source):
+            for raw in stream:
                 if self._lang_req is not None:
                     lang, self._lang_req = self._lang_req, None
                     i18n.set_lang(lang)
@@ -294,14 +324,17 @@ class EngineService:
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
                     self._encode(self._draw(cfg, st, fps, session, tick, roll), cfg)
+        except Exception:
+            interrupted = True
+            raise
         finally:
+            stream.close()
             audio.stop()
             time.sleep(0.02)
             for e in audio.poll_events():
                 cue_log.append(e)
                 if recorder is not None:
                     recorder.log_event(e)
-            source.close()
             backend.close()
             summ = session.summary().as_dict()
             if self._battle:
@@ -312,13 +345,15 @@ class EngineService:
             summ["session_id"] = sid
             summ["source"] = cfg.source.kind
             summ["lang"] = cfg.run.lang
+            summ["interrupted"] = interrupted
             if recorder is not None:
                 recorder.finalize({"summary": {k: v for k, v in summ.items() if k != "reps"},
                                    "calibration": _calib_dict(pipe), "ui": "web"})
                 summ["recording_dir"] = str(recorder.dir)
             self.summaries[sid] = summ
-            self._status |= {"state": "done", "session_id": sid}
-            self._publish({"type": "done", "session_id": sid})
+            if not interrupted:
+                self._status |= {"state": "done", "session_id": sid}
+                self._publish({"type": "done", "session_id": sid})
 
     def _draw(self, cfg: AppCfg, st, fps: float, session, tick, roll):
         from coach.app.overlay import draw_session, draw_skeleton, render
@@ -344,15 +379,20 @@ class EngineService:
         from coach.core.profiler import FpsMeter
 
         backend = self._backend(cfg)
-        source = self._open_source(cfg, 0)
+        try:
+            source = self._open_source(cfg, 0)
+        except Exception:
+            backend.close()
+            raise
         pipe = Tier1Pipeline(cfg, backend)
         self._status |= {"state": "calibrating", "session_id": sid}
         self._publish({"type": "status", **self._status})
         fps_meter, started, t_start = FpsMeter(), False, time.perf_counter()
         result = {"status": "timeout", "warnings": []}
         last_jpeg = 0.0
+        stream = self._frames(cfg, source, deadline=time.monotonic() + CALIB_TIMEOUT_S)
         try:
-            for raw in self._frames(cfg, source):
+            for raw in stream:
                 st = pipe.step(raw)
                 fps = fps_meter.tick()
                 if not started and st.pose_raw.ok:
@@ -373,7 +413,7 @@ class EngineService:
                 if now - t_start > CALIB_TIMEOUT_S:
                     break
         finally:
-            source.close()
+            stream.close()
             backend.close()
             self.summaries[sid] = {"calibration": result, "path": str(self.calib_path)}
             self._status |= {"state": "done", "session_id": sid, "calibration": result}

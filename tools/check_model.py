@@ -15,10 +15,12 @@ def main():
     ]
     start = time.monotonic()
     try:
-        i, mode = choose(["Two of ten accepted."], tips, model)
+        i, coaching = choose(["Two of ten accepted.", "This is a simulated set."], tips, model, {"exercise":"squat", "source":"synthetic"})
     except (OSError, ValueError, RuntimeError) as exc:
         raise SystemExit(f"Check the local Ollama installation and {model}. {exc}") from exc
-    print(f"{model} responded in {time.monotonic()-start:.1f}s. {mode} / {tips[i]['action']}")
+    print(f"{model} responded in {time.monotonic()-start:.1f}s. {tips[i]['evidence']}")
+    print(coaching["analysis"])
+    print(coaching["next_set"])
 
 
 if __name__ == "__main__":

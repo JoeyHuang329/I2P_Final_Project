@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -18,6 +19,18 @@ WEB_DIR = Path(__file__).resolve().parent
 def create_app(service: EngineService) -> FastAPI:
     app = FastAPI(title="coach", docs_url=None, redoc_url=None)
     app.state.service = service
+
+    @app.middleware("http")
+    async def reject_cross_site(request, call_next):
+        # This also covers browser mode, not only the desktop wrapper.
+        if request.headers.get("sec-fetch-site") == "cross-site":
+            return PlainTextResponse("Forbidden", status_code=403)
+        origin = request.headers.get("origin")
+        if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
+            if origin != f"{request.url.scheme}://{request.url.netloc}":
+                return PlainTextResponse("Forbidden", status_code=403)
+        return await call_next(request)
+
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
     templates.env.globals.update(t=i18n.t, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
                                  web=service.cfg.web)

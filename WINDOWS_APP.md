@@ -4,7 +4,7 @@ See START_HERE.md for installation. The desktop app uses a local loopback server
 
 ## Developer builds
 
-The existing Windows build path uses Build_Windows.bat with uv, PyInstaller and optionally Inno Setup 6. This builds a separate portable folder and an optional installer. This source archive includes the full MediaPipe model. Git ignores the model, so fetch it on a fresh Git checkout.
+The existing Windows build path uses Build_Windows.bat with uv, PyInstaller and optionally Inno Setup 6. This builds a separate portable folder and an optional installer. Git ignores pose model files. The build script downloads and verifies them on a fresh checkout. The existing checked-in V3 installer does not contain source-only hotfixes until rebuilt.
 
 The distributed V3 installer instead uses a native x64 launcher and NSIS with a bundled Windows Python runtime. To reproduce that build in an empty staging workspace, keep the full source tree available and follow these steps.
 

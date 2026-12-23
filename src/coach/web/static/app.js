@@ -21,8 +21,12 @@ async function health(probe) {
     for (const c of h.checks) {
       const tr = document.createElement("tr");
       const mark = { ok: "✓", error: "✗", warn: "!", info: "·" }[c.level] || "·";
-      tr.innerHTML = `<td class="lvl lvl-${c.level}">${mark}</td><td>${c.label}</td>` +
-        `<td class="muted">${c.detail}</td><td>${c.fix_text || ""}</td>`;
+      for (const [value, css] of [[mark, `lvl lvl-${c.level}`], [c.label, ""], [c.detail, "muted"], [c.fix_text || "", ""]]) {
+        const td = document.createElement("td");
+        td.className = css;
+        td.textContent = value;
+        tr.appendChild(td);
+      }
       rows.appendChild(tr);
     }
     sum.textContent = sum.dataset[h.ok ? "ok" : "bad"] || "";
@@ -30,7 +34,7 @@ async function health(probe) {
   } catch (e) { sum.textContent = String(e); }
 }
 if (page === "home") {
-  health(true);
+  health(false);
   $("recheck").addEventListener("click", () => health(true));
 }
 

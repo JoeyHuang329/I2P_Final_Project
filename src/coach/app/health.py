@@ -55,7 +55,10 @@ def check_assets(cat) -> dict:
     if missing:
         return _item("assets", False, f"missing {len(missing)}: {missing[:4]}")
     man = GENERATED_DIR / "manifest.json"
-    stale = not man.exists() or json.loads(man.read_text("utf-8")).get("inputs_hash") != inputs_hash()
+    try:
+        stale = not man.exists() or json.loads(man.read_text("utf-8")).get("inputs_hash") != inputs_hash()
+    except (OSError, ValueError, AttributeError):
+        stale = True
     if stale:
         return _item("assets", False, "images are older than catalog/knowledge (rebuild)", level="warn")
     return _item("assets", True, f"{len(need)} files")

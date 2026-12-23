@@ -114,3 +114,34 @@ def test_judge_profile_hides_debug_controls(tmp_path, monkeypatch):
     with TestClient(create_app(svc)) as c:
         page = c.get("/variation/pu_std").text
         assert 'value="synthetic"' not in page and 'data-idle="60"' in page
+
+
+def test_cross_site_control_is_rejected(client):
+    r=client.post("/api/start", data={"variation":"sq_std"}, headers={"Origin":"https://other.example"})
+    assert r.status_code == 403
+    assert not client.svc.running
+
+
+def test_bad_replay_path_and_language(client):
+    assert client.post("/api/start", data={"variation":"sq_std","source":"replay","replay":"../other"}).status_code == 400
+    assert client.post("/api/replay", data={"session":"../other"}).status_code == 404
+    assert client.post("/api/lang", data={"lang":"bad"}).status_code == 400
+    r=client.post("/api/lang", data={"lang":"en","back":"//other.example"}, follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+
+def test_recording_helpers_use_configured_root_and_ignore_incomplete(tmp_path):
+    import json
+
+    from coach.web.routes import _replays, _summary_from_disk
+
+    root = tmp_path / "custom"
+    for sid, status in [("complete","complete"),("pending","recording")]:
+        d = root / sid
+        d.mkdir(parents=True)
+        (d / "tier1.npz").touch()
+        (d / "meta.json").write_text(json.dumps(dict(schema_ver=1, status=status,
+            session={"variation":"sq_std"}, summary={"reps_valid":4})))
+    assert [r["dir"] for r in _replays(root)] == ["complete"]
+    assert _summary_from_disk(root, "complete")["reps_valid"] == 4
+    assert _summary_from_disk(root, "pending") is None

@@ -19,3 +19,9 @@ jobs:
           name: BodyweightCoach-Windows
           path: release/BodyweightCoach_Portable.zip
           if-no-files-found: error
+      - name: Upload optional installer (if built)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BodyweightCoach-Windows-Installer
+          path: release/BodyweightCoach_V3_Setup.exe
+          if-no-files-found: warn

@@ -1,6 +1,6 @@
 <section class="panel" id="coach-review" data-id="{{ sid | e }}" style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--line, #aaa); border-radius: 12px;">
   <h2>AI workout suggestions</h2>
-  <p class="muted">Optional post-workout review. Choose a local model to prioritize your measured form and performance feedback.</p>
+  <p class="muted">Optional post-workout review. Choose a local model for personalized feedback based on your measured workout.</p>
   <div class="actions" style="display:flex;flex-wrap:wrap;gap:0.5rem">
     <button type="button" class="primary coach-model" data-model="gemma3:4b">Gemma 3 4B</button>
     <button type="button" class="coach-model" data-model="gpt-oss:20b">GPT-OSS 20B</button>
@@ -25,7 +25,7 @@
    out.textContent='Checking this set and earlier matching recordings…';
    async function show(preview) {
      const controller=new AbortController();
-     const timer=setTimeout(()=>controller.abort(),preview?15000:255000);
+     const timer=setTimeout(()=>controller.abort(),preview?15000:510000);
      try {
        const response=await fetch('/api/coach-analysis/'+encodeURIComponent(panel.dataset.id)+'?model='+encodeURIComponent(model),
           {method:'POST',headers:{'X-Coach-Review':'1','X-Coach-Preview':preview?'1':'0'},signal:controller.signal});
@@ -33,9 +33,16 @@
        if(!response.ok) throw Error(data.detail || 'Cannot read this workout.');
        out.replaceChildren();
        line('h3',data.mode);
-       line('p',data.facts.join(' '));
+       if(data.coaching) {
+         line('h3','Workout analysis');
+         line('p',data.coaching.analysis);
+         line('h3','Focus for your next set');
+         line('p',data.coaching.next_set);
+       }
+       line('h4','Measured results');
+       data.facts.forEach(fact=>line('p',fact));
        data.tips.forEach((tip,i)=>{
-         if(i===0) line('h3',data.mode.startsWith('Local AI')?'First priority':'Improvement areas');
+         if(i===0) line('h3',data.coaching?'Evidence behind your focus':'Improvement areas');
          if(i===1) line('h3','Also worth reviewing');
          line('strong',tip.evidence);
          line('p',tip.action);
