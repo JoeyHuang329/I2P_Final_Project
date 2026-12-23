@@ -20,3 +20,25 @@
 | `ui.flash_on_cue` | false | W3 | L0 提示時畫面閃白框（`--flash`；T3.6 高速攝影） | W9 量完最終延遲後保留為除錯旗標 |
 | `engine.detectors.<CODE>.enabled` | PL_SAG: true | W3 | 每個偵測器可單獨關（消融、Demo 對照組） | 永久 |
 | `engine.fsm.<ex>.posture_feature` | pushup: incline_deg | W3 | 姿勢閘門：身體不水平時不計數 | 永久 |
+
+## v4 功能開關（`features.*`，T0.4 建立；2026-12-24）
+
+> 打開方式：`uv run python -m coach.web --set features.<名稱>=true`。設計見 `docs/v4/E00`～`E06`。
+> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果。
+
+| 旗標 | 預設 | 任務 | 用途 |
+|---|---|---|---|
+| `features.phone_camera` | false | W1/W2 | 手機當鏡頭；iPhone 實測通過後改 true |
+| `features.live_explain` | true | C1 | 無效下的即時解說 |
+| `features.plan_runner` | true | A1–A3 | 今天的菜單、自動停、休息倒數 |
+| `features.goal_chat` | true | L2 | 目標釐清對話 |
+| `features.highlights` | true | G1/G2 | 骨架精華重播 |
+| `features.progress_curve` | true | E1 | 進步曲線 |
+| `features.weekly_report` | true | W4 | 週報 |
+| `features.goal_chat_llm_rephrase` | false | L2 | LLM 改寫回問句子（需要 `goal_chat`） |
+| `features.vlm_review` | false | B1 | VLM 組後回顧（只送本機 Ollama） |
+| `features.vlm_review_auto` | false | B1 | 每組結束自動回顧（需要 `vlm_review`） |
+| `features.bonus_reps` | false | A4 | +5 加碼（需要 `plan_runner`） |
+| `features.relay_boss` | false | D1 | 接力 Boss 戰 |
+| `features.gesture` | false | F1 | 手勢指令 |
+| `features.senior_mode` | false | H1 | 長輩／無障礙模式 |

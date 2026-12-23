@@ -321,6 +321,34 @@ class WebCfg(Strict):
     synthetic_seconds: float = Field(30.0, gt=0)  # 「合成示範」來源的長度
 
 
+class FeaturesCfg(Strict):
+    """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
+
+    phone_camera: bool = False
+    live_explain: bool = True
+    plan_runner: bool = True
+    goal_chat: bool = True
+    highlights: bool = True
+    progress_curve: bool = True
+    weekly_report: bool = True
+    goal_chat_llm_rephrase: bool = False
+    vlm_review: bool = False
+    vlm_review_auto: bool = False
+    bonus_reps: bool = False
+    relay_boss: bool = False
+    gesture: bool = False
+    senior_mode: bool = False
+
+    @model_validator(mode="after")
+    def _dependencies(self) -> FeaturesCfg:
+        for child, parent in (("vlm_review_auto", "vlm_review"),
+                              ("goal_chat_llm_rephrase", "goal_chat"),
+                              ("bonus_reps", "plan_runner")):
+            if getattr(self, child) and not getattr(self, parent):
+                raise ValueError(f"features.{child} needs features.{parent}")
+        return self
+
+
 class AppCfg(Strict):
     run: RunCfg = Field(default_factory=RunCfg)
     paths: PathsCfg = Field(default_factory=PathsCfg)
@@ -335,6 +363,7 @@ class AppCfg(Strict):
     audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
     web: WebCfg = Field(default_factory=WebCfg)
+    features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)
     _layers: list[str] = PrivateAttr(default_factory=list)

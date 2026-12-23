@@ -273,3 +273,21 @@ web:                        # v1 網頁介面（程式碼包 B）：uv run pytho
   camera_retry_s: 2.0
   synthetic_seconds: 30     # 首頁「合成示範」的長度
 
+features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
+  # ── 需要實機確認過才打開 ──
+  phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true
+  # ── 主線 ──
+  live_explain: true        # C1：無效那一下的即時解說卡與紅色關節
+  plan_runner: true         # A1–A3：今天的菜單、做到目標自動停、休息倒數
+  goal_chat: true           # L2：目標釐清對話（沒有 LLM 時走關鍵字規則）
+  highlights: true          # G1/G2：組後骨架精華重播
+  progress_curve: true      # E1：進步曲線
+  weekly_report: true       # W4：週報（規則版；有 Gemma 時改寫）
+  # ── 實驗性：預設關 ──
+  goal_chat_llm_rephrase: false   # L2：讓 LLM 改寫回問的句子
+  vlm_review: false         # B1：VLM 組後回顧（影像只送本機 Ollama）
+  vlm_review_auto: false    # B1：每組結束自動跑；需要 vlm_review
+  bonus_reps: false         # A4：狀態好時提議 +5
+  relay_boss: false         # D1：接力 Boss 戰
+  gesture: false            # F1：手勢指令
+  senior_mode: false        # H1：長輩／無障礙模式

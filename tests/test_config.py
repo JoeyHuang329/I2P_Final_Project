@@ -49,3 +49,38 @@ def test_all_profiles_load(profile):
 
 def test_tier2_off_in_laptop_demo():
     assert load_config(profile="laptop_demo").perception.tier2.enabled is False
+
+
+# ─────────────── v4 功能開關 ───────────────
+EXPERIMENTAL = {"phone_camera", "goal_chat_llm_rephrase", "vlm_review", "vlm_review_auto",
+                "bonus_reps", "relay_boss", "gesture", "senior_mode"}
+
+
+@pytest.mark.parametrize("profile", ["laptop_demo", "judge", "synthetic", "replay"])
+def test_experimental_features_are_off_by_default(profile):
+    f = load_config(profile=profile).features.model_dump()
+    assert {k for k, v in f.items() if not v} == EXPERIMENTAL
+
+
+def test_features_yaml_matches_code_defaults():
+    import yaml
+
+    from coach.core.config import FeaturesCfg
+    from coach.core.paths import CONFIG_DIR
+
+    y = yaml.safe_load((CONFIG_DIR / "defaults.yaml").read_text("utf-8"))["features"]
+    assert y == FeaturesCfg().model_dump()
+
+
+def test_feature_flag_from_cli_and_typo():
+    assert load_config(cli=["features.gesture=true"]).features.gesture is True
+    with pytest.raises(ConfigError, match="gestures"):
+        load_config(cli=["features.gestures=true"])
+
+
+@pytest.mark.parametrize("cli", [["features.vlm_review_auto=true"],
+                                 ["features.goal_chat=false", "features.goal_chat_llm_rephrase=true"],
+                                 ["features.plan_runner=false", "features.bonus_reps=true"]])
+def test_feature_dependencies(cli):
+    with pytest.raises(ConfigError, match="needs features"):
+        load_config(cli=cli)
