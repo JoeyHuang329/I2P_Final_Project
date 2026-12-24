@@ -3,6 +3,14 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 V1: check the new cards on real recordings - 2026-12-24
+
+### Added
+- `tools/validate_cards.py` replays recordings of the nine new cards, compares them with the hand-made ground truth
+  and writes `docs/validation/new_cards.md`. `--sweep` suggests thresholds for cards that fail; it changes nothing.
+- Recordings with zero frames are reported as "not recorded" instead of counting as a failure.
+- `docs/validation/V-rec_錄製清單.md`: what to record and how.
+
 ## [Unreleased] - v4 A2: run a whole workout - 2026-12-24
 
 ### Added
