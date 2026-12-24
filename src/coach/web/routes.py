@@ -52,6 +52,7 @@ def _card(spec) -> dict:
 # ─────────────── 頁面 ───────────────
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, msg: str | None = None):
+    from coach.web.plans import home_context
     svc = request.app.state.service
     cat = catalog()
     counts = {ex: len(cat.by_exercise(ex)) for ex in EXERCISES}
@@ -59,6 +60,7 @@ def home(request: Request, msg: str | None = None):
     calib_t = time.strftime("%Y-%m-%d %H:%M", time.localtime(calib.stat().st_mtime)) \
         if calib.exists() else None
     return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
+                  today=home_context(svc, cat),
                   replays=_replays(svc.data_dir / svc.cfg.recording.dir_name)[:8])
 
 

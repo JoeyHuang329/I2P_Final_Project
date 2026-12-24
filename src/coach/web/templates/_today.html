@@ -1,0 +1,24 @@
+{% if today %}
+<section class="panel today" id="today">
+  {% set p = today.plan %}
+  {% if p %}
+  <h2>{{ t('today.title') if p.is_today else t('today.rest_title') }}</h2>
+  <p class="muted">{% if not p.is_today %}{{ t('today.next', day=p.day) }} · {% endif %}{{ t('today.minutes', n=p.minutes) }}</p>
+  <ol class="today-items">
+    {% for i in p['items'] %}
+    <li><a href="/variation/{{ i.card }}"><img src="/static/generated/mannequin/{{ i.card }}.png" alt="">
+      <span><b>{{ i.name }}</b><br><span class="muted">{{ i.dose }}</span></span></a></li>
+    {% endfor %}
+  </ol>
+  <p class="actions">
+    <a class="button {{ 'big' if p.is_today else 'ghost' }}" href="/variation/{{ p['items'][0].card }}">{{ t('today.start') if p.is_today else t('today.start_anyway') }}</a>
+    <a class="button ghost" href="/planner">{{ t('today.change') }}</a>
+  </p>
+  <p class="note">{{ t('today.manual') }}</p>
+  {% else %}
+  <h2>{{ t('today.title') }}</h2>
+  <p class="{{ 'warn' if today.broken else 'muted' }}">{{ t('today.broken') if today.broken else t('today.none') }}</p>
+  <p><a class="button" href="/planner">{{ t('today.create') }}</a></p>
+  {% endif %}
+</section>
+{% endif %}

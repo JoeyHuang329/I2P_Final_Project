@@ -339,3 +339,22 @@ explain.card.lowest: "Lowest this rep: {v}"
 explain.card.this_rep: "This rep: {v}"
 explain.card.margin: "✓ {v} to spare"
 explain.card.seconds: "{v} s"
+
+# A1 today's workout
+today.title: Today's workout
+today.rest_title: Rest day today
+today.next: "Next: {day}"
+today.minutes: "about {n} min"
+today.dose.reps: "{sets} set(s) × {target} reps · {rest} s rest between sets"
+today.dose.seconds: "{sets} set(s) × {target} s · {rest} s rest between sets"
+today.start: Start today's workout
+today.start_anyway: Train now anyway
+today.change: Change plan
+today.manual: For now, open each exercise in order and end each set yourself.
+today.none: No weekly plan yet. Create one and today's exercises will show up here.
+today.broken: The plan file cannot be read. Please create a new one.
+today.create: Create a weekly plan
+today.activate: Use as my weekly plan
+today.saved: Saved as your weekly plan. It repeats every week until you replace it.
+today.save_failed: Could not save the plan. Please try again.
+today.go_home: See today's workout

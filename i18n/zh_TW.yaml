@@ -339,3 +339,22 @@ explain.card.lowest: "這一下最低 {v}"
 explain.card.this_rep: "這一下 {v}"
 explain.card.margin: "✓ 餘裕 {v}"
 explain.card.seconds: "{v} 秒"
+
+# A1 今天的菜單
+today.title: 今天的訓練
+today.rest_title: 今天是休息日
+today.next: "下一次：{day}"
+today.minutes: "約 {n} 分鐘"
+today.dose.reps: "{sets} 組 × {target} 下 · 組間休息 {rest} 秒"
+today.dose.seconds: "{sets} 組 × {target} 秒 · 組間休息 {rest} 秒"
+today.start: 開始今天的訓練
+today.start_anyway: 仍然現在練
+today.change: 更換計畫
+today.manual: 目前要自己照順序點每一項，做完按「結束這一組」。
+today.none: 還沒有本週計畫。建立一份，這裡就會顯示今天要練什麼。
+today.broken: 計畫檔讀不出來，請重新建立一份。
+today.create: 建立本週計畫
+today.activate: 設為本週計畫
+today.saved: 已設為本週計畫，每週重複，直到換成另一份。
+today.save_failed: 沒有存成功，請再試一次。
+today.go_home: 回首頁看今天的訓練

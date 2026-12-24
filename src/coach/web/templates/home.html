@@ -2,6 +2,7 @@
 {% block page %}home{% endblock %}
 {% block main %}
 {% set zh = get_lang() == 'zh_TW' %}
+{% include "_today.html" %}
 <a class="duel invite" href="/variation/sq_std?battle=1#challenge">
   {% include "_kiln.html" %}
   <div><small>{{ "魔王戰" if zh else "BOSS BATTLE" }} &nbsp; / &nbsp; 01</small>

@@ -3,6 +3,14 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 A1: weekly plan and today's workout - 2026-12-24
+
+### Added
+- "Use as my weekly plan" in the planner stores the plan in `COACH_DATA_DIR/plans/active.json`
+  (`POST /api/plan/activate`, checked against the card catalog). It repeats weekly until replaced.
+- The home page starts with today's exercises and estimated time, or the next training day on a rest day.
+- Switch: `features.plan_runner`. Running the whole session automatically is A2.
+
 ## [Unreleased] - v4 C1: live explanation card - 2026-12-24
 
 ### Added

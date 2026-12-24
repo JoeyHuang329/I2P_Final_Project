@@ -9,13 +9,15 @@
 
 - V3 `/api/workout-plan` 回傳的計畫 JSON（以及 E03 聊天產生的菜單）多一個按鈕「設為本週計畫」→ `POST /api/plan/activate` → 存 `COACH_DATA_DIR/plans/active.json`：
   ```json
-  {"id":"20261224_1830","created":"…","source":"rules|ai|chat","days":[
+  {"id":"20261224_183000","created":"…","source":"rules|ai|chat","days":[
     {"weekday":"thursday","items":[
       {"card":"sq_chair","sets":2,"target":8,"unit":"reps","rest_s":90,"bonus":true},
       {"card":"pu_incline","sets":2,"target":8,"unit":"reps","rest_s":90,"bonus":true},
       {"card":"pl_knee","sets":2,"target":15,"unit":"seconds","rest_s":90}]}]}
   ```
 - 首頁頂端「今天」區塊：今天的項目、預估時間、［開始今天的訓練］；今天不是訓練日 → 顯示下一個訓練日，並可「仍然現在練」。
+- 計畫**每週重複**，直到換成另一份；檔案壞掉或動作卡不存在時當作沒有計畫，並提示重新建立。
+- A1 的［開始］只打開第一項的動作頁，其他項自己照順序點；A2 完成後改由 runner 接手。程式：`src/coach/web/plans.py`。
 - 菜單（E03）也可以直接［開始］，不必存成週計畫（臨時菜單 `plans/adhoc.json`）。
 
 ## 2. A2：`SetController`＋整場執行

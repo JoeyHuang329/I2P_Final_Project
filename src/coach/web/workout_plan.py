@@ -242,8 +242,9 @@ def _render_plan(req, cat, overview, selections, evidence, zh, mode, source):
             sets, target, unit = _dose(req, c.exercise)
             exercises.append(dict(id=c.id, name=c.names.get('zh_TW' if zh else 'en') or c.id,
                                   role=_word('role.' + c.exercise, zh), sets=sets, target=target, unit=unit,
+                                  bonus=unit == 'reps',      # A4 還會再看品質與疲勞
                                   rest_s=90 if req.level == 'beginner' else 60))
-        days.append(dict(day=names[weekday], reason=reason, exercises=exercises))
+        days.append(dict(weekday=DAY_NAMES[weekday], day=names[weekday], reason=reason, exercises=exercises))
     return dict(mode=mode, source=source, goal=_word('goal.' + req.goal, zh), minutes=req.minutes,
                 overview=overview, days=days, rest_days=[n for i, n in enumerate(names) if i not in DAY_INDEX[req.days]],
                 prior=dict(accepted=evidence['accepted'], attempted=evidence['attempted'], exercise=evidence['exercise']) if evidence else None,

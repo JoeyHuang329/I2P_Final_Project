@@ -67,6 +67,7 @@ if (page === "live") {
       case "cue": $("cue").textContent = e.text; break;
       case "rep": {
         const li = document.createElement("li");
+        li.value = e.index;                                  // 新的排最上面，編號仍是第幾下（和解說卡一致）
         li.textContent = (e.valid ? L.valid : e.reasons.join(", ")) + (e.rom === null ? "" : ` · ${e.rom}${e.rom_unit ?? "°"}`);
         li.className = e.valid ? "" : "bad";
         $("reps").prepend(li); break;

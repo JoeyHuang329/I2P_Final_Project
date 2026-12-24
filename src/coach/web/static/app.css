@@ -86,3 +86,12 @@ details.debug { margin-top: 2rem; font-size: .85rem; } pre { background: #fff; p
 #planner li > p { margin-top: .35rem; }
 header.top, header.top nav { flex-wrap: wrap; }
 #planner [hidden] { display: none !important; }
+
+/* 今天的菜單 */
+.today h2 { margin-top: 0; }
+.today-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; list-style: none; padding: 0; }
+.today-items a { display: flex; gap: .8rem; align-items: center; border: 1px solid var(--line); border-radius: 12px;
+                 padding: .5rem .8rem; color: var(--ink); text-decoration: none; }
+.today-items a:hover { border-color: var(--red); }
+.today-items img { width: 72px; height: 72px; object-fit: contain; }
+.button.big { padding: .9rem 2rem; font-size: 1.15rem; }

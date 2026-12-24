@@ -42,8 +42,10 @@
       <a href="/#ai-setup">{{ "AI 設定" if zh else "AI setup" }}</a>
     </p>
     <button type="submit" id="plan-generate">{{ "產生計畫" if zh else "Generate plan" }}</button>
+    {% if features.plan_runner %}<button type="button" id="plan-activate" hidden data-ok="{{ t('today.saved') }}" data-bad="{{ t('today.save_failed') }}">{{ t('today.activate') }}</button>{% endif %}
     <button type="button" class="ghost" id="plan-download" hidden>{{ "下載文字計畫" if zh else "Download plan (.txt)" }}</button>
     <p id="plan-status" class="muted" role="status" aria-live="polite"></p>
+    <p id="plan-saved" role="status" hidden><span></span> <a href="/">{{ t('today.go_home') }}</a></p>
   </form>
   <section id="plan-result" aria-label="{{ '每週計畫' if zh else 'Weekly plan' }}"></section>
 </div>

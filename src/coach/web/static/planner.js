@@ -9,6 +9,8 @@
   const status = document.getElementById("plan-status");
   const generate = document.getElementById("plan-generate");
   const download = document.getElementById("plan-download");
+  const activate = document.getElementById("plan-activate");       // features.plan_runner 關閉時不存在
+  const saved = document.getElementById("plan-saved");
   const storageKey = "coach.weekly-plan.v1";
   let current = null;
   const el = (parent, tag, content, cls) => {
@@ -50,17 +52,19 @@
     el(recovery, "p", plan.note, "muted");
     current = plan;
     download.hidden = false;
+    saved.hidden = true;                                             // 換了一份計畫：剛才存的不是這一份
+    if (activate) activate.hidden = !plan.days.every(day => day.weekday);
     try { sessionStorage.setItem(storageKey, JSON.stringify({zh, sid: root.dataset.sid, plan, settings})); }
     catch (_) { /* Storage may be disabled. Download still works. */ }
   }
   const field = name => form.elements.namedItem(name);
   try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey));
-    if (saved && saved.zh === zh && saved.sid === root.dataset.sid && saved.settings) {
-      for (const key of ["goal", "level", "days", "minutes", "model"]) field(key).value = saved.settings[key];
-      for (const key of ["mat", "chair", "use_ai"]) field(key).checked = saved.settings[key];
-      if (field("use_prior")) field("use_prior").checked = Boolean(saved.settings.sid);
-      render(saved.plan, saved.settings);
+    const last = JSON.parse(sessionStorage.getItem(storageKey));
+    if (last && last.zh === zh && last.sid === root.dataset.sid && last.settings) {
+      for (const key of ["goal", "level", "days", "minutes", "model"]) field(key).value = last.settings[key];
+      for (const key of ["mat", "chair", "use_ai"]) field(key).checked = last.settings[key];
+      if (field("use_prior")) field("use_prior").checked = Boolean(last.settings.sid);
+      render(last.plan, last.settings);
       status.textContent = tr("Previous plan restored.", "已恢復上次計畫。");
     }
   } catch (_) { /* A stale or corrupt saved plan must not prevent generation. */ }
@@ -111,6 +115,28 @@
     } catch (_) {
       status.textContent = tr("Could not generate a new plan. Please try again.", "無法建立新計畫，請再試一次。");
     } finally { generate.disabled = false; }
+  });
+  activate?.addEventListener("click", async () => {
+    const plan = current;
+    if (!plan) return;
+    activate.disabled = true;
+    let ok = false;
+    try {
+      const response = await fetch("/api/plan/activate", {
+        method: "POST", headers: {"Content-Type": "application/json", "X-Coach-Plan": "1"},
+        body: JSON.stringify({source: plan.source, days: plan.days.map(day => ({
+          weekday: day.weekday,
+          items: day.exercises.map(ex => ({card: ex.id, sets: ex.sets, target: ex.target, unit: ex.unit,
+            rest_s: ex.rest_s, bonus: Boolean(ex.bonus)}))
+        }))})
+      });
+      ok = response.ok;
+    } catch (_) { /* 伺服器關掉了：下面顯示失敗 */ }
+    activate.disabled = false;
+    if (plan !== current) return;                                    // 等待時 AI 版已經換上來
+    saved.hidden = false;
+    saved.className = ok ? "ok" : "warn";
+    saved.firstElementChild.textContent = ok ? activate.dataset.ok : activate.dataset.bad;
   });
   download.addEventListener("click", () => {
     if (!current) return;
