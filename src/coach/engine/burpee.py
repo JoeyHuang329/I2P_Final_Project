@@ -10,8 +10,11 @@ from enum import StrEnum
 
 import numpy as np
 
-from coach.engine.fsm import FsmEvent, RepResult
+from coach.engine.fsm import FsmEvent, GapLog, RepResult
+from coach.features.core import Missing
 from coach.perception.skeletons import joints
+
+ANKLE_MIN_VIS = .5             # 離地高度要靠兩腳踝，兩邊都要看得到
 
 
 class BurpeePhase(StrEnum):
@@ -40,6 +43,7 @@ class BurpeeFSM:
         self._t_min = 0.
         self._min = 180.
         self._last_seen: float | None = None
+        self._gap = GapLog()
 
     def _held(self, key: str, cond: bool, t: float, dwell=.07) -> bool:
         if not cond:
@@ -55,23 +59,25 @@ class BurpeeFSM:
             self.phase = phase
         self._pending = None
 
-    def _finish(self, t, reason, ev):
+    def _finish(self, t, reason, ev, cause=None):
         if self._start is not None:
             self.reps_attempted += 1
             reasons = (reason,) if reason else ()
             rep = RepResult(self.reps_attempted, not reasons, reasons, self._start, t,
                             self._t_min, self._min, 180., max(0., self._t_min-self._start),
-                            0., max(0., t-self._t_min))
+                            0., max(0., t-self._t_min), cause=cause, stage=self.phase.value)
             self.last_rep = rep
             self.reps_valid += int(rep.valid)
             ev.append(FsmEvent("rep", t, rep=rep))
         self._start = None
         self._go(BurpeePhase.SETUP, t, ev)
 
-    def interrupt_tracking(self, t: float) -> list[FsmEvent]:
+    def interrupt_tracking(self, t: float, why: Missing | None = None) -> list[FsmEvent]:
         ev: list[FsmEvent] = []
-        self._finish(t, "LOST_TRACKING", ev)
+        why = why or Missing(t=t)
+        self._finish(t, why.code, ev, why)
         self._last_seen = None
+        self._gap.clear()
         return ev
 
     def update_frame(self, st, t: float) -> list[FsmEvent]:
@@ -79,14 +85,23 @@ class BurpeeFSM:
         value = st.feature("burpee_posture") if st.pose_raw.ok else None
         J = joints(st.pose.skeleton)
         ankle = [J.ankle_left, J.ankle_right]
+        vis, name = min((float(st.pose.vis[i]), n) for i, n in zip(ankle, ("ankle_left", "ankle_right"), strict=True))
         if (value is None or st.kp_px_corrected is None
-                or np.min(st.pose.vis[ankle]) < .5
+                or vis < ANKLE_MIN_VIS
                 or not np.isfinite(st.kp_px_corrected[ankle]).all()):
             self._pending = None
+            if value is None:
+                why = st.why("burpee_posture")
+            elif vis < ANKLE_MIN_VIS:
+                why = Missing(joint=name, measured=vis, limit=ANKLE_MIN_VIS, unit="visibility")
+            else:
+                why = Missing()
+            self._gap.add(t, why)
             if self._last_seen is not None and t-self._last_seen > self.cfg.max_gap_s:
-                return self.interrupt_tracking(t)
+                return self.interrupt_tracking(t, self._gap.cause())
             return ev
         self._last_seen = t
+        self._gap.seen(t)
         feet = st.kp_px_corrected[ankle, 1]
         stage = int(value)
         if self._start is not None:

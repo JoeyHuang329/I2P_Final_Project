@@ -242,8 +242,7 @@ phase.BURPEE_RETURN: FEET IN
 phase.BURPEE_STAND: JUMP
 phase.BURPEE_AIR: LAND
 web.extension.no_equipment: No exercise equipment required.
-web.extension.tracking_hint: Keep your full body in frame and match the demonstrated
-  movement.
+web.extension.tracking_hint: "Keep these joints in frame and match the demonstrated movement: {joints}."
 web.extension.min_signal: Minimum tracking value
 
 # Weekly workout planner
@@ -289,3 +288,47 @@ web.cam.reconnecting: "Connection lost, reconnecting…"
 web.cam.bad_link: "This link is invalid or has expired. Get the new link from the laptop."
 web.cam.replaced: "Another phone has taken over."
 web.cam.ready: "Connected. Pick an exercise on the laptop and press Start with phone camera."
+
+# Posture condition not met (person visible, but not matching this card; v4 X1)
+reason.KNEE_BENT: knee not straight
+reason.KNEE_ANGLE_OFF: wrong knee bend
+reason.LEG_NOT_DOWN: other leg not kept low
+reason.LEGS_UNEVEN: legs at different heights
+reason.LEG_BELOW_HIP: knee below hip level
+reason.TRUNK_NOT_FLAT: torso not lying flat
+reason.TRUNK_NOT_UPRIGHT: torso not upright
+reason.BODY_TOO_SMALL: body too small or side-on in the picture
+
+# Why a rep did or did not count (engine/explain.py fills measured, limit, gap)
+joint.trunk: torso
+joint.arms_legs: arms and legs
+joint.knees: knees
+explain.VALID.knee: "Lowest knee angle {measured:.0f}°, limit {limit:.0f}° ({gap:.0f}° to spare)"
+explain.VALID.elbow: "Lowest elbow angle {measured:.0f}°, limit {limit:.0f}° ({gap:.0f}° to spare)"
+explain.VALID.hip: "Lowest hip angle {measured:.0f}°, limit {limit:.0f}° ({gap:.0f}° to spare)"
+explain.VALID.arms_legs: "Arms and legs opened enough (score {measured:.0f}, limit {limit:.0f})"
+explain.HALF_REP.knee: "Lowest knee angle {measured:.0f}°, needs {limit:.0f}° or less ({gap:.0f}° short)"
+explain.HALF_REP.elbow: "Lowest elbow angle {measured:.0f}°, needs {limit:.0f}° or less ({gap:.0f}° short)"
+explain.HALF_REP.hip: "Lowest hip angle {measured:.0f}°, needs {limit:.0f}° or less (raise {gap:.0f}° more)"
+explain.HALF_REP.arms_legs: "Arms and legs not open enough (score {measured:.0f}, needs {limit:.0f} or less)"
+explain.HALF_REP.plank: Stood up without the high plank
+explain.HALF_REP.pushup: The push-up was missing
+explain.HALF_REP.jump: The final jump was missing
+explain.HALF_REP.stage: The movement was not finished
+explain.BOUNCING: "Lowering took only {measured:.2f} s, needs at least {limit:.2f} s"
+explain.TOO_FAST: "The effort phase took only {measured:.2f} s, needs at least {limit:.2f} s"
+explain.TIMEOUT: "Not finished after {limit:.0f} s"
+explain.LOST_TRACKING.nobody: No complete person detected in the picture
+explain.LOST_TRACKING.joint: "Cannot see the {joint} clearly (visibility {measured:.2f}, needs {limit:.2f})"
+explain.KNEE_BENT: "The {joint} is not straight: {measured:.0f}°, needs {limit:.0f}° or more"
+explain.KNEE_ANGLE_OFF: "The {joint} angle is {measured:.0f}°, outside the range (limit {limit:.0f}°)"
+explain.LEG_NOT_DOWN: "The resting leg lifted: {joint} angle {measured:.0f}°, needs {limit:.0f}° or more"
+explain.LEGS_UNEVEN: "The legs are {measured:.0f}° apart, at most {limit:.0f}°"
+explain.LEG_BELOW_HIP: "The {joint} is below the hip ({measured:.2f} torso lengths, at most {limit:.2f})"
+explain.TRUNK_NOT_FLAT: "Torso tilted {measured:.0f}°, at most {limit:.0f}°. Lie flat"
+explain.TRUNK_NOT_UPRIGHT: "Torso tilted {measured:.0f}°, at most {limit:.0f}°. Stand upright"
+explain.BODY_TOO_SMALL: "Body too small or side-on in the picture ({measured:.0f} px, needs {limit:.0f} px)"
+explain.OUT_OF_POSITION: "Left the exercise position: torso angle {measured:.0f}°, limit {limit:.0f}°"
+explain.PU_SAG: "Hips sagged {measured:.0f}°, at most {limit:.0f}°"
+explain.PL_SAG: "Hips sagged {measured:.0f}°, at most {limit:.0f}°"
+explain.SQ_VALGUS: "Knee gap narrowed by {measured:.0%} from standing, at most {limit:.0%}"

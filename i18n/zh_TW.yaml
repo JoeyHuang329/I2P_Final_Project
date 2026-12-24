@@ -242,7 +242,7 @@ phase.BURPEE_RETURN: 收回雙腳
 phase.BURPEE_STAND: 跳躍
 phase.BURPEE_AIR: 落地
 web.extension.no_equipment: 不需運動器材。
-web.extension.tracking_hint: 請保持全身入鏡，並配合示範動作。
+web.extension.tracking_hint: "請讓{joints}保持在畫面內，並配合示範動作。"
 web.extension.min_signal: 最低追蹤值
 
 # Weekly workout planner
@@ -288,3 +288,47 @@ web.cam.reconnecting: "連線中斷，正在重新連線…"
 web.cam.bad_link: "這個連結無效或已過期，請從筆電取得新的連結。"
 web.cam.replaced: "已由另一支手機接手。"
 web.cam.ready: "已連線。請在筆電上選動作，按「用手機鏡頭開始」。"
+
+# 姿勢條件不符（看得到人，但不符合這張卡；v4 X1）
+reason.KNEE_BENT: 膝蓋沒有打直
+reason.KNEE_ANGLE_OFF: 膝蓋彎曲角度不對
+reason.LEG_NOT_DOWN: 另一腳沒有放低
+reason.LEGS_UNEVEN: 兩腳高度不一
+reason.LEG_BELOW_HIP: 膝蓋低於髖部
+reason.TRUNK_NOT_FLAT: 上半身沒有躺平
+reason.TRUNK_NOT_UPRIGHT: 上半身沒有站直
+reason.BODY_TOO_SMALL: 身體在畫面中太小或太側
+
+# 為什麼算／不算（engine/explain.py；measured、limit、gap 由程式帶入）
+joint.trunk: 上半身
+joint.arms_legs: 手腳
+joint.knees: 雙膝
+explain.VALID.knee: "膝角最低 {measured:.0f}°，門檻 {limit:.0f}°（餘裕 {gap:.0f}°）"
+explain.VALID.elbow: "肘角最低 {measured:.0f}°，門檻 {limit:.0f}°（餘裕 {gap:.0f}°）"
+explain.VALID.hip: "髖角最低 {measured:.0f}°，門檻 {limit:.0f}°（餘裕 {gap:.0f}°）"
+explain.VALID.arms_legs: "手腳張開足夠（追蹤值 {measured:.0f}，門檻 {limit:.0f}）"
+explain.HALF_REP.knee: "膝角最低 {measured:.0f}°，需要 {limit:.0f}° 以下（還差 {gap:.0f}°）"
+explain.HALF_REP.elbow: "肘角最低 {measured:.0f}°，需要 {limit:.0f}° 以下（還差 {gap:.0f}°）"
+explain.HALF_REP.hip: "髖角最低 {measured:.0f}°，需要 {limit:.0f}° 以下（腿再抬高 {gap:.0f}°）"
+explain.HALF_REP.arms_legs: "手腳張開不夠（追蹤值 {measured:.0f}，需要 {limit:.0f} 以下）"
+explain.HALF_REP.plank: 少了高棒式就站起來
+explain.HALF_REP.pushup: 少了伏地挺身
+explain.HALF_REP.jump: 少了最後的跳躍
+explain.HALF_REP.stage: 動作沒有做完
+explain.BOUNCING: "放下只用了 {measured:.2f} 秒，至少要 {limit:.2f} 秒"
+explain.TOO_FAST: "出力段只用了 {measured:.2f} 秒，至少要 {limit:.2f} 秒"
+explain.TIMEOUT: "這一下超過 {limit:.0f} 秒還沒完成"
+explain.LOST_TRACKING.nobody: 畫面中沒有偵測到完整的人
+explain.LOST_TRACKING.joint: "看不清楚{joint}（可見度 {measured:.2f}，需要 {limit:.2f}）"
+explain.KNEE_BENT: "{joint}沒有打直：{measured:.0f}°，需要 {limit:.0f}° 以上"
+explain.KNEE_ANGLE_OFF: "{joint}角度 {measured:.0f}°，超出範圍（界線 {limit:.0f}°）"
+explain.LEG_NOT_DOWN: "放著的那隻腳抬起來了：{joint}角 {measured:.0f}°，需要 {limit:.0f}° 以上"
+explain.LEGS_UNEVEN: "兩腳抬起的角度差 {measured:.0f}°，最多 {limit:.0f}°"
+explain.LEG_BELOW_HIP: "{joint}低於髖部（{measured:.2f} 個軀幹長，最多 {limit:.2f}）"
+explain.TRUNK_NOT_FLAT: "上半身傾斜 {measured:.0f}°，最多 {limit:.0f}°，請躺平"
+explain.TRUNK_NOT_UPRIGHT: "上半身傾斜 {measured:.0f}°，最多 {limit:.0f}°，請站直"
+explain.BODY_TOO_SMALL: "身體在畫面中太小或太側（{measured:.0f} px，至少 {limit:.0f} px）"
+explain.OUT_OF_POSITION: "離開動作姿勢：上半身角度 {measured:.0f}°，界線 {limit:.0f}°"
+explain.PU_SAG: "塌腰 {measured:.0f}°，最多 {limit:.0f}°"
+explain.PL_SAG: "塌腰 {measured:.0f}°，最多 {limit:.0f}°"
+explain.SQ_VALGUS: "雙膝間距比站姿縮小 {measured:.0%}，最多 {limit:.0%}"

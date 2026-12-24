@@ -22,15 +22,18 @@
      離心 ecc   = 最後一次在頂端（≥ top_enter）→ 訊號最低點
      底部 pause = 訊號停留在「最低點 + pause_band_deg」以內的時間
      向心 con   = 最低點 → 回到 ≥ top_enter
-5. 訊號為 None（關鍵點不可信）時不轉移；一下之中缺訊號超過 max_gap_s → LOST_TRACKING 並回到 SETUP。
+5. 訊號為 None（關鍵點不可信）時不轉移；一下之中缺訊號超過 max_gap_s → 結束這一下並回到 SETUP。
+   原因碼看缺訊號的理由：看不到 → LOST_TRACKING；姿勢條件不符 → 那個條件的代碼（v4 X1）。
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 import numpy as np
+
+from coach.features.core import LOST_TRACKING, Missing
 
 
 class Phase(StrEnum):
@@ -48,7 +51,7 @@ IN_REP = (Phase.DESCEND, Phase.BOTTOM, Phase.ASCEND)
 class RepResult:
     index: int                      # 第幾次嘗試（從 1 開始）
     valid: bool
-    reasons: tuple[str, ...]        # 無效原因：HALF_REP / BOUNCING / TOO_FAST / LOST_TRACKING / TIMEOUT / <違規碼>
+    reasons: tuple[str, ...]        # 無效原因：HALF_REP / BOUNCING / TOO_FAST / LOST_TRACKING / POSTURE_CODES / TIMEOUT / <違規碼>
     t_start: float
     t_end: float
     t_min: float
@@ -58,9 +61,12 @@ class RepResult:
     pause_s: float
     con_s: float
     violations: tuple[str, ...] = ()
+    cause: Missing | None = None    # 訊號中斷而結束：是什麼造成的（給 explain.py，不寫進 rep）
+    stage: str | None = None        # 波比跳：在哪個階段結束（同上）
 
     def as_dict(self) -> dict:
-        return {k: (list(v) if isinstance(v, tuple) else v) for k, v in self.__dict__.items()}
+        return {k: (list(v) if isinstance(v, tuple) else v) for k, v in self.__dict__.items()
+                if k not in ("cause", "stage")}
 
 
 @dataclass(frozen=True)
@@ -71,6 +77,7 @@ class FsmEvent:
     phase_to: str = ""
     rep: RepResult | None = None
     info: dict | None = None        # 其他事件的內容（中斷原因、偵測結果…）
+    explain: dict | None = None     # rep 事件：為什麼算／不算（engine/explain.py；SetSession 填入）
 
     def as_dict(self) -> dict:
         d = {"kind": self.kind, "t": round(self.t, 4)}
@@ -80,7 +87,49 @@ class FsmEvent:
             d["rep"] = self.rep.as_dict()
         if self.info is not None:
             d["info"] = self.info
+        if self.explain is not None:
+            d["explain"] = self.explain
         return d
+
+
+class GapLog:
+    """沒有可用訊號的這段時間，是什麼造成的。
+
+    一段中斷裡可能混著幾種原因，取佔時間最多的；追蹤與姿勢一樣多時算追蹤。每個原因算到下一幀為止，
+    所以中間完全沒有幀的時間（手機斷線）算在前一個狀態上：剛才還有訊號 → 沒有資料 → 追蹤中斷。
+    """
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self) -> None:
+        self._t: float | None = None
+        self._now = Missing()
+        self._parts: list[tuple[float, Missing]] = []
+
+    def seen(self, t: float) -> None:
+        self.clear()
+        self._t = t
+
+    def add(self, t: float, why: Missing | None) -> None:
+        why = replace(why or Missing(), t=t)
+        if self._t is not None:
+            self._parts.append((t - self._t, self._now))
+        self._t, self._now = t, why
+
+    def cause(self) -> Missing:
+        lost = [p for p in self._parts if p[1].tracking]
+        posture = [p for p in self._parts if not p[1].tracking]
+        group = posture if sum(p[0] for p in posture) > sum(p[0] for p in lost) else lost
+        total: dict[tuple, float] = {}
+        for dt, m in group:
+            total[m.code, m.joint] = total.get((m.code, m.joint), 0.0) + dt
+        if not total:
+            return self._now if self._now.tracking else Missing(t=self._t)
+        top = max(total, key=total.get)
+        same = [m for _, m in group if (m.code, m.joint) == top]
+        same.sort(key=lambda m: m.measured if m.measured is not None else 0.0)
+        return same[len(same) // 2]                     # 中位數那一幀：不被單幀雜訊帶走
 
 
 @dataclass
@@ -107,6 +156,7 @@ class RepFSM:
         self._pending: dict[str, float] = {}      # 條件 → 首次成立的時間（最小停留）
         self._t_top_last: float | None = None     # 最後一次訊號 ≥ top_enter 的時間
         self._t_last_signal: float | None = None
+        self._gap = GapLog()
 
     # ─────────────── 小工具 ───────────────
     def _held(self, key: str, cond: bool, t: float) -> float | None:
@@ -123,7 +173,8 @@ class RepFSM:
             self.phase = to
             self._pending.clear()
 
-    def _close(self, t_end: float, extra: list[str], ev: list[FsmEvent]) -> None:
+    def _close(self, t_end: float, extra: list[str], ev: list[FsmEvent],
+               cause: Missing | None = None) -> None:
         r = self._rep
         assert r is not None
         self.reps_attempted += 1
@@ -156,38 +207,43 @@ class RepFSM:
         res = RepResult(index=self.reps_attempted, valid=not reasons, reasons=tuple(reasons),
                         t_start=r.t_start, t_end=t_end, t_min=t_min, rom_min=s_min,
                         rom_max=float(ss.max()), ecc_s=ecc, pause_s=pause, con_s=con,
-                        violations=tuple(sorted(r.violations)))
+                        violations=tuple(sorted(r.violations)), cause=cause)
         if res.valid:
             self.reps_valid += 1
         self.last_rep = res
         self._rep = None
         ev.append(FsmEvent("rep", t_end, rep=res))
 
-    def interrupt_tracking(self, t: float) -> list[FsmEvent]:
+    def interrupt_tracking(self, t: float, why: Missing | None = None) -> list[FsmEvent]:
         """Abort an unobservable rep and retain all completed counts."""
         events: list[FsmEvent] = []
         if self._rep is not None:
-            self._close(t, ["LOST_TRACKING"], events)
+            self._close(t, [LOST_TRACKING], events, replace(why or Missing(), t=t))
         self._go(Phase.SETUP, t, events)
         self._pending.clear()
         self._t_top_last = None
         self._t_last_signal = None
+        self._gap.clear()
         return events
 
     # ─────────────── 主更新 ───────────────
-    def update(self, s: float | None, t: float, violations: set[str] | frozenset = frozenset()
-               ) -> list[FsmEvent]:
-        """s = None 代表「這一幀不知道」：關鍵點不可信，或姿勢閘門沒過（W3，見 FsmCfg.posture_*）。"""
+    def update(self, s: float | None, t: float, violations: set[str] | frozenset = frozenset(),
+               why: Missing | None = None) -> list[FsmEvent]:
+        """s = None 代表「這一幀不知道」：關鍵點不可信，或姿勢條件不符（W3，見 FsmCfg.posture_*）。
+        why 說明是哪一種；沒給就當成看不到。它只決定原因碼，不影響何時結束這一下。"""
         c, ev = self.cfg, []
 
         if s is None or not np.isfinite(s):
             self._pending.clear()
+            self._gap.add(t, why)
             if self.phase in IN_REP and self._t_last_signal is not None \
                     and t - self._t_last_signal > c.max_gap_s:
-                self._close(t, ["LOST_TRACKING"], ev)
+                cause = self._gap.cause()
+                self._close(t, [cause.code], ev, cause)
                 self._go(Phase.SETUP, t, ev)
             return ev
         self._t_last_signal = t
+        self._gap.seen(t)
 
         if self._rep is not None:
             self._rep.trace.append((t, s))

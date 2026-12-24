@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -28,10 +28,12 @@ from coach.app.pipeline import FrameState
 from coach.core.config import AppCfg, FsmCfg, HoldCfg
 from coach.core.profiler import PROF
 from coach.engine.detectors import Detection, build_detectors
+from coach.engine.explain import explain
 from coach.engine.fsm import FsmEvent, RepFSM
 from coach.engine.hold import HoldFSM, HoldPhase
 from coach.engine.setup_check import SetupReport, SetupValidator
 from coach.engine.view_contract import ViewContract
+from coach.features.core import FEATURE_REGISTRY, Missing
 
 
 class RepLog:
@@ -43,7 +45,7 @@ class RepLog:
     def feed(self, events: list[FsmEvent]) -> None:
         for e in events:
             if e.kind == "rep" and e.rep is not None:
-                self.reps.append(e.rep.as_dict())
+                self.reps.append(e.rep.as_dict() | ({"explain": e.explain} if e.explain else {}))
 
     def reasons(self) -> dict[str, int]:
         out: dict[str, int] = {}
@@ -82,6 +84,7 @@ class SessionTick:
     cues: list[CueRequest] = field(default_factory=list)
     in_position: bool = True
     tracking_status: str = ""
+    why: Missing | None = None      # 這一幀沒有可用訊號的原因；None = 訊號可用
 
 
 @dataclass
@@ -167,6 +170,7 @@ class SetSession:
         self.history: list[tuple[float, float | None, str]] = []   # (t, signal, phase)：UI 小圖
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
+        self._rep_detections: list[Detection] = []             # 上一下結束之後觸發的偵測器（explain 用）
         self.last_presc_cue: tuple[str, float] | None = None   # 疊圖：最近一次處方提示
         self._t_first: float | None = None
         self._t_last: float = 0.0
@@ -200,12 +204,21 @@ class SetSession:
         return self.vc.can_diagnose(self.exercise, code, self.frozen.phi, self.frozen.conf)
 
     def _in_position(self, st: FrameState) -> bool:
+        return self._gate(st) is None
+
+    def _gate(self, st: FrameState) -> Missing | None:
+        """姿勢閘門：None = 通過。閘門要的關節看不到，與真的不在姿勢，是兩種原因。"""
         feat, band = ((self.hold_cfg.posture_feature, self.hold_cfg.posture_band) if self.is_hold
                       else (self.fsm_cfg.posture_feature, self.fsm_cfg.posture_band))
         if feat is None or band is None:
-            return True
+            return None
         v = st.feature(feat)
-        return v is not None and band[0] <= v <= band[1]
+        if v is None:
+            return st.why(feat)
+        if band[0] <= v <= band[1]:
+            return None
+        return Missing("OUT_OF_POSITION", "trunk", v, band[0] if v < band[0] else band[1],
+                       FEATURE_REGISTRY[feat].unit)
 
     # ─────────────── 主迴圈 ───────────────
     def step(self, st: FrameState, roll_calib: float | None = None) -> SessionTick:
@@ -251,8 +264,10 @@ class SetSession:
             self.state = "counting"
             events.append(FsmEvent("phase", t, "TURN", "COUNTING"))
 
-        in_pos = self._in_position(st) if st.pose_raw.ok else False
+        gate = self._gate(st) if st.pose_raw.ok else Missing(status=st.pose_raw.tracking_status or None)
+        in_pos = gate is None
         signal = st.feature(self.signal_name) if st.pose_raw.ok else None
+        why = st.why(self.signal_name) if signal is None else gate       # 看不到關節優先於姿勢不符
         gated = signal if in_pos else None
 
         prepared = {code: det.prepare(st.feature_l0(det.signal) if st.pose_raw.ok else None,
@@ -269,14 +284,16 @@ class SetSession:
                 interrupted = (missing and t - self._tracking_lost_since > max_gap)
                 if self.is_hold:
                     events += (self.hold.interrupt_tracking(t) if interrupted
-                               else self.hold.update(signal, t, in_pos))
+                               else self.hold.update(signal, t, in_pos, why))
                 else:
                     if self.exercise == "burpee":
-                        new = (self.fsm.interrupt_tracking(t) if interrupted
+                        new = (self.fsm.interrupt_tracking(t, why) if interrupted
                                else self.fsm.update_frame(st, t))
                     else:
-                        new = (self.fsm.interrupt_tracking(t) if interrupted
-                               else self.fsm.update(gated, t, frozenset(d.code for d in detections)))
+                        new = (self.fsm.interrupt_tracking(t, why) if interrupted
+                               else self.fsm.update(gated, t, frozenset(d.code for d in detections), why))
+                    self._rep_detections += detections
+                    new = [self._explained(e) for e in new]
                     events += new
                     if self.presc is not None and not missing:
                         self._prescription_reps(st, t, new, events, cues)
@@ -300,7 +317,14 @@ class SetSession:
             with PROF["record"]:
                 self.recorder.add(st.raw, st.pose_raw, [e.as_dict() for e in events])
         return SessionTick(self.state, rep, events, signal, self.frozen, detections, cues, in_pos,
-                           st.pose_raw.tracking_status)
+                           st.pose_raw.tracking_status, why)
+
+    def _explained(self, e: FsmEvent) -> FsmEvent:
+        if e.kind != "rep" or e.rep is None:
+            return e
+        x = explain(e.rep, self.fsm_cfg, self._rep_detections)
+        self._rep_detections = []
+        return replace(e, explain=x.as_dict())
 
     # ─────────────── v1：處方迴圈 ───────────────
     def _after_setup(self, t: float, events: list[FsmEvent], cues: list[CueRequest]) -> None:

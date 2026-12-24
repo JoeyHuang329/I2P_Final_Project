@@ -3,6 +3,18 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 X1: why a rep did not count - 2026-12-24
+
+### Added
+- `engine/explain.py`: every `rep` event carries `explain` (reason code, joint, measured value, limit, difference).
+- Reason codes for "person visible, posture condition not met": `KNEE_BENT`, `KNEE_ANGLE_OFF`, `LEG_NOT_DOWN`,
+  `LEGS_UNEVEN`, `LEG_BELOW_HIP`, `TRUNK_NOT_FLAT`, `TRUNK_NOT_UPRIGHT`, `BODY_TOO_SMALL`; `OUT_OF_POSITION` is now
+  also used for the push-up position gate.
+
+### Changed
+- `LOST_TRACKING` only means no skeleton or a required joint not visible. Counts and thresholds are unchanged.
+- Live hints and tracking tips name only the joints the exercise needs.
+
 ## [Unreleased] - v4 W1: phone camera spike - 2026-12-24
 
 ### Added
@@ -15,8 +27,8 @@ All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every 
 - Requests with a non-local Host (tunnel, LAN IP) can only reach the phone page and its files; everything else is 403.
 - CI also runs on pushes to `v4`.
 
-### Not yet verified
-- Real iPhone / Android browsers and the live Cloudflare tunnel.
+### Verified
+- iPhone (iOS 27.2.1, Safari) through the Cloudflare tunnel. Android is not tested.
 
 ## [Unreleased] - Training and Windows desktop extension - 2026-12-22
 

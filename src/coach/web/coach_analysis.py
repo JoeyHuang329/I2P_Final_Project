@@ -10,6 +10,8 @@ from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Request
 
+from coach.recording.insights import POSTURE_TIPS, tracking_tip
+
 router = APIRouter()
 MODELS = {'gemma3:4b': 'Gemma 3 4B', 'gpt-oss:20b': 'GPT-OSS 20B'}
 DEFAULT_MODEL = 'gemma3:4b'
@@ -25,7 +27,7 @@ TIPS = {
     'HALF_REP': 'Complete the movement shown on the exercise card before starting another repetition.',
     'TOO_FAST': 'Use a steady count through the effort phase instead of rushing it.',
     'BOUNCING': 'Slow the lowering phase and make the change of direction smooth.',
-    'LOST_TRACKING': 'Check that your hands and feet stay in frame throughout the movement.',
+    'LOST_TRACKING': tracking_tip(None),      # report() names the joints of the exercise
     'TIMEOUT': 'Check the start and finish positions in the demo before repeating the movement.',
     'SQ_VALGUS': 'Review knee alignment in the replay and compare it with your stance in the demo.',
     'PL_SAG': 'Review your shoulder, hip and ankle alignment in side view.',
@@ -33,6 +35,7 @@ TIPS = {
     'tempo': 'Match the timing shown on the exercise card.',
     'rom': 'Repeat the movement with a comfortable, consistent range that matches your selected variation.',
     'width': 'Check your starting hand or foot spacing against the card.',
+    **POSTURE_TIPS,
 }
 
 # These cues explain the engine's movement endpoints, not medical judgments.
@@ -48,6 +51,11 @@ LABELS = {
     'BOUNCING': 'Abrupt change of direction', 'LOST_TRACKING': 'Tracking lost',
     'TIMEOUT': 'Movement timeout', 'SQ_VALGUS': 'Knee alignment alert',
     'PL_SAG': 'Plank alignment alert', 'PU_SAG': 'Push-up alignment alert',
+    'KNEE_BENT': 'Knee not straight', 'KNEE_ANGLE_OFF': 'Knee bend outside the card range',
+    'LEG_NOT_DOWN': 'Resting leg lifted', 'LEGS_UNEVEN': 'Legs not moving together',
+    'LEG_BELOW_HIP': 'Knee below hip level', 'TRUNK_NOT_FLAT': 'Torso not lying flat',
+    'TRUNK_NOT_UPRIGHT': 'Torso not upright', 'BODY_TOO_SMALL': 'Body too small or side-on in the picture',
+    'OUT_OF_POSITION': 'Left the exercise position',
     'rom': 'Movement range', 'tempo': 'Movement timing', 'width': 'Starting stance',
 }
 
@@ -101,12 +109,25 @@ def load(svc, sid):
                         event = json.loads(line)
                         if event['kind'] == 'rep':
                             r = event['rep']
-                            reps[int(r['index'])] = r
+                            reps[int(r['index'])] = r | {'explain': event.get('explain')}
                     except (TypeError, KeyError, ValueError):
                         continue
         s['reps'] = [reps[k] for k in sorted(reps)]
     from itertools import islice
     return s, list(islice(previous(root, sid, m), 3))
+
+
+def typical(reps, code):
+    """Median measured value of one posture condition, from the engine's own explanation records."""
+    found = [f for r in reps for f in ((r.get('explain') or {}).get('findings') or [])
+             if f.get('code') == code and isinstance(f.get('measured'), (int, float)) and f.get('limit') is not None]
+    unit = {'deg': '°', 'px': ' px', 'ratio': ''}.get(found[0].get('unit')) if found else None
+    if unit is None:
+        return ''
+    digits = 2 if unit == '' else 0
+    # The limit can differ within a set (upper or lower edge): quote a pair that was really compared.
+    f = sorted(found, key=lambda x: x['measured'])[len(found) // 2]
+    return f" Typically measured {f['measured']:.{digits}f}{unit}, limit {f['limit']:.{digits}f}{unit}."
 
 
 def report(s, prior):
@@ -175,8 +196,10 @@ def report(s, prior):
                 continue
             repeat = sum(bool((x.get(key) or {}).get(code)) for x in prior)
             suffix = f' Also flagged in {repeat} earlier matching set(s).' if repeat else ''
-            action = range_cue if code == 'HALF_REP' else TIPS[code]
-            add(f'{LABELS[code]}: {count} {label}.'+suffix, action,
+            action = (range_cue if code == 'HALF_REP' else tracking_tip(exercise) if code == 'LOST_TRACKING'
+                      else TIPS[code])
+            measured = typical(s.get('reps') or [], code) if code in POSTURE_TIPS else ''
+            add(f'{LABELS[code]}: {count} {label}.'+measured+suffix, action,
                 0 if code == 'LOST_TRACKING' else 1 if key == 'invalid_reasons' else 2)
     for k,item in ((s.get('prescription') or {}).get('knobs') or {}).items():
         if k in TIPS and item.get('n') and item['ok']<item['n']:
@@ -187,7 +210,7 @@ def report(s, prior):
                 add(f"{LABELS[k]} matched the selected card on {item['ok']} of {item['n']} checks.",
                     range_cue if k == 'rom' else TIPS[k], 2)
     if s.get('frames') and s.get('pose_ok',s['frames'])/s['frames']<.8:
-        add(f"Pose found in {s['pose_ok']/s['frames']:.0%} of frames, including setup.",TIPS['LOST_TRACKING'], 0)
+        add(f"Pose found in {s['pose_ok']/s['frames']:.0%} of frames, including setup.",tracking_tip(exercise), 0)
     if not options:
         add('No specific correction identified from available measurements.',
             'Keep the same controlled movement and comfortable range of motion on your next set.')

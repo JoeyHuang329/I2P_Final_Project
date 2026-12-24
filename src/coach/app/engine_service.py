@@ -471,6 +471,9 @@ def _event_to_web(e, exercise=None) -> dict | None:
 
 def _tick_to_web(session, tick, fps: float) -> dict:
     from coach import i18n
+    from coach.app.explain_text import describe as describe_finding
+    from coach.app.explain_text import tracking_hint
+    from coach.engine.explain import from_missing
 
     out = {"type": "tick", "state": session.state, "phase": session.phase,
            "phase_text": i18n.t(f"phase.{session.phase_label}"), "fps": round(fps, 1),
@@ -479,8 +482,10 @@ def _tick_to_web(session, tick, fps: float) -> dict:
     out["tracking_hint"] = (i18n.t(f"tracking.{status}")
                             if status and status != "locked" else "")
     if session.exercise in ("leg_raise", "jack", "burpee") and session.state == "counting":
-        out["exercise_tracking_hint"] = i18n.t("web.extension.tracking_hint") if (
-            tick.signal is None or not tick.in_position) else ""
+        # 看不到 → 提醒這個動作需要的關節；看得到但姿勢不符 → 直接說是哪個條件
+        out["exercise_tracking_hint"] = ("" if tick.why is None
+                                         else tracking_hint(session.exercise) if tick.why.tracking
+                                         else describe_finding(from_missing(tick.why)))
     if session.is_hold:
         h = session.hold
         out |= {"hold_total_s": round(h.total_s, 1), "hold_effective_s": round(h.effective_s, 1)}

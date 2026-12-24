@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from coach import i18n
+from coach.engine.explain import UNMEASURED_CODES
 from coach.web import coach_analysis as ca
 
 router = APIRouter()
@@ -225,7 +226,7 @@ def _selected_workout(svc, sid, cat):
                      if k in ca.LABELS and isinstance(count, int) and count > 0]
             return dict(exercise=ex, variation=s.get('variation') if s.get('variation') in cat else None,
                         accepted=v, attempted=n, flags=flags, lower_acceptance=v/n < .7
-                        and not (s.get('invalid_reasons') or {}).get('LOST_TRACKING'))
+                        and not UNMEASURED_CODES & {k for k, c in (s.get('invalid_reasons') or {}).items() if c})
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         pass
     return None

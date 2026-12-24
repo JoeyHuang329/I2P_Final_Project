@@ -10,7 +10,7 @@
 
 ### 1.1 什麼時候產生
 
-`RepFSM._close()`、`BurpeeFSM._finish()` 產生 `RepResult` 之後，`SetSession` 呼叫 `explain(rep, fsm_cfg, spec, detections_in_rep, exercise)`，把結果放進 rep 事件的 `explain` 欄位（`events.jsonl` 自動保存；舊錄檔沒有這欄 → 重播時可重新計算）。
+`RepFSM._close()`、`BurpeeFSM._finish()` 產生 `RepResult` 之後，`SetSession` 呼叫 `explain(rep, fsm_cfg, detections)`（門檻與訊號都在 `fsm_cfg` 裡，已含變化卡覆寫），把結果放進 rep 事件的 `explain` 欄位（`events.jsonl` 自動保存；舊錄檔沒有這欄 → 重播時可重新計算）。
 
 ### 1.2 內容
 
@@ -43,7 +43,8 @@ class RepExplanation:
 | BOUNCING | `ecc_s < min_ecc_s`（下降太快） | `measured = ecc_s`、`limit = min_ecc_s`，單位秒 |
 | TOO_FAST | `con_s < min_con_s`（上升太快） | 同上用 `con_s` |
 | 偵測器（PU_SAG、PL_SAG、SQ_VALGUS） | 這一下期間觸發 | 取觸發時的訊號值與門檻（偵測器 `Detection` 已帶值）；joint = trunk 或 knees |
-| LOST_TRACKING | 斷訊超過 `max_gap_s`，或主角鎖定暫停 | 附 `tracking_status`（ambiguous／lost…） |
+| LOST_TRACKING | 沒有骨架、必要關節看不到超過 `max_gap_s`，或主角鎖定暫停 | 最看不清楚的關節與可見度；附 `tracking_status`（ambiguous／lost…） |
+| 姿勢條件碼（`POSTURE_CODES`：KNEE_BENT、LEG_NOT_DOWN…、OUT_OF_POSITION） | 看得到人，但姿勢條件不符超過 `max_gap_s` | 特徵層回報的值與門檻（`features/core.py` 的 `Missing`）；一段中斷混了幾種原因時取佔時間最多的，值取中位數 |
 | TIMEOUT | 超過 `max_rep_s` | `measured = t_end − t_start` |
 | 波比跳 | `BurpeeFSM` 在哪個階段結束 | 「少了：跳躍／伏地挺身／回到站姿」 |
 | 有效下 | — | 仍記錄 `rom_min` 與門檻的**餘裕**（給 V 驗證與進步曲線用） |

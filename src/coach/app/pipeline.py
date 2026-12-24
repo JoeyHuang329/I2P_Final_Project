@@ -14,7 +14,7 @@ import numpy as np
 
 from coach.core.config import AppCfg
 from coach.core.profiler import PROF
-from coach.features.core import FEATURE_REGISTRY, FeatureContext, compute_all
+from coach.features.core import FEATURE_REGISTRY, FeatureContext, Missing, compute_all
 from coach.filtering.one_euro import make_filter
 from coach.geometry.angles import angle_between
 from coach.geometry.calibration import Calibration, CalibrationError, StandingCalibrator
@@ -50,7 +50,14 @@ class FrameState:
     calib_status: str = "none"      # none | collecting | ok | failed:<reason>
     features: dict = field(default_factory=dict)   # name → Feature | None（T2.1；features/core.py）
     features_l0: dict = field(default_factory=dict)   # L0 支線的特徵（W3；只算 L0_FEATURES）
+    missing: dict = field(default_factory=dict)    # 特徵名 → Missing：為什麼是 None（v4 X1）
     extras: dict = field(default_factory=dict)
+
+    def why(self, name: str) -> Missing:
+        """name 這個特徵這一幀為什麼沒有值。"""
+        if not self.pose_raw.ok:
+            return Missing(status=self.pose_raw.tracking_status or None)
+        return self.missing.get(name) or Missing()
 
     def feature(self, name: str) -> float | None:
         f = self.features.get(name)
@@ -221,7 +228,8 @@ class Tier1Pipeline:
                           torso_m=self.scale_m.value, kp_px_corrected=px, body=body, view=view,
                           knee_deg=None if knee is None else knee.value,
                           knee_conf=0.0 if knee is None else knee.conf, torso_lean_deg=lean,
-                          calib_status=self.calib_status, features=feats, features_l0=feats_l0)
+                          calib_status=self.calib_status, features=feats, features_l0=feats_l0,
+                          missing=ctx.missing)
 
 
 CSV_COLUMNS = ("ts", "frame_idx", "ok", "infer_ms", "kp_conf", "phi", "phi_a", "phi_b",
