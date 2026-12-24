@@ -53,7 +53,7 @@ def test_tier2_off_in_laptop_demo():
 
 # ─────────────── v4 功能開關 ───────────────
 EXPERIMENTAL = {"phone_camera", "goal_chat_llm_rephrase", "vlm_review", "vlm_review_auto",
-                "bonus_reps", "relay_boss", "gesture", "senior_mode"}
+                "bonus_reps", "relay_boss", "gesture", "senior_mode", "weekly_report"}
 
 
 @pytest.mark.parametrize("profile", ["laptop_demo", "judge", "synthetic", "replay"])

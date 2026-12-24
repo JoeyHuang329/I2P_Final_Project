@@ -34,11 +34,11 @@
 | `features.goal_chat` | true | L2 | 目標釐清對話 |
 | `features.highlights` | true | G1/G2 | 骨架精華重播 |
 | `features.progress_curve` | true | E1 | 進步曲線 |
-| `features.weekly_report` | true | W4 | 週報 |
+| `features.weekly_report` | false | W4 | 週報（已砍 2026-12-24，開關保留） |
 | `features.goal_chat_llm_rephrase` | false | L2 | LLM 改寫回問句子（需要 `goal_chat`） |
 | `features.vlm_review` | false | B1 | VLM 組後回顧（只送本機 Ollama） |
 | `features.vlm_review_auto` | false | B1 | 每組結束自動回顧（需要 `vlm_review`） |
 | `features.bonus_reps` | false | A4 | +5 加碼（需要 `plan_runner`） |
-| `features.relay_boss` | false | D1 | 接力 Boss 戰 |
-| `features.gesture` | false | F1 | 手勢指令 |
-| `features.senior_mode` | false | H1 | 長輩／無障礙模式 |
+| `features.relay_boss` | false | D1 | 接力 Boss 戰（候補，尚未實作） |
+| `features.gesture` | false | F1 | 手勢指令（已砍 2026-12-24，開關保留） |
+| `features.senior_mode` | false | H1 | 長輩／無障礙模式（已砍 2026-12-24，開關保留） |

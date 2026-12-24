@@ -293,12 +293,12 @@ features:                   # v4 功能開關（docs/v4/E00）。關掉任何一
   goal_chat: true           # L2：目標釐清對話（沒有 LLM 時走關鍵字規則）
   highlights: true          # G1/G2：組後骨架精華重播
   progress_curve: true      # E1：進步曲線
-  weekly_report: true       # W4：週報（規則版；有 Gemma 時改寫）
   # ── 實驗性：預設關 ──
+  weekly_report: false      # W4：週報（已砍 2026-12-24；開關保留，沒有對應功能）
   goal_chat_llm_rephrase: false   # L2：讓 LLM 改寫回問的句子
   vlm_review: false         # B1：VLM 組後回顧（影像只送本機 Ollama）
   vlm_review_auto: false    # B1：每組結束自動跑；需要 vlm_review
   bonus_reps: false         # A4：狀態好時提議 +5
-  relay_boss: false         # D1：接力 Boss 戰
-  gesture: false            # F1：手勢指令
-  senior_mode: false        # H1：長輩／無障礙模式
+  relay_boss: false         # D1：接力 Boss 戰（候補，尚未實作）
+  gesture: false            # F1：手勢指令（已砍 2026-12-24）
+  senior_mode: false        # H1：長輩／無障礙模式（已砍 2026-12-24）
