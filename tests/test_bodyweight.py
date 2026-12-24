@@ -56,3 +56,11 @@ def test_incomplete_movement_does_not_count(vid):
 def test_other_variation_not_counted(vid, override):
     summary = run_card(vid, "source.synthetic.rig={" + override + "}")
     assert summary.reps_valid == 0
+
+
+def test_burpee_without_the_jump_is_rejected_each_time():
+    """The next crouch closes the previous rep; the last one has no next crouch to close it."""
+    summary = run_card("bu_std", "source.synthetic.rig={burpee_mode: no_jump}",
+                       "source.synthetic.seconds=26.4")
+    assert (summary.reps_valid, summary.reps_attempted) == (0, 4)
+    assert summary.invalid_reasons == {"HALF_REP": 4}

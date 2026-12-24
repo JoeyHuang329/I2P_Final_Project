@@ -162,10 +162,12 @@ class BurpeeFSM:
         elif self.phase is BurpeePhase.STAND:
             if stage == 0 and airborne:
                 self._go(BurpeePhase.AIR, t, ev)
-            elif stage == 1 and self._held("skip_jump", True, t):
+            elif self._held("skip_jump", stage == 1, t):
                 self._finish(t, "HALF_REP", ev)
-            else:
-                self._pending = None
+                # Already crouching: this is the start of the next rep, not a return to SETUP.
+                self._start = self._t_min = t
+                self._min = st.feature("knee_angle") or 180.
+                self._go(BurpeePhase.CROUCH, t, ev)
         elif self.phase is BurpeePhase.AIR:
             if self._held("land", stage == 0 and ground, t, .04):
                 self._finish(t, None, ev)
