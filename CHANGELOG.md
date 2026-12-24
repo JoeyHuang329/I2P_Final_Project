@@ -3,6 +3,13 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 L1: goal taxonomy - 2026-12-24
+
+### Added
+- `knowledge/goal_taxonomy.yaml`: body regions, clarifying questions, muscles and things to avoid, in both languages.
+  Biceps, back and hamstrings are marked as not supported, with an honest message. No page uses it yet (L2).
+- Tests keep it consistent with `muscles.yaml` and the catalog.
+
 ## [Unreleased] - v4 V1: check the new cards on real recordings - 2026-12-24
 
 ### Added

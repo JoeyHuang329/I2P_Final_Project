@@ -37,6 +37,14 @@ Intent{regions[], muscles[], minutes?, days?, level?, avoid[], equipment[]}
 
 ## 3. L1：`knowledge/goal_taxonomy.yaml`
 
+> 已實作（2026-12-24）。以 YAML 檔為準；下面是當初的草稿。讀取：`coach.kb.taxonomy.load_taxonomy()`；一致性測試：`tests/test_goal_taxonomy.py`。與草稿的差異：
+> - 肩膀選項只有 `front_delts`：沒有卡以 `deltoids` 為主要肌群。
+> - 「背」的替代是 `sq_std`、`pl_side`：知識包裡 `pl_std` 沒有標下背。
+> - 腿多了髖外側、小腿、髖屈肌，讓每個有卡的肌群都選得到。
+> - 選項也有 `keywords`：直接說「三頭」就不必再回問。
+> - 避開項目的關鍵字要**先於**部位比對。手腕沒有 `prefer`，只排除伏地挺身與波比跳。
+> - 膝蓋不舒服時，腿只剩髖外側（`pl_side`）與髖屈肌（抬腿）可選；L2 要照實說明，不能硬排深蹲。
+
 ```yaml
 schema_ver: 1
 regions:
