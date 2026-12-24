@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block page %}live{% endblock %}
 {% block main %}
+<link rel="stylesheet" href="/static/explain.css">
+<script src="/static/explain.js"></script>
 <div id="banner" class="banner" hidden></div>
 {% if status.battle %}{% set fight = status.battle %}{% set finished = false %}{% include "_battle.html" %}{% endif %}
 <div class="live">
-  <div class="preview"><img id="preview" src="/stream.mjpg" alt=""></div>
+  <div class="preview"><img id="preview" src="/stream.mjpg" alt="">{% include "_explain.html" %}</div>
   <aside class="side">
     <div class="count"><span id="valid">0</span><small>/<span id="attempted">0</span></small></div>
     <div class="muted" id="count-label">{{ t('counter.valid_attempted') }}</div>

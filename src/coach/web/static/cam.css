@@ -11,7 +11,8 @@ html, body { margin: 0; height: 100%; background: #111; color: #fff; overflow: h
 #phase { font-size: 1.2rem; opacity: .85; }
 #msg { font-size: 1.25rem; font-weight: 600; margin-top: .3rem; }
 #last.bad { color: #ff9aa8; } #last.ok { color: #8ee6ae; }
-#bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+#dock { position: fixed; bottom: 0; left: 0; right: 0; }
+#bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
        padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .45); }
 button, a.ghost { font: inherit; border: 1px solid #fff; border-radius: 10px; padding: .6rem 1.1rem;
                   background: #d7263d; color: #fff; text-decoration: none; }

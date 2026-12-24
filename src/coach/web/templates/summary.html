@@ -68,7 +68,7 @@
 {% if web.show_debug and s.reps %}
 <details class="debug"><summary>{{ t('web.summary.debug') }}</summary>
   <table class="reps-table"><thead><tr><th>{{ t('web.summary.rep') }}</th><th>{{ t('web.summary.result') }}</th><th>{{ t('web.extension.min_signal') if s.exercise in ('burpee', 'leg_raise', 'jack') else t('web.summary.depth') }}</th><th>{{ t('web.summary.ecc') }}</th></tr></thead><tbody>
-  {% for r in s.reps %}<tr><td>{{ r.index }}</td><td>{% if r.valid %}{{ t('rep.valid') }}{% else %}{% for x in r.reasons %}{{ t('reason.' ~ x) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td><td>{{ '%.0f' % r.rom_min }}{% if s.exercise != 'jack' %}°{% endif %}</td><td>{{ '%.2f' % r.ecc_s }}</td></tr>{% endfor %}
+  {% for r in s.reps %}<tr><td>{{ r.index }}</td><td>{% if r.valid %}{{ t('rep.valid') }}{% else %}{% for x in r.reasons %}{{ t('reason.' ~ x) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td><td>{% if 'LOST_TRACKING' in r.reasons %}—{% else %}{{ '%.0f' % r.rom_min }}{% if s.exercise != 'jack' %}°{% endif %}{% endif %}</td><td>{{ '%.2f' % r.ecc_s }}</td></tr>{% endfor %}
   </tbody></table>
   <pre>{{ {'session': sid, 'audio': s.get('audio'), 'frames': s.get('frames'), 'wall_s': s.get('wall_s'), 'recording': s.get('recording_dir')} | tojson(indent=1) }}</pre>
 </details>

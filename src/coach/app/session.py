@@ -170,6 +170,7 @@ class SetSession:
         self.history: list[tuple[float, float | None, str]] = []   # (t, signal, phase)：UI 小圖
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
+        self._shown: tuple[float, dict] | None = None          # 上一下的解說（C1；下一下開始就清掉）
         self._rep_detections: list[Detection] = []             # 上一下結束之後觸發的偵測器（explain 用）
         self.last_presc_cue: tuple[str, float] | None = None   # 疊圖：最近一次處方提示
         self._t_first: float | None = None
@@ -293,6 +294,8 @@ class SetSession:
                         new = (self.fsm.interrupt_tracking(t, why) if interrupted
                                else self.fsm.update(gated, t, frozenset(d.code for d in detections), why))
                     self._rep_detections += detections
+                    if self.fsm.in_rep:
+                        self._shown = None
                     new = [self._explained(e) for e in new]
                     events += new
                     if self.presc is not None and not missing:
@@ -324,7 +327,19 @@ class SetSession:
             return e
         x = explain(e.rep, self.fsm_cfg, self._rep_detections)
         self._rep_detections = []
-        return replace(e, explain=x.as_dict())
+        d = x.as_dict()
+        self._shown = (self._t_last, d)
+        return replace(e, explain=d)
+
+    def shown_explanation(self) -> tuple[float, dict] | None:
+        """現在該顯示的解說：(已經顯示幾秒, explain)。時間是來源時間戳，所以重播時也一樣。"""
+        if self._shown is None or not self.cfg.features.live_explain:
+            return None
+        t, d = self._shown
+        age = self._t_last - t
+        if not 0 <= age <= self.cfg.ui.explain_card_s or (d["valid"] and not self.cfg.ui.explain_margin):
+            return None
+        return age, d
 
     # ─────────────── v1：處方迴圈 ───────────────
     def _after_setup(self, t: float, events: list[FsmEvent], cues: list[CueRequest]) -> None:

@@ -209,6 +209,9 @@ class UiCfg(Strict):
     sparkline_s: float = Field(6.0, gt=0)       # 主訊號小圖的時間窗
     font: str | None = None                     # 中文字型檔；None = 自動找（Windows：微軟正黑體）
     flash_on_cue: bool = False                  # L0 提示觸發時畫面閃白框（T3.6 高速攝影量測用）
+    explain_card_s: float = Field(4.0, gt=0)    # C1：解說卡最多顯示多久（來源時間；下一下開始就收掉）
+    explain_joint_s: float = Field(2.0, gt=0)   # C1：相關關節標紅多久
+    explain_margin: bool = True                 # C1：有效的那一下也顯示餘裕
 
 
 class AudioCfg(Strict):

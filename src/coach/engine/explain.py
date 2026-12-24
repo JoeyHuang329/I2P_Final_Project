@@ -51,6 +51,7 @@ class RepExplanation:
     index: int
     valid: bool
     signal: str
+    progress: float | None = None   # 幅度做到目標的幾成（0–1）；沒量完或沒有幅度門檻時為 None
     findings: list[Finding] = field(default_factory=list)
 
     def as_dict(self) -> dict:
@@ -60,7 +61,18 @@ class RepExplanation:
             return [clean(x) for x in v] if isinstance(v, (list, tuple)) else v
 
         return {"index": self.index, "valid": self.valid, "signal": self.signal,
+                "progress": clean(self.progress),
                 "findings": [{k: clean(v) for k, v in asdict(f).items()} for f in self.findings]}
+
+
+def primary(findings: list[dict]) -> dict | None:
+    """一次只講一個原因：先講沒量完（後面的數字都不算數），再講安全，再講幅度，最後才是節奏。"""
+    def rank(f: dict) -> int:
+        code = f["code"]
+        if code in UNMEASURED_CODES:
+            return 0
+        return {"HALF_REP": 2, "TIMEOUT": 3, "BOUNCING": 4, "TOO_FAST": 5}.get(code, 1)
+    return min(findings, key=rank, default=None)
 
 
 def _finding(code, joint, measured, limit, unit, t, key_ts, text_key, status=None) -> Finding:
@@ -117,4 +129,7 @@ def explain(rep, cfg, detections: Iterable[Detection] = ()) -> RepExplanation:
             part, u = DETECTOR_JOINT.get(code, (None, ""))
             out.append(_finding(code, part, d and d.value, d and d.threshold, u, d and d.t_confirm,
                                 (d.t_onset, d.t_confirm) if d else key_ts, f"explain.{code}"))
-    return RepExplanation(rep.index, rep.valid, cfg.signal, out)
+    progress = None
+    if joint is not None and rep.rom_max > cfg.bottom_enter and not UNMEASURED_CODES & set(rep.reasons):
+        progress = min(1.0, (rep.rom_max - rep.rom_min) / (rep.rom_max - cfg.bottom_enter))
+    return RepExplanation(rep.index, rep.valid, cfg.signal, progress, out)

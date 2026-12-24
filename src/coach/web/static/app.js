@@ -53,6 +53,7 @@ if (page === "live") {
         if (e.valid !== undefined) { $("valid").textContent = e.valid; $("attempted").textContent = e.attempted; }
         if (e.hold_total_s !== undefined) { $("valid").textContent = Math.round(e.hold_effective_s); $("attempted").textContent = Math.round(e.hold_total_s) + " s"; $("count-label").textContent = L.holdLabel; }
         $("phase").textContent = e.phase_text;
+        window.showExplainCard(e.card);
         $("setup-box").hidden = !e.setup;
         if (e.setup) list($("setup"), e.setup.map((c) => ({ ...c, text: `${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "·"} ${c.label} ${c.hint}` })), (c) => c.status);
         $("knob-box").hidden = !e.knobs;
@@ -66,11 +67,11 @@ if (page === "live") {
       case "cue": $("cue").textContent = e.text; break;
       case "rep": {
         const li = document.createElement("li");
-        li.textContent = e.valid ? `${L.valid} · ${e.rom}${e.rom_unit ?? "°"}` : `${e.reasons.join(", ")} · ${e.rom}${e.rom_unit ?? "°"}`;
+        li.textContent = (e.valid ? L.valid : e.reasons.join(", ")) + (e.rom === null ? "" : ` · ${e.rom}${e.rom_unit ?? "°"}`);
         li.className = e.valid ? "" : "bad";
         $("reps").prepend(li); break;
       }
-      case "camera": banner(e.status === "retrying" ? L.retrying : "", "bad"); break;
+      case "camera": window.showExplainCard(null); banner(e.status === "retrying" ? L.retrying : "", "bad"); break;
       case "error": banner(L.error, "bad"); break;
       case "calib": if (e.status && e.status !== "collecting") banner(""); break;
       case "done": es.close(); location.href = "/summary/" + encodeURIComponent(e.session_id); break;

@@ -45,6 +45,10 @@ class BurpeeFSM:
         self._last_seen: float | None = None
         self._gap = GapLog()
 
+    @property
+    def in_rep(self) -> bool:
+        return self._start is not None
+
     def _held(self, key: str, cond: bool, t: float, dwell=.07) -> bool:
         if not cond:
             self._pending = None

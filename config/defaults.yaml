@@ -140,6 +140,9 @@ ui:
   window_scale: 1.0
   sparkline_s: 6.0          # 主訊號小圖時間窗（含閾值線，T2.4 調參時很好用）
   font: null                # 中文字型檔路徑；null = 自動（Windows：C:\Windows\Fonts\msjh.ttc 微軟正黑體）
+  explain_card_s: 4.0       # C1：解說卡最多顯示多久（來源時間；下一下開始就收掉）。總開關是 features.live_explain
+  explain_joint_s: 2.0      # C1：相關關節標紅多久
+  explain_margin: true      # C1：有效的那一下也顯示小小的「餘裕」
   flash_on_cue: false       # true：L0 提示觸發時畫面閃白框——T3.6 高速攝影量測時打開
 
 audio:                      # T3.5：反射軌只播預合成 WAV（tools/synth_cues.py 產生）

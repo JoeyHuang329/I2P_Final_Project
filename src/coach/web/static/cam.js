@@ -11,6 +11,7 @@ const EDGES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 
 let facing = "environment", stream = null, vision = null, lib = null, marker = null, info = "";
 let modelName = query.get("model") === "lite" ? "lite" : "full";
 let ws = null, opened = false, failures = 0, stopped = false;
+let red = [];                                                // C1：剛才那一下不算 → 要標紅的肢段（引擎決定，2 秒）
 let lastTs = 0, luma = null, frames = 0, sinceLuma = 0, rtt = null, swapping = false, stats = 0;
 
 const say = (text) => { $("msg").textContent = text || ""; };
@@ -68,6 +69,7 @@ function connect() {
   mine.onclose = (e) => {
     if (mine !== ws) return;
     rtt = null;
+    showCard(null);
     if (e.code === 4409) { stopped = true; say(T.replaced); $("start").disabled = false; return; }
     failures += 1;
     // 從來沒連上過 = 多半是 token 過期（筆電重新啟動過）；仍繼續試，因為也可能只是網路慢
@@ -76,8 +78,14 @@ function connect() {
   };
 }
 
+function showCard(card) {
+  red = card?.edges || [];
+  window.showExplainCard(card);
+}
+
 function onEvent(e) {
   if (e.type === "tick") {
+    showCard(e.card);
     $("count").hidden = false;
     const hold = e.hold_total_s !== undefined;
     $("valid").textContent = hold ? Math.round(e.hold_effective_s) : e.valid;
@@ -92,10 +100,11 @@ function onEvent(e) {
     clearTimeout(onEvent.timer);
     onEvent.timer = setTimeout(() => { $("msg").dataset.cue = ""; }, 3000);
   } else if (e.type === "rep") {
-    $("last").textContent = `#${e.index} ${e.valid ? T.valid : e.reasons.join(", ")} · ${e.rom}${e.rom_unit}`;
+    $("last").textContent = `#${e.index} ${e.valid ? T.valid : e.reasons.join(", ")}` + (e.rom === null ? "" : ` · ${e.rom}${e.rom_unit}`);
     $("last").className = e.valid ? "ok" : "bad";
-  } else if (e.type === "status" && e.state === "running") { $("last").textContent = ""; say("");
-  } else if (e.type === "done") say(T.ended);
+  } else if (e.type === "status" && e.state === "running") { $("last").textContent = ""; say(""); showCard(null);
+  } else if (e.type === "camera") showCard(null);
+  else if (e.type === "done") { say(T.ended); showCard(null); }
   else if (e.type === "error") say(T.error);
 }
 
@@ -115,15 +124,17 @@ function measureLuma(p) {                                    // 人體範圍的�
 function draw(p) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!p) return;
-  ctx.lineWidth = Math.max(3, canvas.width / 250);
-  for (const [a, b] of EDGES) {
-    if (Math.min(p[a].visibility, p[b].visibility) < 0.3) continue;
-    ctx.strokeStyle = a % 2 !== b % 2 ? "#aaa" : a % 2 ? "#288ce6" : "#f59628";   // 左藍、右橘，同筆電
+  const thin = Math.max(3, canvas.width / 250);
+  const line = (a, b, color, width) => {
+    if (Math.min(p[a].visibility, p[b].visibility) < 0.3) return;
+    ctx.strokeStyle = color; ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(p[a].x * canvas.width, p[a].y * canvas.height);
     ctx.lineTo(p[b].x * canvas.width, p[b].y * canvas.height);
     ctx.stroke();
-  }
+  };
+  for (const [a, b] of EDGES) line(a, b, a % 2 !== b % 2 ? "#aaa" : a % 2 ? "#288ce6" : "#f59628", thin);   // 左藍、右橘，同筆電
+  for (const [a, b] of red) line(a, b, "#ff3b4e", 3 * thin);
 }
 
 function onFrame(now) {

@@ -22,7 +22,7 @@ POSE_MODELS = ("pose_landmarker_full.task", "pose_landmarker_lite.task")
 VENDOR = "/static/vendor/mediapipe"
 TOKEN_PATHS = {"/cam", "/ws/cam"}
 # 逐檔列出而不是用前綴：前綴會連帶放行同一資料夾之後新增的檔案
-ASSET_PATHS = {"/static/cam.js", "/static/cam.css", f"{VENDOR}/vision_bundle.mjs",
+ASSET_PATHS = {"/static/cam.js", "/static/cam.css", "/static/explain.js", "/static/explain.css", f"{VENDOR}/vision_bundle.mjs",
                f"{VENDOR}/wasm/vision_wasm_internal.js", f"{VENDOR}/wasm/vision_wasm_internal.wasm",
                *(f"/models/{m}" for m in POSE_MODELS)}
 

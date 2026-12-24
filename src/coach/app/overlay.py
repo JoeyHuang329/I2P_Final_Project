@@ -15,7 +15,7 @@ import numpy as np
 
 from coach import i18n
 from coach.app.pipeline import FrameState
-from coach.app.text import put_text
+from coach.app.text import cjk_available, put_text, text_width
 from coach.perception.skeletons import EDGES, joints
 
 BLUE, ORANGE, GREEN, GREY, RED, WHITE = (
@@ -158,6 +158,39 @@ def draw_checklist(img: np.ndarray, report) -> None:
         put_text(img, txt, (x0, y), 0.5, STATUS_COLOR[c.status])
 
 
+def draw_explanation(img: np.ndarray, st: FrameState, session, mirror: bool) -> None:
+    """C1：剛才那一下不算 → 相關肢段標紅，旁邊寫「這一下最低 112°」。
+
+    這時人已經回到起始姿勢，所以不在現在的關節上畫角度弧，會和畫面矛盾。
+    文字在鏡像之後才畫，不會左右顛倒；手機鏡頭沒有影像時畫在深色底上。
+    """
+    from coach.app.explain_text import anchors_for, edges_for, shown_card
+
+    c = shown_card(session)
+    if c is None or c["valid"] or session.shown_explanation()[0] > session.cfg.ui.explain_joint_s:
+        return
+    h, w = img.shape[:2]
+    at = None
+    if st.pose_raw.ok:
+        J, pts, vis = joints(st.pose.skeleton), st.pose.kp2d_px().copy(), st.pose.vis
+        if mirror:
+            pts[:, 0] = w - 1 - pts[:, 0]
+        seen = lambda i: vis[i] >= 0.3 and np.isfinite(pts[i]).all()          # noqa: E731
+        for a, b in edges_for(c["joint"], st.pose.skeleton):
+            if seen(a) and seen(b):
+                cv2.line(img, tuple(int(v) for v in pts[a]), tuple(int(v) for v in pts[b]), RED, 9, cv2.LINE_AA)
+        idx = [i for i in (getattr(J, n) for n in anchors_for(c["joint"])) if seen(i)]
+        if idx:
+            at = pts[max(idx, key=lambda i: vis[i])]
+    label = c["label"] if cjk_available() else c["label"].replace("\u00b0", " deg")
+    scale = max(0.6, 1.3 * h / 720)
+    tw, th = text_width(label, scale, 2), int(40 * scale)
+    x, y = (w // 2 - tw // 2, int(0.3 * h)) if at is None else (int(at[0]) + 24, int(at[1]))
+    x, y = int(np.clip(x, 8, max(8, w - tw - 8))), int(np.clip(y, th + 8, h - 12))
+    _panel(img, x - 8, y - th, x + tw + 8, y + th // 3, alpha=0.65)
+    put_text(img, label, (x, y), scale, WHITE, 2)
+
+
 def draw_counter(img: np.ndarray, session) -> None:
     h, w = img.shape[:2]
     _panel(img, w - 360, h - 200, w - 6, h - 40)
@@ -182,6 +215,8 @@ def draw_counter(img: np.ndarray, session) -> None:
     if r is not None:
         msg = i18n.t("rep.valid") if r.valid else ", ".join(_reason_text(x) for x in r.reasons)
         put_text(img, f"#{r.index} {msg}", (w - 345, h - 66), 0.55, GREEN if r.valid else RED)
+        if "LOST_TRACKING" in r.reasons:          # 看不到時量到的角度不可信
+            return
         cv2.putText(img, f"min {r.rom_min:.0f}  ecc {r.ecc_s:.1f}s  pause {r.pause_s:.1f}s  "
                          f"con {r.con_s:.1f}s", (w - 345, h - 48), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
                     WHITE, 1, cv2.LINE_AA)

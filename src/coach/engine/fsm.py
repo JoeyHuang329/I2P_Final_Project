@@ -158,6 +158,10 @@ class RepFSM:
         self._t_last_signal: float | None = None
         self._gap = GapLog()
 
+    @property
+    def in_rep(self) -> bool:
+        return self._rep is not None
+
     # ─────────────── 小工具 ───────────────
     def _held(self, key: str, cond: bool, t: float) -> float | None:
         """cond 連續成立 ≥ min_dwell_s 時回傳「首次成立的時間」，否則 None。"""

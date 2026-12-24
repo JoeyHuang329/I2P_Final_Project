@@ -3,6 +3,16 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 C1: live explanation card - 2026-12-24
+
+### Added
+- A large card on the live page and the phone says why the last rep did not count: one main reason, for up to 4 s of
+  source time or until the next rep starts. Related limbs turn red for 2 s. Valid reps show a small margin line.
+- `ui.explain_card_s`, `ui.explain_joint_s`, `ui.explain_margin`; master switch `features.live_explain`.
+
+### Changed
+- `rom` in the web `rep` event is `null` when the rep was not measured to the end, so no angle is shown for lost tracking.
+
 ## [Unreleased] - v4 X1: why a rep did not count - 2026-12-24
 
 ### Added

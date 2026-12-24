@@ -157,11 +157,18 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 prev_status = pipe.calib_status
 
                 if cv2 is not None:
-                    from coach.app.overlay import draw_flash, draw_session, draw_status_line, render
+                    from coach.app.overlay import (
+                        draw_explanation,
+                        draw_flash,
+                        draw_session,
+                        draw_status_line,
+                        render,
+                    )
                     with PROF["overlay"]:
                         img = render(st, fps, summ.drops, mirror, show_raw, roll)
                         if session is not None:
                             draw_session(img, session, tick, mirror, now=raw.ts)
+                            draw_explanation(img, st, session, mirror)
                             draw_status_line(img, None if audio is None else not audio.muted,
                                              0 if audio is None else audio.bank().report.problems)
                         if flash_frames > 0:

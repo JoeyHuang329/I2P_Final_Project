@@ -29,7 +29,7 @@ class CoachStaticFiles(StaticFiles):
             r.headers["content-type"] = CONTENT_TYPES[p.suffix.lower()]
         if "vendor" in p.parts:
             r.headers["cache-control"] = "public, max-age=86400"
-        elif p.stem == "cam":
+        elif p.stem in ("cam", "explain"):
             r.headers["cache-control"] = "no-cache"       # Cloudflare 不要快取到舊版
         return r
 

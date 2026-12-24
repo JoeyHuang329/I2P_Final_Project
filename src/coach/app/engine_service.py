@@ -308,6 +308,7 @@ class EngineService:
         cue_log: list[dict] = []
         fps_meter = FpsMeter()
         last_tick = last_jpeg = 0.0
+        last_card = None
         frames = pose_ok = 0
         t0 = time.perf_counter()
         stream = self._frames(cfg, source)
@@ -340,8 +341,10 @@ class EngineService:
                     if ev is not None:
                         self._publish(ev)
                 now = time.perf_counter()
-                if now - last_tick >= 1.0 / TICK_HZ:
-                    last_tick = now
+                shown = session.shown_explanation()
+                card = shown and (shown[1]["index"], shown[0] <= cfg.ui.explain_joint_s)
+                if now - last_tick >= 1.0 / TICK_HZ or card != last_card:      # 解說卡出現與收掉都不等下一拍
+                    last_tick, last_card = now, card
                     message = _tick_to_web(session, tick, fps)
                     if self._battle:
                         self._status["battle"] = message["battle"] = self._battle.snapshot()
@@ -381,17 +384,25 @@ class EngineService:
                 self._publish({"type": "done", "session_id": sid})
 
     def _draw(self, cfg: AppCfg, st, fps: float, session, tick, roll):
-        from coach.app.overlay import base_image, draw_session, draw_skeleton, render
+        from coach.app.overlay import (
+            base_image,
+            draw_explanation,
+            draw_session,
+            draw_skeleton,
+            render,
+        )
 
         mirror = cfg.geometry.mirror_display
         if cfg.web.preview == "skeleton":
             img = base_image(st, mirror)
             if st.pose_raw.ok:
                 draw_skeleton(img, st.pose.kp2d_px(), st.pose.vis, st.pose.skeleton, mirror)
+            draw_explanation(img, st, session, mirror)
             return img
         img = render(st, fps, 0, mirror, False, roll)
         if session is not None:
             draw_session(img, session, tick, mirror, now=st.raw.ts)
+            draw_explanation(img, st, session, mirror)
         return img
 
     # ─────────────── 站立校準 ───────────────
@@ -446,12 +457,14 @@ class EngineService:
 # ─────────────── 事件 → 網頁 ───────────────
 def _event_to_web(e, exercise=None) -> dict | None:
     from coach import i18n
+    from coach.engine.explain import UNMEASURED_CODES
 
     if e.kind == "rep" and e.rep is not None:
         r = e.rep
         return {"type": "rep", "index": r.index, "valid": r.valid,
                 "reasons": [i18n.t(f"reason.{x}") for x in r.reasons],
-                "rom": round(r.rom_min, 1), "rom_unit": "" if exercise == "jack" else "°", "ecc_s": round(r.ecc_s, 2)}
+                "rom": None if UNMEASURED_CODES & set(r.reasons) else round(r.rom_min, 1),     # 沒量完就不給角度
+                "rom_unit": "" if exercise == "jack" else "°", "ecc_s": round(r.ecc_s, 2)}
     if e.kind == "phase":
         return {"type": "phase", "from": e.phase_from, "to": e.phase_to, "t": round(e.t, 3)}
     if e.kind in ("prescription_start", "prescription_cue", "prescription_ready", "knob_check",
@@ -472,7 +485,7 @@ def _event_to_web(e, exercise=None) -> dict | None:
 def _tick_to_web(session, tick, fps: float) -> dict:
     from coach import i18n
     from coach.app.explain_text import describe as describe_finding
-    from coach.app.explain_text import tracking_hint
+    from coach.app.explain_text import shown_card, tracking_hint
     from coach.engine.explain import from_missing
 
     out = {"type": "tick", "state": session.state, "phase": session.phase,
@@ -490,7 +503,8 @@ def _tick_to_web(session, tick, fps: float) -> dict:
         h = session.hold
         out |= {"hold_total_s": round(h.total_s, 1), "hold_effective_s": round(h.effective_s, 1)}
     else:
-        out |= {"valid": session.fsm.reps_valid, "attempted": session.fsm.reps_attempted}
+        out |= {"valid": session.fsm.reps_valid, "attempted": session.fsm.reps_attempted,
+                "card": shown_card(session)}
     if session.state in ("setup", "turn") and tick.setup is not None:
         from coach.app.setup_text import describe
         out["setup"] = [{"name": c.name, "status": c.status, "label": i18n.t(f"check.{c.name}"),
