@@ -255,3 +255,32 @@ cues:
     text: 雙腳交叉，雙手交叉於胸前。 跳開雙腳，雙手舉過頭頂。
     track: cognitive
     level: L3
+  # ── v4 A2: set target and plan runner (cognitive: safety cues always win) ──
+  cue_count_3:
+    text: 最後三下
+    track: cognitive
+    level: L3
+  cue_count_2:
+    text: 剩兩下
+    track: cognitive
+    level: L3
+  cue_count_1:
+    text: 最後一下
+    track: cognitive
+    level: L3
+  cue_hold_almost:
+    text: 再撐五秒
+    track: cognitive
+    level: L3
+  cue_target_hit:
+    text: 達標，做得好！
+    track: cognitive
+    level: L3
+  cue_rest_over:
+    text: 準備下一組，請回到畫面內。
+    track: cognitive
+    level: L3
+  cue_session_done:
+    text: 今天的訓練完成，辛苦了！
+    track: cognitive
+    level: L3

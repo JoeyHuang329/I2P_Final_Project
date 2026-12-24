@@ -60,7 +60,7 @@ def home(request: Request, msg: str | None = None):
     calib_t = time.strftime("%Y-%m-%d %H:%M", time.localtime(calib.stat().st_mtime)) \
         if calib.exists() else None
     return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
-                  today=home_context(svc, cat),
+                  today=home_context(svc, cat, request.app.state.runner),
                   replays=_replays(svc.data_dir / svc.cfg.recording.dir_name)[:8])
 
 
@@ -93,7 +93,16 @@ def variation(request: Request, vid: str):
 
 @router.get("/live", response_class=HTMLResponse)
 def live(request: Request):
-    return render(request, "live.html")
+    runner = request.app.state.runner
+    if runner is not None and runner.running and runner.run.phase != "set":
+        return RedirectResponse("/rest", status_code=303)
+    return render(request, "live.html", plan=runner.snapshot() if runner is not None and runner.running else None)
+
+
+def _busy_with_plan(request: Request) -> bool:
+    """課表正在進行（包含休息）時，不接受另外開始一組。"""
+    runner = request.app.state.runner
+    return runner is not None and runner.running
 
 
 @router.get("/summary/{sid}", response_class=HTMLResponse)
@@ -126,6 +135,8 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
     if source == "replay":
         # Use the validated replay endpoint instead of accepting arbitrary local paths.
         raise HTTPException(400, "Use Workout history or the replay endpoint.")
+    if _busy_with_plan(request):
+        return RedirectResponse("/live", status_code=303)
     card = catalog()[variation]
     side_only = card.exercise == "squat" and card.two_stage and not stance_check and source != "replay"
     try:
@@ -148,6 +159,8 @@ def api_replay(request: Request, session: str = Form(...)):
     v = (meta.get("session") or {}).get("variation")
     if not isinstance(v, str) or v not in catalog():
         raise HTTPException(400, "this recording has no valid variation card")
+    if _busy_with_plan(request):
+        return RedirectResponse("/live", status_code=303)
     try:
         start_without_analysis(svc, v, lang=i18n.get_lang(), source="replay", replay=str(d),
                   extra_cli=["session.side_only_squat=true"] if meta["session"].get("side_only_squat") else None,
@@ -160,6 +173,9 @@ def api_replay(request: Request, session: str = Form(...)):
 @router.post("/api/stop")
 def api_stop(request: Request):
     svc = request.app.state.service
+    if _busy_with_plan(request):
+        request.app.state.runner.stop_set()
+        return RedirectResponse("/live", status_code=303)
     svc.stop(wait=True)
     if svc.running:
         raise HTTPException(409, "Camera or recording is still stopping. Please wait and try again.")
@@ -169,6 +185,8 @@ def api_stop(request: Request):
 
 @router.post("/api/calibrate")
 def api_calibrate(request: Request):
+    if _busy_with_plan(request):
+        return RedirectResponse("/live", status_code=303)
     svc = request.app.state.service
     try:
         start_without_analysis(svc, None, lang=i18n.get_lang(), mode="calibrate")

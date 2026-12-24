@@ -117,6 +117,8 @@ def run_desktop(smoke_test: bool = False) -> int:
         webview.start(gui="edgechromium", private_mode=True, debug=False)
         return 0
     finally:
+        if app.state.runner is not None:
+            app.state.runner.shutdown()
         svc.stop(wait=True, timeout=15)
         server.should_exit = True
         if thread.is_alive():

@@ -350,7 +350,6 @@ today.dose.seconds: "{sets} set(s) × {target} s · {rest} s rest between sets"
 today.start: Start today's workout
 today.start_anyway: Train now anyway
 today.change: Change plan
-today.manual: For now, open each exercise in order and end each set yourself.
 today.none: No weekly plan yet. Create one and today's exercises will show up here.
 today.broken: The plan file cannot be read. Please create a new one.
 today.create: Create a weekly plan
@@ -358,3 +357,36 @@ today.activate: Use as my weekly plan
 today.saved: Saved as your weekly plan. It repeats every week until you replace it.
 today.save_failed: Could not save the plan. Please try again.
 today.go_home: See today's workout
+
+# A2 running a whole workout
+today.pick: or pick any day's workout and train now
+today.auto: Each set stops at its target, then the rest countdown leads into the next set. No keyboard needed.
+plan.goal.reps: "{n} reps"
+plan.goal.seconds: "{n} s"
+plan.left.reps: "{n} left"
+plan.left.seconds: "{n} s left"
+plan.where: "Exercise {item}/{items} · Set {set}/{sets}"
+plan.set_n: "Set {n}"
+plan.rest_title: Rest
+plan.next: Next set
+plan.next_help: The next set starts by itself. Set up the camera and step back into the frame.
+plan.skip_rest: Skip rest
+plan.end: End workout
+plan.resume: Continue
+plan.home: Home
+plan.go_back: Back to the workout
+plan.running_title: Workout in progress
+plan.paused_title: This workout is not finished
+plan.paused_phone: Press Continue on the laptop.
+plan.done_title: Workout complete
+plan.ended_title: Workout ended
+plan.interrupted: The last set was interrupted. It will start again from the beginning.
+plan.busy: AI analysis is running. The set starts when it finishes.
+plan.phone_off: This workout uses the phone camera, but that feature is off. Restart the server with features.phone_camera=true, then press Continue.
+plan.result.reps: "{n}/{target} valid reps"
+plan.result.seconds: "{n}/{target} s valid"
+plan.result.reason: "{reason} ×{n}"
+plan.end.target: Target reached
+plan.end.stopped: Set stopped early
+plan.end.session_ended: Workout ended
+plan.end.interrupted: Interrupted

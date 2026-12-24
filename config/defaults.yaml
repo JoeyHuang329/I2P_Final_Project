@@ -110,6 +110,9 @@ session:                    # 一次錄製 = 一組；CLI：--exercise --view --
   notes: ""
   variation: null           # v1：變化卡 ID（catalog/*.yaml），例 pu_incline；CLI：--variation
   slow_eccentric: false     # v1：K4「慢慢下」開關；CLI：--slow
+  target_reps: null         # v4 A2：做到這麼多「有效」下就結束這一組；null = 自由練習（由課表帶入）
+  target_hold_s: null       # v4 A2：棒式的有效秒數目標
+  finish_max_s: 5.0         # v4 A2：達標後等語音播完再結束，最多等這麼久
 
 setup:                      # 架機檢核器（T2.6）
   enabled: true

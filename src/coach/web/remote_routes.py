@@ -29,7 +29,7 @@ log = logging.getLogger("coach.phone")
 router = APIRouter()
 MAX_MESSAGE = 16_384            # 一則 lm 約 2–3 KB
 CLOSE_REPLACED = 4409           # 另一支手機接手；手機端看到這個碼就不再自動重連
-EVENT_TYPES = {"tick", "rep", "cue", "phase", "detection", "status", "camera", "done", "error", "lang"}
+EVENT_TYPES = {"tick", "rep", "cue", "phase", "detection", "status", "camera", "done", "error", "lang", "plan"}
 PRIVATE_KEYS = {"recording_dir", "detail", "session_id"}
 
 

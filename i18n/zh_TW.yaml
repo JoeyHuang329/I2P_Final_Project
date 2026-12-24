@@ -350,7 +350,6 @@ today.dose.seconds: "{sets} 組 × {target} 秒 · 組間休息 {rest} 秒"
 today.start: 開始今天的訓練
 today.start_anyway: 仍然現在練
 today.change: 更換計畫
-today.manual: 目前要自己照順序點每一項，做完按「結束這一組」。
 today.none: 還沒有本週計畫。建立一份，這裡就會顯示今天要練什麼。
 today.broken: 計畫檔讀不出來，請重新建立一份。
 today.create: 建立本週計畫
@@ -358,3 +357,36 @@ today.activate: 設為本週計畫
 today.saved: 已設為本週計畫，每週重複，直到換成另一份。
 today.save_failed: 沒有存成功，請再試一次。
 today.go_home: 回首頁看今天的訓練
+
+# A2 整場執行
+today.pick: 也可以選任一天的菜單現在練
+today.auto: 做到目標會自動停，休息倒數後接下一組。過程中不用碰鍵盤。
+plan.goal.reps: "{n} 下"
+plan.goal.seconds: "{n} 秒"
+plan.left.reps: "剩 {n} 下"
+plan.left.seconds: "剩 {n} 秒"
+plan.where: "第 {item}/{items} 項 · 第 {set}/{sets} 組"
+plan.set_n: "第 {n} 組"
+plan.rest_title: 休息
+plan.next: 下一組
+plan.next_help: 倒數結束會自動開始，請先擺好鏡頭並回到畫面內。
+plan.skip_rest: 跳過休息
+plan.end: 結束整場
+plan.resume: 繼續
+plan.home: 回首頁
+plan.go_back: 回到訓練
+plan.running_title: 訓練進行中
+plan.paused_title: 這場還沒做完
+plan.paused_phone: 請在筆電上按「繼續」。
+plan.done_title: 今天的訓練完成
+plan.ended_title: 已結束這場訓練
+plan.interrupted: 上一組沒有做完就中斷了，會從那一組重新開始。
+plan.busy: AI 分析進行中，結束後自動開始。
+plan.phone_off: 這場是用手機鏡頭開始的，但手機鏡頭功能沒有打開。請用 features.phone_camera=true 重新啟動伺服器，再按「繼續」。
+plan.result.reps: "有效 {n}/{target} 下"
+plan.result.seconds: "有效 {n}/{target} 秒"
+plan.result.reason: "{reason} ×{n}"
+plan.end.target: 達標
+plan.end.stopped: 提早結束這組
+plan.end.session_ended: 結束整場
+plan.end.interrupted: 中斷

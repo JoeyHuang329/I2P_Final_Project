@@ -31,6 +31,8 @@ from coach.engine.detectors import Detection, build_detectors
 from coach.engine.explain import explain
 from coach.engine.fsm import FsmEvent, RepFSM
 from coach.engine.hold import HoldFSM, HoldPhase
+from coach.engine.set_control import CODE as TARGET_CODE
+from coach.engine.set_control import SetController
 from coach.engine.setup_check import SetupReport, SetupValidator
 from coach.engine.view_contract import ViewContract
 from coach.features.core import FEATURE_REGISTRY, Missing
@@ -151,6 +153,7 @@ class SetSession:
                                              overrides=self.spec.detector_overrides)
         else:
             self.detectors = build_detectors(cfg.engine, ex)
+        self.control = self._make_control(cfg.session)
         self.presc = None
         if self.spec is not None:
             from coach.engine.prescription import PrescriptionLoop
@@ -176,6 +179,16 @@ class SetSession:
         self._t_first: float | None = None
         self._t_last: float = 0.0
         self._tracking_lost_since: float | None = None
+
+    def _make_control(self, s) -> SetController | None:
+        """v4 A2：有設目標才有控制器；沒有時整條流程與自由練習相同。"""
+        wrong = s.target_reps if self.is_hold else s.target_hold_s
+        if wrong is not None:
+            raise ValueError(f"{self.exercise} needs session."
+                             f"{'target_hold_s' if self.is_hold else 'target_reps'}, not the other one")
+        if self.is_hold:
+            return None if s.target_hold_s is None else SetController(s.target_hold_s, "seconds")
+        return None if s.target_reps is None else SetController(s.target_reps, "reps")
 
     # ─────────────── 查詢 ───────────────
     @property
@@ -309,6 +322,10 @@ class SetSession:
             self.last_detection = d
         cues = [CueRequest(d.cue, d.level, d.code, d.t_confirm, d.t_decided)
                 for d in detections if d.cue] + cues           # L0 排在前面
+        if self.control is not None and self.state == "counting":
+            new, say = self.control.update(t, self.hold.effective_s if self.is_hold else self.fsm.reps_valid)
+            events += new
+            cues += [CueRequest(c, "cognitive", TARGET_CODE, t, time.perf_counter()) for c in say]
 
         self.replog.feed(events)
         self.history.append((t, gated if not self.is_hold else signal, self.phase))

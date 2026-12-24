@@ -264,3 +264,32 @@ cues:
       apart and lift both arms overhead.
     track: cognitive
     level: L3
+  # ── v4 A2: set target and plan runner (cognitive: safety cues always win) ──
+  cue_count_3:
+    text: Three more
+    track: cognitive
+    level: L3
+  cue_count_2:
+    text: Two more
+    track: cognitive
+    level: L3
+  cue_count_1:
+    text: Last one
+    track: cognitive
+    level: L3
+  cue_hold_almost:
+    text: Five more seconds
+    track: cognitive
+    level: L3
+  cue_target_hit:
+    text: Target reached. Well done!
+    track: cognitive
+    level: L3
+  cue_rest_over:
+    text: Get ready for the next set. Step back into the frame.
+    track: cognitive
+    level: L3
+  cue_session_done:
+    text: Workout complete. Great job today!
+    track: cognitive
+    level: L3

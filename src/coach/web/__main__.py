@@ -39,6 +39,8 @@ def main(argv=None) -> int:
     try:
         uvicorn.run(app, host=w.host, port=port, log_level="warning", ws_max_size=65536)
     finally:
+        if app.state.runner is not None:
+            app.state.runner.shutdown()          # 做到一半的那組記成中斷，下次可以繼續
         svc.stop(wait=True, timeout=10)
     return 0
 

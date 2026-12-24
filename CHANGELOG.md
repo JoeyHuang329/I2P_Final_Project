@@ -3,6 +3,21 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 A2: run a whole workout - 2026-12-24
+
+### Added
+- "Start" on the home page runs the whole plan: each set stops at its target of valid reps (or valid seconds), then a
+  rest countdown leads into the next set. A server thread drives it; pages and the phone only display the state.
+- `plans/run.json` records how every set ended (target, stopped, session ended, interrupted). After a restart the
+  workout waits for "Continue" and repeats the unfinished set.
+- On a rest day the home page lets you pick any day's workout.
+- `session.target_reps`, `session.target_hold_s`, `session.finish_max_s`; without a target a set behaves as before.
+- The phone page shows the target, reps left, rest countdown and next set (`plan` event on `/ws/cam`).
+- Seven voice cues in both languages. Run `uv run python -m coach.build cues` to synthesise them.
+
+### Fixed
+- JSON files are written again after a short wait when another program has them open on Windows.
+
 ## [Unreleased] - v4 A1: weekly plan and today's workout - 2026-12-24
 
 ### Added

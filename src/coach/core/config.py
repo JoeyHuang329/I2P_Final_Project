@@ -174,6 +174,10 @@ class SessionCfg(Strict):
     variation: str | None = None     # v1：變化卡 ID（catalog/*.yaml）；設定後 exercise/view 由卡片決定
     side_only_squat: bool = False  # Older recordings used a frontal stance check.
     slow_eccentric: bool = False     # v1：K4「慢慢下」開關（ecc_s 目標見 engine.prescription）
+    # v4 A2：做到目標就結束這一組。都是 None = 自由練習，行為與沒有這個功能時相同
+    target_reps: int | None = Field(None, ge=1, le=100)
+    target_hold_s: float | None = Field(None, ge=1, le=600)
+    finish_max_s: float = Field(5.0, gt=0, le=30)    # 達標後最多等語音播這麼久
 
 
 class SetupCfg(Strict):

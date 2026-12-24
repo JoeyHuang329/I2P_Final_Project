@@ -85,6 +85,8 @@ class EngineService:
         self.summaries: dict[str, dict] = {}
         self.current_id: str | None = None
         self.last_error: str | None = None
+        self._finish_by: float | None = None        # A2：達標後最晚什麼時候結束（monotonic）
+        self.plan_event: Callable[[], dict | None] = lambda: None   # A2：PlanRunner 接上；重連的頁面也拿得到
 
     # ─────────────── 對外 API ───────────────
     @property
@@ -111,6 +113,7 @@ class EngineService:
         self._battle = Battle(battle_level) if battle_level else None
         self.current_id = sid
         self._stop.clear()
+        self._finish_by = None
         self.remote.clear()
         self._jpeg, self.last_error = None, None
         self._status = {"state": "starting", "session_id": sid, "variation": variation,
@@ -146,6 +149,9 @@ class EngineService:
         with self._lock:
             self._subs.append(q)
         q.put_nowait({"type": "status", **self._status})
+        plan = self.plan_event()
+        if plan is not None:
+            q.put_nowait(plan)
         return q
 
     def unsubscribe(self, q: queue.Queue) -> None:
@@ -157,6 +163,9 @@ class EngineService:
         return dict(self._status) | {"running": self.running, "error": self.last_error}
 
     # ─────────────── 內部 ───────────────
+    def publish(self, ev: dict) -> None:
+        self._publish(ev)
+
     def _publish(self, ev: dict) -> None:
         with self._lock:
             subs = list(self._subs)
@@ -214,7 +223,9 @@ class EngineService:
         """Own each camera source until it is closed, including reconnects."""
         source, attempt = first_source, 0
         def finished():
-            return self._stop.is_set() or (deadline is not None and time.monotonic() >= deadline)
+            now = time.monotonic()
+            return (self._stop.is_set() or (deadline is not None and now >= deadline)
+                    or (self._finish_by is not None and now >= self._finish_by))
         while True:
             try:
                 if finished():
@@ -342,7 +353,8 @@ class EngineService:
                         self._publish(ev)
                 now = time.perf_counter()
                 shown = session.shown_explanation()
-                card = shown and (shown[1]["index"], shown[0] <= cfg.ui.explain_joint_s)
+                card = (shown and (shown[1]["index"], shown[0] <= cfg.ui.explain_joint_s),
+                        session.control is not None and session.control.reached_at is not None)
                 if now - last_tick >= 1.0 / TICK_HZ or card != last_card:      # 解說卡出現與收掉都不等下一拍
                     last_tick, last_card = now, card
                     message = _tick_to_web(session, tick, fps)
@@ -352,6 +364,11 @@ class EngineService:
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
                     self._encode(self._draw(cfg, st, fps, session, tick, roll), cfg)
+                if session.control is not None and session.control.reached_at is not None:
+                    if self._finish_by is None:              # 之後就算沒有新影格，_frames 也會準時結束
+                        self._finish_by = time.monotonic() + cfg.session.finish_max_s
+                    if not audio.busy:
+                        break
         except Exception:
             interrupted = True
             raise
@@ -374,6 +391,8 @@ class EngineService:
             summ["source"] = cfg.source.kind
             summ["lang"] = cfg.run.lang
             summ["interrupted"] = interrupted
+            if session.control is not None:
+                summ["target"] = session.control.as_dict()
             if recorder is not None:
                 recorder.finalize({"summary": {k: v for k, v in summ.items() if k != "reps"},
                                    "calibration": _calib_dict(pipe), "ui": "web"})
@@ -491,6 +510,10 @@ def _tick_to_web(session, tick, fps: float) -> dict:
     out = {"type": "tick", "state": session.state, "phase": session.phase,
            "phase_text": i18n.t(f"phase.{session.phase_label}"), "fps": round(fps, 1),
            "in_position": bool(tick.in_position)}
+    if session.control is not None:
+        out["target"] = session.control.as_dict()
+        out["target"]["text"] = (i18n.t("plan.end.target") if out["target"]["reached"]
+                                 else i18n.t(f"plan.left.{session.control.unit}", n=session.control.left))
     status = tick.tracking_status
     out["tracking_hint"] = (i18n.t(f"tracking.{status}")
                             if status and status != "locked" else "")

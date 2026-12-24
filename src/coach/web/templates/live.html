@@ -5,11 +5,15 @@
 <script src="/static/explain.js"></script>
 <div id="banner" class="banner" hidden></div>
 {% if status.battle %}{% set fight = status.battle %}{% set finished = false %}{% include "_battle.html" %}{% endif %}
+{% if plan %}<div class="plan-bar" id="plan-bar" data-step="{{ plan.step }}"><span>{{ plan.where }} · <b>{{ plan.name }}</b> · {{ plan.goal }}</span>
+  <span id="plan-note" class="warn">{{ plan.note }}</span>
+  <form method="post" action="/api/plan/end" class="inline"><button class="ghost small">{{ t('plan.end') }}</button></form></div>{% endif %}
 <div class="live">
   <div class="preview"><img id="preview" src="/stream.mjpg" alt="">{% include "_explain.html" %}</div>
   <aside class="side">
     <div class="count"><span id="valid">0</span><small>/<span id="attempted">0</span></small></div>
     <div class="muted" id="count-label">{{ t('counter.valid_attempted') }}</div>
+    <div class="goal" id="goal" hidden></div>
     <div class="phase" id="phase">{{ t('web.live.connecting') }}</div>
     <div class="cue" id="cue" aria-live="polite"></div>
     <div id="subject-tracking-hint" class="note" role="status" hidden></div>
@@ -19,7 +23,7 @@
     <div id="knob-box" hidden><h3>{{ t('web.live.knobs') }}</h3><ul id="knobs"></ul></div>
     <h3>{{ t('web.live.reps') }}</h3>
     <ol id="reps" class="reps"></ol>
-    <form method="post" action="/api/stop"><button class="primary big" id="stop">{{ t('web.stop') }}</button></form>
+    <form method="post" action="{{ '/api/plan/stop-set' if plan else '/api/stop' }}">{% if plan %}<input type="hidden" name="step" value="{{ plan.step }}">{% endif %}<button class="primary big" id="stop">{{ t('web.stop') }}</button></form>
   </aside>
 </div>
 <script>

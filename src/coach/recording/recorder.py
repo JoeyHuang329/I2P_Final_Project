@@ -38,7 +38,14 @@ def write_json_atomic(path: Path, obj: dict) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2, default=_json_default),
                    encoding="utf-8")
-    os.replace(tmp, path)
+    for left in range(20, -1, -1):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:          # Windows：別的程式（防毒、索引、讀檔的人）正開著它，等一下就好
+            if left == 0:
+                raise
+            time.sleep(0.025)
 
 
 def _json_default(o):

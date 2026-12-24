@@ -19,3 +19,13 @@ button, a.ghost { font: inherit; border: 1px solid #fff; border-radius: 10px; pa
 .ghost { background: transparent !important; }
 button:disabled { opacity: .5; }
 #stat { margin-left: auto; font: .8rem ui-monospace, monospace; opacity: .85; }
+#goal { font-size: 9vmin; font-weight: 800; line-height: 1.1; } #where { font-size: 1.1rem; opacity: .9; }
+/* v4 A2：休息倒數蓋住畫面，2–3 公尺外也看得到；下面的按鈕列仍可按。橫放時左右並排，Safari 的網址列很佔高度 */
+#plan { position: fixed; inset: 0; display: flex; flex-wrap: wrap; gap: 1vmin 6vmin; align-items: center; align-content: center;
+        justify-content: center; padding: .5rem 1rem 4.6rem; text-align: center; background: rgba(17, 17, 17, .82); }
+#plan[hidden] { display: none; }
+#plan > div { max-width: 100%; } #plan > div + div { max-width: 88vmin; }
+#plan-title { font-size: 7vmin; font-weight: 700; } #plan-left { font-size: 42vmin; font-weight: 800; line-height: 1; }
+#plan-where { display: block; font-size: 4.8vmin; opacity: .9; } #plan-name { display: block; font-size: 10vmin; line-height: 1.15; }
+#plan-goal { font-size: 9vmin; line-height: 1.15; color: #ff9aa8; } #plan-last { font-size: 4.5vmin; opacity: .85; }
+#plan-note { font-size: 4.8vmin; }

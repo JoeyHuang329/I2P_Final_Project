@@ -5,7 +5,7 @@ const page = document.body.dataset.page;
 
 // ── 評審模式：閒置 N 秒回首頁（進行中頁面不算）──
 const idle = Number(document.body.dataset.idle || 0);
-if (idle > 0 && page !== "live" && page !== "home" && page !== "planner") {
+if (idle > 0 && page !== "live" && page !== "rest" && page !== "home" && page !== "planner") {
   let last = Date.now();
   ["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach((e) =>
     window.addEventListener(e, () => (last = Date.now()), { passive: true }));
@@ -44,6 +44,7 @@ if (page === "live") {
   const banner = (text, cls) => { const b = $("banner"); b.hidden = !text; b.textContent = text || ""; b.className = "banner " + (cls || ""); };
   if (new URLSearchParams(location.search).get("mode") === "calibrate") banner(L.calibrating);
   const list = (el, items, cls) => { el.innerHTML = ""; for (const it of items) { const li = document.createElement("li"); li.className = cls(it); li.textContent = it.text; el.appendChild(li); } };
+  const planBar = $("plan-bar");                             // v4 A2：這一組屬於課表；換頁由伺服器決定
   const es = new EventSource("/events");
   es.onmessage = (m) => {
     const e = JSON.parse(m.data);
@@ -52,6 +53,8 @@ if (page === "live") {
       case "tick":
         if (e.valid !== undefined) { $("valid").textContent = e.valid; $("attempted").textContent = e.attempted; }
         if (e.hold_total_s !== undefined) { $("valid").textContent = Math.round(e.hold_effective_s); $("attempted").textContent = Math.round(e.hold_total_s) + " s"; $("count-label").textContent = L.holdLabel; }
+        $("goal").hidden = !e.target;
+        if (e.target) $("goal").textContent = e.target.text;
         $("phase").textContent = e.phase_text;
         window.showExplainCard(e.card);
         $("setup-box").hidden = !e.setup;
@@ -75,9 +78,15 @@ if (page === "live") {
       case "camera": window.showExplainCard(null); banner(e.status === "retrying" ? L.retrying : "", "bad"); break;
       case "error": banner(L.error, "bad"); break;
       case "calib": if (e.status && e.status !== "collecting") banner(""); break;
-      case "done": es.close(); location.href = "/summary/" + encodeURIComponent(e.session_id); break;
+      case "plan":
+        if (!planBar) { if (e.phase === "set") location.reload(); }                  // 自由練習中，與課表無關
+        else if (e.phase !== "set") location.replace("/rest");
+        else if (planBar.dataset.step !== String(e.step)) location.reload();
+        else $("plan-note").textContent = e.note;
+        break;
+      case "done": if (planBar) break; es.close(); location.href = "/summary/" + encodeURIComponent(e.session_id); break;
       case "status":
-        if (["idle", "done", "error"].includes(e.state) && !e.running_hint) { banner(L.ended); $("phase").textContent = ""; }
+        if (!planBar && ["idle", "done", "error"].includes(e.state) && !e.running_hint) { banner(L.ended); $("phase").textContent = ""; }
         break;
     }
   };

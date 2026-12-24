@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block page %}rest{% endblock %}
+{% block main %}
+<section class="panel rest" id="rest" data-step="{{ p.step }}" data-phase="{{ p.phase }}">
+  {% if p.phase == 'rest' %}
+  <div class="rest-row"><div><h1>{{ t('plan.rest_title') }}</h1>
+  <div class="rest-clock" id="rest-left" role="timer">{{ p.rest_left_s }}</div>
+  </div><div class="rest-next">
+    <img src="/static/generated/mannequin/{{ p.card }}.gif" alt="">
+    <small>{{ t('plan.next') }} · {{ p.where }}</small><strong>{{ p.name }}</strong><b>{{ p.goal }}</b>
+      <p class="muted">{{ t('plan.next_help') }}</p>
+  </div></div>
+  {% if p.last %}<p class="rest-last">{{ p.last }}</p>{% endif %}
+  {% elif p.phase == 'paused' %}
+  <h1>{{ t('plan.paused_title') }}</h1>
+  <p>{{ p.where }} · <b>{{ p.name }}</b> · {{ p.goal }}</p>
+  <p class="warn">{{ p.note or t('plan.interrupted') }}</p>
+  {% else %}
+  <h1>{{ t('plan.done_title') if p.status == 'completed' else t('plan.ended_title') }}</h1>
+  {% endif %}
+  {% if p.phase != 'rest' and results %}
+  <table class="reps-table">
+    {% for r in results %}<tr><td><b>{{ r.name }}</b></td><td>{{ t('plan.set_n', n=r.set) }}</td><td>{{ r.text }}</td>
+      <td class="{{ 'ok' if r.end == 'target' else 'warn' }}">{{ t('plan.end.' ~ r.end) }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+  <div class="actions">
+    {% if p.phase == 'rest' %}
+    <form method="post" action="/api/plan/skip-rest"><input type="hidden" name="step" value="{{ p.step }}"><button>{{ t('plan.skip_rest') }}</button></form>
+    {% elif p.phase == 'paused' %}
+    <form method="post" action="/api/plan/resume"><button class="big">{{ t('plan.resume') }}</button></form>
+    {% else %}<a class="button" href="/">{{ t('plan.home') }}</a>{% endif %}
+    {% if p.status == 'active' %}<form method="post" action="/api/plan/end"><button class="ghost">{{ t('plan.end') }}</button></form>{% endif %}
+  </div>
+</section>
+<script src="/static/rest.js"></script>
+{% endblock %}

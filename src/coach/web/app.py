@@ -77,4 +77,6 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(planner_router)
     from coach.web.plans import router as plans_router
     app.include_router(plans_router)
+    from coach.web.plan_runner import PlanRunner
+    app.state.runner = PlanRunner(service, routes.catalog) if service.cfg.features.plan_runner else None
     return app

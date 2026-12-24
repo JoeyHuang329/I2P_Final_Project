@@ -83,6 +83,26 @@ function showCard(card) {
   window.showExplainCard(card);
 }
 
+// v4 A2：課表進行中，手機停在這一頁。倒數與下一項都是伺服器送來的，這裡只顯示。
+function showPlan(e) {
+  const set = e.phase === "set";
+  $("plan").hidden = set;
+  $("where").textContent = set ? `${e.where} · ${e.name}` : "";
+  $("goal").textContent = "";                                // 剩餘次數由 tick 更新
+  $("count").hidden = true;                                  // 新的一組開始計數才再出現
+  if (set) { say(e.note); return; }
+  say("");
+  const active = e.status === "active";
+  $("plan-title").textContent = e.phase === "rest" ? T.rest : e.phase === "paused" ? T.paused
+    : e.status === "completed" ? T.done : T.planEnded;
+  $("plan-left").textContent = e.phase === "rest" ? e.rest_left_s : "";
+  $("plan-last").textContent = e.last;
+  $("plan-where").textContent = active ? e.where : "";
+  $("plan-name").textContent = active ? e.name : "";
+  $("plan-goal").textContent = active ? e.goal : "";
+  $("plan-note").textContent = e.phase === "paused" ? `${e.note} ${T.pausedHelp}` : "";
+}
+
 function onEvent(e) {
   if (e.type === "tick") {
     showCard(e.card);
@@ -90,6 +110,7 @@ function onEvent(e) {
     const hold = e.hold_total_s !== undefined;
     $("valid").textContent = hold ? Math.round(e.hold_effective_s) : e.valid;
     $("attempted").textContent = "/" + (hold ? Math.round(e.hold_total_s) + " s" : e.attempted);
+    $("goal").textContent = e.target ? e.target.text : "";
     $("phase").textContent = e.phase_text;
     if (e.setup) say(e.setup.filter((c) => c.hint).map((c) => `${c.label}: ${c.hint}`).join(" · "));
     else if (e.waiting_position) say(T.waiting);
@@ -102,9 +123,10 @@ function onEvent(e) {
   } else if (e.type === "rep") {
     $("last").textContent = `#${e.index} ${e.valid ? T.valid : e.reasons.join(", ")}` + (e.rom === null ? "" : ` · ${e.rom}${e.rom_unit}`);
     $("last").className = e.valid ? "ok" : "bad";
-  } else if (e.type === "status" && e.state === "running") { $("last").textContent = ""; say(""); showCard(null);
+  } else if (e.type === "status" && e.state === "running") { $("plan").hidden = true; $("last").textContent = ""; say(""); showCard(null);
   } else if (e.type === "camera") showCard(null);
-  else if (e.type === "done") { say(T.ended); showCard(null); }
+  else if (e.type === "plan") showPlan(e);
+  else if (e.type === "done") { say(T.ended); showCard(null); $("phase").textContent = ""; }
   else if (e.type === "error") say(T.error);
 }
 

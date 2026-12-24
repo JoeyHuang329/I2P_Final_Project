@@ -1,7 +1,7 @@
 """本週計畫（v4 A1；docs/v4/E05 §1）：存成一個檔案，首頁顯示今天要練什麼。
 
 計畫由 /api/workout-plan 產生（之後 E03 的聊天也會產生），使用者按「設為本週計畫」才存檔。
-每週重複，直到換成另一份。整場自動執行是 A2 的事；這裡只負責「存」與「今天是哪幾項」。
+每週重複，直到換成另一份。整場執行（v4 A2）的流程在 plan_runner.py；這裡是存檔、「今天是哪幾項」與網頁路由。
 """
 
 from __future__ import annotations
@@ -11,7 +11,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from coach import i18n
@@ -56,12 +57,20 @@ def problem(plan: NewPlan, cat) -> str | None:
     days = [d.weekday for d in plan.days]
     if len(days) != len(set(days)):
         return "duplicate weekday"
-    for item in (i for d in plan.days for i in d.items):
-        if item.card not in cat:
-            return f"unknown card {item.card}"
-        if (item.unit == "seconds") != (cat[item.card].exercise == "plank"):
-            return f"wrong unit for {item.card}"
+    return next(filter(None, (item_problem(i, cat) for d in plan.days for i in d.items)), None)
+
+
+def item_problem(item: Item, cat) -> str | None:
+    if item.card not in cat:
+        return f"unknown card {item.card}"
+    if (item.unit == "seconds") != (cat[item.card].exercise == "plank"):
+        return f"wrong unit for {item.card}"
     return None
+
+
+def card_name(cat, card: str) -> str:
+    names = cat[card].names
+    return names.get(i18n.get_lang()) or names.get("en") or card
 
 
 def path_of(svc) -> Path:
@@ -93,24 +102,89 @@ def minutes(items: list[Item], cat) -> int:
 
 
 def today(plan: Plan, cat, now: datetime) -> dict:
-    """今天的菜單；今天不練就給下一個訓練日。"""
+    """每個訓練日的菜單，從今天起依序排列；第一個就是今天，或下一個訓練日。"""
     by_day = {d.weekday: d.items for d in plan.days}
-    ahead = next(n for n in range(7) if DAY_NAMES[(now.weekday() + n) % 7] in by_day)
-    name = DAY_NAMES[(now.weekday() + ahead) % 7]
-    lang = i18n.get_lang()
-    items = by_day[name]
-    return {"is_today": ahead == 0, "day": i18n.t(f"planner.day.{name}"), "minutes": minutes(items, cat),
-            "items": [{"card": i.card, "name": cat[i.card].names.get(lang) or cat[i.card].names.get("en") or i.card,
-                       "dose": i18n.t(f"today.dose.{i.unit}", sets=i.sets, target=i.target, rest=i.rest_s)}
-                      for i in items]}
+    order = [DAY_NAMES[(now.weekday() + n) % 7] for n in range(7)]
+    days = [{"weekday": name, "day": i18n.t(f"planner.day.{name}"), "minutes": minutes(by_day[name], cat),
+             "items": [{"card": i.card, "name": card_name(cat, i.card),
+                        "dose": i18n.t(f"today.dose.{i.unit}", sets=i.sets, target=i.target, rest=i.rest_s)}
+                       for i in by_day[name]]} for name in order if name in by_day]
+    return days[0] | {"is_today": days[0]["weekday"] == order[0], "days": days}
 
 
-def home_context(svc, cat, now: datetime | None = None) -> dict | None:
-    """首頁「今天」區塊；功能關閉時為 None。"""
-    if not svc.cfg.features.plan_runner:
+def home_context(svc, cat, runner, now: datetime | None = None) -> dict | None:
+    """首頁「今天」區塊；功能關閉時為 None。有一場還沒做完時，先處理那一場。"""
+    if runner is None:
         return None
     plan, broken = load(svc, cat)
-    return {"broken": broken, "plan": today(plan, cat, now or datetime.now()) if plan else None}
+    return {"broken": broken, "plan": today(plan, cat, now or datetime.now()) if plan else None,
+            "run": runner.snapshot() if runner.unfinished else None}
+
+
+# ─────────────── 整場執行（v4 A2）───────────────
+def _runner(request: Request):
+    runner = request.app.state.runner
+    if runner is None:
+        raise HTTPException(404)
+    return runner
+
+
+def here(request: Request) -> RedirectResponse:
+    """現在該看哪一頁。做組時看即時畫面，其他時候看休息／結果頁。"""
+    runner = request.app.state.runner
+    training = request.app.state.service.running if runner is None or not runner.running else runner.run.phase == "set"
+    return RedirectResponse("/live" if training else "/rest", status_code=303)
+
+
+@router.get("/rest", response_class=HTMLResponse)
+def rest_page(request: Request):
+    from coach.web.routes import render
+    runner = _runner(request)
+    if runner.run is None:
+        return RedirectResponse("/", status_code=303)
+    if runner.running and runner.run.phase == "set":
+        return RedirectResponse("/live", status_code=303)
+    return render(request, "rest.html", p=runner.snapshot(), results=runner.results())
+
+
+@router.post("/api/plan/start")
+def start_plan(request: Request, weekday: str = Form(...), source: str = Form("camera")):
+    from coach.web.routes import catalog
+    runner, svc = _runner(request), request.app.state.service
+    if source not in ("camera", "synthetic", "remote"):
+        raise HTTPException(400, "bad source")
+    if source == "remote" and not svc.cfg.features.phone_camera:
+        raise HTTPException(400, "features.phone_camera is off")
+    plan, _ = load(svc, catalog())
+    items = next((d.items for d in plan.days if d.weekday == weekday), None) if plan else None
+    if items is None:
+        return RedirectResponse("/", status_code=303)          # 計畫在別的分頁換掉了
+    runner.start(plan.id, weekday, items, source)
+    return here(request)
+
+
+@router.post("/api/plan/resume")
+def resume_plan(request: Request):
+    _runner(request).resume()
+    return here(request)
+
+
+@router.post("/api/plan/skip-rest")
+def skip_rest(request: Request, step: int = Form(...)):
+    _runner(request).skip_rest(step)
+    return here(request)
+
+
+@router.post("/api/plan/stop-set")
+def stop_set(request: Request, step: int = Form(...)):
+    _runner(request).stop_set(step)
+    return here(request)
+
+
+@router.post("/api/plan/end")
+def end_plan(request: Request):
+    _runner(request).end()
+    return RedirectResponse("/rest", status_code=303)
 
 
 @router.post("/api/plan/activate")

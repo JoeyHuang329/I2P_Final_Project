@@ -95,3 +95,16 @@ header.top, header.top nav { flex-wrap: wrap; }
 .today-items a:hover { border-color: var(--red); }
 .today-items img { width: 72px; height: 72px; object-fit: contain; }
 .button.big { padding: .9rem 2rem; font-size: 1.15rem; }
+
+/* v4 A2：課表執行。使用者離螢幕 2–3 公尺，剩餘次數與倒數要夠大 */
+.today-day { border-top: 1px solid var(--line); padding: .6rem 0; }
+.actions { flex-wrap: wrap; align-items: center; }
+.plan-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+            margin-bottom: .8rem; font-size: 1.15rem; }
+.goal { font-size: 2.4rem; font-weight: 800; color: var(--red); line-height: 1.15; margin: .4rem 0; }
+.rest-clock { font-size: clamp(8rem, 26vw, 20rem); font-weight: 800; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.rest-last { font-size: 1.3rem; }
+.rest-row { display: flex; flex-wrap: wrap; gap: 1rem 4rem; align-items: center; } .rest-row > div:first-child { min-width: 40%; }
+.rest-next { flex: 1; min-width: 300px; } .rest-next img { max-width: 100%; height: 190px; object-fit: contain; }
+.rest-next small { display: block; font-size: 1.1rem; color: var(--muted); }
+.rest-next strong { display: block; font-size: 2.4rem; } .rest-next b { font-size: 1.8rem; }

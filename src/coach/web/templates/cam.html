@@ -12,9 +12,16 @@
 <div id="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
 <div id="hud">
   <div id="count" hidden><b id="valid">0</b><small id="attempted">/0</small></div>
+  <div id="goal"></div>
+  <div id="where"></div>
   <div id="phase"></div>
   <div id="msg" role="status" aria-live="polite">{{ t('web.cam.intro', lang) }}</div>
   <div id="last"></div>
+</div>
+<div id="plan" hidden>
+  <div><div id="plan-title"></div><div id="plan-left"></div></div>
+  <div><small id="plan-where"></small><strong id="plan-name"></strong><b id="plan-goal"></b>
+    <div id="plan-last"></div><div id="plan-note"></div></div>
 </div>
 <div id="dock">
 {% include "_explain.html" %}
@@ -34,6 +41,8 @@
     'connecting': t('web.live.connecting', lang), 'reconnecting': t('web.cam.reconnecting', lang),
     'badLink': t('web.cam.bad_link', lang), 'replaced': t('web.cam.replaced', lang),
     'ready': t('web.cam.ready', lang), 'waiting': t('web.live.waiting_position', lang),
+    'rest': t('plan.rest_title', lang), 'paused': t('plan.paused_title', lang),
+    'done': t('plan.done_title', lang), 'planEnded': t('plan.ended_title', lang), 'pausedHelp': t('plan.paused_phone', lang),
     'ended': t('web.live.ended', lang), 'error': t('web.error.engine', lang), 'valid': t('rep.valid', lang)
   }
 }|tojson }}</script>

@@ -42,6 +42,7 @@ uv run python tools/check_model.py gemma3:4b                 # local Ollama chec
 - `src/coach/app/` pipeline, session (SetSession), engine_service, overlay, battle
 - `src/coach/web/` FastAPI routes, templates, static JS, V3 AI (coach_analysis, workout_plan, ai_setup)
 - Phone camera (v4 W1): `source/remote.py`, `perception/tier1/remote_backend.py`, `web/remote_routes.py`, `web/static/cam.js`. **`web/access.py` decides which pages are reachable through the tunnel** — a new page is 403 there until it is added. Frames from the phone have `bgr=None`
+- Plan runner (v4 A2): `web/plans.py` (weekly plan, routes), `web/plan_runner.py` (server thread, `plans/run.json`), `engine/set_control.py` (set target)
 - `src/coach/recording/` recorder, replay, insights · `src/coach/sim/` synthetic rig · `tools/` CLI tools · `tests/`
 
 ## Communication

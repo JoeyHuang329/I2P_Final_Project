@@ -17,34 +17,51 @@
   ```
 - 首頁頂端「今天」區塊：今天的項目、預估時間、［開始今天的訓練］；今天不是訓練日 → 顯示下一個訓練日，並可「仍然現在練」。
 - 計畫**每週重複**，直到換成另一份；檔案壞掉或動作卡不存在時當作沒有計畫，並提示重新建立。
-- A1 的［開始］只打開第一項的動作頁，其他項自己照順序點；A2 完成後改由 runner 接手。程式：`src/coach/web/plans.py`。
+- ［開始］由 A2 的 runner 執行整場。程式：`src/coach/web/plans.py`。
 - 菜單（E03）也可以直接［開始］，不必存成週計畫（臨時菜單 `plans/adhoc.json`）。
 
-## 2. A2：`SetController`＋整場執行
+## 2. A2：目標自動停＋整場執行
 
 ### 2.1 一組之內（`src/coach/engine/set_control.py`，放在 `SetSession` 裡）
 
 ```
-COUNTING ──第 N 個有效下完成──► TARGET_HIT ──(加碼條件不成立)──► 語音「完成！」→ 1 秒後自動結束這組
-    │                               └──(成立，A4)──► BONUS_OFFER ──3 秒內繼續動──► BONUS ──停止條件──► 結束
-    │                                                     └──沒動作／站起──► 語音「很好，休息」→ 結束
-    └─ 倒數：剩 3、2、1 下時認知軌報數
-棒式：effective_s 到達目標秒數 → 同樣流程（加碼 = 再 10 秒，條件看 body line 穩定度）
+COUNTING ──第 N 個有效下完成──► target_reached ＋語音「達標，做得好！」──語音播完──► 結束這一組
+    └─ 次數型：剩 3、2、1 下各報一次；棒式：目標 ≥ 10 秒時，剩 5 秒報一次
 ```
-- 設定來源：`session.target_reps`／`session.target_hold_s`／`session.bonus`（由 runner 用 CLI 覆寫傳入，跟 V3 傳 `side_only_squat` 的方式一樣）。沒設 → 行為與 V3 完全相同（自由練習）。
-- 自動結束：`SetSession` 發 `target_reached`／`set_complete` 事件 → `EngineService` 在 1 秒後設 `_stop`（讓最後一句語音播完）。
-- **計數規則不變**：只看有效下（HALF_REP 等不算進目標）——這讓「目標」建立在 RepFSM 的嚴格判定上。
+（A4 的加碼會插在 `target_reached` 與結束之間。）
+
+- **設定**：`session.target_reps`／`session.target_hold_s`，由 runner 用 CLI 覆寫傳入。兩個都沒設時沒有控制器，事件、語音、結算與自由練習逐幀相同（有測試）。
+- **只看有效下**（棒式看有效秒數）：HALF_REP 等不會讓目標變近。
+- **結束的時間**：等音效佇列播完，最多 `session.finish_max_s`（5 秒）。上限也管「音效裝置卡住」與「達標後鏡頭剛好斷掉」。
+- **報數不擋安全提示**：報數是認知軌，L0 會立刻打斷它；也不會把排隊中的安全提示擠掉。
+- 結算多一欄 `summary.target = {value, unit, left, reached}`；自由練習沒有這一欄。
 
 ### 2.2 整場（`src/coach/web/plan_runner.py`）
 
 ```
-［開始今天的訓練］→ 第 1 項第 1 組 → /live（架機 → 處方 → 計數 → 自動停）
-→ /rest：大字倒數（rest_s）＋下一項預告（卡片縮圖、目標）＋［跳過休息］［結束今天］
-→ 倒數結束自動開始下一組（仍會經過架機檢核：換動作要重新擺位）
-→ 全部完成 → /session-summary（A3）
+set ──達標／結束這組──► rest ──倒數完／跳過──► set … ──最後一組──► done
+ └─ 引擎出錯、鏡頭打不開、伺服器重開 ──► paused：按「繼續」，從同一組重來
 ```
-- runner 狀態存 `plans/run.json`（項目索引、組索引、每組 sid），**當機或重開也能接著做**（Robustness）。
-- 休息頁顯示上一組的 C 解說摘要（「第 2 組有 1 下太淺」），讓休息時間有用。
+- **伺服器的一條執行緒推進**，瀏覽器與手機只顯示。重新整理、關掉頁面、開兩個分頁都不影響。
+- **不會重複或跳過**：狀態在每次轉換時寫進 `plans/run.json`；按鈕帶著畫面上那一步的編號 `step`，編號不合就忽略。一場沒做完時按「開始」不會蓋掉它。
+- **來源**：`run.json` 記著開始時選的來源（筆電／手機／合成），每一組都用同一個。
+- **休息結束後沒有人**：新的一組停在架機檢查，等多久都不算完成。手機斷線也一樣，接回來才繼續。
+- **每一組的結束方式**（`run.json` 的 `sets[].end`）：
+
+  | `end` | 意思 | 接下來 |
+  |---|---|---|
+  | `target` | 達標 | 休息 → 下一組 |
+  | `stopped` | 使用者按「結束這一組」 | 休息 → 下一組 |
+  | `session_ended` | 做到一半按「結束整場」 | 整場結束（`status: ended`） |
+  | `interrupted` | 出錯、來源沒了、伺服器關掉或當機 | 停住；繼續時**重做這一組** |
+
+- **重開伺服器**後是 `paused`，不會自己打開鏡頭；首頁與 `/rest` 有「繼續」。休息到一半重開就接著休息。
+- **頁面**：做組時 `/live`，其他時候 `/rest`（倒數＋下一組＋上一組結果）。兩頁由 `plan` 事件互相切換。
+- **手機停在 `/cam`**：`plan` 事件（休息倒數、下一項、上一組結果）與 `tick.target`（剩餘次數）都走 `/ws/cam`。重連後立刻收到目前狀態。
+- **休息日**：首頁列出每個訓練日的菜單，選一天就能「仍然現在練」。
+- AI 分析正在用顯示卡時，等它做完再開始下一組。
+- 上一場的 `run.json` 開新的一場時移到 `plans/runs/`。
+- 整場進行中不能另外開始自由練習、重播或校準。
 
 ### 2.3 A3：整場摘要
 
@@ -76,9 +93,12 @@ COUNTING ──第 N 個有效下完成──► TARGET_HIT ──(加碼條件�
 
 加碼結果是**餘力的量測**（類似 AMRAP/RIR）：記進錄檔 `summary.bonus = {offered, accepted, done, stop_reason, con_ratio}`，E1 進步曲線與 W4 週報都用它；之後的漸進規則（v2plan/03 C.5）可以直接吃這個資料。簡報講法：「向上推的速度變慢就是疲勞——RepFSM 本來就記錄每一下的向心時間，我們把它變成教練的判斷。」
 
-### 3.5 新語音 cue（12/26 要合成）
+### 3.5 新語音 cue
 
-`cue_count_3`、`cue_count_2`、`cue_count_1`（或「最後三下」）、`cue_target_hit`（完成！）、`cue_bonus_offer_5`、`cue_bonus_offer_3`、`cue_bonus_done`、`cue_bonus_stop`、`cue_rest_over`（準備下一項）、`cue_session_done`（今天的訓練完成）——各 zh_TW／en。
+A2 已加入（中英；認知軌，沒合成時只響警示音）：`cue_count_3`、`cue_count_2`、`cue_count_1`、`cue_hold_almost`、`cue_target_hit`、`cue_rest_over`、`cue_session_done`。
+A4 再加：`cue_bonus_offer_5`、`cue_bonus_offer_3`、`cue_bonus_done`、`cue_bonus_stop`。
+
+合成（需要網路；文字沒變的會跳過）：`uv sync --locked --group tts`，再 `uv run python -m coach.build cues`。
 
 ## 4. 測試
 
