@@ -378,6 +378,22 @@ class ProgressCfg(Strict):
     min_hold_s: int = Field(5, ge=1)
 
 
+class XpCfg(Strict):
+    """XP1：經驗值（docs/v4/E13 §4）。開關是 features.xp。"""
+
+    over_factor: float = Field(1.5, ge=1)            # 超過標準的部分
+    over_limit: float = Field(3.0, ge=1)             # 超過標準這麼多倍之後只算 1.0
+    plan_factor: float = Field(1.2, ge=1)            # 整份菜單做完
+    daily_full: dict[str, int] = {"reps": 60, "seconds": 180}     # 同一動作家族一天這麼多以內全額
+    daily_half: dict[str, int] = {"reps": 120, "seconds": 360}    # 到這裡一半，之後 0
+    boss_per_level: int = Field(2, ge=0)
+    versus_win: int = Field(10, ge=0)
+    versus_daily: int = Field(3, ge=0)               # 對戰獲勝加分一天最多幾場
+    level_first: int = Field(50, ge=1)
+    level_step: int = Field(25, ge=0)
+    per_unit: dict[str, float] = {}                  # 每一下（棒式：每秒）的分數，一張卡一個
+
+
 class FeaturesCfg(Strict):
     """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
 
@@ -443,6 +459,7 @@ class AppCfg(Strict):
     web: WebCfg = Field(default_factory=WebCfg)
     overtime: OvertimeCfg = Field(default_factory=OvertimeCfg)
     progress: ProgressCfg = Field(default_factory=ProgressCfg)
+    xp: XpCfg = Field(default_factory=XpCfg)
     battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 

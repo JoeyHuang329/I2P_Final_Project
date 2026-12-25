@@ -577,3 +577,16 @@ progress.same.seconds: "您的{name}標準：一組 {new} 秒。"
 progress.undo: 改回原本的標準
 progress.undone: 已改回原本的標準。
 progress.harder: "這張卡已經到上限，可以試試：{name}"
+
+# ── 經驗值與等級（v4 XP1；docs/v4/E13 §4）──
+xp.next: "還差 {n} XP 升級"
+xp.unit.reps: 下
+xp.unit.seconds: 秒
+xp.base: "標準以內 {n} {unit} × {per}"
+xp.over: "超過標準 {n} {unit} × {per} × {factor}"
+xp.boss: "打倒 Boss +{n}"
+xp.daily: "今天這類動作已經做很多，少算 {n} 分。適度休息也很重要。"
+xp.card: "{name} +{n}"
+xp.plan: "整份菜單完成（×{factor}）+{n}"
+xp.total: "等級 {level} · {total}/{next} XP"
+xp.level_up: "升到第 {n} 級！"

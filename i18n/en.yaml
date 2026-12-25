@@ -577,3 +577,16 @@ progress.same.seconds: "Your standard for {name}: {new} seconds per set."
 progress.undo: Change it back
 progress.undone: Changed back to the previous standard.
 progress.harder: "You reached the limit for this card. You could try: {name}"
+
+# ── Experience points and levels (v4 XP1; docs/v4/E13 §4) ──
+xp.next: "{n} XP to the next level"
+xp.unit.reps: reps
+xp.unit.seconds: s
+xp.base: "Up to your standard: {n} {unit} × {per}"
+xp.over: "Over your standard: {n} {unit} × {per} × {factor}"
+xp.boss: "Bosses defeated +{n}"
+xp.daily: "You did a lot of this movement today, so {n} points were not added. Rest matters too."
+xp.card: "{name} +{n}"
+xp.plan: "Whole workout completed (×{factor}) +{n}"
+xp.total: "Level {level} · {total}/{next} XP"
+xp.level_up: "Level {n} reached!"

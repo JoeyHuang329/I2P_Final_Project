@@ -316,6 +316,25 @@ progress:                   # PG1：個人標準值自動調整（docs/v4/E13 §
   min_reps: 3
   min_hold_s: 5
 
+xp:                         # XP1：經驗值與等級（docs/v4/E13 §4）；開關是 features.xp
+  over_factor: 1.5          # 超過標準的部分；超過標準 over_limit 倍之後只算 1.0
+  over_limit: 3.0
+  plan_factor: 1.2          # 整份菜單做完：該場總和 × 1.2
+  daily_full: {reps: 60, seconds: 180}    # 同一動作家族一天這麼多以內全額
+  daily_half: {reps: 120, seconds: 360}   # 到這裡為止一半，之後 0
+  boss_per_level: 2         # 打倒一隻 Boss：等級 × 2
+  versus_win: 10            # 對戰獲勝；一天最多 versus_daily 場有加分
+  versus_daily: 3
+  level_first: 50           # 第 n 級升下一級需要 level_first + level_step × (n − 1)
+  level_step: 25
+  per_unit:                 # 每一下（棒式：每秒）的分數；每張卡都要有
+    {sq_chair: 0.5, sq_std: 0.6, sq_wide: 0.7, sq_split: 0.9,
+     lr_bent: 0.5, lr_single: 0.6, lr_double: 0.8,
+     pu_wall: 0.6, pu_incline: 0.8, pu_knee: 0.8, pu_std: 1.0, pu_narrow: 1.2,
+     pl_knee: 0.15, pl_std: 0.2, pl_side: 0.25, pl_long: 0.3,
+     jj_step: 0.3, jj_std: 0.4, jj_cross: 0.4,
+     bu_no_jump: 1.5, bu_std: 2.0, bu_pushup: 2.5}
+
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──
   phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true

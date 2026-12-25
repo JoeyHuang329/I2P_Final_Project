@@ -1,0 +1,11 @@
+/* 標準值、經驗值與等級（v4 PG1、XP1） */
+.standard, .xp { padding: .7rem 1rem; margin: .8rem 0; }
+.standard p, .xp p { margin: .3rem 0; }
+.level { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.level .bar { width: 90px; vertical-align: middle; }
+.xp .gain { font-size: 1.9rem; font-weight: 800; color: var(--ok); }
+.xp ul { margin: .3rem 0; padding-left: 1.2rem; font-size: .92rem; }
+.level-up { display: inline-block; font-weight: 800; color: #fff; background: var(--ok); border-radius: 10px;
+            padding: .3rem .9rem; animation: level-up .9s ease-out 2; }
+@keyframes level-up { 0% { transform: scale(.7); opacity: 0; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .level-up { animation: none; } }

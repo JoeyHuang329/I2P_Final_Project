@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N2：經驗值與等級（預設關）
+
+- `features.xp`（XP1，需要 `standards`）：每一組、打倒的 Boss、整份菜單做完都有 XP；每日同一動作家族做太多會遞減。參數與每張卡的分數在 `xp.*`。
+- 存在 `players/<id>/xp.jsonl`，同一組只記一次。`uv run python -m coach.progress rebuild --dry-run` 可從錄檔重算。
+- 畫面：右上角等級、結算頁與整場完成頁的明細。
+
 ## [Unreleased] — night-1226 N1：超標繼續做、個人標準值（預設關）
 
 - `features.overtime`（BX1）：做到目標後可以繼續做；5 秒沒動作、連續 2 下無效、到上限、安全警示 3 次就結束。參數在 `overtime.*`。

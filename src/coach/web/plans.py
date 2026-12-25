@@ -161,13 +161,15 @@ def here(request: Request) -> RedirectResponse:
 
 @router.get("/rest", response_class=HTMLResponse)
 def rest_page(request: Request):
-    from coach.web.routes import render
+    from coach.web.routes import catalog, render
     runner = _runner(request)
     if runner.run is None:
         return RedirectResponse("/", status_code=303)
     if runner.running and runner.run.phase == "set":
         return RedirectResponse("/live", status_code=303)
-    return render(request, "rest.html", p=runner.snapshot(), results=runner.results())
+    svc = request.app.state.service
+    return render(request, "rest.html", p=runner.snapshot(), results=runner.results(),
+                  xp=run_xp_view(svc, catalog(), runner.run) if runner.run.phase == "done" else None)
 
 
 @router.post("/api/plan/start")
@@ -258,3 +260,47 @@ def progress_view(svc, cat, s: dict, sid: str) -> dict | None:
         if more:
             out["harder"] = {"card": more[0].id, "text": i18n.t("progress.harder", name=card_name(cat, more[0].id))}
     return out
+
+
+def _num(x: float) -> str:
+    return f"{x:g}"
+
+
+def xp_view(svc, s: dict) -> dict | None:
+    """結算頁的 XP 明細。文字在這裡翻好；分數是做完那一刻記下的，重新整理不會變。"""
+    x = s.get("xp")
+    if svc.xp is None or not x:
+        return None
+    u = i18n.t(f"xp.unit.{x['unit']}")
+    lines = [i18n.t("xp.base", n=min(x["valid"], x["standard"]), unit=u, per=_num(x["per_unit"]))]
+    if x["over_units"]:
+        lines.append(i18n.t("xp.over", n=x["over_units"], unit=u, per=_num(x["per_unit"]), factor=_num(svc.cfg.xp.over_factor)))
+    if x.get("boss"):
+        lines.append(i18n.t("xp.boss", n=x["boss"]))
+    if x["daily_lost"]:
+        lines.append(i18n.t("xp.daily", n=_num(x["daily_lost"])))
+    return _gain(svc, x["xp"], x["level_before"], x["level"], lines)
+
+
+def run_xp_view(svc, cat, run) -> dict | None:
+    """整場做完的頁面：每一項的 XP 加總，以及整份做完的加成。"""
+    if svc.xp is None:
+        return None
+    sets = [r for r in (svc.xp.get("set", s.sid) for s in run.sets if s.sid) if r]
+    bonus = svc.xp.get("plan", run.id)
+    if not sets:
+        return None
+    by_card: dict[str, int] = {}
+    for r in sets:
+        by_card[r["card"]] = by_card.get(r["card"], 0) + r["xp"]
+    lines = [i18n.t("xp.card", name=card_name(cat, c), n=n) for c, n in by_card.items() if c in cat]
+    if bonus:
+        lines.append(i18n.t("xp.plan", n=bonus["xp"], factor=_num(svc.cfg.xp.plan_factor)))
+    return _gain(svc, sum(by_card.values()) + (bonus["xp"] if bonus else 0), sets[0]["level_before"],
+                 (bonus or sets[-1])["level"], lines)
+
+
+def _gain(svc, gain: int, before: int, after: int, lines: list[str]) -> dict:
+    now = svc.xp.level()
+    return {"gain": gain, "lines": lines, "level_up": i18n.t("xp.level_up", n=after) if after > before else "",
+            "total": i18n.t("xp.total", level=now["level"], total=now["total"], next=now["next"])}

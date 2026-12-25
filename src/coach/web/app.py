@@ -58,7 +58,8 @@ def create_app(service: EngineService) -> FastAPI:
 
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
     templates.env.globals.update(t=i18n.t, reason=i18n.reason, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
-                                 web=service.cfg.web, features=service.cfg.features)
+                                 web=service.cfg.web, features=service.cfg.features,
+                                 level=lambda: service.xp.level())
     templates.env.filters.update(sin_=math.sin, cos_=math.cos, pct=lambda x: f"{100 * x:.0f}%")
     app.state.templates = templates
     app.mount("/static", CoachStaticFiles(directory=str(WEB_DIR / "static")), name="static")

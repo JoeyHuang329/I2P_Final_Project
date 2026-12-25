@@ -30,7 +30,7 @@ from pathlib import Path
 from coach.core.config import AppCfg, load_config
 from coach.core.paths import resolve_dir
 from coach.engine.standards import default_dose
-from coach.progress import Progress
+from coach.progress import Progress, XpLog
 
 log = logging.getLogger("coach.engine_service")
 
@@ -91,6 +91,7 @@ class EngineService:
         self._finish_by: float | None = None        # A2：達標後最晚什麼時候結束（monotonic）
         self.progress = Progress(self.data_dir, self.cfg.session.subject_id, self.cfg.progress) \
             if self.cfg.features.standards else None                # PG1：標準值
+        self.xp = XpLog(self.data_dir, self.cfg.session.subject_id, self.cfg.xp) if self.cfg.features.xp else None   # XP1
         self.default_dose: Callable[[str, str], int] = lambda card, exercise: default_dose(exercise, "beginner")
         self.plan_event: Callable[[], dict | None] = lambda: None   # A2：PlanRunner 接上；重連的頁面也拿得到
 
@@ -429,8 +430,10 @@ class EngineService:
             if self.progress is not None and cfg.session.variation:
                 try:
                     summ["progress"] = self._record_progress(cfg, summ)
+                    if self.xp is not None:
+                        summ["xp"] = self.xp.add_set(sid, cfg.session.variation, summ["exercise"], summ["progress"], summ.get("battle"))
                 except Exception:                                  # noqa: BLE001
-                    log.exception("could not update the personal standard")
+                    log.exception("could not update the personal standard or XP")
             if recorder is not None:
                 recorder.finalize({"summary": {k: v for k, v in summ.items() if k != "reps"},
                                    "calibration": _calib_dict(pipe), "ui": "web"})

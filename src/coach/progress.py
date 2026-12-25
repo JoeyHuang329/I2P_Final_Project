@@ -1,13 +1,20 @@
-"""每位使用者的進步紀錄（docs/v4/E13 §3）：`players/<id>/progress.json`。
+"""每位使用者的進步紀錄（docs/v4/E13 §3、§4）：`players/<id>/progress.json` 與 `xp.jsonl`。
 
-規則在 engine/standards.py；這裡負責存檔、「同一場」與「訓練日」。檔案壞掉或存不進去都不影響訓練：
-讀不出來時把壞檔改名留底，從菜單的劑量重新開始。
+規則在 engine/standards.py 與 engine/xp.py；這裡負責存檔、「同一場」、「訓練日」與不重複計算。
+檔案壞掉或存不進去都不影響訓練：讀不出來時把壞檔改名留底，從菜單的劑量重新開始。
+
+從錄檔重算（預設只算已經有 XP 的那些錄檔；舊錄檔多半是測試，要全部匯入才加 --all）：
+
+    uv run python -m coach.progress rebuild --dry-run
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import logging
 import re
+import sys
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -15,8 +22,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from coach.core.config import ProgressCfg
+from coach.core.config import ProgressCfg, XpCfg
 from coach.engine import standards
+from coach.engine import xp as xp_rules
 from coach.recording.recorder import write_json_atomic
 
 log = logging.getLogger("coach.progress")
@@ -164,3 +172,178 @@ class Progress:
             self._change(card, last.old, "manual", sid, now or datetime.now())
             self._save()
             return True
+
+
+class XpLog:
+    """`xp.jsonl`：一行一筆，只往後加。同一個 (kind, id) 只記一次，所以重新整理或重算都不會重複加。"""
+
+    def __init__(self, data_dir: Path, player: str, rules: XpCfg):
+        self.dir = player_dir(data_dir, player)
+        self.path = self.dir / "xp.jsonl"
+        self.rules = rules
+        self._lock = threading.RLock()
+        self._rows = self._load()
+
+    def _load(self) -> list[dict]:
+        out, seen = [], set()
+        try:
+            lines = self.path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except FileNotFoundError:
+            return []
+        except OSError as e:
+            log.warning("could not read %s: %s", self.path, e)
+            return []
+        for line in lines:
+            try:
+                r = json.loads(line)
+                key = (r["kind"], r["id"])
+                r["xp"], r["day"] = int(r["xp"]), str(r["day"])
+            except (ValueError, TypeError, KeyError):
+                continue                             # 斷電時寫到一半的那一行
+            if key not in seen:
+                seen.add(key)
+                out.append(r)
+        return out
+
+    def _add(self, row: dict) -> None:
+        self._rows.append(row)
+        try:
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with self.path.open("ab+") as f:
+                if f.tell() > 0:
+                    f.seek(-1, 2)
+                    if f.read(1) != b"\n":           # 上一行只寫了一半：從新的一行開始
+                        f.write(b"\n")
+                f.write(json.dumps(row, ensure_ascii=False).encode() + b"\n")
+        except OSError:
+            log.exception("could not save %s", self.path)
+
+    # ─────────────── 查詢 ───────────────
+    def rows(self) -> list[dict]:
+        with self._lock:
+            return list(self._rows)
+
+    @property
+    def total(self) -> int:
+        with self._lock:
+            return sum(r["xp"] for r in self._rows)
+
+    def level(self) -> dict:
+        return xp_rules.level(self.total, self.rules)
+
+    def get(self, kind: str, key: str) -> dict | None:
+        with self._lock:
+            return next((r for r in self._rows if r["kind"] == kind and r["id"] == key), None)
+
+    # ─────────────── 加分 ───────────────
+    def _new(self, kind: str, key: str, now: datetime | None, **fields) -> dict:
+        now = now or datetime.now()
+        before = self.level()["level"]
+        row = {"kind": kind, "id": key, "at": now.astimezone().isoformat(timespec="seconds"),
+               "day": now.date().isoformat(), "xp_ver": xp_rules.XP_VER} | fields
+        row["level_before"], row["level"] = before, xp_rules.level(self.total + row["xp"], self.rules)["level"]
+        self._add(row)
+        return row
+
+    def add_set(self, sid: str, card: str, family: str, result: dict, battle: dict | None = None,
+                now: datetime | None = None) -> dict | None:
+        """一組做完。result 是 Progress.record 的回傳值；None = 這一組不算數（重播、合成、跳過檢查、中斷）。"""
+        if not sid or result is None:
+            return None
+        with self._lock:
+            old = self.get("set", sid)
+            if old is not None:
+                return old
+            day = (now or datetime.now()).date().isoformat()
+            done = sum(r.get("valid", 0) for r in self._rows if r["kind"] == "set" and r["day"] == day and r.get("family") == family)
+            x = xp_rules.set_xp(card, result["unit"], result["valid"], result["standard"], done, self.rules)
+            boss = xp_rules.boss_xp(battle["defeated"], battle["hits"], self.rules) if battle and "defeated" in battle else 0
+            return self._new("set", sid, now, **(x | {"card": card, "family": family, "boss": boss, "xp": x["xp"] + boss}))
+
+    def add_plan(self, run_id: str, sids: list[str], now: datetime | None = None) -> dict | None:
+        """整份菜單做完的加成；一場只給一次。"""
+        with self._lock:
+            old = self.get("plan", run_id)
+            if old is not None:
+                return old
+            rows = [r for r in (self.get("set", s) for s in dict.fromkeys(sids)) if r]
+            bonus = xp_rules.plan_bonus(sum(r["xp"] for r in rows), self.rules)
+            return self._new("plan", run_id, now, xp=bonus, sets=[r["id"] for r in rows]) if rows else None
+
+    def add_versus(self, match_id: str, won: bool, now: datetime | None = None) -> dict | None:
+        """對戰獲勝 +10，一天最多 3 場；落敗不扣分，也不用記。"""
+        with self._lock:
+            old = self.get("versus", match_id)
+            day = (now or datetime.now()).date().isoformat()
+            wins = sum(r["kind"] == "versus" and r["day"] == day for r in self._rows)
+            if old is not None or not won or wins >= self.rules.versus_daily:
+                return old
+            return self._new("versus", match_id, now, xp=self.rules.versus_win)
+
+
+# ─────────────── 從錄檔重算 ───────────────
+def rebuild(data_dir: Path, sessions: Path, player: str, cfg, everything: bool = False, dry_run: bool = False) -> dict:
+    """依時間順序重算標準值與 XP。原本的檔案改名留底；手動改回的標準值不會保留。"""
+    import tempfile
+
+    from coach.catalog import load_catalog
+    from coach.recording.insights import read_meta, read_reps
+
+    old = XpLog(data_dir, player, cfg.xp)
+    known, cards = {r["id"] for r in old.rows() if r["kind"] == "set"}, load_catalog()
+    todo = []
+    for d in sorted(sessions.iterdir()) if sessions.is_dir() else []:
+        meta = read_meta(d) if d.is_dir() and not d.is_symlink() else None
+        summ = (meta or {}).get("summary")
+        if (not isinstance(summ, dict) or summ.get("variation") not in cards
+                or (meta.get("session") or {}).get("subject_id") != player or not (everything or d.name in known)):
+            continue
+        when = datetime.fromisoformat(meta["recorded_at"]) if meta.get("recorded_at") else datetime.fromtimestamp(d.stat().st_mtime)
+        todo.append((when.replace(tzinfo=None) if when.tzinfo is None else when.astimezone().replace(tzinfo=None),
+                     summ | {"session_id": d.name, "reps": read_reps(d, meta)}))
+    with tempfile.TemporaryDirectory() as tmp:
+        progress, xp = Progress(Path(tmp), player, cfg.progress), XpLog(Path(tmp), player, cfg.xp)
+        for when, s in sorted(todo, key=lambda x: x[0]):
+            ex, target = s["exercise"], s.get("target")
+            unit = "seconds" if ex == "plank" else "reps"
+            dose = int(target["value"]) if target else standards.default_dose(ex, "beginner")
+            xp.add_set(s["session_id"], s["variation"], ex, progress.record(s["variation"], unit, s, dose, when), s.get("battle"), when)
+        for r in old.rows():                         # 整場加成重算；對戰照舊
+            when = datetime.fromisoformat(r["at"]).astimezone().replace(tzinfo=None)
+            if r["kind"] == "plan":
+                xp.add_plan(r["id"], r.get("sets", []), when)
+            elif r["kind"] == "versus":
+                xp.add_versus(r["id"], True, when)
+        out = {"sets": len(todo), "old_total": old.total, "new_total": xp.total, "level": xp.level()["level"],
+               "standards": {c: v.value for c, v in progress._data.cards.items()}}
+        if not dry_run:
+            stamp = f"{datetime.now():%Y%m%d_%H%M%S}"
+            old.dir.mkdir(parents=True, exist_ok=True)
+            for f in ("progress.json", "xp.jsonl"):
+                if (old.dir / f).exists():
+                    (old.dir / f).replace(old.dir / f"{Path(f).stem}_before_{stamp}{Path(f).suffix}")
+                src = progress.dir / f
+                if src.exists():
+                    (old.dir / f).write_bytes(src.read_bytes())
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    from coach.core.config import load_config
+    from coach.core.paths import resolve_dir
+
+    ap = argparse.ArgumentParser(prog="python -m coach.progress", description="Personal standards and XP.")
+    ap.add_argument("command", choices=["rebuild"], help="recompute both from the recordings")
+    ap.add_argument("--player", default=None, help="player id (default: session.subject_id)")
+    ap.add_argument("--all", action="store_true", help="also import recordings that never gave XP (old tests!)")
+    ap.add_argument("--dry-run", action="store_true", help="only show the result")
+    a = ap.parse_args(argv)
+    cfg = load_config()
+    data = resolve_dir(cfg.paths.data_dir, "COACH_DATA_DIR")
+    out = rebuild(data, data / cfg.recording.dir_name, a.player or cfg.session.subject_id, cfg, a.all, a.dry_run)
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -298,6 +298,8 @@ class PlanRunner:
         self.run.status, self.run.phase, self.run.ended = status, "done", _now()
         self.run.rest_until = None
         self._note = ""
+        if status == "completed" and self.svc.xp is not None:        # XP1：整份做完的加成，一場只給一次
+            self.svc.xp.add_plan(self.run.id, [s.sid for s in self.run.sets if s.sid])
         self._save()
         self._publish()
 

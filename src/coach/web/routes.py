@@ -120,8 +120,8 @@ def summary(request: Request, sid: str):
     card = _card(cat[s["variation"]]) if s.get("variation") in cat else None
     if s.get("battle"):
         s = s | {"battle": with_totals(s["battle"])}
-    from coach.web.plans import progress_view
-    return render(request, "summary.html", s=s, sid=sid, card=card, progress=progress_view(svc, cat, s, sid))
+    from coach.web.plans import progress_view, xp_view
+    return render(request, "summary.html", s=s, sid=sid, card=card, progress=progress_view(svc, cat, s, sid), xp=xp_view(svc, s))
 
 
 # ─────────────── API ───────────────

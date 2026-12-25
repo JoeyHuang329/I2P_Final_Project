@@ -20,6 +20,7 @@
       <div class="muted">{{ t('web.summary.valid') }} / {{ t('web.summary.attempted') }}</div>
     {% endif %}
 
+    {% if xp %}{% set x = xp %}{% include "_xp.html" %}{% endif %}
     {% if progress %}
     <div class="panel standard" id="standard">
       {% if progress.over %}<b class="ok">{{ progress.over }}</b>{% endif %}
