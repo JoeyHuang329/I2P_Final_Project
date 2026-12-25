@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import cache
 from pathlib import Path
 
@@ -23,6 +25,7 @@ LANGS = ("zh_TW", "en")
 I18N_DIR = REPO_ROOT / "i18n"
 CUES_DIR = REPO_ROOT / "knowledge" / "cues"
 _state = {"lang": "zh_TW"}
+_only_here: ContextVar[str | None] = ContextVar("coach_lang_only_here", default=None)
 
 
 @cache
@@ -43,7 +46,19 @@ def set_lang(lang: str) -> None:
 
 
 def get_lang() -> str:
-    return _state["lang"]
+    return _only_here.get() or _state["lang"]
+
+
+@contextmanager
+def using(lang: str):
+    """只有這個區塊（而且只有目前的執行緒／工作）用另一種語言，其他地方不受影響。"""
+    if lang not in LANGS:
+        raise ValueError(f"unknown language '{lang}' (known: {LANGS})")
+    token = _only_here.set(lang)
+    try:
+        yield
+    finally:
+        _only_here.reset(token)
 
 
 def toggle() -> str:

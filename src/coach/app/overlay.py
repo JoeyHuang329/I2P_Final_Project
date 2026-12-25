@@ -15,7 +15,7 @@ import numpy as np
 
 from coach import i18n
 from coach.app.pipeline import FrameState
-from coach.app.text import cjk_available, put_text, text_width
+from coach.app.text import cjk_available, drawn, put_text, text_width
 from coach.perception.skeletons import EDGES, joints
 
 BLUE, ORANGE, GREEN, GREY, RED, WHITE = (
@@ -92,6 +92,7 @@ def base_image(st: FrameState, mirror: bool) -> np.ndarray:
     return cv2.flip(img, 1) if mirror else img
 
 
+@drawn
 def render(st: FrameState, fps: float, drops: int, mirror: bool, show_raw: bool,
            roll: float | None) -> np.ndarray:
     img = base_image(st, mirror)
@@ -141,6 +142,7 @@ def draw_guide(img: np.ndarray, exercise: str, extent: tuple[float, float]) -> N
     cv2.addWeighted(overlay, 0.6, img, 0.4, 0, dst=img)
 
 
+@drawn
 def draw_checklist(img: np.ndarray, report) -> None:
     h, w = img.shape[:2]
     x0, y0 = w - 470, 10                       # v1：說明含數值，面板加寬
@@ -158,6 +160,7 @@ def draw_checklist(img: np.ndarray, report) -> None:
         put_text(img, txt, (x0, y), 0.5, STATUS_COLOR[c.status])
 
 
+@drawn
 def draw_explanation(img: np.ndarray, st: FrameState, session, mirror: bool) -> None:
     """C1：剛才那一下不算 → 相關肢段標紅，旁邊寫「這一下最低 112°」。
 
@@ -191,6 +194,7 @@ def draw_explanation(img: np.ndarray, st: FrameState, session, mirror: bool) -> 
     put_text(img, label, (x, y), scale, WHITE, 2)
 
 
+@drawn
 def draw_counter(img: np.ndarray, session) -> None:
     h, w = img.shape[:2]
     _panel(img, w - 360, h - 200, w - 6, h - 40)
@@ -268,6 +272,7 @@ def draw_sparkline(img: np.ndarray, session) -> None:
                 WHITE, 1, cv2.LINE_AA)
 
 
+@drawn
 def draw_warning(img: np.ndarray, session, now: float, show_s: float = 2.0) -> None:
     """最近一次偵測結果（例：棒式塌腰）：畫面上方顯示 show_s 秒，文字與語音同一句。"""
     d = session.last_detection
@@ -287,6 +292,7 @@ def draw_flash(img: np.ndarray) -> None:
     cv2.rectangle(img, (0, 0), (w - 1, h - 1), (255, 255, 255), 40)
 
 
+@drawn
 def draw_status_line(img: np.ndarray, audio_on: bool | None, missing: int = 0) -> None:
     h, w = img.shape[:2]
     parts = [i18n.t("lang.name")]
@@ -297,6 +303,7 @@ def draw_status_line(img: np.ndarray, audio_on: bool | None, missing: int = 0) -
     put_text(img, "  |  ".join(parts), (w - 520, h - 14), 0.45, GREY)
 
 
+@drawn
 def draw_prescription(img: np.ndarray, session, now: float | None) -> None:
     """v1：處方確認面板——靜態旋鈕的即時值與範圍、最近一次修正提示、兩段式的轉身指示。"""
     p = getattr(session, "presc", None)
@@ -326,6 +333,7 @@ def draw_prescription(img: np.ndarray, session, now: float | None) -> None:
         put_text(img, i18n.cue_text(session.last_presc_cue[0]), (x0, yb), 0.6, YELLOW, 2)
 
 
+@drawn
 def draw_session(img: np.ndarray, session, tick, mirror: bool, now: float | None = None) -> None:
     if session.state == "setup":
         draw_guide(img, session.exercise, tuple(session.cfg.setup.body_extent))

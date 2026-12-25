@@ -301,8 +301,8 @@ features:                   # v4 功能開關（docs/v4/E00）。關掉任何一
   # ── 主線 ──
   live_explain: true        # C1：無效那一下的即時解說卡與紅色關節
   plan_runner: true         # A1–A3：今天的菜單、做到目標自動停、休息倒數
-  goal_chat: true           # L2：目標釐清對話（沒有 LLM 時走關鍵字規則）
-  highlights: true          # G1/G2：組後骨架精華重播
+  goal_chat: false          # L2：目標釐清對話（沒有 LLM 時走關鍵字規則）
+  highlights: false         # RV1：檢討影片（docs/v4/E13 §1）
   progress_curve: true      # E1：進步曲線
   admin_skip: true          # SK1：即時頁的「管理員：跳過檢查」與「重新鎖定我」（只開放本機）
   # ── 實驗性：預設關 ──
@@ -314,3 +314,15 @@ features:                   # v4 功能開關（docs/v4/E00）。關掉任何一
   relay_boss: false         # D1：接力 Boss 戰（候補，尚未實作）
   gesture: false            # F1：手勢指令（已砍 2026-12-24）
   senior_mode: false        # H1：長輩／無障礙模式（已砍 2026-12-24）
+  # ── 1226 夜間的新功能：真人測過才改成 true；`--profile preview` 全開（docs/v4/E16）──
+  phone_qr: false           # W2：首頁與手機頁的 QR code（需要 phone_camera）
+  phone_voice: false        # PA1：提示由手機播放（需要 phone_camera）
+  lazy_preview: false       # HUB1：沒有人在看即時畫面時不畫預覽，省 CPU
+  overtime: false           # BX1：做到目標後可以繼續做（需要 plan_runner）
+  standards: false          # PG1：每位使用者、每張卡的標準值會自動調整
+  xp: false                 # XP1：經驗值與等級（需要 standards）
+  players: false            # HUB1：多位玩家，各有自己的引擎與紀錄
+  rooms: false              # RM1：房間、輪流的接力 Boss／限時賽／耐久賽（需要 players）
+  versus: false             # RM2：同時對戰（需要 rooms）
+  google_login: false       # AU1：Google 登入（需要 players）
+  session_summary: false    # A3：整場摘要（需要 plan_runner）

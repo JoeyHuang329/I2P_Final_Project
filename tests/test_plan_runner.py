@@ -1,6 +1,7 @@
 """v4 A2：整場執行。伺服器推進；重新整理、重複按、重開、斷線都不會重複開始或跳過一組。"""
 
 import json
+import threading
 import time
 
 import pytest
@@ -69,25 +70,49 @@ ALL = [(0, 0, "target"), (0, 1, "target"), (1, 0, "target"), (2, 0, "target")]
 
 
 # ─────────────── 從頭到尾 ───────────────
-def test_three_items_run_to_the_end_without_touching_anything(app):
-    """途中一直重新整理、重複按開始、想另外開一組，都不影響。"""
+def test_three_items_run_to_the_end_without_touching_anything(app, monkeypatch):
+    """途中一直重新整理、重複按開始、想另外開一組，都不影響。
+
+    最後一組做完後先停在門口，等這裡不再按按鈕才讓整場結束：結束之後的「開始」本來就該開新的一場，
+    不擋住的話，電腦忙的時候最後一次按會剛好落在結束之後（E16 §3.1）。
+    """
     c = app()
     q = c.svc.subscribe()
+    real_wait, last_done, let_go = c.svc.wait, threading.Event(), threading.Event()
+
+    def wait(*a, **k):
+        summ = real_wait(*a, **k)
+        if c.runner.step == len(ALL) - 1:
+            last_done.set()
+            let_go.wait(60)
+        return summ
+
+    monkeypatch.setattr(c.svc, "wait", wait)
+    with c:                                          # 所有請求共用一個事件迴圈，不要每次都新開一對 socket
+        run_and_click(c, last_done)
+        let_go.set()
+        c.runner._join()
+        check_everything_ran_once(c, q)
+
+
+def run_and_click(c, last_done):
     c.post("/api/plan/activate", headers={"X-Coach-Plan": "1"}, json={"source": "rules", "days": [
         {"weekday": "sunday", "items": [i.model_dump() for i in items(1)]}]})
     start = {"weekday": "sunday", "source": "synthetic"}
     assert c.post("/api/plan/start", data=start).headers["location"] == "/live"
-    n = 0
-    while c.runner.running:
-        n += 1
+    end, finished = time.monotonic() + 100, False
+    while not finished:
+        finished = last_done.is_set()                # 做完之後再完整按一輪
+        assert c.runner.running and time.monotonic() < end
         assert c.post("/api/plan/start", data=start).status_code == 303
         c.post("/api/plan/resume")
         c.post("/api/start", data={"variation": "sq_std", "source": "synthetic"})
         for page in ("/", "/live", "/rest"):
             assert c.get(page).status_code in (200, 303)
         time.sleep(0.05)
-        assert n < 1200
-    c.runner._join()
+
+
+def check_everything_ran_once(c, q):
     run = c.saved()
     assert run["status"] == "completed" and run["phase"] == "done" and ends(c) == ALL
     assert [s["valid"] for s in run["sets"][:3]] == [2, 2, 2] and run["sets"][3]["hold_s"] >= 3

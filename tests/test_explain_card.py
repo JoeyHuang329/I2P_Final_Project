@@ -152,9 +152,16 @@ def test_flag_and_margin_switch():
 
 
 # ─────────────── 疊圖 ───────────────
-def test_overlay_red_joints_text_not_mirrored_and_no_image_needed(monkeypatch):
+@pytest.mark.parametrize("font", [True, False])
+def test_overlay_red_joints_text_not_mirrored_and_no_image_needed(monkeypatch, font):
+    """兩種機器都驗：有中文字型畫中文；沒有的（GitHub 的 Ubuntu）畫英文，畫面以外仍是中文。"""
     from dataclasses import replace
 
+    from coach.app import text
+
+    monkeypatch.setattr(text, "cjk_available", lambda: font)
+    monkeypatch.setattr(overlay, "cjk_available", lambda: font)
+    monkeypatch.setattr(overlay, "text_width", lambda s, *a: 20 * len(s))
     texts = []
     monkeypatch.setattr(overlay, "put_text", lambda img, text, org, *a, **k: texts.append((text, org)))
     st, session, c = next((st, session, shown_card(session)) for st, session, _ in squat_run()
@@ -168,7 +175,12 @@ def test_overlay_red_joints_text_not_mirrored_and_no_image_needed(monkeypatch):
             overlay.draw_explanation(img, s2, session, mirror)
             mask = (np.abs(img.astype(int) - overlay.RED).sum(axis=2) < 30) & (img != before).any(axis=2)
             red[mirror, raw.bgr is None] = np.nonzero(mask)[1].mean()
-    assert {t for t, _ in texts} == {c["label"]} and "最低" in c["label"]
+    assert "最低" in c["label"]
+    if font:
+        assert {t for t, _ in texts} == {c["label"]}
+    else:
+        with i18n.using("en"):
+            assert {t for t, _ in texts} == {shown_card(session)["label"].replace("°", " deg")}
     w = st.raw.size[0]
     assert red[True, True] == pytest.approx(w - 1 - red[False, True], abs=3)   # 骨架鏡像，文字照常
 

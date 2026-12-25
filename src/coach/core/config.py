@@ -357,8 +357,8 @@ class FeaturesCfg(Strict):
     phone_camera: bool = False
     live_explain: bool = True
     plan_runner: bool = True
-    goal_chat: bool = True
-    highlights: bool = True
+    goal_chat: bool = False
+    highlights: bool = False
     progress_curve: bool = True
     admin_skip: bool = True
     weekly_report: bool = False
@@ -369,12 +369,32 @@ class FeaturesCfg(Strict):
     relay_boss: bool = False
     gesture: bool = False
     senior_mode: bool = False
+    # docs/v4/E13–E15：還沒有真人測過，一律預設關；`--profile preview` 全開
+    phone_qr: bool = False
+    phone_voice: bool = False
+    lazy_preview: bool = False
+    overtime: bool = False
+    standards: bool = False
+    xp: bool = False
+    players: bool = False
+    rooms: bool = False
+    versus: bool = False
+    google_login: bool = False
+    session_summary: bool = False
 
     @model_validator(mode="after")
     def _dependencies(self) -> FeaturesCfg:
         for child, parent in (("vlm_review_auto", "vlm_review"),
                               ("goal_chat_llm_rephrase", "goal_chat"),
-                              ("bonus_reps", "plan_runner")):
+                              ("bonus_reps", "plan_runner"),
+                              ("phone_qr", "phone_camera"),
+                              ("phone_voice", "phone_camera"),
+                              ("overtime", "plan_runner"),
+                              ("xp", "standards"),
+                              ("rooms", "players"),
+                              ("versus", "rooms"),
+                              ("google_login", "players"),
+                              ("session_summary", "plan_runner")):
             if getattr(self, child) and not getattr(self, parent):
                 raise ValueError(f"features.{child} needs features.{parent}")
         return self

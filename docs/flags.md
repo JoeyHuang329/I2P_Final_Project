@@ -31,8 +31,8 @@
 | `features.phone_camera` | false | W1/W2 | 手機當鏡頭（W1 已實作）；iPhone 實測通過後改 true。關閉時 `/cam`、`/ws/cam`、`/models` 都不開放 |
 | `features.live_explain` | true | C1 | 無效下的即時解說（已實作）；秒數與餘裕在 `ui.explain_*` |
 | `features.plan_runner` | true | A1–A3 | 今天的菜單、自動停、休息倒數（A1、A2 已實作） |
-| `features.goal_chat` | true | L2 | 目標釐清對話 |
-| `features.highlights` | true | G1/G2 | 骨架精華重播 |
+| `features.goal_chat` | false | N8／L2 | 目標釐清對話（2026-12-26 改成預設關：還沒有真人測過） |
+| `features.highlights` | false | N3／RV1 | 檢討影片（2026-12-26 改成預設關；取代 G1/G2） |
 | `features.admin_skip` | true | SK1 | 即時頁的「管理員：跳過檢查」與「重新鎖定我」（已實作）；只開放本機 |
 | `features.progress_curve` | true | E1 | 進步曲線 |
 | `features.weekly_report` | false | W4 | 週報（已砍 2026-12-24，開關保留） |
@@ -43,3 +43,21 @@
 | `features.relay_boss` | false | D1 | 接力 Boss 戰（候補，尚未實作） |
 | `features.gesture` | false | F1 | 手勢指令（已砍 2026-12-24，開關保留） |
 | `features.senior_mode` | false | H1 | 長輩／無障礙模式（已砍 2026-12-24，開關保留） |
+
+### 2026-12-26 夜間新增（全部預設關）
+
+> 一次全開：`uv run python -m coach.web --profile preview`。真人測過、確定正常的才改成預設開。
+
+| 旗標 | 預設 | 任務 | 用途 |
+|---|---|---|---|
+| `features.phone_qr` | false | N4／W2 | 首頁與手機頁的 QR code（需要 phone_camera） |
+| `features.phone_voice` | false | N7／PA1 | 提示由手機播放（需要 phone_camera） |
+| `features.lazy_preview` | false | N5／HUB1 | 沒有人在看即時畫面時不畫預覽，省 CPU |
+| `features.overtime` | false | N1／BX1 | 做到目標後可以繼續做（需要 plan_runner） |
+| `features.standards` | false | N1／PG1 | 每位使用者、每張卡的標準值會自動調整 |
+| `features.xp` | false | N2／XP1 | 經驗值與等級（需要 standards） |
+| `features.players` | false | N5／HUB1 | 多位玩家，各有自己的引擎與紀錄 |
+| `features.rooms` | false | N6／RM1 | 房間、輪流的接力 Boss／限時賽／耐久賽（需要 players） |
+| `features.versus` | false | N7／RM2 | 同時對戰（需要 rooms） |
+| `features.google_login` | false | N10／AU1 | Google 登入（需要 players） |
+| `features.session_summary` | false | N12／A3 | 整場摘要（需要 plan_runner） |

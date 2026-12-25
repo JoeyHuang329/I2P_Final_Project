@@ -84,3 +84,39 @@ def test_cjk_text_actually_drawn_when_font_available():
     img = np.zeros((60, 300, 3), np.uint8)
     text.put_text(img, i18n.t("setup.title", lang="zh_TW"), (5, 40), 0.8, (255, 255, 255))
     assert img.sum() > 0
+
+
+def test_without_a_chinese_font_only_the_picture_is_english(monkeypatch):
+    """GitHub 的 Ubuntu 與雲端容器沒有中文字型：畫面上的字退回英文，網頁與事件的語言不可以跟著變。"""
+    from coach.app import overlay, text
+
+    monkeypatch.setattr(text, "font_path", lambda: None)
+    drawn, real = [], text.put_text
+    monkeypatch.setattr(overlay, "put_text", lambda img, s, *a, **k: (drawn.append(s), real(img, s, *a, **k)))
+    cfg = load_config(profile="synthetic", cli=["session.exercise=squat", "source.synthetic.seconds=6"])
+    load_all()
+    pipe, sess = Tier1Pipeline(cfg, POSE_BACKENDS.build(cfg.perception.tier1)), SetSession(cfg)
+    i18n.set_lang("zh_TW")
+    for raw in FRAME_SOURCES.build(cfg.source, seed=0):
+        st = pipe.step(raw)
+        tick = sess.step(st)
+        img = render(st, 30.0, 0, True, False, None)
+        draw_session(img, sess, tick, True, now=raw.ts)
+        draw_status_line(img, True, 2)
+        assert i18n.get_lang() == "zh_TW"
+    assert i18n.t("setup.title", "en") in " ".join(drawn) and not any("\u3000" <= ch for s in drawn for ch in s)
+    assert i18n.t("setup.title") == i18n.strings("zh_TW")["setup.title"]
+
+
+def test_language_block_is_undone_and_stays_in_its_thread():
+    import threading
+
+    i18n.set_lang("zh_TW")
+    seen = []
+    with pytest.raises(RuntimeError), i18n.using("en"):
+        t = threading.Thread(target=lambda: seen.append(i18n.get_lang()))
+        t.start()
+        t.join()
+        seen.append(i18n.get_lang())
+        raise RuntimeError
+    assert seen == ["zh_TW", "en"] and i18n.get_lang() == "zh_TW"
