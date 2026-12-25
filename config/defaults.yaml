@@ -351,6 +351,10 @@ rooms:                      # HUB1／RM1：多位玩家與房間（docs/v4/E14�
   wrong_codes: 10           # 同一個來源連續輸入錯誤的房間碼幾次就暫停
   block_s: 60               # 暫停幾秒
 
+auth:                       # AU1：Google 登入（docs/v4/E15 §2、§3）；開關是 features.google_login
+  google_client_id: ""      # 也可以用環境變數 COACH_GOOGLE_CLIENT_ID。空的 = 不顯示登入
+  session_days: 7
+
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──
   phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true

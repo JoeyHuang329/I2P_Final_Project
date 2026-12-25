@@ -43,7 +43,7 @@ ROUTES = {
                "/api/review/{sid}", "/api/review/{sid}/frame/{idx}.jpg", "/api/review/{sid}/video.webm", "/api/qr",
                "/coach-chat", "/api/chat/say", "/api/chat/option", "/api/chat/adjust", "/api/chat/swap", "/api/chat/new", "/api/chat/start", "/api/chat/save"},
     "LOCAL": {"/health", "/openapi.json", "/api/ai-setup", "/api/phone",
-              "/api/player/select", "/api/player/new", "/api/player/rename",
+              "/api/player/select", "/api/player/new", "/api/player/rename", "/login", "/auth/google", "/auth/guest", "/auth/logout",
               "/rooms", "/room/{code}", "/api/rooms", "/api/room/{code}", "/api/room/{code}/qr", "/api/room/{code}/member", "/api/room/{code}/{action}"},
 }
 

@@ -3,6 +3,13 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N10：Google 登入（預設關）
+
+- `features.google_login`（AU1，需要 `players`）與 `auth.google_client_id`（或環境變數 `COACH_GOOGLE_CLIENT_ID`）。登入後只有自己登入時看得到自己的紀錄；沒有設定 client ID 時畫面與原本相同。
+- 只保存 Google 的 `sub` 與顯示名稱，不保存 email 與大頭照。登入狀態 7 天，伺服器只存雜湊，可以登出。
+- 要從 `http://localhost:8765` 登入（Google 不接受 `127.0.0.1`）；Tunnel 上沒有登入。
+- 新套件：`google-auth`、`requests`（驗證 Google 的簽章）。更新後要執行 `uv sync --locked --group tts`。
+
 ## [Unreleased] — night-1226 N9：架構導覽與改碼演練
 
 - `docs/ARCHITECTURE_TOUR.md`（R1，英文）：一幀影像怎麼變成次數與提示、每個決定在哪個檔案、要改什麼去哪裡。

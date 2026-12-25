@@ -811,3 +811,21 @@ chat.mat: I have a mat
 chat.chair: I have a stable chair
 chat.apply: Update
 chat.footer: Fixed rules choose the exercises, sets and reps, not an AI. This chat stays on this computer.
+
+# ── Google sign-in (v4 AU1; docs/v4/E15 §2) ──
+player.guest: Guest
+login.title: Sign in
+login.what: After you sign in, your training records can only be seen while you are signed in.
+login.link: "On my first sign-in, connect the current records of {name} to my account"
+login.now: "Signed in as {name}."
+login.out: Sign out
+login.guest: Continue as a guest
+login.needed: Please sign in to see this player's records.
+login.failed: Sign-in did not work. Please try again or continue as a guest.
+login.localhost: Google sign-in only works from the address localhost. Please use the link below.
+login.offline: Google cannot be reached. You can continue as a guest.
+login.inapp: Browsers inside other apps may not be able to sign in to Google. Please open this address in Safari or Chrome.
+login.privacy: We only keep the fixed number of your Google account and your display name. We do not keep your email or picture.
+login.room: This player has to sign in before joining a room.
+login.full: There is no room for another player.
+login.no_name: New player

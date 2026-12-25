@@ -25,6 +25,8 @@ dependencies = [
     "websockets>=13",              # v4：uvicorn 的 WebSocket（手機鏡頭 /ws/cam）
     "jinja2>=3.1",
     "python-multipart>=0.0.9",
+    "google-auth>=2.35",
+    "requests>=2.32",
 ]
 
 [project.scripts]

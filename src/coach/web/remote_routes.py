@@ -102,11 +102,14 @@ async def ws_cam(ws: WebSocket):
           and access.allowed("/ws/cam", ws.headers, expected_token(ws, ws.query_params.get("k")),
                              ws.query_params.get("k"), True)
           and access.same_origin(ws.headers, ws.url.scheme))
-    if not ok:
+    try:
+        svc = svc_for(ws) if ok else None
+    except HTTPException:                                  # 這位玩家要先登入
+        svc = None
+    if svc is None:
         await ws.close(1008)
         return
     await ws.accept()
-    svc = svc_for(ws)
     channel, conn = svc.remote, svc.remote.new_connection()
     events = svc.subscribe()
     lock = asyncio.Lock()

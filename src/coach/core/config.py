@@ -394,6 +394,13 @@ class XpCfg(Strict):
     per_unit: dict[str, float] = {}                  # 每一下（棒式：每秒）的分數，一張卡一個
 
 
+class AuthCfg(Strict):
+    """AU1：Google 登入（docs/v4/E15 §2）。"""
+
+    google_client_id: str | None = None                     # 結尾是 .apps.googleusercontent.com；不是秘密。空的 = 沒有登入功能
+    session_days: float = Field(7, gt=0, le=90)
+
+
 class RoomsCfg(Strict):
     """HUB1／RM1：多位玩家與房間（docs/v4/E14）。開關是 features.players／rooms／versus。"""
 
@@ -481,6 +488,7 @@ class AppCfg(Strict):
     progress: ProgressCfg = Field(default_factory=ProgressCfg)
     xp: XpCfg = Field(default_factory=XpCfg)
     rooms: RoomsCfg = Field(default_factory=RoomsCfg)
+    auth: AuthCfg = AuthCfg()
     battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 

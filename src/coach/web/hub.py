@@ -29,7 +29,7 @@ from coach.app.engine_service import EngineFull, EngineService
 from coach.progress import player_dir
 from coach.recording.recorder import write_json_atomic
 from coach.web import access
-from coach.web.gate import needs
+from coach.web.gate import LoginRequired, may_use, needs
 
 log = logging.getLogger("coach.hub")
 router = APIRouter(dependencies=needs("players"))
@@ -45,16 +45,23 @@ class Profile(BaseModel):
     color: str = Field(COLORS[0], pattern=r"^#[0-9a-fA-F]{6}$")
     created: str
     lang: str | None = None
-    auth: dict | None = None                             # 之後放 Google 的 sub（E15）
+    auth: dict | None = None                             # {"google": sub}：只存 Google 帳號的固定編號（AU1）
 
 
 def clean_name(name: str) -> str:
     """1–12 個看得到的字。控制字元、零寬字元、改變書寫方向的字元都拿掉：名字會出現在別人的畫面上。"""
     name = "".join(c for c in unicodedata.normalize("NFC", name) if unicodedata.category(c)[0] != "C" and c not in "\u2028\u2029")
-    name = re.sub(r"\s+", " ", name).strip()
+    name = unicodedata.normalize("NFC", re.sub(r"\s+", " ", name).strip())          # 拿掉字元之後可能又可以合併
     if not 1 <= len(name) <= MAX_NAME:
         raise ValueError(f"a name has 1 to {MAX_NAME} characters")
     return name
+
+
+def _linked(f: Path) -> bool:
+    try:
+        return b'"google"' in f.read_bytes()
+    except OSError:
+        return True
 
 
 class Players:
@@ -74,6 +81,8 @@ class Players:
                 out[p.id] = p
             except (OSError, ValueError, ValidationError) as e:
                 log.warning("Ignoring unusable %s: %s", f, e)
+                if f.parent.name == self.first and _linked(f):        # 檔案壞了也不能變成誰都可以看
+                    out[self.first] = Profile(id=self.first, name="", created="", auth={"google": ""})
         return out
 
     def __contains__(self, player: str) -> bool:
@@ -136,6 +145,7 @@ class EngineHub:
         self.host = self._last_host()
         self._seats: dict[str, Seat] = {}
         self._swept = time.monotonic()
+        self.on_stage: set[str] = set()                        # 房間裡正在上場的人
         self._sit(self.first, first, i18n.get_lang())
 
     def _last_host(self) -> str:
@@ -239,9 +249,34 @@ class EngineHub:
             log.exception("could not remember the current player")
         return True
 
+    # ─────────────── 帳號（AU1）───────────────
+    def sign_in(self, sub: str, name: str, link: bool) -> str | None:
+        """Google 帳號對應的玩家；第一次就建立一位（link：把目前這位還沒連結的玩家接過去）。不能換人時回傳 None。"""
+        with self._lock:
+            if self._uses_laptop(self.get(self.host)):
+                return None
+            player = next((p.id for p in self.players.all() if (p.auth or {}).get("google") == sub), None)
+            if player is None and link and not self.players.get(self.host).auth:
+                player = self.host
+                self.players.change(player, auth={"google": sub}, name=self.players.get(player).name or name)
+                self._tokens.pop(player, None)                  # 之前掃過 QR 的手機要重新掃
+            elif player is None:
+                player = self.players.add(name, auth={"google": sub}).id
+            return player if self.switch(player) else None
+
+    def use_guest(self, instead_of: str | None = None) -> bool:
+        """換到一位沒有連結帳號的玩家；都連結了就新增一位。instead_of：只有目前是這位時才換。"""
+        with self._lock:
+            if instead_of is not None and instead_of != self.host:
+                return True
+            if self._uses_laptop(self.get(self.host)):
+                return False
+            free = next((p.id for p in self.players.all() if not p.auth), None) or self.players.add(i18n.t("player.guest")).id
+            return self.switch(free)
+
     def view(self) -> dict:
         """右上角的選單。"""
-        rows = [{"id": p.id, "name": self.players.name(p.id), "color": p.color} for p in self.players.all()]
+        rows = [{"id": p.id, "name": self.players.name(p.id), "color": p.color, "google": bool(p.auth)} for p in self.players.all()]
         return {"now": next(r for r in rows if r["id"] == self.host), "all": rows, "locked": self._uses_laptop(self.get(self.host))}
 
 
@@ -270,6 +305,8 @@ def select(request: Request, player: str = Form(...), back: str = Form("/")):
     hub = request.app.state.hub
     if player not in hub.players:
         raise HTTPException(404)
+    if not may_use(request, player):
+        return RedirectResponse("/login", status_code=303)
     if not hub.switch(player):
         raise HTTPException(409, i18n.t("player.busy"))
     return _go(back)
@@ -291,8 +328,11 @@ def new(request: Request, name: str = Form(...), back: str = Form("/")):
 @router.post("/api/player/rename")
 def rename(request: Request, name: str = Form(...), back: str = Form("/")):
     hub = request.app.state.hub
+    player = hub.host
+    if not may_use(request, player):
+        raise LoginRequired
     try:
-        hub.players.change(hub.host, name=clean_name(name))
+        hub.players.change(player, name=clean_name(name))
     except ValueError as e:
         raise HTTPException(422, i18n.t("player.bad_name", n=MAX_NAME)) from e
     return _go(back)

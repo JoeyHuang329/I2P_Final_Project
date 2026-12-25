@@ -33,7 +33,7 @@ from coach.engine.set_control import CODE as LOW_PRIORITY
 from coach.progress import REAL
 from coach.recording.recorder import write_json_atomic
 from coach.web import access
-from coach.web.gate import needs, same_player_cookie
+from coach.web.gate import may_use, needs, same_player_cookie
 from coach.web.hub import MAX_NAME, EngineHub
 from coach.web.phone_link import qr_png
 from coach.web.plans import card_name
@@ -256,6 +256,7 @@ class RoomRunner:
         if svc.running:
             raise Refused("player.busy")
         leg = self.legs[m.player] = Leg(m.player, svc)
+        self.hub.on_stage.add(m.player)
         svc.on_step = lambda session, tick, t: self._step(leg, session, tick, t)
         cli = ["session.side_only_squat=true"] if spec.exercise == "squat" and spec.two_stage else []
         if m.source == "synthetic":
@@ -265,6 +266,7 @@ class RoomRunner:
         except Exception:
             svc.on_step = None
             del self.legs[m.player]
+            self.hub.on_stage.discard(m.player)
             raise
         return leg
 
@@ -341,6 +343,7 @@ class RoomRunner:
             r, live, summ = self.room, self._live, svc.summaries.get(svc.current_id or "")
             s = live.scores[leg.player]
             broken = summ is None or summ.get("interrupted") or svc.last_error or (s.t0 is None and s.end is None)
+            self.hub.on_stage.discard(leg.player)
             self.legs, self._live = {}, None
             if broken and s.end != "left":               # 鏡頭打不開、引擎出錯、檢查還沒過就停了：這一棒重來
                 r.phase, self._note = "ready", "room.retry"
@@ -490,6 +493,7 @@ class Together(RoomRunner):
                 for leg in self.legs.values():
                     leg.svc.on_step = None
                     leg.svc.stop(wait=False)
+                    self.hub.on_stage.discard(leg.player)
                 self.legs, self._live, self.room.phase, self.room.match = {}, None, "lobby", None
                 self.save()
                 raise
@@ -567,6 +571,7 @@ class Together(RoomRunner):
                 if m.over and not any(leg.svc.running for leg in self.legs.values()):
                     for leg in self.legs.values():
                         leg.svc.on_step = None
+                        self.hub.on_stage.discard(leg.player)
                     started, self.legs, self._live = self.go_at is not None, {}, None
                     if started:
                         self.room.match = m
@@ -681,6 +686,12 @@ def _room(request: Request, code: str) -> RoomRunner:
     return r
 
 
+def _mine(request: Request, *players: str) -> None:
+    """連結了 Google 的玩家要先登入才能加入房間：在房間裡做的組數會記進他的紀錄。加入之後就不用再登入。"""
+    if not all(may_use(request, p) for p in players):
+        raise HTTPException(403, i18n.t("login.room"))
+
+
 def _do(action: Callable[[], None], code: str) -> RedirectResponse:
     try:
         action()
@@ -705,6 +716,7 @@ def new_room(request: Request, mode: Annotated[Mode, Form()], card: str = Form(.
         raise HTTPException(404)
     if card not in rooms.catalog() or any(p not in rooms.hub.players for p in players):
         raise HTTPException(422)
+    _mine(request, *players)
     try:
         r = rooms.create(mode, card, level, handicap, style)
         for p in players:
@@ -745,6 +757,8 @@ def member(request: Request, code: str, player: str = Form(...), card: str | Non
     r = _room(request, code)
     if player not in r.hub.players or (card is not None and card not in r.catalog()):
         raise HTTPException(422)
+    if what != "leave":
+        _mine(request, player)
     return _do({"add": lambda: r.add(player, source or "camera", card), "change": lambda: r.change(player, card, source),
                 "leave": lambda: r.leave(player)}[what], code)
 

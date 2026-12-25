@@ -4,8 +4,9 @@
 {% else %}<details class="player" id="player"><summary><i style="background: {{ pl.now.color }}"></i>{{ pl.now.name }}</summary>
   <div class="panel">
     <form method="post" action="/api/player/select"><input type="hidden" name="back" value="/">
-      {% for p in pl.all if p.id != pl.now.id %}<button class="ghost small" name="player" value="{{ p.id }}"><i style="background: {{ p.color }}"></i>{{ p.name }}</button>
+      {% for p in pl.all if p.id != pl.now.id %}<button class="ghost small" name="player" value="{{ p.id }}"><i style="background: {{ p.color }}"></i>{{ p.name }}{% if pl.login and p.google %} 🔒{% endif %}</button>
       {% endfor %}</form>
     <form method="post" action="/api/player/new"><input name="name" maxlength="12" required placeholder="{{ t('player.name') }}" aria-label="{{ t('player.name') }}"><button class="small">{{ t('player.new') }}</button></form>
     <form method="post" action="/api/player/rename"><input name="name" maxlength="12" required value="{{ pl.now.name }}" aria-label="{{ t('player.name') }}"><button class="ghost small">{{ t('player.rename') }}</button></form>
+    {% if pl.signed_in %}<form method="post" action="/auth/logout"><button class="ghost small">{{ t('login.out') }}</button></form>{% elif pl.login %}<p><a href="/login">{{ t('login.title') }}</a></p>{% endif %}
   </div></details>{% endif %}

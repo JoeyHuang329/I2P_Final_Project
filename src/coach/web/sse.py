@@ -14,7 +14,7 @@ import time
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from coach.web.gate import svc_for
+from coach.web.gate import still, svc_for
 
 router = APIRouter()
 KEEPALIVE_S = 10.0
@@ -38,9 +38,13 @@ async def events(request: Request, max_s: float | None = None):
     q = svc.subscribe()
 
     async def gen():
-        t0 = last = time.monotonic()
+        t0 = last = checked = time.monotonic()
         try:
             while True:
+                if time.monotonic() - checked > 1:
+                    checked = time.monotonic()
+                    if not still(request, svc):
+                        break
                 sent = False
                 while True:
                     try:
@@ -81,8 +85,12 @@ async def stream(request: Request, max_frames: int | None = None):
             svc.watch(-1)
 
     async def frames():
-        last_seq, n, last_sent = -1, 0, 0.0
+        last_seq, n, last_sent, checked = -1, 0, 0.0, time.monotonic()
         while True:
+            if time.monotonic() - checked > 1:
+                checked = time.monotonic()
+                if not still(request, svc):
+                    break
             seq, jpg = svc.latest_jpeg()
             now = time.monotonic()
             if jpg is not None and seq != last_seq:

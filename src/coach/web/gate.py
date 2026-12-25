@@ -24,6 +24,24 @@ def needs(*flags: str):
     return [Depends(check)]
 
 
+class LoginRequired(HTTPException):
+    """這位玩家連結了 Google 帳號，而這個瀏覽器沒有登入他。"""
+
+    def __init__(self):
+        super().__init__(403, "sign in first")
+
+
+def auth_of(app):
+    """AU1：features.google_login 打開而且設定了 client ID 才有。"""
+    return getattr(app.state, "auth", None)
+
+
+def may_use(conn: HTTPConnection, player: str) -> bool:
+    """這個瀏覽器可以看這位玩家的東西嗎。沒有連結帳號的玩家照舊，誰坐在筆電前都可以選。"""
+    auth, hub = auth_of(conn.app), hub_of(conn.app)
+    return auth is None or not hub.players.get(player).auth or auth.player_of(conn) == player
+
+
 def hub_of(app):
     return getattr(app.state, "hub", None)
 
@@ -37,11 +55,24 @@ def seat_for(conn: HTTPConnection):
         if not access.is_local(conn.headers):
             raise HTTPException(403)
         player = hub.host
+        # 房間裡輪到連結帳號的人上場時，大螢幕仍要看得到畫面
+        if not may_use(conn, player) and not (conn.url.path == "/stream.mjpg" and player in hub.on_stage):
+            raise LoginRequired
     return hub.get(player)
 
 
 def svc_for(conn: HTTPConnection):
     return conn.app.state.service if hub_of(conn.app) is None else seat_for(conn).service
+
+
+def still(conn: HTTPConnection, svc) -> bool:
+    """開著的串流還可以繼續嗎：登出、到期、換人之後就要停。"""
+    if hub_of(conn.app) is None:
+        return True
+    try:
+        return svc_for(conn) is svc
+    except HTTPException:
+        return False
 
 
 def runner_for(conn: HTTPConnection):

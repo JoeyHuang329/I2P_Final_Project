@@ -14,7 +14,7 @@ from jinja2 import pass_context
 from coach import i18n
 from coach.app.engine_service import EngineService
 from coach.web import access
-from coach.web.gate import anyone_training, expected_token, svc_for
+from coach.web.gate import LoginRequired, anyone_training, auth_of, expected_token, may_use, svc_for
 
 WEB_DIR = Path(__file__).resolve().parent
 # 不依賴 mimetypes：它在 Windows 上會讀登錄檔，別的軟體可能把 .js 改成 text/plain，
@@ -43,7 +43,9 @@ def _level(ctx) -> dict:
 
 @pass_context
 def _players(ctx) -> dict:
-    return ctx["request"].app.state.hub.view()
+    request = ctx["request"]
+    hub = request.app.state.hub
+    return hub.view() | {"login": auth_of(request.app) is not None, "signed_in": bool(hub.players.get(hub.host).auth) and may_use(request, hub.host)}
 
 
 def create_app(service: EngineService) -> FastAPI:
@@ -52,6 +54,7 @@ def create_app(service: EngineService) -> FastAPI:
     app.state.phone_token = access.new_token()        # 每次啟動都不同
     app.state.hub = None                              # HUB1：多位玩家才有；runner 接好之後才建立
     app.state.rooms = None                            # RM1：房間
+    app.state.auth = None                             # AU1：有設定 Google client ID 才有
     app.state.public_url = None                       # Tunnel 的網址（tools/tunnel.ps1 告訴我們）
 
     @app.middleware("http")
@@ -74,6 +77,8 @@ def create_app(service: EngineService) -> FastAPI:
             return await call_next(request)
         try:
             own = svc_for(request).own
+        except LoginRequired:                             # 登入頁用目前這位玩家的語言
+            own = app.state.hub.get(app.state.hub.host).service.own
         except HTTPException:                             # 手機頁的靜態檔：不屬於哪一位玩家，也沒有文字
             return await call_next(request)
         with i18n.using(own):
@@ -110,6 +115,9 @@ def create_app(service: EngineService) -> FastAPI:
     from coach.web.hub import EngineHub
     from coach.web.hub import router as player_router
     app.include_router(player_router)
+    from coach.web import auth
+    app.include_router(auth.router)
+    app.add_exception_handler(LoginRequired, auth.login_required)
     from coach.web.goal_chat_routes import router as chat_router
     app.include_router(chat_router)
     from coach.web.rooms import Rooms, join_router
@@ -126,6 +134,8 @@ def create_app(service: EngineService) -> FastAPI:
     if service.cfg.features.players:
         app.state.hub = EngineHub(service, app.state.phone_token, runner_of)
         app.state.runner = app.state.hub.get(app.state.hub.first).runner
+        if service.cfg.features.google_login and (google := auth.client_id(service.cfg)):
+            app.state.auth = auth.Auth(service.data_dir / "auth", google, service.cfg.auth.session_days)
         if service.cfg.features.rooms:
             app.state.rooms = Rooms(app.state.hub, routes.catalog)
     else:

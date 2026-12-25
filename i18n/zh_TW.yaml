@@ -811,3 +811,21 @@ chat.mat: 有墊子
 chat.chair: 有穩固的椅子
 chat.apply: 重新排
 chat.footer: 動作、組數與次數由固定規則決定，不是由 AI 決定。對話只存在這台電腦。
+
+# ── Google 登入（v4 AU1；docs/v4/E15 §2）──
+player.guest: 訪客
+login.title: 登入
+login.what: 登入後，你的訓練紀錄只有你登入時看得到。
+login.link: "第一次登入時，把「{name}」目前的紀錄接到我的帳號"
+login.now: "目前登入的是「{name}」。"
+login.out: 登出
+login.guest: 不登入，以訪客繼續
+login.needed: 這位玩家的紀錄要登入才能看。
+login.failed: 登入沒有成功。請再試一次，或以訪客繼續。
+login.localhost: Google 登入只能從 localhost 這個網址使用。請改用下面的連結。
+login.offline: 連不上 Google。可以先以訪客繼續。
+login.inapp: App 裡的瀏覽器可能無法登入 Google。請用 Safari 或 Chrome 開啟這個網址。
+login.privacy: 我們只保存 Google 帳號的固定編號與你的顯示名稱，不保存 email 與大頭照。
+login.room: 這位玩家要先登入，才能加入房間。
+login.full: 玩家人數已滿。
+login.no_name: 新玩家
