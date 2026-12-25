@@ -423,7 +423,7 @@ class PlanRunner:
         try:
             cfg = load_config(profile=self.svc.profile,
                               cli=[*self.svc.base_cli, f"run.lang={i18n.get_lang()}"])
-            audio = make_audio(cfg, self.svc.data_dir, headless=not self.svc.audio_enabled)
+            audio = make_audio(cfg, self.svc.data_dir, headless=not self.svc.audible(self.run.source))
             now = time.perf_counter()
             audio.request(CueRequest(cue_id, "cognitive", "PLAN", now, now))
         except Exception:                                          # noqa: BLE001

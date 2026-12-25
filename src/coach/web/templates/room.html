@@ -16,7 +16,11 @@
 <p class="banner" id="note" {{ '' if r.note else 'hidden' }}>{{ r.note }}</p>
 {% if r.boss %}<section class="boss" id="boss">{% include "_kiln.html" %}<div><div class="line"><b>{{ t('room.boss') }} Lv <span id="b-level"></span></b><span><b id="b-hp"></b> / <span id="b-max"></span> HP</span></div>
   <progress id="b-bar"></progress><div class="line"><span>{{ t('battle.defeated') }} <b id="b-beaten"></b></span><span id="b-effect"></span></div></div></section>{% endif %}
-{% if r.phase in ('ready', 'live') %}{% set now = (r.members | selectattr('now') | first) %}
+{% if r.style == 'together' and r.phase in ('gather', 'live') %}
+<section class="stage"><div class="turn"><h1>{{ t('room.gather') if r.phase == 'gather' else t('room.now') }}</h1><div class="clock" id="clock" role="timer"></div>
+  {% if r.phase == 'gather' %}<p>{{ t('room.gather.help') }}</p>{{ button('start', t('room.start_anyway'), 'ghost') }}{% endif %} {{ button('stop', t('room.stop_all'), 'ghost') }}</div>
+  <div class="view">{% if r.camera %}<img src="/stream.mjpg" alt="">{% endif %}</div></section>
+{% elif r.phase in ('ready', 'live') %}{% set now = (r.members | selectattr('now') | first) %}
 <section class="stage">
   <div class="turn"><small>{{ t('room.turn') if r.phase == 'ready' else t('room.now') }}</small><h1><i style="background: {{ now.color }}"></i>{{ now.name }}</h1>
     <p>{{ now.card_name }}</p>

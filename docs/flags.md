@@ -51,7 +51,7 @@
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
 | `features.phone_qr` | false | N4／W2 | 首頁與動作卡頁的 QR code（需要 phone_camera） |
-| `features.phone_voice` | false | N7／PA1 | 提示由手機播放（需要 phone_camera） |
+| `features.phone_voice` | false | N7／PA1 | 提示由手機播放（需要 phone_camera 與 rooms：語音檔只在房間功能打開時對外開放） |
 | `features.lazy_preview` | false | N5／HUB1 | 沒有人在看即時畫面時不畫預覽，省 CPU |
 | `features.overtime` | false | N1／BX1 | 做到目標後可以繼續做（需要 plan_runner） |
 | `features.standards` | false | N1／PG1 | 每位使用者、每張卡的標準值會自動調整 |

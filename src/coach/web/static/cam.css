@@ -34,3 +34,7 @@ button:disabled { opacity: .5; }
 .join { overflow: auto; } .join main { max-width: 26rem; margin: 0 auto; padding: 2rem 1.2rem; font-size: 1.15rem; line-height: 1.5; }
 .join input { display: block; width: 100%; font-size: 1.4rem; padding: .7rem; margin: .4rem 0 1rem; border-radius: 10px; border: 0; }
 .join [role=alert] { color: #ff9aa8; font-weight: 700; }
+/* 房間的比分（v4 RM2） */
+#room { position: fixed; top: calc(.6rem + env(safe-area-inset-top)); right: calc(.8rem + env(safe-area-inset-right)); max-width: 40vw; text-align: right; text-shadow: 0 1px 4px #000; pointer-events: none; }
+#room[hidden] { display: none; } #room-clock { display: block; font-size: 16vmin; line-height: 1; } #room-text { font-weight: 700; } #room progress { width: 100%; }
+#room ul { list-style: none; margin: .3rem 0; padding: 0; } #room li { border-right: 6px solid; padding-right: .5rem; margin: .25rem 0; font-size: 1.15rem; } #room li.me { font-weight: 800; font-size: 1.5rem; }

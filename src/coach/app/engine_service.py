@@ -86,6 +86,7 @@ class EngineService:
         self.player: str | None = None
         self.own: i18n.Own | None = None
         self.gate: Callable = lambda source: nullcontext()          # 不能開始時丟 EngineFull
+        self.room_event: Callable[[], dict | None] = lambda: None   # RM2：剛連上的手機要看到的比分
         self.on_step: Callable | None = None        # RM1：房間在每一幀看結果；回傳要說的話（list[CueRequest]）
         self.muted = False                          # 筆電的喇叭換成別人用：這一組接下來不出聲
         self.plans_dir = self.data_dir / "plans"
@@ -189,6 +190,10 @@ class EngineService:
     def latest_jpeg(self) -> tuple[int, bytes | None]:
         return self._jpeg_seq, self._jpeg
 
+    def audible(self, source: str) -> bool:
+        """這一組由筆電出聲嗎。用手機鏡頭而且手機會播提示時（PA1），筆電就不重複。"""
+        return self.audio_enabled and not (source == "remote" and self.cfg.features.phone_voice)
+
     def watch(self, change: int) -> None:
         """有人打開（+1）或離開（−1）/stream.mjpg。"""
         with self._lock:
@@ -211,9 +216,10 @@ class EngineService:
             self._subs.append(q)
         q.put_nowait({"type": "status", **self._status})
         with i18n.using(self.own) if self.own else nullcontext():       # 手機的連線不經過網頁的語言設定
-            plan = self.plan_event()
-        if plan is not None:
-            q.put_nowait(plan)
+            first = [self.plan_event(), self.room_event()]
+        for ev in first:
+            if ev is not None:
+                q.put_nowait(ev)
         return q
 
     def unsubscribe(self, q: queue.Queue) -> None:
@@ -359,7 +365,7 @@ class EngineService:
                     calib_loaded = True
                 except (OSError, ValueError, TypeError, KeyError):
                     log.warning("Ignoring unreadable standing calibration; recalibrate from home.")
-            audio = make_audio(cfg, self.data_dir, headless=not self.audio_enabled)
+            audio = make_audio(cfg, self.data_dir, headless=not self.audible(cfg.source.kind))
             recorder = None
             if cfg.recording.enabled:
                 caps = PerceptionCapabilities.probe(backend)
@@ -409,10 +415,11 @@ class EngineService:
                 tick = session.step(st, roll)
                 if self._battle:
                     self._battle.update(tick.events, session.hold.effective_s if session.is_hold else None)
-                for c in [*tick.cues, *self._watcher(session, tick, raw.ts)]:
-                    audio.request(c)
-                    self._publish({"type": "cue", "cue_id": c.cue_id, "level": c.level,
-                                   "text": i18n.cue_text(c.cue_id)})
+                for cues in (lambda: tick.cues, lambda: self._watcher(session, tick, raw.ts)):    # noqa: B023  安全提示先送出，才去等房間
+                    for c in cues():
+                        audio.request(c)
+                        self._publish({"type": "cue", "cue_id": c.cue_id, "level": c.level,
+                                       "text": i18n.cue_text(c.cue_id)})
                 for e in audio.poll_events():
                     cue_log.append(e)
                     if recorder is not None:

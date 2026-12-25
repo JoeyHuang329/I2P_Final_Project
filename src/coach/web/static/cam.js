@@ -14,6 +14,8 @@ let ws = null, opened = false, failures = 0, stopped = false;
 let red = [];                                                // C1：剛才那一下不算 → 要標紅的肢段（引擎決定，2 秒）
 let lastTs = 0, luma = null, frames = 0, sinceLuma = 0, rtt = null, swapping = false, stats = 0;
 
+const voice = C.voice ? new window.PhoneVoice(C.voice) : null;      // PA1：features.phone_voice 關閉時沒有
+
 const say = (text) => { $("msg").textContent = text || ""; };
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
@@ -103,6 +105,25 @@ function showPlan(e) {
   $("plan-note").textContent = e.phase === "paused" ? `${e.note} ${T.pausedHelp}` : e.phase === "rest" ? e.ready : "";
 }
 
+// v4 RM2：房間。自己的詳細狀況照舊，這裡只多顯示大家的名字與比分（名字是別人取的，一律 textContent）
+function showRoom(e) {
+  const box = $("room");
+  if (!box) return;
+  box.hidden = e.phase === "closed";
+  if (box.hidden) return;
+  $("room-text").textContent = e.text;
+  $("room-clock").textContent = e.count ? e.count : e.left_s === null || e.count === null ? "" : Math.ceil(e.left_s);
+  $("room-boss").hidden = !e.boss;
+  if (e.boss) { $("room-boss").max = e.boss.max_hp; $("room-boss").value = e.boss.hp; }
+  $("room-list").replaceChildren(...e.players.map((p) => {
+    const li = document.createElement("li");
+    li.textContent = `${p.name}  ${p.score}${e.boss ? ` · ${p.damage}` : ""}`;
+    li.style.borderColor = p.color;
+    li.classList.toggle("me", p.me);
+    return li;
+  }));
+}
+
 function onEvent(e) {
   if (e.type === "tick") {
     showCard(e.card);
@@ -116,7 +137,9 @@ function onEvent(e) {
     if (e.setup) say(e.setup.filter((c) => c.hint).map((c) => `${c.label}: ${c.hint}`).join(" · "));
     else if (e.waiting_position) say(T.waiting);
     else if ($("msg").dataset.cue !== "1") say("");
-  } else if (e.type === "cue") {
+  } else if (e.type === "room") showRoom(e);
+  else if (e.type === "cue") {
+    if (e.lang) voice?.play(e.cue_id, e.level, e.lang);
     say(e.text);
     $("msg").dataset.cue = "1";
     clearTimeout(onEvent.timer);
@@ -207,6 +230,7 @@ setInterval(() => send({ t: "ping", c0: performance.now() }), 2000);
 // ── 按鈕 ──
 $("start").onclick = async () => {
   $("start").disabled = true;
+  voice?.unlock();                                           // iOS 只有在點擊的當下才能解鎖聲音
   stopped = true;                                            // 停掉前一輪的迴圈（被別支手機接手後再按一次）
   try {
     await openCamera();
@@ -233,7 +257,13 @@ $("flip").onclick = async () => {
   facing = facing === "environment" ? "user" : "environment";
   if (stream) try { await openCamera(); hello(); } catch (e) { say(`${T.noCamera} (${e.name})`); }
 };
+if (voice) {
+  const b = $("voice"), label = () => { b.textContent = voice.muted ? b.dataset.off : b.dataset.on; };
+  b.onclick = () => { voice.mute(!voice.muted); voice.unlock(); label(); };
+  label();
+}
 document.addEventListener("visibilitychange", async () => {  // iOS 切到背景會停掉鏡頭與螢幕常亮
+  if (!document.hidden) voice?.resume();                     // 來電或切換 App 之後，iOS 會停掉聲音
   if (document.hidden || stopped || !stream) return;
   keepAwake();
   try {

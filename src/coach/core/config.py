@@ -405,6 +405,8 @@ class RoomsCfg(Strict):
     grace_s: float = Field(1.5, ge=0)                # 時間到時正在做的那一下
     idle_end_s: float = Field(10, gt=0)              # 耐久賽：沒有新的有效下
     bad_reps: int = Field(3, ge=1)
+    wait_setup_s: float = Field(60, gt=0)            # 同時的耐久賽：先開始之後，等沒準備好的人這麼久
+    lost_s: float = Field(10, gt=0)                  # 同時的耐久賽：斷線這麼久就結束那個人
     hp_factor: float = Field(0.8, gt=0)
     idle_close_s: float = Field(7200, gt=0)
     wrong_codes: int = Field(10, ge=1)
@@ -449,6 +451,7 @@ class FeaturesCfg(Strict):
                               ("bonus_reps", "plan_runner"),
                               ("phone_qr", "phone_camera"),
                               ("phone_voice", "phone_camera"),
+                              ("phone_voice", "rooms"),      # 語音檔只在房間功能打開時對外開放（E16 §1.1）
                               ("overtime", "plan_runner"),
                               ("xp", "standards"),
                               ("rooms", "players"),

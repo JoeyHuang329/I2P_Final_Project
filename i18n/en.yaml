@@ -746,3 +746,26 @@ join.go: Join
 join.help: The phone camera page opens next. The pictures stay on this phone.
 join.wrong: There is no such room. Please scan the QR code again.
 join.blocked: Too many wrong codes. Please try again in one minute.
+
+# ── Versus at the same time, voice on the phone (v4 RM2, PA1; docs/v4/E14 §5) ──
+room.style: How to play
+room.style.turns: Take turns
+room.style.together: All at once (2-4 players)
+room.style.help.turns: One player after the other. The laptop camera is enough.
+room.style.help.together: Everybody uses their own phone; one player may use the laptop camera. You start together when all are ready.
+room.gather: Getting ready
+room.gather.help: The countdown starts when everybody has passed the setup check. If it takes too long, remove that player or start anyway.
+room.start_anyway: Start anyway
+room.stop_all: End the game
+room.phase.gather: Getting ready
+room.err.too_many: At most 4 players can play at the same time.
+room.err.one_camera: Only one player can use the laptop camera. The others need their own phone.
+room.err.nobody_ready: Nobody is ready yet.
+room.phone.lobby: You are in. Wait for the host to start
+room.phone.you: Your turn, get in position
+room.phone.other: "Now playing: {name}"
+room.phone.setup: Show your whole body so that the setup can be checked
+room.phone.waiting: Ready. Waiting for the others
+web.cam.voice_on: "Sound: on"
+web.cam.voice_off: "Sound: off"
+room.err.no_phone: "Somebody's phone is not connected yet. Press the camera button on the phone first."

@@ -746,3 +746,26 @@ join.go: 加入
 join.help: 加入後會打開手機鏡頭頁。影像只留在這支手機。
 join.wrong: 沒有這個房間，請重新掃描 QR code。
 join.blocked: 錯誤太多次，請一分鐘後再試。
+
+# ── 同時對戰與手機出聲（v4 RM2、PA1；docs/v4/E14 §5）──
+room.style: 進行方式
+room.style.turns: 輪流
+room.style.together: 同時（2–4 人）
+room.style.help.turns: 一個人做完換下一個人，用筆電鏡頭就能玩。
+room.style.help.together: 每個人用自己的手機，其中一位可以用筆電鏡頭。全部準備好才一起開始。
+room.gather: 準備中
+room.gather.help: 每個人都通過架機檢查後會自動倒數。等太久可以請那位退出，或先開始。
+room.start_anyway: 先開始
+room.stop_all: 結束這一場
+room.phase.gather: 準備中
+room.err.too_many: 同時對戰最多 4 個人。
+room.err.one_camera: 筆電鏡頭只能給一個人用，其他人請用自己的手機。
+room.err.nobody_ready: 還沒有人準備好。
+room.phone.lobby: 已加入，等主持人開始
+room.phone.you: 輪到你了，請就位
+room.phone.other: "現在輪到 {name}"
+room.phone.setup: 請全身入鏡，讓系統檢查位置
+room.phone.waiting: 準備好了，等其他人
+web.cam.voice_on: "聲音：開"
+web.cam.voice_off: "聲音：關"
+room.err.no_phone: 有人的手機還沒連上。請先在手機上按「開啟鏡頭」。

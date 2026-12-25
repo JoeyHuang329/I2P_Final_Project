@@ -344,6 +344,8 @@ rooms:                      # HUB1／RM1：多位玩家與房間（docs/v4/E14�
   grace_s: 1.5              # 時間到時正在做的那一下，這麼久之內完成就算
   idle_end_s: 10            # 耐久賽：這麼久沒有新的有效下就結束
   bad_reps: 3               # 耐久賽：連續無效幾下就結束（上限與安全警示次數用 overtime 的）
+  wait_setup_s: 60          # 同時的耐久賽：先開始之後，這麼久還沒通過架機檢查就結束那個人
+  lost_s: 10                # 同時的耐久賽：手機斷線這麼久就結束那個人
   hp_factor: 0.8            # Boss 血量 = 單人血量 × 人數 × 這個
   idle_close_s: 7200        # 房間這麼久沒有動作就關閉
   wrong_codes: 10           # 同一個來源連續輸入錯誤的房間碼幾次就暫停
@@ -370,7 +372,7 @@ features:                   # v4 功能開關（docs/v4/E00）。關掉任何一
   senior_mode: false        # H1：長輩／無障礙模式（已砍 2026-12-24）
   # ── 1226 夜間的新功能：真人測過才改成 true；`--profile preview` 全開（docs/v4/E16）──
   phone_qr: false           # W2：首頁與動作卡頁的 QR code（需要 phone_camera）
-  phone_voice: false        # PA1：提示由手機播放（需要 phone_camera）
+  phone_voice: false        # PA1：用手機鏡頭時，提示由手機播放（需要 phone_camera 與 rooms）
   lazy_preview: false       # HUB1：沒有人在看即時畫面時不畫預覽，省 CPU
   overtime: false           # BX1：做到目標後可以繼續做（需要 plan_runner）
   standards: false          # PG1：每位使用者、每張卡的標準值會自動調整

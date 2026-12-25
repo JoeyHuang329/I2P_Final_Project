@@ -21,16 +21,17 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisco
 from fastapi.responses import FileResponse, HTMLResponse
 
 from coach import i18n
+from coach.audio.bank import cache_dir
 from coach.core.paths import resolve_dir
 from coach.source.remote import parse_landmarks, parse_size
 from coach.web import access
-from coach.web.gate import expected_token, svc_for
+from coach.web.gate import expected_token, needs, svc_for
 
 log = logging.getLogger("coach.phone")
 router = APIRouter()
 MAX_MESSAGE = 16_384            # 一則 lm 約 2–3 KB
 CLOSE_REPLACED = 4409           # 另一支手機接手；手機端看到這個碼就不再自動重連
-EVENT_TYPES = {"tick", "rep", "cue", "phase", "detection", "status", "camera", "done", "error", "lang", "plan"}
+EVENT_TYPES = {"tick", "rep", "cue", "phase", "detection", "status", "camera", "done", "error", "lang", "plan", "room"}
 PRIVATE_KEYS = {"recording_dir", "detail", "session_id"}
 
 
@@ -52,13 +53,35 @@ def cam(request: Request, k: str = "", lang: str | None = None):
     svc = svc_for(request)
     r = request.app.state.templates.TemplateResponse(request, "cam.html", {
         "lang": lang, "other": "en" if lang == "zh_TW" else "zh_TW", "token": k,
-        "rc": svc.cfg.source.remote, "pc": svc.cfg.perception.tier1})
+        "rc": svc.cfg.source.remote, "pc": svc.cfg.perception.tier1, "voice": voice_cfg(svc)})
     # MediaPipe 的 JS 會把使用統計傳給 Google；手機頁只准連回這台筆電，沒有網路時也不會卡
     host = request.headers["host"]
     r.headers["Content-Security-Policy"] = f"connect-src 'self' ws://{host} wss://{host}"
     r.headers["Referrer-Policy"] = "no-referrer"          # 網址裡有 token
     r.headers["Cache-Control"] = "no-store"
     return r
+
+
+def voice_cfg(svc) -> dict | None:
+    """PA1：手機要預先載入哪些提示（有語音檔的才列）。"""
+    if not svc.cfg.features.phone_voice:
+        return None
+    lang = svc.own.lang if svc.own else i18n.get_lang()
+    folder = cache_dir(svc.data_dir, svc.cfg.audio, lang)
+    return {"lang": lang, "cooldown": svc.cfg.audio.cooldown_s,
+            "preload": [c for c in sorted(i18n.cues(lang), key=lambda c: (i18n.cues(lang)[c].get("level", "L3"), c)) if (folder / f"{c}.wav").is_file()]}
+
+
+@router.get("/voice/{lang}/{cue_id}.wav", dependencies=needs("phone_voice"))
+def voice(request: Request, lang: str, cue_id: str):
+    """合成好的提示語音。只接受已知的語言與 cue 名稱，所以拿不到資料夾裡的其他檔案。"""
+    svc = request.app.state.service
+    if lang not in i18n.LANGS or cue_id not in i18n.cues(lang):
+        raise HTTPException(404)
+    path = cache_dir(svc.data_dir, svc.cfg.audio, lang) / f"{cue_id}.wav"
+    if not path.is_file() or path.is_symlink():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="audio/wav", headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/models/{name}")
@@ -105,6 +128,8 @@ async def ws_cam(ws: WebSocket):
             except queue.Empty:
                 await asyncio.sleep(0.05)
                 continue
+            if ev is not None and ev["type"] == "cue" and svc.cfg.features.phone_voice and svc.status().get("source") == "remote":
+                ev = ev | {"lang": svc.own.lang if svc.own else i18n.get_lang()}      # 有 lang 手機才播；用筆電鏡頭時由筆電出聲
             if ev is not None:
                 await send({"t": "ev", "e": ev})
 

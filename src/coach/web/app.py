@@ -31,7 +31,7 @@ class CoachStaticFiles(StaticFiles):
             r.headers["content-type"] = CONTENT_TYPES[p.suffix.lower()]
         if "vendor" in p.parts:
             r.headers["cache-control"] = "public, max-age=86400"
-        elif p.stem in ("cam", "explain"):
+        elif p.stem in ("cam", "explain", "voice"):
             r.headers["cache-control"] = "no-cache"       # Cloudflare 不要快取到舊版
         return r
 
@@ -59,7 +59,8 @@ def create_app(service: EngineService) -> FastAPI:
         # This also covers browser mode, not only the desktop wrapper.
         path, headers, given = request.url.path, request.headers, request.query_params.get("k")
         if not access.allowed(path, headers, expected_token(request, given), given,
-                              service.cfg.features.phone_camera, service.cfg.features.rooms):
+                              service.cfg.features.phone_camera, service.cfg.features.rooms,
+                              service.cfg.features.phone_voice):
             text = i18n.t("web.cam.bad_link") if path == "/cam" else "Forbidden"
             return PlainTextResponse(text, status_code=403)
         # 從聊天軟體或信件裡點開 /cam 連結也算 cross-site；它只是一個頁面，不會改任何狀態

@@ -11,6 +11,9 @@
   <fieldset class="modes"><legend>{{ t('room.mode') }}</legend>
     {% for m in modes %}<label><input type="radio" name="mode" value="{{ m }}" {{ 'checked' if loop.first }}> <span><b>{{ t('room.mode.' ~ m) }}</b><br><small>{{ t('room.help.' ~ m) }}</small></span></label>{% endfor %}
   </fieldset>
+  {% if features.versus %}<fieldset class="modes"><legend>{{ t('room.style') }}</legend>
+    {% for s in ('turns', 'together') %}<label><input type="radio" name="style" value="{{ s }}" {{ 'checked' if loop.first }}> <span><b>{{ t('room.style.' ~ s) }}</b><br><small>{{ t('room.style.help.' ~ s) }}</small></span></label>{% endfor %}
+  </fieldset>{% endif %}
   <p><label>{{ t('room.card') }} <select name="card">{% for id, name, d in cards %}<option value="{{ id }}" {{ 'selected' if id == 'sq_std' }}>{{ name }} (Lv {{ d }})</option>{% endfor %}</select></label>
      <label>{{ t('room.level') }} <select name="level">{% for n in range(1, 6) %}<option {{ 'selected' if n == 2 }}>{{ n }}</option>{% endfor %}</select></label></p>
   <p><label><input type="checkbox" name="handicap" value="true"> {{ t('room.handicap') }}</label><br><small class="muted">{{ t('room.handicap.help') }}</small></p>

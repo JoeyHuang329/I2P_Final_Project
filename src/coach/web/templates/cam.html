@@ -24,17 +24,19 @@
   <div><small id="plan-where"></small><strong id="plan-name"></strong><b id="plan-goal"></b>
     <div id="plan-last"></div><div id="plan-note"></div></div>
 </div>
-<div id="dock">
+{% if features.rooms %}<div id="room" hidden><b id="room-clock"></b><span id="room-text"></span><progress id="room-boss" hidden></progress><ul id="room-list"></ul></div>
+{% endif %}<div id="dock">
 {% include "_explain.html" %}
 <div id="bar">
   <button id="start">{{ t('web.cam.start', lang) }}</button>
   <button id="flip" class="ghost">{{ t('web.cam.flip', lang) }}</button>
   <a class="ghost" id="lang" href="/cam?k={{ token|urlencode }}&amp;lang={{ other }}">{{ t('lang.name', other) }}</a>
-  <span id="stat"></span>
+  {% if voice %}<button id="voice" class="ghost" data-on="{{ t('web.cam.voice_on', lang) }}" data-off="{{ t('web.cam.voice_off', lang) }}">{{ t('web.cam.voice_on', lang) }}</button>
+  {% endif %}<span id="stat"></span>
 </div>
 </div>
 <script type="application/json" id="cfg">{{ {
-  'token': token, 'width': rc.width, 'height': rc.height, 'fps': rc.fps, 'liteBelowFps': rc.lite_below_fps,
+  'voice': voice, 'token': token, 'width': rc.width, 'height': rc.height, 'fps': rc.fps, 'liteBelowFps': rc.lite_below_fps,
   'conf': [pc.min_detection_conf, pc.min_presence_conf, pc.min_tracking_conf],
   'text': {
     'loading': t('web.cam.loading', lang), 'noCamera': t('web.cam.no_camera', lang),
@@ -48,6 +50,7 @@
   }
 }|tojson }}</script>
 <script src="/static/explain.js"></script>
-<script type="module" src="/static/cam.js"></script>
+{% if voice %}<script src="/static/voice.js"></script>
+{% endif %}<script type="module" src="/static/cam.js"></script>
 </body>
 </html>

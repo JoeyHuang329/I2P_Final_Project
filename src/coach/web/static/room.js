@@ -7,15 +7,24 @@
   const put = (id, v) => { const e = $(id); if (e) e.textContent = v; };
   let beaten = first.boss ? first.boss.defeated.length : 0, hp = first.boss ? first.boss.hp : 0;
 
+  // 一起玩：還沒開始之前，顯示每個人準備好了沒有
+  function status(tr, m) {
+    let s = tr.querySelector(".ready");
+    if (!s) { s = document.createElement("span"); s.className = "ready"; tr.querySelector(".end").prepend(s); }
+    s.textContent = m.ready ? "✓ " : m.connected ? `… ${m.setup.join(" · ")} ` : "📵 ";
+  }
+
   function show(r) {
     const places = Object.fromEntries((r.ranking || []).map((x) => [x.player, x.place]));
     for (const m of r.members) {
       const tr = document.querySelector(`tr[data-player="${CSS.escape(m.player)}"]`);
       const cell = (name, v) => { const td = tr.querySelector("." + name); if (td && v !== undefined) td.textContent = v; };
+      if (tr && r.style === "together" && r.phase === "lobby" && m.source === "remote") cell("valid", m.connected ? "📱 ✓" : "📱 …");
       if (!tr || m.valid === undefined) continue;
       cell("valid", m.seconds ? `${m.valid} ${$("board").dataset.seconds}` : `${m.valid} / ${m.attempted}`);
       cell("points", m.points); cell("combo", `×${m.best}`); cell("damage", m.damage); cell("place", places[m.player]);
       if (m.end) cell("end", m.end_text);
+      else if (r.style === "together" && r.phase === "gather") status(tr, m);
       if (m.now) { put("valid", m.valid); put("attempted", m.seconds ? "" : ` / ${m.attempted}`); }
     }
     if (r.boss) {

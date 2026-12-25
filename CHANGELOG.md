@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N7：同時對戰、手機出聲（預設關）
+
+- `features.versus`（RM2，需要 `rooms`、`phone_camera`）：2–4 人同時比，每人一支手機，其中一人可以用筆電鏡頭。全部通過架機檢查才一起倒數，只算開始之後的下數。限時賽斷線時間照走；耐久賽斷線 10 秒（`rooms.lost_s`）就結束那個人；重連後次數保留。
+- `features.phone_voice`（PA1，需要 `phone_camera`、`rooms`）：提示由手機播放，筆電不重複。安全提示可以打斷其他語音，同時只播一句，沒有語音檔時用短嗶聲，手機上可以靜音。對外多開 `/voice/<lang>/<cue_id>.wav` 與 `/static/voice.js`。
+- 手機畫面多了房間的比分；每支手機只收到自己的詳細資料。
+
 ## [Unreleased] — night-1226 N6：房間與輪流模式（預設關）
 
 - `features.rooms`（RM1，需要 `players`）：`/rooms` 建立房間，輪流玩合作打 Boss、60 秒限時賽、耐久賽，可以讓分；大螢幕在 `/room/<房間碼>`。通過架機檢查後倒數 3、2、1 才開始計分。中斷的那一棒會重來，重開伺服器可以繼續。

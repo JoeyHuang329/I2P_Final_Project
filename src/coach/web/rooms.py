@@ -1,6 +1,7 @@
-"""房間：輪流的接力 Boss、限時賽、耐久賽（v4 RM1；docs/v4/E14 §3、§4）。
+"""房間：輪流或同時的接力 Boss、限時賽、耐久賽（v4 RM1、RM2；docs/v4/E14 §3–§5）。
 
-    lobby ─► ready（輪到某人，按開始）─► live（一組普通訓練）─► ready（下一位）… ─► done
+    輪流  lobby ─► ready（輪到某人，按開始）─► live（一組普通訓練）─► ready（下一位）… ─► done
+    同時  lobby ─► gather（每個人都通過架機檢查）─► live（一起倒數、一起計分）─► done
 
 * 比分在 app/match.py（純邏輯）；每一棒用那位玩家自己的引擎，所以歷史、標準值、XP 自然分開。
 * 每次轉換都寫進 `rooms/<房間碼>.json`。live 時存的是這一棒開始「之前」的比分：
@@ -40,10 +41,12 @@ from coach.web.plans import card_name
 log = logging.getLogger("coach.rooms")
 router = APIRouter(dependencies=needs("rooms"))
 Source = Literal["camera", "remote", "synthetic"]
+Style = Literal["turns", "together"]
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"            # 不用 0/O/1/I
 MAX_MEMBERS = 8                                          # 輪流的人數；同時的上限是 rooms.max_players
 MAX_ROOMS = 20
 COUNT = {3: "cue_go_3", 2: "cue_go_2", 1: "cue_go_1", 0: "cue_go"}
+PUSH_S = 0.25                                            # 手機上的比分多久更新一次
 LAST_WORDS_S = 1.5                                       # 時間到之後多留這麼久，語音才說得完
 
 
@@ -63,11 +66,12 @@ class Room(BaseModel):
     used: float                                          # Unix 時間；太久沒動作就關閉
     lang: str
     mode: Mode
+    style: Style = "turns"
     card: str                                            # 新加入的人用這張卡
     level: int = Field(2, ge=1, le=5)
     handicap: bool = False
     members: list[Member] = []
-    phase: Literal["lobby", "ready", "live", "done"] = "lobby"
+    phase: Literal["lobby", "ready", "gather", "live", "done"] = "lobby"
     turn: int = 0
     match_id: str = ""
     match: Match | None = None
@@ -111,12 +115,16 @@ class Refused(Exception):
 
 
 class Leg:
-    """一位玩家正在做的那一組。由那位玩家的引擎執行緒呼叫 step。"""
+    """一位玩家正在做的那一組。由那位玩家的引擎執行緒更新。"""
 
-    def __init__(self, player: str, sid: str):
-        self.player, self.sid = player, sid
+    def __init__(self, player: str, svc):
+        self.player, self.svc = player, svc
+        self.ready = False                               # 通過架機檢查了
+        self.stopping = False
+        self.seen = time.perf_counter()                  # 最後一次有影格（真實時間）
         self.go_at: float | None = None                  # 倒數完的時刻（影格的時間戳）
         self.now = 0.0
+        self.shift: float | None = None                  # 這個來源的時鐘 → perf_counter；鏡頭與手機本來就是
         self.count: int | None = None
         self.setup: list[str] = []
 
@@ -127,13 +135,19 @@ class RoomRunner:
         self.cfg = hub.get(hub.first).service.cfg
         self.path = folder / f"{room.code}.json"
         self.lock = threading.RLock()                    # 不可以拿著它等引擎結束：引擎執行緒也要用
-        self.leg: Leg | None = None
+        self.legs: dict[str, Leg] = {}
         self._live: Match | None = None                  # 這一棒進行中的比分；做完才放回 room.match
         self._note = ""
+
+    @property
+    def leg(self) -> Leg | None:
+        """輪流：正在上場的那一位。"""
+        return next(iter(self.legs.values()), None)
 
     # ─────────────── 存檔 ───────────────
     def save(self) -> None:
         self.room.used = time.time()
+        self.push()
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             write_json_atomic(self.path, self.room.model_dump())
@@ -169,6 +183,7 @@ class RoomRunner:
         with self.lock:
             r = self.room
             if r.phase == "lobby":
+                self._forget(player)
                 r.members = [m for m in r.members if m.player != player]
                 self.save()
                 return
@@ -177,7 +192,7 @@ class RoomRunner:
                 raise Refused("room.err.member")
             if self.leg is not None and self.leg.player == player:
                 self._live.finish(player, "left")
-                self.hub.get(player).service.stop(wait=False)       # 之後由 _watch 換下一位
+                self.leg.svc.stop(wait=False)            # 之後由 _watch 換下一位
                 return
             for m in filter(None, (r.match, self._live)):
                 m.finish(player, "left")
@@ -198,15 +213,19 @@ class RoomRunner:
 
     def begin(self) -> None:
         with self.lock:
-            self._need("lobby", "done")
-            r = self.room
-            try:
-                r.match = Match.new(r.mode, self._rules(), {m.player: self._score(m) for m in r.members}, r.level)
-            except ValueError as e:
-                raise Refused("room.err.same_card" if "same card" in str(e) else "room.err.players") from None
-            r.match_id = f"{r.code}_{datetime.now():%Y%m%d_%H%M%S}"
-            r.phase, r.turn, self._note = "ready", 0, ""
+            self._new_match()
+            self.room.phase = "ready"
             self.save()
+
+    def _new_match(self) -> None:
+        self._need("lobby", "done")
+        r = self.room
+        try:
+            r.match = Match.new(r.mode, self._rules(), {m.player: self._score(m) for m in r.members}, r.level)
+        except ValueError as e:
+            raise Refused("room.err.same_card" if "same card" in str(e) else "room.err.players") from None
+        r.match_id = f"{r.code}_{datetime.now():%Y%m%d_%H%M%S}"
+        r.turn, self._note = 0, ""
 
     @property
     def current(self) -> Member | None:
@@ -214,38 +233,47 @@ class RoomRunner:
         return r.members[r.turn] if r.phase in ("ready", "live") and r.turn < len(r.members) else None
 
     def start_turn(self) -> None:
-        from coach.web.coach_analysis import start_without_analysis
         with self.lock:
             self._need("ready")
-            m = self.current
-            if m.source == "remote" and not self.cfg.features.phone_camera:
-                raise Refused("room.err.phone_off")
-            if m.source != "remote" and self.hub.host != m.player and not self.hub.switch(m.player):
-                raise Refused("player.busy")
-            svc = self.hub.get(m.player).service
-            if svc.running:
-                raise Refused("player.busy")
-            spec = self.catalog()[m.card]
-            self._live, self.leg = self.room.match.model_copy(deep=True), Leg(m.player, "")
-            svc.on_step = self._step
-            cli = ["session.side_only_squat=true"] if spec.exercise == "squat" and spec.two_stage else []
-            if m.source == "synthetic":
-                cli.append(f"source.synthetic.seconds={self.cfg.rooms.turn_s * 5:.0f}")
+            self._live = self.room.match.model_copy(deep=True)
             try:
-                self.leg.sid = start_without_analysis(svc, m.card, lang=svc.own.lang, source=m.source, extra_cli=cli)
+                leg = self._launch(self.current)
             except Exception:
-                svc.on_step = self.leg = self._live = None
+                self._live = None
                 raise
             self.room.phase, self._note = "live", ""
             self.save()                                  # 存的是這一棒開始之前的比分
-            threading.Thread(target=self._watch, args=(svc, self.leg, m.source), name="room", daemon=True).start()
+            threading.Thread(target=self._watch, args=(leg,), name="room", daemon=True).start()
+
+    def _launch(self, m: Member) -> Leg:
+        """開始這個人的那一組（就是一組普通訓練）。"""
+        from coach.web.coach_analysis import start_without_analysis
+        if m.source == "remote" and not self.cfg.features.phone_camera:
+            raise Refused("room.err.phone_off")
+        if m.source != "remote" and self.hub.host != m.player and not self.hub.switch(m.player):
+            raise Refused("player.busy")
+        svc, spec = self.hub.get(m.player).service, self.catalog()[m.card]
+        if svc.running:
+            raise Refused("player.busy")
+        leg = self.legs[m.player] = Leg(m.player, svc)
+        svc.on_step = lambda session, tick, t: self._step(leg, session, tick, t)
+        cli = ["session.side_only_squat=true"] if spec.exercise == "squat" and spec.two_stage else []
+        if m.source == "synthetic":
+            cli.append(f"source.synthetic.seconds={self.cfg.rooms.turn_s * 5:.0f}")
+        try:
+            start_without_analysis(svc, m.card, lang=svc.own.lang, source=m.source, extra_cli=cli)
+        except Exception:
+            svc.on_step = None
+            del self.legs[m.player]
+            raise
+        return leg
 
     def stop_turn(self) -> None:
         """自己按結束：做到目前為止的都算。"""
         with self.lock:
             self._need("live")
             self._live.finish(self.leg.player, "stopped")
-            self.hub.get(self.leg.player).service.finish_in(LAST_WORDS_S)
+            self.leg.svc.finish_in(LAST_WORDS_S)
 
     def skip(self) -> None:
         """這一位不上場了。"""
@@ -254,18 +282,27 @@ class RoomRunner:
             self.leave(self.current.player)
 
     # ─────────────── 引擎執行緒 ───────────────
-    def _step(self, session, tick, t: float) -> list[CueRequest]:
+    def _start_time(self, leg: Leg, t: float) -> float | None:
+        """這個人從什麼時刻開始計分。輪流：自己準備好就倒數。None = 還在等。"""
+        return t + self.cfg.rooms.countdown_s
+
+    def _step(self, leg: Leg, session, tick, t: float) -> list[CueRequest]:
         with self.lock:
-            leg, m = self.leg, self._live
-            if leg is None or m is None:
+            m = self._live
+            if m is None or self.legs.get(leg.player) is not leg:
                 return []
-            leg.now, say = t, []
+            leg.now, leg.seen, say = t, time.perf_counter(), []
+            if leg.shift is None:
+                leg.shift = leg.seen - t if leg.svc.status().get("source") == "synthetic" else 0.0
             if session.state != "counting":
                 leg.setup = [i18n.t(f"check.{c.name}") for c in tick.setup.checks if c.status == "fail"] if tick.setup is not None else []
                 return []
-            svc, p = self.hub.get(leg.player).service, leg.player
+            svc, p = leg.svc, leg.player
+            leg.ready, leg.setup = True, []
             if leg.go_at is None:                        # 通過架機檢查：倒數 3、2、1
-                leg.go_at, leg.setup = t + self.cfg.rooms.countdown_s, []
+                leg.go_at = self._start_time(leg, t)
+                if leg.go_at is None:
+                    return []
             left = max(0, math.ceil(leg.go_at - t - 1e-6))
             if left != leg.count:
                 leg.count = left
@@ -291,15 +328,20 @@ class RoomRunner:
                     svc.finish_in(LAST_WORDS_S)
             return [CueRequest(c, "cognitive", LOW_PRIORITY, t, time.perf_counter()) for c in say]
 
-    def _watch(self, svc, leg: Leg, source: str) -> None:
+    def _watch(self, leg: Leg) -> None:
         """等這一組真的結束（存檔也完成），再換下一位。"""
-        svc.wait()
+        svc = leg.svc
+        while svc.running:
+            svc.wait(PUSH_S)
+            self.push()
         with self.lock:
             svc.on_step = None
+            if self._live is None:                       # 伺服器要關
+                return
             r, live, summ = self.room, self._live, svc.summaries.get(svc.current_id or "")
             s = live.scores[leg.player]
             broken = summ is None or summ.get("interrupted") or svc.last_error or (s.t0 is None and s.end is None)
-            self.leg = self._live = None
+            self.legs, self._live = {}, None
             if broken and s.end != "left":               # 鏡頭打不開、引擎出錯、檢查還沒過就停了：這一棒重來
                 r.phase, self._note = "ready", "room.retry"
                 self.save()
@@ -315,15 +357,22 @@ class RoomRunner:
         if r.turn < len(r.members):
             self.save()
             return
-        r.phase = "done"
-        self.save()
+        self._conclude()
+
+    def _conclude(self) -> None:
+        r = self.room
         winners = r.match.winners()
         if r.mode != "pve" and len(winners) == 1:
             who = next(m for m in r.members if m.player == winners[0])
             xp = self.hub.get(who.player).service.xp
             if xp is not None and who.source in REAL:    # 合成示範不給分
-                xp.add_versus(r.match_id, True)
+                try:
+                    xp.add_versus(r.match_id, True)
+                except Exception:                        # noqa: BLE001  XP 存不了，比賽還是要能結束
+                    log.exception("could not save the XP of %s", r.match_id)
         self.hub.switch(r.host)
+        r.phase = "done"                                 # 最後才換階段：看到「已結束」時，XP 已經加好、玩家已經換回來
+        self.save()
 
     def _headline(self, m: Match) -> dict:
         names = [self.hub.players.name(p) for p in m.winners()]
@@ -338,14 +387,15 @@ class RoomRunner:
     def shutdown(self) -> None:
         """伺服器要關：檔案停在這一棒開始之前。"""
         with self.lock:
-            if self.leg is not None:
-                self.hub.get(self.leg.player).service.on_step = None
+            for leg in self.legs.values():
+                leg.svc.on_step = None
+            self._live = None
 
     # ─────────────── 大螢幕 ───────────────
     def view(self) -> dict:
         with self.lock, i18n.using(self.room.lang):
             r, cat = self.room, self.catalog()
-            m, now, leg = self._live or r.match, self.current, self.leg
+            m, now = self._live or r.match, self.current
             rows = []
             for x in r.members:
                 p, s = self.hub.players.get(x.player), m.scores.get(x.player) if m else None
@@ -353,14 +403,191 @@ class RoomRunner:
                              "source": x.source, "now": now is not None and now.player == x.player} | ({} if s is None else {
                                  "valid": s.valid, "attempted": s.attempted, "points": s.points, "combo": s.combo, "best": s.best, "damage": s.damage,
                                  "seconds": s.seconds, "end": s.end, "end_text": i18n.t(f"room.end.{s.end}") if s.end else ""}))
-            out = {"code": r.code, "mode": r.mode, "phase": r.phase, "handicap": r.handicap, "level": r.level, "members": rows,
+                leg = self.legs.get(x.player)
+                if r.style == "together":
+                    rows[-1] |= {"ready": leg is not None and leg.ready, "setup": leg.setup if leg else [],
+                                 "connected": x.source != "remote" or self.hub.get(x.player).service.watched}
+            out = {"code": r.code, "mode": r.mode, "style": r.style, "phase": r.phase, "handicap": r.handicap, "level": r.level, "members": rows,
                    "note": i18n.t(self._note) if self._note else "", "boss": m.boss.model_dump() if m and m.boss else None}
-            if leg is not None:
+            leg = max(self.legs.values(), key=lambda x: (x.go_at is not None, x.now), default=None)
+            if leg is not None and m is not None:
                 out |= {"setup": leg.setup, "count": leg.count if leg.go_at is not None else None, "left_s": m.left_s(leg.player, leg.now),
-                        "camera": now.source != "remote"}
+                        "camera": any(x.source != "remote" and x.player in self.legs for x in r.members)}
             if r.phase == "done":
                 out |= {"ranking": [{"place": n, "player": p} for n, p in m.ranking()], "winners": m.winners()} | self._headline(m)
             return out
+
+
+    # ─────────────── 手機 ───────────────
+    def push(self) -> None:
+        """每個人只收到自己的詳細事件（引擎送的）；房間只多送名字與比分。"""
+        with self.lock:
+            for m in self.room.members:
+                svc = self.hub.get(m.player).service
+                svc.room_event = lambda p=m.player: self.event(p)                 # 手機重連後也看得到比分
+                svc.publish(self.event(m.player))
+
+    def _forget(self, player: str) -> None:
+        """離開或房間關閉：手機收起比分。"""
+        svc = self.hub.get(player).service
+        svc.room_event = lambda: None
+        svc.publish({"type": "room", "phase": "closed"})
+
+    def event(self, player: str) -> dict | None:
+        with self.lock:
+            r = self.room
+            if not any(m.player == player for m in r.members):
+                return None
+            with i18n.using(self.hub.get(player).service.own):
+                m, leg, now = self._live or r.match, self.legs.get(player), self.current
+                mine = m.scores.get(player) if m else None
+                if r.phase == "done":
+                    text = self._headline(m)["headline"]
+                elif mine is not None and mine.end is not None:
+                    text = i18n.t(f"room.end.{mine.end}")
+                elif r.phase == "ready" or (r.phase == "live" and now is not None and r.style == "turns"):
+                    text = i18n.t("room.phone.you" if now.player == player else "room.phone.other", name=self.hub.players.name(now.player))
+                elif r.phase == "gather":
+                    text = i18n.t("room.phone.waiting" if leg is not None and leg.ready else "room.phone.setup")
+                else:
+                    text = i18n.t("room.phone.lobby") if r.phase == "lobby" else ""
+                scores = [] if m is None else [{"name": self.hub.players.name(p), "color": self.hub.players.get(p).color, "me": p == player,
+                                                "score": s.points if m.rules.handicap and r.mode != "pve" else s.valid, "damage": s.damage} for p, s in m.scores.items()]
+                return {"type": "room", "phase": r.phase, "text": text, "players": scores,
+                        "boss": m.boss.model_dump(include={"level", "hp", "max_hp"}) if m and m.boss else None,
+                        "count": leg.count if leg is not None and leg.go_at is not None else None,
+                        "left_s": m.left_s(player, leg.now) if leg is not None and m is not None and leg.go_at is not None else None}
+
+
+class Together(RoomRunner):
+    """同時對戰（v4 RM2；E14 §5）：每人一支手機，其中一人可以用筆電鏡頭。"""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.go_at: float | None = None                  # 大家共同的「開始」；所有來源都換算到同一個時鐘
+        self._go_wall = 0.0
+
+    @property
+    def current(self) -> None:
+        return None
+
+    def begin(self) -> None:
+        with self.lock:
+            members = self.room.members
+            if len(members) > self.hub.cfg.max_players:
+                raise Refused("room.err.too_many")
+            if sum(m.source != "remote" for m in members) > 1:
+                raise Refused("room.err.one_camera")
+            if any(m.source == "remote" and not self.hub.get(m.player).service.watched for m in members):
+                raise Refused("room.err.no_phone")
+            self._new_match()
+            self._live, self.go_at, self.legs = self.room.match.model_copy(deep=True), None, {}
+            try:
+                for m in sorted(members, key=lambda m: m.source == "remote"):     # 先換好筆電鏡頭的主人
+                    self._launch(m)
+            except Exception:
+                for leg in self.legs.values():
+                    leg.svc.on_step = None
+                    leg.svc.stop(wait=False)
+                self.legs, self._live, self.room.phase, self.room.match = {}, None, "lobby", None
+                self.save()
+                raise
+            self.room.phase = "gather"
+            self.save()
+            threading.Thread(target=self._watch_all, args=(self._live,), name="room", daemon=True).start()
+
+    def start_turn(self) -> None:
+        """有人一直沒通過檢查：主持人先開始。還沒準備好的人之後加入，時間照走。"""
+        with self.lock:
+            self._need("gather")
+            if not any(leg.ready for leg in self.legs.values()):
+                raise Refused("room.err.nobody_ready")
+            self._go()
+
+    def _go_if_ready(self) -> None:
+        left = [x for p, x in self.legs.items() if self._live.scores[p].end is None]
+        if self.go_at is None and left and all(x.ready for x in left):
+            self._go()
+
+    def _go(self) -> None:
+        latest = max(leg.now + (leg.shift or 0.0) for leg in self.legs.values() if leg.ready)
+        self.go_at = max(time.perf_counter(), latest) + self.cfg.rooms.countdown_s      # 影格可能是斷線前的舊時間
+        self._go_wall = time.perf_counter() + self.cfg.rooms.countdown_s
+        self.room.phase = "live"
+        self.push()                                      # 不存檔：重開伺服器時這一場從大廳重來
+
+    def _start_time(self, leg: Leg, t: float) -> float | None:
+        self._go_if_ready()
+        if self.go_at is None:
+            return None
+        at = self.go_at - leg.shift
+        return t if self._live.limit_s is None and t - at > 1 else at             # 耐久賽晚加入：從加入時開始算
+
+    def stop_turn(self) -> None:
+        with self.lock:
+            self._need("gather", "live")
+            for p in self.legs:
+                self._live.finish(p, "stopped")
+
+    def skip(self) -> None:
+        raise Refused("room.err.phase")
+
+    def leave(self, player: str) -> None:
+        with self.lock:
+            if self.room.phase == "lobby":
+                super().leave(player)
+                return
+            self._need("gather", "live")
+            if player not in self.legs:
+                raise Refused("room.err.member")
+            self._live.finish(player, "left")            # _watch_all 會停掉他的引擎；其他人都準備好就開始
+            self._go_if_ready()
+
+    def _watch_all(self, m: Match) -> None:
+        last = 0.0
+        while True:
+            time.sleep(0.05)
+            with self.lock:
+                if self._live is not m:                  # 伺服器要關
+                    return
+                now = time.perf_counter()
+                for p, leg in self.legs.items():
+                    s = m.scores[p]
+                    if s.end is None and m.limit_s is None and s.t0 is None and self.go_at is not None and now > self._go_wall + self.cfg.rooms.wait_setup_s:
+                        m.finish(p, "idle")              # 先開始之後，一直沒通過架機檢查
+                    if s.end is None and self._gone(m, leg, now):
+                        m.finish(p, "time" if m.limit_s is not None and leg.svc.running else "lost")
+                    if s.end is not None and not leg.stopping:
+                        leg.stopping = True
+                        leg.svc.finish_in(LAST_WORDS_S if self.go_at is not None else 0)
+                if now - last > PUSH_S:
+                    last = now
+                    self.push()
+                if m.over and not any(leg.svc.running for leg in self.legs.values()):
+                    for leg in self.legs.values():
+                        leg.svc.on_step = None
+                    started, self.legs, self._live = self.go_at is not None, {}, None
+                    if started:
+                        self.room.match = m
+                        self._conclude()
+                    else:                                # 還沒開始就取消了
+                        self.room.match, self.room.phase = None, "lobby"
+                        self.save()
+                    return
+
+    def _gone(self, m: Match, leg: Leg, now: float) -> bool:
+        """斷線：限時賽時間照走；耐久賽斷線太久就結束那個人。重連後次數保留。"""
+        if not leg.svc.running:
+            return True
+        if self.go_at is None:
+            return False
+        if m.limit_s is not None:
+            return now > self._go_wall + m.limit_s + m.rules.grace_s + 2 * LAST_WORDS_S
+        return now > self._go_wall and now - max(leg.seen, self._go_wall) > self.cfg.rooms.lost_s
+
+
+def runner(room: Room, *a) -> RoomRunner:
+    return (Together if room.style == "together" else RoomRunner)(room, *a)
 
 
 class Rooms:
@@ -387,12 +614,15 @@ class Rooms:
                 log.warning("Ignoring unusable %s: %s", f, e)
                 continue
             if time.time() - room.used < self.cfg.idle_close_s:
-                room.phase = "ready" if room.phase == "live" else room.phase        # 重開：這一棒重來
-                self._all[room.code] = RoomRunner(room, self.hub, self.catalog, self.folder)
+                if room.style == "together" and room.phase in ("gather", "live"):    # 一起做的不能從中間接：回大廳
+                    room.phase, room.match = "lobby", None
+                room.phase = "ready" if room.phase == "live" else room.phase        # 輪流：這一棒重來
+                r = self._all[room.code] = runner(room, self.hub, self.catalog, self.folder)
+                r.push()
 
     def _sweep(self) -> None:
         for code, r in list(self._all.items()):
-            if r.leg is None and time.time() - r.room.used >= self.cfg.idle_close_s:
+            if not r.legs and time.time() - r.room.used >= self.cfg.idle_close_s:
                 del self._all[code]
 
     def get(self, code: str) -> RoomRunner | None:
@@ -405,15 +635,15 @@ class Rooms:
             self._sweep()
             return sorted(self._all.values(), key=lambda r: r.room.created, reverse=True)
 
-    def create(self, mode: Mode, card: str, level: int, handicap: bool) -> RoomRunner:
+    def create(self, mode: Mode, card: str, level: int, handicap: bool, style: Style = "turns") -> RoomRunner:
         with self._lock:
             self._sweep()
             if len(self._all) >= MAX_ROOMS:
                 raise Refused("room.err.rooms")
             code = next(c for c in iter(lambda: "".join(secrets.choice(ALPHABET) for _ in range(4)), None) if c not in self._all)
             room = Room(code=code, host=self.hub.host, created=datetime.now().astimezone().isoformat(timespec="seconds"), used=time.time(),
-                        lang=i18n.get_lang(), mode=mode, card=card, level=level, handicap=handicap)
-            r = self._all[code] = RoomRunner(room, self.hub, self.catalog, self.folder)
+                        lang=i18n.get_lang(), mode=mode, style=style, card=card, level=level, handicap=handicap)
+            r = self._all[code] = runner(room, self.hub, self.catalog, self.folder)
             r.save()
             return r
 
@@ -422,8 +652,10 @@ class Rooms:
         if r is None:
             return
         with r.lock:
-            if r.leg is not None:
+            if r.legs:
                 raise Refused("player.busy")
+            for m in r.room.members:
+                r._forget(m.player)
             with self._lock:
                 self._all.pop(r.room.code, None)
             try:
@@ -466,14 +698,16 @@ def rooms_page(request: Request):
 
 @router.post("/api/rooms")
 def new_room(request: Request, mode: Annotated[Mode, Form()], card: str = Form(...), level: int = Form(2, ge=1, le=5),
-             handicap: bool = Form(False), players: Annotated[tuple[str, ...], Form()] = ()):
+             handicap: bool = Form(False), players: Annotated[tuple[str, ...], Form()] = (), style: Annotated[Style, Form()] = "turns"):
     rooms = _rooms(request)
+    if style == "together" and not request.app.state.service.cfg.features.versus:
+        raise HTTPException(404)
     if card not in rooms.catalog() or any(p not in rooms.hub.players for p in players):
         raise HTTPException(422)
     try:
-        r = rooms.create(mode, card, level, handicap)
+        r = rooms.create(mode, card, level, handicap, style)
         for p in players:
-            r.add(p, "camera")
+            r.add(p, "remote" if style == "together" and p != rooms.hub.host else "camera")
     except Refused as e:
         raise HTTPException(409, i18n.t(e.key)) from e
     return RedirectResponse(f"/room/{r.room.code}", status_code=303)
