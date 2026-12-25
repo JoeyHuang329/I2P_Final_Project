@@ -239,8 +239,8 @@ def _selected_workout(svc, sid, cat):
             return None
         n, v = s.get('reps_attempted', 0), s.get('reps_valid', 0)
         if type(n) is int and type(v) is int and 0 < n and 0 <= v <= n:
-            flags = [ca.LABELS[k] for k, count in (s.get('invalid_reasons') or {}).items()
-                     if k in ca.LABELS and isinstance(count, int) and count > 0]
+            flags = [i18n.t(f'coach.label.{k}', 'en') for k, count in (s.get('invalid_reasons') or {}).items()
+                     if k in ca.CODES and isinstance(count, int) and count > 0]
             return dict(exercise=ex, variation=s.get('variation') if s.get('variation') in cat else None,
                         accepted=v, attempted=n, flags=flags, lower_acceptance=v/n < .7
                         and not UNMEASURED_CODES & {k for k, c in (s.get('invalid_reasons') or {}).items() if c})

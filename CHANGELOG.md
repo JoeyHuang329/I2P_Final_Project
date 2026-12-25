@@ -3,6 +3,16 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 K1: result page review in both languages - 2026-12-26
+
+### Changed
+- The review on the result page (facts, tips, status texts, buttons) follows the page language; texts are in
+  `i18n/*.yaml` under `coach.*`. In Chinese the local model gets a Chinese prompt and must answer in Traditional Chinese.
+- Answers of the local model are checked harder: numbers must have been measured (both languages); in Chinese the next
+  step must follow the chosen cue and causes that are not measured (fatigue, balance, muscles) are refused. A refused
+  answer is retried once, then the rule-based tips are shown.
+- The review says when the setup checks were skipped.
+
 ## [Unreleased] - v4 SK1: skip the setup checks, lock on again - 2026-12-26
 
 ### Added

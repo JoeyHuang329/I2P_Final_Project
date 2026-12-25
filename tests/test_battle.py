@@ -108,7 +108,7 @@ def test_battle_during_model_download(tmp_path, monkeypatch):
             assert '?battle=1&level=2#challenge' in page.text and 'id="battle-result"' in page.text
             preview = c.post('/api/coach-analysis/' + svc.current_id,
                              headers={'X-Coach-Review':'1', 'X-Coach-Preview':'1'})
-            assert f"{f['total_damage']} total damage" in preview.json()['facts'][0]
+            assert f"總傷害 {f['total_damage']}" in preview.json()['facts'][0]
         finally:
             release.set()
             svc.stop()

@@ -353,9 +353,11 @@ def test_live_hint_says_posture_not_framing():
 
 # ─────────────── 賽後分析、課表 ───────────────
 def test_analysis_uses_the_new_codes():
-    from coach.recording.insights import POSTURE_TIPS
     from coach.web import coach_analysis as ca
-    assert set(POSTURE_TIPS) == set(POSTURE_CODES) <= set(ca.LABELS) & set(ca.TIPS)
+    assert set(POSTURE_CODES) <= ca.CODES
+    for lang in i18n.LANGS:
+        assert {f"coach.{k}.{c}" for k in ("label", "tip") for c in ca.CODES | ca.KNOBS} <= set(i18n.strings(lang))
+    i18n.set_lang("en")
     m = Missing("KNEE_BENT", "knee_left", 134.0, 145.0, "deg")
     r = rep("KNEE_BENT", cause=m)
     c = cfg_of("leg_raise")
@@ -366,6 +368,7 @@ def test_analysis_uses_the_new_codes():
     lost, bent = (next(o for o in options if o["evidence"].startswith(x)) for x in ("Tracking lost", "Knee not"))
     assert "134°, limit 145°" in bent["evidence"] and "frame" not in bent["action"]
     assert "ankles" in lost["action"] and "hand" not in lost["action"] and "wrist" not in lost["action"]
+    i18n.set_lang("zh_TW")
 
 
 def test_unmeasured_reps_do_not_make_the_plan_easier(monkeypatch):

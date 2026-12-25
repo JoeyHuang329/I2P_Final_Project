@@ -7,32 +7,20 @@ from pathlib import Path
 
 import numpy as np
 
-from coach.engine.explain import NEEDED_JOINTS
+from coach.engine.explain import NEEDED_JOINTS, POSTURE_CODES
+from coach.i18n import t
 
 JOINTS = (11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
 EDGES = ((11, 12), (11, 13), (13, 15), (12, 14), (14, 16),
          (11, 23), (12, 24), (23, 24), (23, 25), (25, 27), (24, 26), (26, 28))
 SAMPLES = 48
 
-# Shared with web/coach_analysis.py. One tip per "person visible, posture condition not met" code.
-POSTURE_TIPS = {
-    'KNEE_BENT': 'Straighten the knees and keep them straight while lifting, or choose the bent-knee card.',
-    'KNEE_ANGLE_OFF': 'Keep both knees at the bend shown on the card for the whole repetition.',
-    'LEG_NOT_DOWN': 'Keep the other leg resting on the floor while one leg lifts.',
-    'LEGS_UNEVEN': 'Lift and lower both legs together.',
-    'LEG_BELOW_HIP': 'Rest your legs level with your hips and keep the camera level.',
-    'TRUNK_NOT_FLAT': 'Lie flat and keep your shoulders and hips on the floor.',
-    'TRUNK_NOT_UPRIGHT': 'Stand upright and keep your torso vertical throughout the movement.',
-    'BODY_TOO_SMALL': 'Move closer to the camera and use the camera angle shown in the setup check.',
-    'OUT_OF_POSITION': 'Stay in the position shown on the card until the repetition is finished.',
-}
 
-
-def tracking_tip(exercise):
+def tracking_tip(exercise, lang=None):
     """Name only the joints this exercise is measured by."""
-    names = [j + 's' for j in NEEDED_JOINTS.get(exercise, ())]
-    what = ', '.join(names[:-1]) + ' and ' + names[-1] if names else 'body'
-    return f'Keep your {what} in frame and well lit throughout the movement.'
+    names = [t('coach.joint', lang, j=t(f'joint.{j}', lang)) for j in NEEDED_JOINTS.get(exercise, ())]
+    what = t('joint.sep', lang).join(names[:-1]) + t('coach.and', lang) + names[-1] if names else t('coach.body', lang)
+    return t('coach.tip.LOST_TRACKING', lang, joints=what)
 
 
 def number(x, default=0.0):
@@ -221,8 +209,9 @@ def analyze(root: Path, sid: str, rows=None):
     reasons = Counter(str(x) for r in reps for x in (r.get('reasons') or []))
     tips = {'HALF_REP': 'Review the required range of motion on the exercise card.',
             'BOUNCING': 'Try a slower, controlled movement.', 'TOO_FAST': 'Use a controlled pace.',
-            'LOST_TRACKING': tracking_tip(selected['exercise']),
-            'TIMEOUT': 'Check the setup and exercise instructions.', **POSTURE_TIPS}
+            'LOST_TRACKING': tracking_tip(selected['exercise'], 'en'),       # /insights is English only
+            'TIMEOUT': 'Check the setup and exercise instructions.',
+            **{c: t(f'coach.tip.{c}', 'en') for c in POSTURE_CODES}}
     out['advice'] = [tips.get(code, f'Review the recorded feedback: {code}.') for code, _ in reasons.most_common(3)]
     try:
         clips = extract(path, meta)

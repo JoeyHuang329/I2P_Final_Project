@@ -5,7 +5,7 @@
   <h1>{{ t('web.summary.title') }}</h1><p>{{ t('web.summary.missing') }} <code>{{ sid }}</code></p>
 {% else %}
 <h1>{{ t('web.summary.title') }}{% if card %} · {{ card.name }}{% endif %}</h1>
-{% if s.interrupted %}<p class="warn">This workout was interrupted. The results below are partial.</p>{% endif %}
+{% if s.interrupted %}<p class="warn">{{ t('coach.page.interrupted') }}</p>{% endif %}
 {% if s.setup_skipped %}<p class="warn" id="setup-skipped">{{ t('admin.skipped') }}</p>{% endif %}
 {% if s.battle %}{% set fight = s.battle %}{% set finished = true %}{% include "_battle.html" %}{% endif %}
 {% include "analysis.html" %}
