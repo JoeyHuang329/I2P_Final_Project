@@ -4,7 +4,7 @@
 Single-camera bodyweight training coach: pick a variation card → voice setup guidance → camera-verified prescription (knobs K1–K4) → strict rep counting (RepFSM) → real-time safety cues (≤200 ms target) → bilingual (zh-TW/en). Course: I2P final project. Physical Demo: **2026-12-27**.
 
 ## Current work
-Branch `v4` (= `V3` + PL_SAG fix + v4 features). The task list and designs are in `docs/v4/E00…E08` — **read `docs/v4/E00_v4任務總表_按實作順序.md` first** and do tasks in that order, one at a time.
+Branch `v4` (= `V3` + PL_SAG fix + v4 features). The task list and designs are in `docs/v4/E00…E12` — **read the section 「12/26 現況與今日計畫」 at the top of `docs/v4/E00_v4任務總表_按實作順序.md` first**; it overrides the older plan below it. Real-camera results are in E09, today's designs in E10. E11 is for after the Demo: do not start it.
 
 ## Hard rules
 - **uv only** (no conda, no pip install into system): `uv sync --locked`, `uv run python -m …`. Python 3.11. If a dependency is added, run `uv lock` and say so.
@@ -32,6 +32,7 @@ uv run python -m coach --profile synthetic --variation sq_std --headless --no-au
 uv run python -m coach --variation pu_std --subject s01      # record a real set
 uv run python tools/eval.py --help                           # ground truth, replay, reports
 uv run python tools/setup_doctor.py --variation pu_std --seconds 30
+uv run python tools/review_clip.py --list                    # annotated video + report.md for a recording (why a rep did not count)
 uv sync --locked --group tts; uv run python -m coach.build cues   # synthesize voice (needs internet)
 uv run python tools/check_model.py gemma3:4b                 # local Ollama check
 ```

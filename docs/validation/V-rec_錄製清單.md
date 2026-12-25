@@ -3,6 +3,8 @@
 > 目的：給 `tools/validate_cards.py` 真人資料。門檻要等這份資料出來才調（V2）。
 > 錄檔在 `COACH_DATA_DIR\sessions`，不進 Git；進 Git 的只有真值 `docs/mvp/ground_truth.csv` 和報告。
 
+> **12/26 進度**：`jj_std`、`jj_step` 已錄完並通過；`jj_cross` 白天補錄；抬腿 3 張已錄，先用 `tools/review_clip.py` 看原因，**不用重錄**；波比跳白天再錄。詳見 `docs/v4/E09`。
+
 ## 開始前
 
 - 光線充足，畫面裡只有一個人，全身（含手腳）都在畫面內。
@@ -32,11 +34,11 @@ function rec($card, $cond) { uv run python -m coach --variation $card --subject 
 | ☐ ☐ | `jj_step` 踏步開合 | 正前方，3.9 m，腰高 | `rec jj_step normal` | 做成標準開合跳：`rec jj_step wrong` |
 | ☐ ☐ | `jj_std` 開合跳 | 同上 | `rec jj_std normal` | 只動手，腳不動：`rec jj_std wrong` |
 | ☐ ☐ | `jj_cross` 交叉開合跳 | 同上 | `rec jj_cross normal` | 手腳都不交叉：`rec jj_cross wrong` |
-| ☐ ☐ | `bu_no_jump` 免跳躍波比 | 正側面，3.8 m，腰高 | `rec bu_no_jump normal` | 沒站直就再蹲下：`rec bu_no_jump wrong` |
+| ☐ ☐ | `bu_no_jump` 免跳躍波比 | 正側面，3.8 m，腰高 | `rec bu_no_jump normal` | 不做棒式，蹲下手撐地就直接站起來：`rec bu_no_jump wrong` |
 | ☐ ☐ | `bu_std` 標準波比跳 | 同上 | `rec bu_std normal` | 最後不跳：`rec bu_std wrong` |
 | ☐ ☐ | `bu_pushup` 伏地挺身波比跳 | 同上 | `rec bu_pushup normal` | 跳過伏地挺身：`rec bu_pushup wrong` |
 
-「低」= 約 0.5 公尺。`bu_no_jump` 做錯時，第 5 下結束如果站直了，那一下算有效是正常的。
+「低」= 約 0.5 公尺。`bu_std` 做錯（不跳）時只會顯示 4 次嘗試，因為每一下要等下一次蹲下才結案；真值仍填 5。波比跳時腳踝和肩膀要留在畫面內，頭出鏡沒關係。
 
 ## 每換一次鏡頭位置就檢查
 

@@ -91,6 +91,8 @@ avoid:
 | hamstrings | 只有 `pl_leglift`（**V3 沒有這張卡**，在遺失的階段 1–2） | ✗ → 見 §7 |
 | biceps、upper_back、lower_back | 無 | ✗ 誠實說明 |
 
+> **12/26 追加**：選卡必須套用 `web.plan_exclude`（E10 §5）。套用後 `hip_flexors` 與 `abductors` 的部分選項會沒有卡，要用「這個動作還在驗證中」誠實說明，並給最接近的替代。
+
 ## 4. L2：LLM 的兩個呼叫
 
 **呼叫 ①（抽取）** — Ollama `gemma3:4b`，`format=<schema>`：
