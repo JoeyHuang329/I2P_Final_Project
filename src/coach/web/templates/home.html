@@ -26,6 +26,7 @@
   {% endfor %}
 </div>
 
+{% if features.phone_qr %}{% include "_phone_qr.html" %}{% endif %}
 <section class="panel" id="health">
   <h2>{{ t('web.health.title') }} <button class="ghost small" id="recheck">{{ t('web.health.recheck') }}</button></h2>
   <p id="health-summary" class="muted" data-ok="{{ t('web.health.all_ok') }}" data-bad="{{ t('web.health.has_errors') }}">{{ t('web.health.checking') }}</p>

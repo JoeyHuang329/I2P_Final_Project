@@ -355,7 +355,7 @@ features:                   # v4 功能開關（docs/v4/E00）。關掉任何一
   gesture: false            # F1：手勢指令（已砍 2026-12-24）
   senior_mode: false        # H1：長輩／無障礙模式（已砍 2026-12-24）
   # ── 1226 夜間的新功能：真人測過才改成 true；`--profile preview` 全開（docs/v4/E16）──
-  phone_qr: false           # W2：首頁與手機頁的 QR code（需要 phone_camera）
+  phone_qr: false           # W2：首頁與動作卡頁的 QR code（需要 phone_camera）
   phone_voice: false        # PA1：提示由手機播放（需要 phone_camera）
   lazy_preview: false       # HUB1：沒有人在看即時畫面時不畫預覽，省 CPU
   overtime: false           # BX1：做到目標後可以繼續做（需要 plan_runner）

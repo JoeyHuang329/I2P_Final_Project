@@ -38,6 +38,7 @@ def create_app(service: EngineService) -> FastAPI:
     app = FastAPI(title="coach", docs_url=None, redoc_url=None)
     app.state.service = service
     app.state.phone_token = access.new_token()        # 每次啟動都不同
+    app.state.public_url = None                       # Tunnel 的網址（tools/tunnel.ps1 告訴我們）
 
     @app.middleware("http")
     async def reject_cross_site(request, call_next):
@@ -78,6 +79,8 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(planner_router)
     from coach.web.plans import router as plans_router
     app.include_router(plans_router)
+    from coach.web.phone_link import router as phone_router
+    app.include_router(phone_router)
     from coach.web.review_routes import Reviews
     from coach.web.review_routes import router as review_router
     app.state.reviews = Reviews(service.data_dir, lambda: service.running)

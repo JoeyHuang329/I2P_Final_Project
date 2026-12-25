@@ -30,7 +30,9 @@ def main(argv=None) -> int:
     port = a.port or w.port
     url = f"http://{w.host}:{port}/"
     print(f"[web] {url}  profile={svc.cfg.run.profile} source={svc.cfg.source.kind}  (Ctrl+C to quit)")
-    if svc.cfg.features.phone_camera:
+    if svc.cfg.features.phone_qr:                    # token 只在 QR 裡，不印出來
+        print(f"[cam] phone page: run `pwsh tools/tunnel.ps1 -Port {port}`, then scan the QR code on the home page")
+    elif svc.cfg.features.phone_camera:
         print(f"[cam] phone page: https://<your-tunnel>.trycloudflare.com/cam?k={app.state.phone_token}\n"
               f"      tunnel:     cloudflared tunnel --url http://127.0.0.1:{port}\n"
               "      (the k= token changes every time this server restarts)")

@@ -656,3 +656,10 @@ review.tool.ankles: "兩個腳踝幾乎疊在一起的時間：{n}"
 review.tool.reps: "| 第幾下 | 時間 | 結果 | 說明 |"
 review.tool.ok: 有效
 review.tool.bad: 無效
+
+# ── 手機連線的 QR code（v4 W2；docs/setup/08_phone_camera.md）──
+web.phone.title: 用手機當鏡頭
+web.phone.how: "還沒有對外網址。請在另一個 PowerShell 7 視窗執行下面的指令，QR code 會自動出現在這裡。"
+web.phone.ready: "用手機的相機掃描，開啟連結後按「開啟鏡頭」，再回到這裡選動作，按「用手機鏡頭開始」。"
+web.phone.alt: 手機鏡頭頁的 QR code
+web.phone.secret: "QR code 裡有通行碼，程式重新啟動後會失效。請不要拍照分享。"

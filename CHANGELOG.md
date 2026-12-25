@@ -3,6 +3,11 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N4：手機連線的 QR code（預設關）
+
+- `features.phone_qr`（W2，需要 `phone_camera`）：首頁與動作卡頁顯示手機鏡頭頁的 QR code，在本機產生。通行碼只在 QR code 裡，不印在終端機。
+- `tools/tunnel.ps1`：開 Cloudflare Quick Tunnel，把網址交給伺服器。說明在 `docs/setup/08_phone_camera.md`。
+
 ## [Unreleased] — night-1226 N3：檢討影片（預設關）
 
 - `features.highlights`（RV1）：結算頁與訓練分析頁多了「檢討這一組」。逐下慢動作播放，畫出角度弧、需要到的位置（綠色虛線）、出問題的部位（紅色），並說明「看到什麼、差多少、下次怎麼做」；可和這組最好的一下並排比較，也能下載 `.webm`。

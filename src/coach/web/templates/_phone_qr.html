@@ -1,0 +1,28 @@
+{# 手機鏡頭的 QR code（v4 W2）；首頁與動作卡頁共用 #}
+<section class="panel" id="phone-qr" data-ready="{{ t('web.phone.ready') }}">
+  <h2>{{ t('web.phone.title') }}</h2>
+  <img id="phone-qr-img" alt="{{ t('web.phone.alt') }}" width="260" height="260" hidden>
+  <p id="phone-qr-text">{{ t('web.phone.how') }}</p>
+  <pre id="phone-qr-cmd">pwsh tools/tunnel.ps1 -Port {{ request.url.port or 80 }}</pre>
+  <p class="muted">{{ t('web.phone.secret') }}</p>
+</section>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), box = $("phone-qr"), how = $("phone-qr-text").textContent;
+  let shown = null;
+  async function look() {
+    try {
+      const { url } = await (await fetch("/api/phone")).json();
+      if (url !== shown) {
+        shown = url;
+        $("phone-qr-img").hidden = !url;
+        if (url) $("phone-qr-img").src = "/api/qr?t=" + Date.now();
+        $("phone-qr-cmd").hidden = !!url;
+        $("phone-qr-text").textContent = url ? box.dataset.ready : how;
+      }
+    } catch { /* 伺服器關了：下一次再問 */ }
+    setTimeout(look, 3000);
+  }
+  look();
+})();
+</script>
