@@ -769,3 +769,45 @@ room.phone.waiting: Ready. Waiting for the others
 web.cam.voice_on: "Sound: on"
 web.cam.voice_off: "Sound: off"
 room.err.no_phone: "Somebody's phone is not connected yet. Press the camera button on the phone first."
+
+# ── Chat that builds a workout (v4 L2; docs/v4/E03) ──
+chat.title: Tell the coach what you want to train
+chat.invite: Tell the coach what you want to train
+chat.who.user: "You: "
+chat.who.coach: "Coach: "
+chat.hello: What would you like to train? Type it, for example "arms and legs, 20 minutes", or press a button.
+chat.input: What do you want to train? Tell me if anything hurts, too
+chat.send: Send
+chat.wait: Thinking…
+chat.restart: Start again
+chat.unclear: I did not understand which body part you mean. Please say it another way or press a button.
+chat.which: All right. Which body part would you like to train today?
+chat.avoiding: "Understood. I will avoid: {names}. If it keeps bothering you, rest and ask a professional."
+chat.sore: "{part} (discomfort)"
+chat.urgent: Please do not exercise now. Sit down and rest. If it does not get better or feels serious, get medical help right away.
+chat.menu: Here is your workout. You can swap exercises or change the time.
+chat.nothing: No exercise fits these conditions. You could rest today or choose another body part.
+chat.adjusted: All right, here is a new one.
+chat.no_other: There is no other suitable exercise for this body part.
+chat.note.testing: "The exercises for \"{part}\" are still being tested. We do not know yet how well the camera can check them, so they are not in the workout."
+chat.note.avoided: "The exercises that mainly train \"{part}\" are among those to avoid, so I left them out."
+chat.note.harder: "The exercises that mainly train \"{part}\" ({cards}) are harder. If you exercise regularly, you can change the level below."
+chat.note.equipment: "Training \"{part}\" needs equipment ({cards}). If you have it, tick it below."
+chat.note.closest: "The closest alternative is \"{cards}\". It works this part too, but not as the main muscle."
+chat.why: "Mainly trains: {names}"
+chat.why_closest: Closest alternative
+chat.menu_title: Today's workout
+chat.swap: Swap
+chat.start: Start the workout
+chat.save: "Save as weekly plan ({n} days a week)"
+chat.busy: The previous workout is not finished. Please continue or end it on the home page first.
+chat.adjust: Adjust
+chat.time: Time
+chat.minutes: "About {n} min"
+chat.level: Level
+chat.level.beginner: Beginner
+chat.level.regular: Regular exerciser
+chat.mat: I have a mat
+chat.chair: I have a stable chair
+chat.apply: Update
+chat.footer: Fixed rules choose the exercises, sets and reps, not an AI. This chat stays on this computer.

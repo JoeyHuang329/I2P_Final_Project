@@ -3,6 +3,13 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N8：聊天排菜單（預設關）
+
+- `features.goal_chat`（L2、L3）：`/coach-chat`「告訴教練你想練什麼」。聽出部位、要避開什麼、時間、程度與器材；說得不清楚就回問，最後排出菜單，可以換動作、調整、直接開始，或存成本週計畫。沒有 Ollama 也能完成。
+- 選卡、組數、次數由規則決定，套用 `web.plan_exclude`；練不到的部位照實說明並給最接近的替代。胸悶、頭暈等狀況不排菜單，請使用者休息或就醫。
+- `features.goal_chat_llm_rephrase`：本機模型改寫回問的句子，不合格就用原句。
+- `knowledge/goal_taxonomy.yaml` 多了 `phrases`（對話用的詞）。
+
 ## [Unreleased] — night-1226 N7：同時對戰、手機出聲（預設關）
 
 - `features.versus`（RM2，需要 `rooms`、`phone_camera`）：2–4 人同時比，每人一支手機，其中一人可以用筆電鏡頭。全部通過架機檢查才一起倒數，只算開始之後的下數。限時賽斷線時間照走；耐久賽斷線 10 秒（`rooms.lost_s`）就結束那個人；重連後次數保留。

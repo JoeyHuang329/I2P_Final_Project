@@ -73,6 +73,7 @@ class Taxonomy(Strict):
     schema_ver: Literal[1]
     regions: dict[str, Region]
     avoid: dict[str, Avoid]
+    phrases: dict[str, Keywords] = {}           # words the chat understands besides the regions
 
 
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> Taxonomy:

@@ -98,3 +98,21 @@ avoid:
     names: {zh_TW: 不要跳, en: No jumping}
     keywords: {zh_TW: [不要跳, 不能跳, 不想跳, 樓下, 安靜], en: [no jumping, no jump, quiet, neighbours, neighbors]}
     exclude_cards: [bu_std, bu_pushup, jj_std, jj_cross]
+# 對話用的詞（v4 L2；src/coach/app/goal_chat.py）。同一個位置取最長的詞，所以「不想練」不會被看成「想練」。
+phrases:
+  not: {zh_TW: [不想, 不想要, 不想練, 不太想, 不太想練, 不要, 不要練, 不用, 不練, 先不要, 別練, 除了, 跳過, 沒有, 沒], en: ["no", not, "don't want to train", "do not want to train", "don't want", "do not want", dont want, "don't", without, except, skip, avoid]}
+  want: {zh_TW: [想練, 想要, 要練, 改練, 加強, 我要], en: [want, train, work on, focus on]}
+  pain: {zh_TW: [痛, 很痛, 疼, 痠, 酸, 不舒服, 受傷, 拉傷, 扭傷], en: [pain, hurt, hurts, hurting, sore, ache, aches, aching, injured, injury, painful]}
+  urgent: {zh_TW: [胸痛, 胸悶, 胸口痛, 頭暈, 喘不過氣, 呼吸困難, 發麻], en: [chest pain, dizzy, faint, "can't breathe", cannot breathe, numb, numbness]}
+  everything: {zh_TW: [都要, 兩個都要, 全部], en: [both, all, everything]}
+  beginner: {zh_TW: [新手, 初學, 沒在運動, 很久沒運動], en: [beginner, new to this]}
+  regular: {zh_TW: [有經驗, 規律運動, 規律訓練, 有在運動, 有在訓練], en: [experienced, regular, regularly]}
+  mat: {zh_TW: [墊子, 瑜珈墊, 瑜伽墊], en: [mat, yoga mat]}
+  chair: {zh_TW: [椅子], en: [chair]}
+  minute: {zh_TW: [分鐘, 分], en: [minutes, minute, mins, min]}
+  minutes_15: {zh_TW: [十五分鐘, 十分鐘], en: [fifteen minutes, ten minutes]}
+  minutes_20: {zh_TW: [二十分鐘], en: [twenty minutes]}
+  minutes_30: {zh_TW: [三十分鐘, 半小時, 半個小時, 一小時, 一個小時], en: [thirty minutes, half an hour, an hour, one hour]}
+  day: {zh_TW: [天], en: [days, day]}
+  days_2: {zh_TW: [兩天, 二天], en: [two days, twice a week]}
+  days_3: {zh_TW: [三天], en: [three days, three times a week]}

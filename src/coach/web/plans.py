@@ -80,6 +80,15 @@ def path_of(svc) -> Path:
     return svc.plans_dir / "active.json"
 
 
+def store(svc, new: NewPlan) -> Plan:
+    """設為本週計畫。"""
+    now = datetime.now().astimezone()
+    plan = Plan(id=now.strftime("%Y%m%d_%H%M%S"), created=now.isoformat(timespec="seconds"), **new.model_dump())
+    path_of(svc).parent.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(path_of(svc), plan.model_dump())
+    return plan
+
+
 def load(svc, cat) -> tuple[Plan | None, bool]:
     """(計畫, 檔案是否壞掉)。讀不出來時當作沒有計畫，首頁照常打開。"""
     p = path_of(svc)
@@ -226,11 +235,7 @@ def activate(request: Request, new: NewPlan):
     bad = problem(new, catalog())
     if bad:
         raise HTTPException(422, bad)
-    now = datetime.now().astimezone()
-    plan = Plan(id=now.strftime("%Y%m%d_%H%M%S"), created=now.isoformat(timespec="seconds"), **new.model_dump())
-    path_of(svc).parent.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(path_of(svc), plan.model_dump())
-    return {"id": plan.id}
+    return {"id": store(svc, new).id}
 
 
 @router.post("/api/progress/undo", dependencies=needs("standards"))

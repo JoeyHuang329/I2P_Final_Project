@@ -110,6 +110,8 @@ def create_app(service: EngineService) -> FastAPI:
     from coach.web.hub import EngineHub
     from coach.web.hub import router as player_router
     app.include_router(player_router)
+    from coach.web.goal_chat_routes import router as chat_router
+    app.include_router(chat_router)
     from coach.web.rooms import Rooms, join_router
     from coach.web.rooms import router as rooms_router
     app.include_router(rooms_router)

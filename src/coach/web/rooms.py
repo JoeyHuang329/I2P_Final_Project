@@ -347,7 +347,7 @@ class RoomRunner:
                 self.save()
                 return
             live.finish(leg.player, "stopped")
-            r.match, r.phase = live, "ready"
+            r.match = live
             self._next()
 
     def _next(self) -> None:
@@ -355,6 +355,7 @@ class RoomRunner:
         r = self.room
         r.turn = next((n for n, m in enumerate(r.members) if m.player in r.match.scores and r.match.scores[m.player].end is None), len(r.members))
         if r.turn < len(r.members):
+            r.phase = "ready"
             self.save()
             return
         self._conclude()

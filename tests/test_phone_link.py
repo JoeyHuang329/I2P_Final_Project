@@ -25,7 +25,10 @@ TUNNEL = "https://demo-words.trycloudflare.com"
 
 
 def read_qr(png: bytes) -> str:
-    return cv2.QRCodeDetector().detectAndDecode(cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR))[0]
+    """OpenCV 的解碼器大約有 4% 讀不出邊緣完全銳利的圖（通行碼是隨機的，所以會偶發）；像真的鏡頭那樣有一點模糊或轉個方向就讀得到。"""
+    img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
+    views = (img, cv2.GaussianBlur(img, (5, 5), 0), cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE), cv2.rotate(img, cv2.ROTATE_180))
+    return next(filter(None, (cv2.QRCodeDetector().detectAndDecode(v)[0] for v in views)), "")
 
 
 @pytest.fixture

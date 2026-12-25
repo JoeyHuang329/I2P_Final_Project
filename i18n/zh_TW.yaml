@@ -769,3 +769,45 @@ room.phone.waiting: 準備好了，等其他人
 web.cam.voice_on: "聲音：開"
 web.cam.voice_off: "聲音：關"
 room.err.no_phone: 有人的手機還沒連上。請先在手機上按「開啟鏡頭」。
+
+# ── 聊天排菜單（v4 L2；docs/v4/E03）──
+chat.title: 告訴教練你想練什麼
+chat.invite: 告訴教練你想練什麼
+chat.who.user: "你："
+chat.who.coach: "教練："
+chat.hello: 想練哪裡？可以直接打字，例如「手臂跟腿，20 分鐘」，也可以按下面的按鈕。
+chat.input: 想練什麼？有哪裡不舒服也可以說
+chat.send: 送出
+chat.wait: 思考中…
+chat.restart: 重新開始
+chat.unclear: 我沒有聽懂想練哪個部位。請換個說法，或按下面的按鈕。
+chat.which: 好。那今天想練哪個部位？
+chat.avoiding: "知道了，會避開：{names}。如果一直不舒服，請先休息並詢問專業人員。"
+chat.sore: "{part}（不舒服）"
+chat.urgent: 這些狀況請先不要運動，坐下休息。如果沒有改善，或覺得嚴重，請立刻就醫。
+chat.menu: 這是為你排的菜單，可以換動作或調整時間。
+chat.nothing: 照這些條件，目前沒有適合的動作。今天可以先休息，或換一個部位。
+chat.adjusted: 好，重新排一次。
+chat.no_other: 這個部位目前沒有其他適合的動作。
+chat.note.testing: "「{part}」的動作還在驗證中，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
+chat.note.avoided: "主要練「{part}」的動作都在要避開的範圍，所以沒有排。"
+chat.note.harder: "主要練「{part}」的動作（{cards}）比較難。有規律訓練經驗的話，可以在下面調整程度。"
+chat.note.equipment: "練「{part}」需要輔助物品（{cards}）。如果有，請在下面勾選。"
+chat.note.closest: "最接近的替代是「{cards}」，會順便練到，但不是主要的部位。"
+chat.why: "主要練：{names}"
+chat.why_closest: 最接近的替代動作
+chat.menu_title: 今天的菜單
+chat.swap: 換一張
+chat.start: 開始訓練
+chat.save: "存成本週計畫（每週 {n} 天）"
+chat.busy: 上一場訓練還沒結束，請先回首頁繼續或結束它。
+chat.adjust: 調整
+chat.time: 時間
+chat.minutes: "約 {n} 分鐘"
+chat.level: 程度
+chat.level.beginner: 初學者
+chat.level.regular: 有規律訓練經驗
+chat.mat: 有墊子
+chat.chair: 有穩固的椅子
+chat.apply: 重新排
+chat.footer: 動作、組數與次數由固定規則決定，不是由 AI 決定。對話只存在這台電腦。
