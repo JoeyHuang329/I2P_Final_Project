@@ -197,6 +197,14 @@ class PrescriptionLoop:
         r.done = True
         return r
 
+    def skip(self, t: float) -> list[str]:
+        """管理員跳過：起始旋鈕一律記「未檢查」，不判斷也不提示；每一下的旋鈕照常量。回傳跳過了哪些旋鈕。"""
+        for k in self.setup_knobs:
+            self.stats[k.knob].undetermined += 1
+        self.ready = {"ok": False, "timeout": False, "skipped": True, "t": t}
+        self.state = "COUNTING"
+        return [k.knob for k in self.setup_knobs]
+
     # ─────────────── 每一下 ───────────────
     def on_rep(self, t: float, rep, top_values: dict[str, float | None]) -> PrescriptionResult:
         """rep：RepResult；top_values：這一下開始前在頂端量到的靜態旋鈕值（width 漂移）。"""

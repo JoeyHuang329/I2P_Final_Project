@@ -20,6 +20,12 @@
     <div id="exercise-tracking-hint" class="note" hidden></div>
     <div id="waiting" class="note" hidden>{{ t('web.live.waiting_position') }}</div>
     <div id="setup-box" hidden><h3>{{ t('web.live.setup') }}</h3><ul id="setup"></ul></div>
+    {% if features.admin_skip %}
+    <div id="admin" class="admin" hidden data-session="{{ status.session_id or '' }}" data-waiting="{{ t('admin.waiting') }}" data-help="{{ t('admin.skip.help') }}">
+      <div id="admin-skip" hidden><button type="button" class="ghost small" id="skip-setup">{{ t('admin.skip') }}</button> <small id="skip-note">{{ t('admin.skip.help') }}</small></div>
+      {% if status.source != 'remote' %}<div><button type="button" class="ghost small" id="relock">{{ t('admin.relock') }}</button> <small>{{ t('admin.relock.help') }}</small></div>{% endif %}
+    </div>
+    {% endif %}
     <div id="knob-box" hidden><h3>{{ t('web.live.knobs') }}</h3><ul id="knobs"></ul></div>
     <h3>{{ t('web.live.reps') }}</h3>
     <ol id="reps" class="reps"></ol>

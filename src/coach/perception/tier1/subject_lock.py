@@ -120,6 +120,12 @@ class SubjectLock:
         self.pending = None
         self.confirmed = 0
 
+    def release(self) -> None:
+        """Forget the subject on request; the next person who is alone in view is acquired as usual."""
+        self.last = self.last_ts = None
+        self.velocity = np.zeros(2)
+        self.miss("acquiring")
+
     def choose(self, candidates: list[Subject | None], ts: float) -> int | None:
         valid = [(i, s) for i, s in enumerate(candidates) if s is not None]
         if (self.allow_relock and self.relock_after_s > 0 and self.last is not None and self.paused

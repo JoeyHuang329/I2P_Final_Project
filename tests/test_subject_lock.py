@@ -270,6 +270,19 @@ def test_backend_tracks_visible_target_while_passer_crosses_nearby():
             assert pose.kp2d[J.nose, 0] == pytest.approx(.35)
 
 
+def test_release_forgets_the_subject_on_request():
+    """SK1「重新鎖定我」：計數中也有效；畫面裡有兩個人時不會自己挑一個。"""
+    lock = SubjectLock()
+    old, new = subject(100), subject(500, colour=9)
+    for t in range(4):
+        lock.choose([old], t / 30)
+    assert lock.status == "locked" and lock.choose([new], 5.0) is None and lock.status == "lost"
+    lock.release()
+    assert [lock.choose([new], 5 + t / 30) for t in range(1, 4)] == [None, None, 0] and lock.status == "locked"
+    lock.release()
+    assert lock.choose([old, new], 6.0) is None and lock.status == "ambiguous"
+
+
 def test_visible_passer_does_not_change_rep_count_or_setup():
     cfg = load_config(profile="synthetic", cli=["session.exercise=squat",
                       "source.synthetic.seconds=15", "source.synthetic.noise_px=0"])

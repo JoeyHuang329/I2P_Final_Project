@@ -173,6 +173,8 @@ class SetSession:
         self.history: list[tuple[float, float | None, str]] = []   # (t, signal, phase)：UI 小圖
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
+        self.setup_skipped: dict | None = None                 # SK1：管理員跳過檢查時，當時沒過的項目
+        self._carry: list[FsmEvent] = []                       # 在兩幀之間產生、要跟著下一幀記錄的事件
         self._shown: tuple[float, dict] | None = None          # 上一下的解說（C1；下一下開始就清掉）
         self._rep_detections: list[Detection] = []             # 上一下結束之後觸發的偵測器（explain 用）
         self.last_presc_cue: tuple[str, float] | None = None   # 疊圖：最近一次處方提示
@@ -243,6 +245,25 @@ class SetSession:
             return self.hold.total_s == 0
         return self.fsm.reps_attempted == 0 and not self.fsm.in_rep
 
+    def skip_setup(self, t: float, st: FrameState) -> bool:
+        """SK1：管理員跳過架機檢查，直接開始計數（由引擎執行緒在這一幀的 step 之前呼叫）。
+
+        跳過的只有架機檢查：沒有骨架時回傳 False，請呼叫端留著請求。門檻與視角合約都不變，
+        所以視角不對時偵測器會自動關閉。"""
+        if self.state == "counting" or not st.pose_raw.ok:
+            return False
+        self.setup_skipped = {"state": self.state, "failed": [c.name for c in self.last_report.failing()]
+                              if self.last_report is not None else [],
+                              "knobs": self.presc.skip(t) if self.presc is not None else []}
+        self._carry += [FsmEvent("setup_skipped", t, info=self.setup_skipped),
+                        FsmEvent("phase", t, "SETUP_CHECK" if self.state == "setup" else self.phase, "COUNTING")]
+        if self.setup_passed_at is None:
+            self.setup_passed_at = t
+        if st.view is not None:
+            self.frozen = FrozenView(st.view.phi, st.view.conf, t)
+        self.state = "counting"
+        return True
+
     # ─────────────── 主迴圈 ───────────────
     def step(self, st: FrameState, roll_calib: float | None = None) -> SessionTick:
         t = st.raw.ts
@@ -252,7 +273,7 @@ class SetSession:
             rep = self.validator.step(st, roll_calib)
         self.last_report = rep
 
-        events: list[FsmEvent] = []
+        events, self._carry = self._carry, []
         cues: list[CueRequest] = []
         if self.state == "setup":
             if rep.ready:

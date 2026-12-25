@@ -66,6 +66,7 @@ class Clip:
     limits: list[tuple[str, float]]
     joints: tuple[str, ...]
     reps: list[dict] = field(default_factory=list)
+    setup: str = "有通過"
 
 
 # ─────────────── 重播 ───────────────
@@ -95,8 +96,12 @@ def replay(d: Path) -> Clip:
     session = SetSession(cfg)
     vidx = source.session.tier1["video_idx"]
     rows, reps, t0 = [], [], None
+    # 當時按了「管理員：跳過檢查」→ 在同一幀跳過，結果才和現場一樣
+    skip_t = next((e["t"] for e in source.session.events if e.get("kind") == "setup_skipped"), None)
     for i, raw in enumerate(source):
         st = pipe.step(raw)
+        if skip_t is not None and source.session.tier1["ts"][i] >= skip_t and session.skip_setup(raw.ts, st):
+            skip_t = None
         tick = session.step(st, pipe.calibration.roll_deg if pipe.calibration else None)
         t0 = raw.ts if t0 is None else t0
         why = describe(from_missing(tick.why)) if tick.why is not None else ""
@@ -122,7 +127,8 @@ def replay(d: Path) -> Clip:
         limits = [("起始", session.fsm_cfg.top_enter), ("算到底", session.fsm_cfg.bottom_enter)]
     return Clip(d, card, cat[card].names.get("zh_TW", card) if card in cat else card, session.exercise,
                 tuple(int(x) for x in source.session.tier1["image_wh"]), rows,
-                session.summary().as_dict(), limits, NEEDED_JOINTS[session.exercise], reps)
+                session.summary().as_dict(), limits, NEEDED_JOINTS[session.exercise], reps,
+                "有通過" if session.setup_skipped is None else "管理員跳過，角度與次數可能不準")
 
 
 # ─────────────── 骨架品質 ───────────────
@@ -308,7 +314,7 @@ def report(c: Clip) -> str:
     out = [f"## {c.dir.name}", "",
            f"- 卡片：`{c.card}` {c.name}　長度 {c.rows[-1].t:.1f} 秒，{n} 幀",
            f"- 結果（用現在的程式重算）：**{result}**",
-           f"- 架機檢查：{'沒有通過，所以一下都不會算' if ready is None else '有通過'}",
+           f"- 架機檢查：{'沒有通過，所以一下都不會算' if ready is None else c.setup}",
            f"- 沒有骨架的時間：{100 * np.mean([not r.ok for r in c.rows]):.0f}%"]
     if counting:
         out.append(f"- 計數期間沒有訊號：{100 * np.mean([r.why != '' for r in counting]):.0f}%")

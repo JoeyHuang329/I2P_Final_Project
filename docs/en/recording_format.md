@@ -113,6 +113,12 @@ Added in v4 X1: `rep` events carry `explain`, next to `rep` (older recordings la
     "t": 8.9, "key_ts": [8.1, 8.5, 9.1], "text_key": "explain.KNEE_BENT", "status": null}]}}
 ```
 
+Added in v4 SK1, only when the admin skipped the setup checks (the summary then has `setup_skipped: true`):
+
+```json
+{"kind": "setup_skipped", "t": 3.2, "info": {"state": "setup", "failed": ["view"], "knobs": ["width"]}}
+```
+
 `delta` = `measured - limit`. A valid rep has one `VALID` finding with its margin.
 `progress` (0-1, v4 C1) = how much of the required range was reached; `null` when the rep was not measured to the end. Recordings made before X1 use
 `LOST_TRACKING` for posture conditions too, so do not compare that code across the two.

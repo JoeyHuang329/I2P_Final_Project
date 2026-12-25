@@ -48,6 +48,7 @@ form.inline { display: inline; }
 .card-meta { display: flex; gap: .5rem; align-items: center; }
 .dots { color: var(--red); letter-spacing: 2px; }
 .tag { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: .05rem .5rem; color: var(--muted); }
+.admin { margin: .6rem 0; } .admin > div { margin: .3rem 0; } .admin small { color: var(--muted); }
 .tag.testing { border-color: #f0d38a; color: var(--warn); }
 .tag.status-draft { border-color: #f0d38a; color: var(--warn); } .tag.status-pending { border-color: var(--red); color: var(--red); }
 .tag.status-reviewed { border-color: #9fd3b4; color: var(--ok); }

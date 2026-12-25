@@ -359,6 +359,7 @@ class FeaturesCfg(Strict):
     goal_chat: bool = True
     highlights: bool = True
     progress_curve: bool = True
+    admin_skip: bool = True
     weekly_report: bool = False
     goal_chat_llm_rephrase: bool = False
     vlm_review: bool = False

@@ -9,7 +9,7 @@
     有效 = 嘗試 → 這段是「照做」；有效 = 0 → 這段是「做錯」；其他是混合，只列出、不列入判定。
 通過標準（E02 §4）：照做的有效下數與真值相差 ≤ 20%，而且做錯時被算成有效的 ≤ 20%。
 不能拿來評分的錄檔會標明原因，不會當成 0/5：
-    沒錄到（0 幀）、沒偵測到人、沒通過架機檢查、讀不出來、找不到錄檔、沒填真值。
+    沒錄到（0 幀）、沒偵測到人、沒通過架機檢查、管理員跳過了架機檢查、讀不出來、找不到錄檔、沒填真值。
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ OUT = ROOT / "docs" / "validation" / "new_cards.md"
 NEW = ("burpee", "leg_raise", "jack")
 TOL = 0.2
 NOT_RECORDED, NO_PERSON, NO_SETUP = "沒錄到（0 幀）", "有影格但沒偵測到人", "沒通過架機檢查"
-UNREADABLE, MISSING, NO_TRUTH = "讀不出來", "找不到錄檔", "沒填真值"
+UNREADABLE, MISSING, NO_TRUTH, SKIPPED = "讀不出來", "找不到錄檔", "沒填真值", "跳過了架機檢查"
 ROLE = {"correct": "照做", "wrong": "做錯", "mixed": "混合"}
 SWEEP = {"bottom_enter": [float(d) for d in range(-20, 21)], "top_enter": [float(d) for d in range(-20, 21)],
          "min_ecc_s": [x / 100 for x in range(-20, 21, 5)], "min_con_s": [x / 100 for x in range(-20, 21, 5)]}
@@ -89,6 +89,8 @@ def inspect(d: Path) -> tuple[dict, int, str]:
         # 0 幀的錄檔有時連骨架檔都沒有
         empty = (meta.get("stats") or {}).get("frames") == 0
         return s, 0, NOT_RECORDED if empty else UNREADABLE
+    if n and ok and (meta.get("summary") or {}).get("setup_skipped"):
+        return s, n, SKIPPED                                       # 擺位沒確認過，不能拿來評分
     return s, n, NOT_RECORDED if n == 0 else "" if ok else NO_PERSON
 
 

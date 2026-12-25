@@ -122,5 +122,8 @@ class MediaPipeBackend(PoseBackend):
     def allow_relock(self, allowed: bool) -> None:
         self._subject.allow_relock = allowed
 
+    def release_subject(self) -> None:
+        self._subject.release()
+
     def close(self) -> None:
         self._lm.close()

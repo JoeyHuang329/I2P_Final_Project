@@ -45,6 +45,12 @@ if (page === "live") {
   if (new URLSearchParams(location.search).get("mode") === "calibrate") banner(L.calibrating);
   const list = (el, items, cls) => { el.innerHTML = ""; for (const it of items) { const li = document.createElement("li"); li.className = cls(it); li.textContent = it.text; el.appendChild(li); } };
   const planBar = $("plan-bar");                             // v4 A2：這一組屬於課表；換頁由伺服器決定
+  const admin = $("admin");                                  // SK1：features.admin_skip 關閉時不存在
+  const ask = (path) => fetch(path, { method: "POST", body: new URLSearchParams({ session_id: admin.dataset.session }) }).catch(() => {});
+  if (admin) {
+    $("skip-setup").addEventListener("click", () => ask("/api/skip-setup"));
+    $("relock")?.addEventListener("click", () => ask("/api/relock"));
+  }
   const es = new EventSource("/events");
   es.onmessage = (m) => {
     const e = JSON.parse(m.data);
@@ -61,6 +67,11 @@ if (page === "live") {
         if (e.setup) list($("setup"), e.setup.map((c) => ({ ...c, text: `${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "·"} ${c.label} ${c.hint}` })), (c) => c.status);
         $("knob-box").hidden = !e.knobs;
         $("waiting").hidden = !e.waiting_position;
+        if (admin) {
+          admin.hidden = false;
+          $("admin-skip").hidden = e.state === "counting";
+          $("skip-note").textContent = e.skip_waiting ? admin.dataset.waiting : admin.dataset.help;
+        }
         $("subject-tracking-hint").hidden = !e.tracking_hint;
         $("subject-tracking-hint").textContent = e.tracking_hint || "";
         $("exercise-tracking-hint").hidden = !e.exercise_tracking_hint;
@@ -86,6 +97,7 @@ if (page === "live") {
         break;
       case "done": if (planBar) break; es.close(); location.href = "/summary/" + encodeURIComponent(e.session_id); break;
       case "status":
+        if (admin && e.session_id) admin.dataset.session = e.session_id;             // 錄檔建立後編號會換
         if (!planBar && ["idle", "done", "error"].includes(e.state) && !e.running_hint) { banner(L.ended); $("phase").textContent = ""; }
         break;
     }

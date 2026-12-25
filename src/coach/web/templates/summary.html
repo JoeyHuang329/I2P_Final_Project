@@ -6,6 +6,7 @@
 {% else %}
 <h1>{{ t('web.summary.title') }}{% if card %} · {{ card.name }}{% endif %}</h1>
 {% if s.interrupted %}<p class="warn">This workout was interrupted. The results below are partial.</p>{% endif %}
+{% if s.setup_skipped %}<p class="warn" id="setup-skipped">{{ t('admin.skipped') }}</p>{% endif %}
 {% if s.battle %}{% set fight = s.battle %}{% set finished = true %}{% include "_battle.html" %}{% endif %}
 {% include "analysis.html" %}
 <p><a class="button ghost" href="/planner?sid={{ sid | urlencode }}">{{ "規劃下次訓練" if get_lang() == "zh_TW" else "Plan my next workouts" }}</a></p>
@@ -27,7 +28,8 @@
     {% set p = s.prescription %}
     {% if p %}
     <h3>{{ t('web.summary.compliance') }}{% if p.compliance is not none %} · {{ p.compliance | pct }}{% endif %}</h3>
-    {% if p.ready %}<p class="{{ 'ok' if p.ready.ok else 'warn' }}">{{ t('web.summary.start_ok') if p.ready.ok else t('web.summary.start_timeout') }}</p>{% endif %}
+    {% if p.ready and p.ready.skipped %}<p class="muted">{{ t('admin.skipped_knobs') }}</p>
+    {% elif p.ready %}<p class="{{ 'ok' if p.ready.ok else 'warn' }}">{{ t('web.summary.start_ok') if p.ready.ok else t('web.summary.start_timeout') }}</p>{% endif %}
     <table class="knobs-table">
       <thead><tr><th>{{ t('web.summary.knob') }}</th><th>{{ t('web.summary.match') }}</th><th></th></tr></thead>
       <tbody>

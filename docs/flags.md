@@ -24,7 +24,7 @@
 ## v4 功能開關（`features.*`，T0.4 建立；2026-12-24）
 
 > 打開方式：`uv run python -m coach.web --set features.<名稱>=true`。設計見 `docs/v4/E00`～`E06`。
-> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果（目前已實作：`phone_camera`、`live_explain`、`plan_runner`（A1、A2））。
+> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果（目前已實作：`phone_camera`、`live_explain`、`plan_runner`（A1、A2）、`admin_skip`）。
 
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
@@ -33,6 +33,7 @@
 | `features.plan_runner` | true | A1–A3 | 今天的菜單、自動停、休息倒數（A1、A2 已實作） |
 | `features.goal_chat` | true | L2 | 目標釐清對話 |
 | `features.highlights` | true | G1/G2 | 骨架精華重播 |
+| `features.admin_skip` | true | SK1 | 即時頁的「管理員：跳過檢查」與「重新鎖定我」（已實作）；只開放本機 |
 | `features.progress_curve` | true | E1 | 進步曲線 |
 | `features.weekly_report` | false | W4 | 週報（已砍 2026-12-24，開關保留） |
 | `features.goal_chat_llm_rephrase` | false | L2 | LLM 改寫回問句子（需要 `goal_chat`） |

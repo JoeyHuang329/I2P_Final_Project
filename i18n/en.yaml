@@ -400,3 +400,12 @@ battle.next: "Lv {a} defeated! Next: Lv {b}"
 battle.defeated: "Bosses defeated"
 battle.start_level: "Start at level"
 battle.gauntlet: "When a boss falls, a stronger one steps in, until you stop. Your combo carries over."
+
+# SK1 管理員
+admin.skip: "Admin: skip checks"
+admin.skip.help: "Angles and counts may be off after skipping"
+admin.waiting: "Nobody in view yet; it will skip as soon as somebody is"
+admin.relock: "Lock on to me again"
+admin.relock.help: "Use it when the skeleton is gone or on somebody else; you must be alone in view"
+admin.skipped: "The setup checks were skipped for this set, so angles and counts may be off."
+admin.skipped_knobs: "The starting position was not checked."

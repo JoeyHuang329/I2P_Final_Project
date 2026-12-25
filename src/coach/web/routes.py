@@ -189,6 +189,24 @@ def api_stop(request: Request):
     return RedirectResponse(f"/summary/{sid}" if sid else "/", status_code=303)
 
 
+@router.post("/api/skip-setup")
+def api_skip_setup(request: Request, session_id: str = Form(...)):
+    return _admin(request, "skip", session_id)
+
+
+@router.post("/api/relock")
+def api_relock(request: Request, session_id: str = Form(...)):
+    return _admin(request, "relock", session_id)
+
+
+def _admin(request: Request, what: str, session_id: str) -> dict:
+    """SK1：只有本機頁面打得開（web/access.py 沒有列這兩條路徑，經 Tunnel 進來的一律 403）。"""
+    svc = request.app.state.service
+    if not svc.cfg.features.admin_skip:
+        raise HTTPException(404)
+    return {"ok": svc.request(what, session_id)}
+
+
 @router.post("/api/calibrate")
 def api_calibrate(request: Request):
     if _busy_with_plan(request):

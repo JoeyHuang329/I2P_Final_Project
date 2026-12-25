@@ -81,6 +81,7 @@ class EngineService:
         self._jpeg_seq = 0
         self._subs: list[queue.Queue] = []
         self._lang_req: str | None = None
+        self._skip_req = self._relock_req = False   # SK1：網頁只設旗標，由引擎執行緒在下一幀處理
         self._status: dict = {"state": "idle"}
         self.summaries: dict[str, dict] = {}
         self.current_id: str | None = None
@@ -113,6 +114,7 @@ class EngineService:
         self._battle = Battle(battle_level, **cfg.battle.model_dump()) if battle_level else None
         self.current_id = sid
         self._stop.clear()
+        self._skip_req = self._relock_req = False                    # 上一組的請求不會帶到下一組
         self._finish_by = None
         self.remote.clear()
         self._jpeg, self.last_error = None, None
@@ -140,6 +142,16 @@ class EngineService:
         from coach import i18n
         i18n.set_lang(lang)            # 網頁文字立刻換；語音在引擎執行緒內換（避免跨執行緒碰音效卡）
         self._lang_req = lang
+
+    def request(self, what: str, session_id: str) -> bool:
+        """SK1："skip"（跳過架機檢查）或 "relock"（重新鎖定主角）。畫面不是目前這一組的就忽略。"""
+        if not self.running or self._status.get("state") != "running" or session_id != self.current_id:
+            return False
+        if what == "skip":
+            self._skip_req = True
+        else:
+            self._relock_req = True
+        return True
 
     def latest_jpeg(self) -> tuple[int, bytes | None]:
         return self._jpeg_seq, self._jpeg
@@ -332,11 +344,16 @@ class EngineService:
                     audio.set_lang(lang)
                     self._publish({"type": "lang", "lang": lang})
                 backend.allow_relock(session.nothing_counted)
+                if self._relock_req:
+                    self._relock_req = False
+                    backend.release_subject()
                 st = pipe.step(raw)
                 frames += 1
                 pose_ok += int(st.pose_raw.ok)
                 fps = fps_meter.tick()
                 roll = pipe.calibration.roll_deg if pipe.calibration else None
+                if self._skip_req:                       # 還看不到人時保留請求；已經在計數就忽略
+                    self._skip_req = not session.skip_setup(raw.ts, st) and session.state != "counting"
                 tick = session.step(st, roll)
                 if self._battle:
                     self._battle.update(tick.events, session.hold.effective_s if session.is_hold else None)
@@ -359,6 +376,8 @@ class EngineService:
                 if now - last_tick >= 1.0 / TICK_HZ or card != last_card:      # 解說卡出現與收掉都不等下一拍
                     last_tick, last_card = now, card
                     message = _tick_to_web(session, tick, fps)
+                    if self._skip_req:
+                        message["skip_waiting"] = True
                     if self._battle:
                         self._status["battle"] = message["battle"] = self._battle.snapshot()
                     self._publish(message)
@@ -392,6 +411,8 @@ class EngineService:
             summ["source"] = cfg.source.kind
             summ["lang"] = cfg.run.lang
             summ["interrupted"] = interrupted
+            if session.setup_skipped is not None:
+                summ["setup_skipped"] = True
             if session.control is not None:
                 summ["target"] = session.control.as_dict()
             if recorder is not None:

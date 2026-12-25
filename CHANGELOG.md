@@ -3,6 +3,16 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 SK1: skip the setup checks, lock on again - 2026-12-26
+
+### Added
+- Live page: "Admin: skip checks" starts counting without the setup checks (`features.admin_skip`). It needs a skeleton;
+  without one it waits. It applies to this set only, and only from this computer. Thresholds do not change, and
+  detectors still switch themselves off when the view is wrong.
+- Live page: "Lock on to me again" forgets the tracked person; works at any time, one person in view.
+- Such a set is marked (`summary.setup_skipped`, event `setup_skipped`), shown on the result page, and not scored by
+  `tools/validate_cards.py`.
+
 ## [Unreleased] - v4 BO1: boss gauntlet - 2026-12-26
 
 ### Changed
