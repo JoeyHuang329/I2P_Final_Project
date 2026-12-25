@@ -103,6 +103,8 @@ web.synthetic.help: 不開鏡頭，用合成人偶跑同一張卡（測試用）
 web.row.difficulty: 由易到難
 web.row.muscle: 換個部位
 web.beginner: 初學者
+web.testing: 測試中
+web.testing.help: "這個動作還沒有用真人錄影驗證完，計數可能不準。可以自由練習，但不會排進自動菜單。"
 web.difficulty: 難度
 web.which_muscles: 這是哪些肌肉？
 web.muscles.primary: 主要
@@ -357,6 +359,8 @@ today.activate: 設為本週計畫
 today.saved: 已設為本週計畫，每週重複，直到換成另一份。
 today.save_failed: 沒有存成功，請再試一次。
 today.go_home: 回首頁看今天的訓練
+today.testing: "計畫裡有動作還在驗證中（{cards}），計數可能不準。"
+today.testing_fix: 重新產生計畫
 
 # A2 整場執行
 today.pick: 也可以選任一天的菜單現在練

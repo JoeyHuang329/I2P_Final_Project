@@ -287,6 +287,8 @@ web:                        # v1 網頁介面（程式碼包 B）：uv run pytho
   show_debug: true
   camera_retry_s: 2.0
   synthetic_seconds: 30     # 首頁「合成示範」的長度
+  # 還沒通過真人驗證的卡（docs/v4/E09）：不排進自動菜單，動作頁標「測試中」，仍可自由練習。通過 V1 就從這裡拿掉
+  plan_exclude: [lr_double, lr_single, lr_bent, pl_side, bu_std, bu_no_jump, bu_pushup]
 
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──

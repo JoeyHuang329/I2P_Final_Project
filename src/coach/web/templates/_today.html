@@ -25,6 +25,7 @@
   </div>
   {% elif p %}
   <h2>{{ t('today.title') if p.is_today else t('today.rest_title') }}</h2>
+  {% if today.testing %}<p class="warn" id="plan-testing">{{ t('today.testing', cards=today.testing | join(' / ')) }} <a href="/planner">{{ t('today.testing_fix') }}</a></p>{% endif %}
   <form method="post" action="/api/plan/start">
     {% if p.is_today %}
     <p class="muted">{{ t('today.minutes', n=p.minutes) }}</p>

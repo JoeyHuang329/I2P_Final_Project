@@ -8,6 +8,7 @@
   <div class="card-name">{{ c.name }}</div>
   <div class="card-meta">
     <span class="dots" title="{{ t('web.difficulty') }}">{% for i in range(5) %}{{ '●' if i < c.spec.difficulty else '○' }}{% endfor %}</span>
+    {% if c.spec.id in web.plan_exclude %}<span class="tag testing">{{ t('web.testing') }}</span>{% endif %}
     {% if c.spec.beginner %}<span class="tag">{{ t('web.beginner') }}</span>{% endif %}
   </div>
 </a>

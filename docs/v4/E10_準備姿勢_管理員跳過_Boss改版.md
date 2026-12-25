@@ -118,6 +118,8 @@
 
 ## 5. PX1：自動菜單排除還沒驗證的卡（最優先）
 
+> **已實作**（12/26）。補充：「肌力 30 分鐘」與「低衝擊 30 分鐘（有經驗）」因為重複的家族被拿掉，每天剩 3 項，和 20 分鐘版相同。`planner.js` 的暫存改用新名稱，瀏覽器裡的舊計畫不會被叫回來。
+
 - `config/defaults.yaml` 加 `web.plan_exclude: [lr_double, lr_single, lr_bent, pl_side, bu_std, bu_no_jump, bu_pushup]`。
 - `workout_plan._eligible` 套用它。整個家族都被排除時，`_slots` 換成有驗證過的：`leg_raise → plank`、`burpee → jack`；同一天重複就拿掉，**不可丟出 `No available exercise card`**。
 - 已存檔的 `active.json` 若含被排除的卡，首頁提示「有動作還在驗證中」，給一個重新產生的連結，不要自動刪。

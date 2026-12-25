@@ -103,6 +103,8 @@ web.synthetic.help: Run the card on a synthetic body, no camera (for testing)
 web.row.difficulty: Easier to harder
 web.row.muscle: Shift the focus
 web.beginner: Beginner
+web.testing: In testing
+web.testing.help: "This exercise has not been fully checked with real recordings yet, so counting may be off. You can practise it, but it is never put into a plan automatically."
 web.difficulty: Difficulty
 web.which_muscles: Which muscles?
 web.muscles.primary: Main
@@ -357,6 +359,8 @@ today.activate: Use as my weekly plan
 today.saved: Saved as your weekly plan. It repeats every week until you replace it.
 today.save_failed: Could not save the plan. Please try again.
 today.go_home: See today's workout
+today.testing: "Your plan contains exercises that are still being checked ({cards}); counting may be off."
+today.testing_fix: Create a new plan
 
 # A2 running a whole workout
 today.pick: or pick any day's workout and train now

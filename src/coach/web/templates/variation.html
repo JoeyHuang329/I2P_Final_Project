@@ -12,6 +12,7 @@
     <h1>{{ c.name }}</h1>
     <p>
       <span class="dots">{% for i in range(5) %}{{ '●' if i < spec.difficulty else '○' }}{% endfor %}</span>
+      {% if spec.id in web.plan_exclude %}<span class="tag testing" title="{{ t('web.testing.help') }}">{{ t('web.testing') }}</span>{% endif %}
       {% if spec.beginner %}<span class="tag">{{ t('web.beginner') }}</span>{% endif %}
       <span class="tag status-{{ spec.review_status }}">{{ t('web.knowledge.' ~ spec.review_status) }}</span>
     </p>
@@ -20,6 +21,7 @@
     {% if spec.exercise in ('burpee', 'leg_raise', 'jack') %}
       <p class="note">{{ t('web.extension.no_equipment') }} {{ t('web.extension.detector_limitation') }}</p>
     {% endif %}
+    {% if spec.id in web.plan_exclude %}<p class="note">{{ t('web.testing.help') }}</p>{% endif %}
     {% if spec.how_to.get(lang) %}
     <h3>{{ t('web.how_to') }}</h3>
     <ol>{% for s in spec.how_to[lang] %}<li>{{ s }}</li>{% endfor %}</ol>

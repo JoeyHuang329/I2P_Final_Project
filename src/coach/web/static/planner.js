@@ -11,7 +11,7 @@
   const download = document.getElementById("plan-download");
   const activate = document.getElementById("plan-activate");       // features.plan_runner 關閉時不存在
   const saved = document.getElementById("plan-saved");
-  const storageKey = "coach.weekly-plan.v1";
+  const storageKey = "coach.weekly-plan.v2";
   let current = null;
   const el = (parent, tag, content, cls) => {
     const node = document.createElement(tag);

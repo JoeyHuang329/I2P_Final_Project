@@ -3,6 +3,14 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 PX1: automatic plans use verified cards only - 2026-12-26
+
+### Fixed
+- Leg raises, the side plank and burpees are no longer put into a weekly plan (`web.plan_exclude`). A family without a
+  card left is replaced (leg raise -> plank, burpee -> jumping jack) or dropped when that family is already there.
+- A saved plan that contains such a card shows a hint and a link to create a new one; it is not deleted.
+- These cards are marked "In testing" and can still be practised freely.
+
 ## [Unreleased] - v4 fix pack from the 12/26 real-camera test - 2026-12-26
 
 ### Fixed

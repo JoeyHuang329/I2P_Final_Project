@@ -117,7 +117,9 @@ def home_context(svc, cat, runner, now: datetime | None = None) -> dict | None:
     if runner is None:
         return None
     plan, broken = load(svc, cat)
-    return {"broken": broken, "plan": today(plan, cat, now or datetime.now()) if plan else None,
+    exclude = svc.cfg.web.plan_exclude
+    testing = sorted({i.card for d in plan.days for i in d.items if i.card in exclude}) if plan else []
+    return {"broken": broken, "testing": [card_name(cat, c) for c in testing], "plan": today(plan, cat, now or datetime.now()) if plan else None,
             "run": runner.snapshot() if runner.unfinished else None}
 
 

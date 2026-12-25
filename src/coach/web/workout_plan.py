@@ -35,6 +35,8 @@ class PlanRequest(BaseModel):
 
 DAY_NAMES = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 DAY_INDEX = {2: (0, 3), 3: (0, 2, 5)}
+# A family with no card left (see plannable) is replaced by one that was checked with real people.
+FALLBACK = {'leg_raise': 'plank', 'burpee': 'jack'}
 ROLES = {'squat', 'pushup', 'plank', 'leg_raise', 'jack', 'burpee'}
 
 
@@ -44,6 +46,11 @@ class InvalidPlan(ValueError):
 
 def _word(key, zh, **kwargs):
     return i18n.t('planner.' + key, lang='zh_TW' if zh else 'en', **kwargs)
+
+
+def plannable(cat, exclude) -> dict:
+    """Cards that may be put into a workout automatically; the others can still be practised freely."""
+    return {k: c for k, c in cat.items() if k not in exclude}
 
 
 def _slots(req: PlanRequest, day_index: int):
@@ -67,19 +74,29 @@ def _eligible(req, cat, family, evidence=None):
                     and (family != 'jack' or c.id == 'jj_step')
                     and (family != 'burpee' or c.id == 'bu_no_jump')),
                    key=lambda c: (c.difficulty, c.id))
-    if not cards:
-        raise ValueError(f'No available exercise card for {family}')
     # Low acceptance does not diagnose ability. Offer the easiest available card
     # for that movement as an optional starting point if the user chose to use a set.
-    if evidence and evidence.get('exercise') == family and evidence.get('lower_acceptance'):
+    if cards and evidence and evidence.get('exercise') == family and evidence.get('lower_acceptance'):
         lowest = cards[0].difficulty
         cards = [c for c in cards if c.difficulty == lowest]
     return cards
 
 
 def _layout(req, cat, evidence=None):
-    return [[_eligible(req, cat, family, evidence) for family in _slots(req, i)]
-            for i in range(req.days)]
+    out = []
+    for i in range(req.days):
+        day = {}                                    # family -> cards; a family appears once per day
+        for family in _slots(req, i):
+            cards = _eligible(req, cat, family, evidence)
+            if not cards and family in FALLBACK:
+                family = FALLBACK[family]
+                cards = _eligible(req, cat, family, evidence)
+            if cards:
+                day.setdefault(family, cards)
+        if not day:
+            raise HTTPException(422, 'No exercise card is available for this plan')
+        out.append(list(day.values()))
+    return out
 
 
 def _dose(req, family):
@@ -267,7 +284,7 @@ def workout_plan(request: Request, req: PlanRequest):
     zh = i18n.get_lang() == 'zh_TW'
     cat = catalog()
     evidence = _selected_workout(svc, req.sid, cat)
-    layout = _layout(req, cat, evidence)
+    layout = _layout(req, plannable(cat, svc.cfg.web.plan_exclude), evidence)
     overview, selections = _selection(req, layout, zh)
     mode = _word('mode.rules', zh)
     source = 'rules'

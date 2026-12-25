@@ -85,6 +85,31 @@ def test_home_block_on_training_and_rest_days(client, lang):
     assert i18n.t("today.start_anyway") in page and "today." not in page
 
 
+@pytest.mark.parametrize("lang", ["zh_TW", "en"])
+def test_saved_plan_with_an_unverified_card_gets_a_hint_and_is_kept(client, lang):
+    i18n.set_lang(lang)
+    save(client, body(DAY_NAMES[datetime.now().weekday()]))
+    assert 'id="plan-testing"' not in client.get("/").text
+    save(client, {"source": "rules", "days": [
+        {"weekday": "monday", "items": [item()]}, {"weekday": "friday", "items": [item("lr_bent"), item("lr_bent")]}]})
+    before = plans.path_of(client.svc).read_bytes()
+    page = unescape(client.get("/").text)
+    name = catalog()["lr_bent"].names[lang]
+    assert i18n.t("today.testing", cards=name) in page and i18n.t("today.testing_fix") in page
+    assert plans.path_of(client.svc).read_bytes() == before
+
+
+@pytest.mark.parametrize("lang", ["zh_TW", "en"])
+def test_unverified_cards_are_marked_but_can_be_practised(client, lang):
+    i18n.set_lang(lang)
+    tag = f">{i18n.t('web.testing')}</span>"
+    assert client.get("/exercise/leg_raise").text.count(tag) == 3
+    assert client.get("/exercise/plank").text.count(tag) == 1 and tag not in client.get("/exercise/squat").text
+    page = client.get("/variation/bu_std").text
+    assert tag in page and i18n.t("web.testing.help") in page and 'action="/api/start"' in page
+    assert tag not in client.get("/variation/jj_step").text
+
+
 def test_minutes_estimate():
     cat = catalog()
     one = [plans.Item(**item(sets=1, target=20, rest_s=600))]
