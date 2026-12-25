@@ -16,7 +16,7 @@
 | N7 對戰＋手機出聲 | done | d6e8130 | night-N7 | 1124 | 唯讀審查 7 點已修；沒有用真的手機試過 |
 | N8 聊天排菜單 | done | eb6c5d6 | night-N8 | 1159 | 沒有用真的 Ollama 試過 |
 | N9 架構導覽＋改碼演練 | done | 33c1e9f | night-N9 | 1169 | 建議使用者親手練一次 |
-| N10 Google 登入 | 未開始 | | | | |
+| N10 Google 登入 | done | bf8dfde | night-N10 | 1197 | 新增套件 google-auth、requests；要 client ID 才會出現 |
 | N11 雲端模式 | 未開始 | | | | |
 | N12 整場摘要＋雙語 | 未開始 | | | | |
 | N13 收尾 | 未開始 | | | | |
@@ -132,6 +132,17 @@
 - 每題都在暫存的 git worktree 裡實際改過、跑過證明與相關測試、再還原；做完已刪掉那個 worktree。文件裡的數字就是當時的輸出。三題有測試會失敗（測試寫的就是舊的數值），文件有寫是哪一題、為什麼。
 - 新增 `tools/drill_proof.py`：不用鏡頭就能印出改之前與之後的差別，`--set` 也可以先試。`tests/test_drill_proof.py` 確保文件寫的行與工具不會過期。
 - 沒做：第 8 題的重新合成語音（E16 規定不跑）；文件有註明。
+
+### N10 Google 登入
+
+- `features.google_login`（需要 `players`）＋ `auth.google_client_id` 或環境變數 `COACH_GOOGLE_CLIENT_ID`。**沒有設定 client ID 時，頁面與原本一字不差**（有測試比對）。
+- **新套件**：`google-auth`、`requests`（連帶 cryptography 等 9 個）。更新後要執行 `uv sync --locked --group tts`。
+- 查過官方文件（2026-12-26）：本機要登記 `http://localhost` 與 `http://localhost:8765`；要設 `Referrer-Policy: no-referrer-when-downgrade`；CSP 用文件列出的四個網址。
+- 與 E15 不同的地方：用 JS callback 模式，表單由我們自己的頁面送出，所以 CSRF 值也由我們產生（不是 Google 的 `g_csrf_token` cookie）；同一個值另外當作 nonce 放進 ID token，撿到別人的 token 也不能用。
+- 連結 Google 的玩家：沒登入的瀏覽器看不到他的任何頁面，也不能把他加進房間。登出後換成一位沒有連結的玩家。
+- 子代理審查：找到 8 個問題，全部修正並加測試。最嚴重的是「沒登入也能在房間裡把組數記到別人的帳號」；其他是時鐘差幾秒就登入失敗、登出後開著的串流沒停、連結之後舊的手機 QR 仍有效、檔案壞掉時變成沒有連結、人數滿了出現 500 等。
+- **沒有用真的 Google 帳號測過**（要先由使用者建立 client ID，E15 §3）。測試用自己簽的 token 走真正的驗證程式；畫面只看過沒登入的狀態。
+- 注意：這個保護只管網頁。能直接打開這台電腦檔案的人，仍然看得到 `data/` 裡的檔案。
 
 <!-- 新的加在這行上面 -->
 
