@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N9：架構導覽與改碼演練
+
+- `docs/ARCHITECTURE_TOUR.md`（R1，英文）：一幀影像怎麼變成次數與提示、每個決定在哪個檔案、要改什麼去哪裡。
+- `docs/CHANGE_DRILLS.md`（R2，英文）：10 題當場改程式的練習，每題都實際改過、證明過、還原過。
+- `tools/drill_proof.py`：不需要鏡頭，印出改之前與改之後的數字。
+
 ## [Unreleased] — night-1226 N8：聊天排菜單（預設關）
 
 - `features.goal_chat`（L2、L3）：`/coach-chat`「告訴教練你想練什麼」。聽出部位、要避開什麼、時間、程度與器材；說得不清楚就回問，最後排出菜單，可以換動作、調整、直接開始，或存成本週計畫。沒有 Ollama 也能完成。
