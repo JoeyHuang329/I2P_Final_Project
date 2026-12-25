@@ -12,8 +12,10 @@ from fastapi import APIRouter, HTTPException, Request
 
 from coach import i18n
 from coach.app.battle import with_totals
+from coach.app.engine_service import EngineFull
 from coach.engine.explain import POSTURE_CODES
 from coach.recording.insights import tracking_tip
+from coach.web.gate import anyone_training, svc_for
 
 router = APIRouter()
 MODELS = {'gemma3:4b': 'Gemma 3 4B', 'gpt-oss:20b': 'GPT-OSS 20B'}
@@ -78,7 +80,7 @@ def load(svc, sid):
     # Only open folders discovered on disk.
     p = next((d for d in root.glob('*') if d.name == sid and d.is_dir() and not d.is_symlink()), None)
     m = metadata(p) if p else None
-    if not m:
+    if not m or getattr(svc, 'player', None) not in (None, m['session'].get('subject_id')):
         return mem, []
     s = dict(mem or m['summary'])
     if not s.get('reps'):
@@ -337,7 +339,7 @@ def _validate_response(raw, ids, zh=False, basis=None):
 
 @router.post('/api/coach-analysis/{sid}')
 def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
-    svc = request.app.state.service
+    svc = svc_for(request)
     if request.headers.get('x-coach-review') != '1' or request.headers.get('sec-fetch-site') == 'cross-site':
         raise HTTPException(403)
     if model not in MODELS:
@@ -345,7 +347,7 @@ def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
     if not busy.acquire(False):
         raise HTTPException(409, say('err.busy'))
     try:
-        if svc.running:
+        if anyone_training(request.app):
             raise HTTPException(409, say('err.running'))
         try:
             s, prior = load(svc,sid)
@@ -388,5 +390,7 @@ def start_without_analysis(service, *args, **kwargs):
         raise HTTPException(409, say('err.start_blocked'))
     try:
         return service.start(*args, **kwargs)
+    except EngineFull as exc:
+        raise HTTPException(409, i18n.t('player.full')) from exc
     finally:
         busy.release()

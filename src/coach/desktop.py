@@ -68,6 +68,7 @@ def run_desktop(smoke_test: bool = False) -> int:
     from coach import i18n
     from coach.app.engine_service import EngineService
     from coach.web.app import create_app
+    from coach.web.hub import shutdown
 
     svc = EngineService(cli=["run.lang=en"])
     i18n.set_lang("en")
@@ -117,9 +118,7 @@ def run_desktop(smoke_test: bool = False) -> int:
         webview.start(gui="edgechromium", private_mode=True, debug=False)
         return 0
     finally:
-        if app.state.runner is not None:
-            app.state.runner.shutdown()
-        svc.stop(wait=True, timeout=15)
+        shutdown(app, timeout=15)
         server.should_exit = True
         if thread.is_alive():
             thread.join(timeout=6)

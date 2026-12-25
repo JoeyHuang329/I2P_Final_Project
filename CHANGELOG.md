@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N5：多位玩家、沒人看就不畫預覽（預設關）
+
+- `features.players`（HUB1）：右上角選玩家、新增、改名。每位玩家有自己的引擎、課表、標準值、XP、校準、語言與手機通行碼；錄檔只看得到自己的。筆電鏡頭同時只有一位能用，全部最多 4 人同時訓練（`rooms.max_players`）。
+- `features.lazy_preview`：沒有人在看即時畫面時不畫也不壓縮影格。
+- `web/access.py` 的 `ROUTES` 列出每一條路由是給誰的；加了新頁面沒有分類，測試會失敗。
+
 ## [Unreleased] — night-1226 N4：手機連線的 QR code（預設關）
 
 - `features.phone_qr`（W2，需要 `phone_camera`）：首頁與動作卡頁顯示手機鏡頭頁的 QR code，在本機產生。通行碼只在 QR code 裡，不印在終端機。

@@ -663,3 +663,12 @@ web.phone.how: "There is no public address yet. Run the command below in another
 web.phone.ready: 'Scan it with the phone camera, open the link and tap "Start camera". Then come back here, pick an exercise and press "Start with phone camera".'
 web.phone.alt: QR code of the phone camera page
 web.phone.secret: "The QR code contains a pass code that expires when this program restarts. Please do not share pictures of it."
+
+# ── Players (v4 HUB1; docs/v4/E14 §2) ──
+player.default: Player 1
+player.name: Name (1-12 characters)
+player.new: Add player
+player.rename: Rename
+player.busy: A set is running. You can change the player when it is over.
+player.bad_name: "A name has 1 to {n} characters."
+player.full: Too many players are training at the same time, or another player is using the laptop camera.

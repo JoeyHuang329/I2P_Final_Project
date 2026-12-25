@@ -26,6 +26,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from coach import i18n
+from coach.app.engine_service import EngineFull
 from coach.recording.recorder import write_json_atomic
 from coach.web.plans import Item, card_name, item_problem
 
@@ -78,7 +79,7 @@ class PlanRunner:
     def __init__(self, svc, catalog: Callable):
         self.svc = svc
         self.catalog = catalog
-        self.dir = svc.data_dir / "plans"
+        self.dir = svc.plans_dir
         self.path = self.dir / "run.json"
         self._lock = threading.RLock()
         self._wake = threading.Event()
@@ -281,6 +282,7 @@ class PlanRunner:
 
     # ─────────────── 執行緒 ───────────────
     def _main(self, run: Run) -> None:
+        i18n.follow(self.svc.own)                                  # 新執行緒不會繼承語言
         try:
             self._publish()
             while run.status == "active" and run.phase in ("set", "rest"):
@@ -375,7 +377,12 @@ class PlanRunner:
                         self._note = ""
                         self._publish()
                     return True
-                except HTTPException:
+                except HTTPException as e:
+                    if isinstance(e.__cause__, EngineFull):      # 鏡頭換別人用了：不要一直重試，等使用者按繼續
+                        run.phase, run.set_started, self._note = "paused", None, "player.full"
+                        self._save()
+                        self._publish()
+                        return False
                     if self._note != "plan.busy":
                         self._note = "plan.busy"
                         self._publish()

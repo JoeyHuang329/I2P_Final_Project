@@ -21,7 +21,7 @@ from coach.app.setup_text import joint_text
 from coach.engine.explain import UNMEASURED_CODES
 from coach.recording import review
 from coach.recording.recorder import write_json_atomic
-from coach.web.gate import needs
+from coach.web.gate import needs, svc_for
 
 router = APIRouter(dependencies=needs("highlights"))
 log = logging.getLogger("coach.review")
@@ -201,20 +201,20 @@ def view(data: dict, live: dict | None) -> dict:
 # ─────────────── 路由 ───────────────
 def _find(request: Request, sid: str) -> Path:
     from coach.web.routes import _read_meta, _recording_dir
-    svc = request.app.state.service
+    svc = svc_for(request)
     d = _recording_dir(svc.data_dir / svc.cfg.recording.dir_name, sid)
-    if d is None or _read_meta(d) is None or not (d / "tier1.npz").is_file():
+    if d is None or (m := _read_meta(d)) is None or not svc.owns(m) or not (d / "tier1.npz").is_file():
         raise HTTPException(404)
     return d
 
 
 def can_review(svc, sid: str) -> bool:
     """結算頁要不要出現「檢討這一組」：有錄檔才有。"""
-    from coach.web.routes import _recording_dir
+    from coach.web.routes import _read_meta, _recording_dir
     if not svc.cfg.features.highlights:
         return False
     d = _recording_dir(svc.data_dir / svc.cfg.recording.dir_name, sid)
-    return d is not None and (d / "tier1.npz").is_file()
+    return d is not None and (d / "tier1.npz").is_file() and svc.owns(_read_meta(d) or {})
 
 
 @router.get("/review/{sid}", response_class=HTMLResponse)

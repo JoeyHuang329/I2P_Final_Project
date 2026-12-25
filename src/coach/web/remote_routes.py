@@ -24,6 +24,7 @@ from coach import i18n
 from coach.core.paths import resolve_dir
 from coach.source.remote import parse_landmarks, parse_size
 from coach.web import access
+from coach.web.gate import expected_token, svc_for
 
 log = logging.getLogger("coach.phone")
 router = APIRouter()
@@ -48,7 +49,7 @@ def cam(request: Request, k: str = "", lang: str | None = None):
     if not _enabled(request.app):
         raise HTTPException(404)
     lang = lang if lang in i18n.LANGS else i18n.get_lang()
-    svc = request.app.state.service
+    svc = svc_for(request)
     r = request.app.state.templates.TemplateResponse(request, "cam.html", {
         "lang": lang, "other": "en" if lang == "zh_TW" else "zh_TW", "token": k,
         "rc": svc.cfg.source.remote, "pc": svc.cfg.perception.tier1})
@@ -75,14 +76,14 @@ def model(request: Request, name: str):
 async def ws_cam(ws: WebSocket):
     # http middleware 管不到 WebSocket，這裡要自己檢查 Host、token 與 Origin
     ok = (_enabled(ws.app)
-          and access.allowed("/ws/cam", ws.headers, ws.app.state.phone_token,
+          and access.allowed("/ws/cam", ws.headers, expected_token(ws, ws.query_params.get("k")),
                              ws.query_params.get("k"), True)
           and access.same_origin(ws.headers, ws.url.scheme))
     if not ok:
         await ws.close(1008)
         return
     await ws.accept()
-    svc = ws.app.state.service
+    svc = svc_for(ws)
     channel, conn = svc.remote, svc.remote.new_connection()
     events = svc.subscribe()
     lock = asyncio.Lock()

@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from coach import i18n
 from coach.engine.standards import default_dose
 from coach.recording.recorder import write_json_atomic
-from coach.web.gate import needs
+from coach.web.gate import needs, runner_for, svc_for
 from coach.web.workout_plan import DAY_NAMES, plannable
 
 router = APIRouter()
@@ -77,7 +77,7 @@ def card_name(cat, card: str) -> str:
 
 
 def path_of(svc) -> Path:
-    return svc.data_dir / "plans" / "active.json"
+    return svc.plans_dir / "active.json"
 
 
 def load(svc, cat) -> tuple[Plan | None, bool]:
@@ -146,7 +146,7 @@ def home_context(svc, cat, runner, now: datetime | None = None) -> dict | None:
 
 # ─────────────── 整場執行（v4 A2）───────────────
 def _runner(request: Request):
-    runner = request.app.state.runner
+    runner = runner_for(request)
     if runner is None:
         raise HTTPException(404)
     return runner
@@ -154,8 +154,8 @@ def _runner(request: Request):
 
 def here(request: Request) -> RedirectResponse:
     """現在該看哪一頁。做組時看即時畫面，其他時候看休息／結果頁。"""
-    runner = request.app.state.runner
-    training = request.app.state.service.running if runner is None or not runner.running else runner.run.phase == "set"
+    runner = runner_for(request)
+    training = svc_for(request).running if runner is None or not runner.running else runner.run.phase == "set"
     return RedirectResponse("/live" if training else "/rest", status_code=303)
 
 
@@ -167,7 +167,7 @@ def rest_page(request: Request):
         return RedirectResponse("/", status_code=303)
     if runner.running and runner.run.phase == "set":
         return RedirectResponse("/live", status_code=303)
-    svc = request.app.state.service
+    svc = svc_for(request)
     return render(request, "rest.html", p=runner.snapshot(), results=runner.results(),
                   xp=run_xp_view(svc, catalog(), runner.run) if runner.run.phase == "done" else None)
 
@@ -175,7 +175,7 @@ def rest_page(request: Request):
 @router.post("/api/plan/start")
 def start_plan(request: Request, weekday: str = Form(...), source: str = Form("camera")):
     from coach.web.routes import catalog
-    runner, svc = _runner(request), request.app.state.service
+    runner, svc = _runner(request), svc_for(request)
     if source not in ("camera", "synthetic", "remote"):
         raise HTTPException(400, "bad source")
     if source == "remote" and not svc.cfg.features.phone_camera:
@@ -218,7 +218,7 @@ def end_plan(request: Request):
 @router.post("/api/plan/activate")
 def activate(request: Request, new: NewPlan):
     from coach.web.routes import catalog
-    svc = request.app.state.service
+    svc = svc_for(request)
     if not svc.cfg.features.plan_runner:
         raise HTTPException(404)
     if request.headers.get("x-coach-plan") != "1":
@@ -236,7 +236,7 @@ def activate(request: Request, new: NewPlan):
 @router.post("/api/progress/undo", dependencies=needs("standards"))
 def undo_standard(request: Request, card: str = Form(...), sid: str = Form(...)):
     """結算頁的「改回」：只能把這一組造成的調整改回去。"""
-    svc = request.app.state.service
+    svc = svc_for(request)
     svc.progress.undo(card, sid)
     return RedirectResponse(f"/summary/{quote(sid, safe='')}", status_code=303)
 

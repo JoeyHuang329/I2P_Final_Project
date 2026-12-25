@@ -24,9 +24,11 @@ import queue
 import threading
 import time
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 
+from coach import i18n
 from coach.core.config import AppCfg, load_config
 from coach.core.paths import resolve_dir
 from coach.engine.standards import default_dose
@@ -42,6 +44,10 @@ RETRY_KINDS = ("camera", "remote")  # 中斷後會重試、計數保留的即時
 
 class EngineBusy(RuntimeError):
     pass
+
+
+class EngineFull(EngineBusy):
+    """v4 HUB1：同時訓練的人數已滿，或筆電鏡頭是別人在用。"""
 
 
 def _source_cli(source: str, cfg: AppCfg, replay: str | None) -> list[str]:
@@ -76,6 +82,13 @@ class EngineService:
         self.calib_path = self.data_dir / "calib" / "last_standing.json"
         from coach.source.remote import RemoteChannel
         self.remote = RemoteChannel(self.cfg.source.remote)
+        # v4 HUB1（web/hub.py 設定）。player=None：只有一位使用者，看得到全部錄檔，語言是整個程式共用的
+        self.player: str | None = None
+        self.own: i18n.Own | None = None
+        self.gate: Callable = lambda source: nullcontext()          # 不能開始時丟 EngineFull
+        self.muted = False                          # 筆電的喇叭換成別人用：這一組接下來不出聲
+        self.plans_dir = self.data_dir / "plans"
+        self._viewers = 0                           # 幾個人在看 /stream.mjpg
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._lock = threading.Lock()
@@ -105,6 +118,10 @@ class EngineService:
               extra_cli: list[str] | None = None, battle_level: int = 0) -> str:
         if self.running:
             raise EngineBusy("a set is already running; stop it first")
+        with self.gate(source):                    # 檢查名額到執行緒開始為止，中間不能換玩家
+            return self._start(variation, lang, source, slow, replay, mode, extra_cli, battle_level)
+
+    def _start(self, variation, lang, source, slow, replay, mode, extra_cli, battle_level) -> str:
         cli = list(self.base_cli) + [f"run.lang={lang}"] + _source_cli(source, self.cfg, replay)
         if mode == "session":
             from coach.catalog import variation_cli
@@ -145,9 +162,18 @@ class EngineService:
         return self.summaries.get(self.current_id or "")
 
     def set_lang(self, lang: str) -> None:
-        from coach import i18n
-        i18n.set_lang(lang)            # 網頁文字立刻換；語音在引擎執行緒內換（避免跨執行緒碰音效卡）
+        self._use_lang(lang)           # 網頁文字立刻換；語音在引擎執行緒內換（避免跨執行緒碰音效卡）
         self._lang_req = lang
+
+    def _use_lang(self, lang: str) -> None:
+        if self.own is None:
+            i18n.set_lang(lang)
+        else:
+            self.own.lang = i18n._known(lang)
+
+    def owns(self, meta: dict) -> bool:
+        """這份錄檔是不是這位玩家的。"""
+        return self.player is None or (meta.get("session") or {}).get("subject_id") == self.player
 
     def request(self, what: str, session_id: str) -> bool:
         """SK1："skip"（跳過架機檢查）或 "relock"（重新鎖定主角）。畫面不是目前這一組的就忽略。"""
@@ -162,12 +188,29 @@ class EngineService:
     def latest_jpeg(self) -> tuple[int, bytes | None]:
         return self._jpeg_seq, self._jpeg
 
+    def watch(self, change: int) -> None:
+        """有人打開（+1）或離開（−1）/stream.mjpg。"""
+        with self._lock:
+            self._viewers += change
+
+    @property
+    def watched(self) -> bool:
+        """有頁面或手機連著。"""
+        return bool(self._subs) or self._viewers > 0
+
+    def _show(self, cfg: AppCfg, draw: Callable) -> None:
+        if cfg.features.lazy_preview and self._viewers <= 0:
+            self._jpeg = None                       # 沒有人在看：不畫。下一位不會先看到舊畫面
+        else:
+            self._encode(draw(), cfg)
+
     def subscribe(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=SUB_QUEUE)
         with self._lock:
             self._subs.append(q)
         q.put_nowait({"type": "status", **self._status})
-        plan = self.plan_event()
+        with i18n.using(self.own) if self.own else nullcontext():       # 手機的連線不經過網頁的語言設定
+            plan = self.plan_event()
         if plan is not None:
             q.put_nowait(plan)
         return q
@@ -210,6 +253,7 @@ class EngineService:
         return source
 
     def _run_safe(self, cfg: AppCfg, sid: str, mode: str) -> None:
+        i18n.follow(self.own)
         try:
             if mode == "calibrate":
                 self._run_calibrate(cfg, sid)
@@ -288,7 +332,6 @@ class EngineService:
 
     # ─────────────── 一組訓練 ───────────────
     def _run_session(self, cfg: AppCfg, sid: str) -> None:
-        from coach import i18n
         from coach.app.live import _calib_dict, audio_stats, make_audio, make_recorder
         from coach.app.pipeline import Tier1Pipeline
         from coach.app.session import SetSession, drop_trailing
@@ -297,7 +340,7 @@ class EngineService:
         from coach.geometry.calibration import Calibration
         from coach.kb import load_catalog_with_knowledge
 
-        i18n.set_lang(cfg.run.lang)
+        self._use_lang(cfg.run.lang)
         catalog = load_catalog_with_knowledge()
         backend = self._backend(cfg)
         try:
@@ -346,9 +389,11 @@ class EngineService:
             for raw in stream:
                 if self._lang_req is not None:
                     lang, self._lang_req = self._lang_req, None
-                    i18n.set_lang(lang)
+                    self._use_lang(lang)
                     audio.set_lang(lang)
                     self._publish({"type": "lang", "lang": lang})
+                if audio.muted != self.muted:
+                    audio.muted = self.muted
                 backend.allow_relock(session.nothing_counted)
                 if self._relock_req:
                     self._relock_req = False
@@ -389,7 +434,7 @@ class EngineService:
                     self._publish(message)
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
-                    self._encode(self._draw(cfg, st, fps, session, tick, roll), cfg)
+                    self._show(cfg, lambda: self._draw(cfg, st, fps, session, tick, roll))      # noqa: B023
                 if session.control is not None and session.control.phase in ("waiting", "overtime"):
                     # 達標後鏡頭斷了、再也沒有新影格：由 _frames 準時結束。每一幀往後延，正常時不會用到
                     self._finish_by = time.monotonic() + cfg.overtime.stuck_s + cfg.session.finish_max_s
@@ -507,7 +552,7 @@ class EngineService:
                 now = time.perf_counter()
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
-                    self._encode(render(st, fps, 0, cfg.geometry.mirror_display, False, None), cfg)
+                    self._show(cfg, lambda: render(st, fps, 0, cfg.geometry.mirror_display, False, None))      # noqa: B023
                 if now - t_start > CALIB_TIMEOUT_S:
                     break
         finally:
@@ -521,7 +566,6 @@ class EngineService:
 
 # ─────────────── 事件 → 網頁 ───────────────
 def _event_to_web(e, exercise=None) -> dict | None:
-    from coach import i18n
     from coach.engine.explain import UNMEASURED_CODES
 
     if e.kind == "rep" and e.rep is not None:
@@ -548,7 +592,6 @@ def _event_to_web(e, exercise=None) -> dict | None:
 
 
 def _tick_to_web(session, tick, fps: float) -> dict:
-    from coach import i18n
     from coach.app.explain_text import describe as describe_finding
     from coach.app.explain_text import shown_card, tracking_hint
     from coach.engine.explain import from_missing

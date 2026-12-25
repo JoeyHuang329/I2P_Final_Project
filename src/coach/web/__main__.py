@@ -22,6 +22,7 @@ def main(argv=None) -> int:
     from coach import i18n
     from coach.app.engine_service import EngineService
     from coach.web.app import create_app
+    from coach.web.hub import shutdown
 
     svc = EngineService(profile=a.profile, cli=a.cli)
     i18n.set_lang(a.lang or svc.cfg.run.lang)
@@ -41,9 +42,7 @@ def main(argv=None) -> int:
     try:
         uvicorn.run(app, host=w.host, port=port, log_level="warning", ws_max_size=65536)
     finally:
-        if app.state.runner is not None:
-            app.state.runner.shutdown()          # 做到一半的那組記成中斷，下次可以繼續
-        svc.stop(wait=True, timeout=10)
+        shutdown(app)
     return 0
 
 

@@ -335,6 +335,10 @@ xp:                         # XP1：經驗值與等級（docs/v4/E13 §4）；�
      jj_step: 0.3, jj_std: 0.4, jj_cross: 0.4,
      bu_no_jump: 1.5, bu_std: 2.0, bu_pushup: 2.5}
 
+rooms:                      # HUB1／RM1：多位玩家與房間（docs/v4/E14）；開關是 features.players／rooms／versus
+  max_players: 4            # 同時訓練的人數上限（8 人實測跟不上）
+  idle_s: 600               # 玩家的引擎閒置這麼久就收掉，資料都在檔案裡
+
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──
   phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true

@@ -18,7 +18,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from coach.web.access import LOCAL_HOSTS
-from coach.web.gate import needs
+from coach.web.gate import needs, token_for
 
 router = APIRouter(dependencies=needs("phone_qr"))
 QUIET = 4                       # QR 規格要求四周留 4 格空白；OpenCV 只留 2 格
@@ -76,5 +76,5 @@ def qr(request: Request):
     s = request.app.state
     if s.public_url is None:
         raise HTTPException(409, "no public address yet; run tools/tunnel.ps1")
-    return Response(qr_png(f"{s.public_url}/cam?k={s.phone_token}"), media_type="image/png",
+    return Response(qr_png(f"{s.public_url}/cam?k={token_for(request)}"), media_type="image/png",
                     headers={"cache-control": "no-store"})

@@ -14,6 +14,7 @@ from coach import i18n
 from coach.app.battle import MAX_LEVEL, with_totals
 from coach.app.engine_service import EngineBusy
 from coach.web.coach_analysis import start_without_analysis
+from coach.web.gate import runner_for, svc_for
 
 router = APIRouter()
 EXERCISES = ("pushup", "squat", "plank", "burpee", "leg_raise", "jack")
@@ -37,7 +38,7 @@ def catalog():
 
 
 def render(request: Request, name: str, **ctx) -> HTMLResponse:
-    svc = request.app.state.service
+    svc = svc_for(request)
     return request.app.state.templates.TemplateResponse(
         request, name, {"running": svc.running, "status": svc.status(), **ctx})
 
@@ -54,15 +55,15 @@ def _card(spec) -> dict:
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, msg: str | None = None):
     from coach.web.plans import home_context
-    svc = request.app.state.service
+    svc = svc_for(request)
     cat = catalog()
     counts = {ex: len(cat.by_exercise(ex)) for ex in EXERCISES}
     calib = svc.calib_path
     calib_t = time.strftime("%Y-%m-%d %H:%M", time.localtime(calib.stat().st_mtime)) \
         if calib.exists() else None
     return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
-                  today=home_context(svc, cat, request.app.state.runner),
-                  replays=_replays(svc.data_dir / svc.cfg.recording.dir_name)[:8])
+                  today=home_context(svc, cat, runner_for(request)),
+                  replays=_replays(svc.data_dir / svc.cfg.recording.dir_name, svc.owns)[:8])
 
 
 @router.get("/exercise/{ex}", response_class=HTMLResponse)
@@ -94,7 +95,7 @@ def variation(request: Request, vid: str):
 
 @router.get("/live", response_class=HTMLResponse)
 def live(request: Request):
-    runner = request.app.state.runner
+    runner = runner_for(request)
     if runner is not None and runner.running and runner.run.phase != "set":
         return RedirectResponse("/rest", status_code=303)
     return render(request, "live.html", plan=runner.snapshot() if runner is not None and runner.running else None)
@@ -102,14 +103,14 @@ def live(request: Request):
 
 def _busy_with_plan(request: Request) -> bool:
     """課表正在進行（包含休息）時，不接受另外開始一組。"""
-    runner = request.app.state.runner
+    runner = runner_for(request)
     return runner is not None and runner.running
 
 
 @router.get("/summary/{sid}", response_class=HTMLResponse)
 def summary(request: Request, sid: str):
-    svc = request.app.state.service
-    s = svc.summaries.get(sid) or _summary_from_disk(svc.data_dir / svc.cfg.recording.dir_name, sid)
+    svc = svc_for(request)
+    s = svc.summaries.get(sid) or _summary_from_disk(svc.data_dir / svc.cfg.recording.dir_name, sid, svc.owns)
     if s is None:
         return render(request, "summary.html", s=None, sid=sid, card=None)
     if "calibration" in s and "reps_valid" not in s:
@@ -131,7 +132,7 @@ def summary(request: Request, sid: str):
 def api_start(request: Request, variation: str = Form(...), source: str = Form("camera"),
               slow: str | None = Form(None), replay: str | None = Form(None),
               battle: bool = Form(False), battle_level: int | None = Form(None), stance_check: bool = Form(False)):
-    svc = request.app.state.service
+    svc = svc_for(request)
     if variation not in catalog():
         raise HTTPException(404, f"unknown variation {variation}")
     if source not in ("camera", "synthetic", "replay", "remote"):
@@ -159,11 +160,11 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
 
 @router.post("/api/replay")
 def api_replay(request: Request, session: str = Form(...)):
-    svc = request.app.state.service
+    svc = svc_for(request)
     root = svc.data_dir / svc.cfg.recording.dir_name
     d = _recording_dir(root, session)
     meta = _read_meta(d) if d is not None else None
-    if not meta or not d or not (d / "tier1.npz").is_file() or (d / "tier1.npz").is_symlink() or (meta.get("stats") or {}).get("frames") == 0:
+    if not meta or not d or not svc.owns(meta) or not (d / "tier1.npz").is_file() or (d / "tier1.npz").is_symlink() or (meta.get("stats") or {}).get("frames") == 0:
         raise HTTPException(404)
     v = (meta.get("session") or {}).get("variation")
     if not isinstance(v, str) or v not in catalog():
@@ -181,9 +182,9 @@ def api_replay(request: Request, session: str = Form(...)):
 
 @router.post("/api/stop")
 def api_stop(request: Request):
-    svc = request.app.state.service
+    svc = svc_for(request)
     if _busy_with_plan(request):
-        request.app.state.runner.stop_set()
+        runner_for(request).stop_set()
         return RedirectResponse("/live", status_code=303)
     svc.stop(wait=True)
     if svc.running:
@@ -204,7 +205,7 @@ def api_relock(request: Request, session_id: str = Form(...)):
 
 def _admin(request: Request, what: str, session_id: str) -> dict:
     """SK1：只有本機頁面打得開（web/access.py 沒有列這兩條路徑，經 Tunnel 進來的一律 403）。"""
-    svc = request.app.state.service
+    svc = svc_for(request)
     if not svc.cfg.features.admin_skip:
         raise HTTPException(404)
     return {"ok": svc.request(what, session_id)}
@@ -214,7 +215,7 @@ def _admin(request: Request, what: str, session_id: str) -> dict:
 def api_calibrate(request: Request):
     if _busy_with_plan(request):
         return RedirectResponse("/live", status_code=303)
-    svc = request.app.state.service
+    svc = svc_for(request)
     try:
         start_without_analysis(svc, None, lang=i18n.get_lang(), mode="calibrate")
     except EngineBusy:
@@ -222,26 +223,33 @@ def api_calibrate(request: Request):
     return RedirectResponse("/live?mode=calibrate", status_code=303)
 
 
+def safe_back(back: str) -> str:
+    """只回到本站的頁面。"""
+    return back if back.startswith("/") and not back.startswith("//") and "\\" not in back else "/"
+
+
 @router.post("/api/lang")
 def api_lang(request: Request, lang: str | None = Form(None), back: str = Form("/")):
-    svc = request.app.state.service
+    svc = svc_for(request)
     new = lang or ("en" if i18n.get_lang() == "zh_TW" else "zh_TW")
     if new not in ("en", "zh_TW"):
         raise HTTPException(400, "Unsupported language")
     svc.set_lang(new)
-    return RedirectResponse(back if back.startswith("/") and not back.startswith("//") and "\\" not in back else "/", status_code=303)
+    if svc.player is not None:                            # 引擎收掉再建、重開伺服器後還記得
+        request.app.state.hub.players.change(svc.player, lang=new)
+    return RedirectResponse(safe_back(back), status_code=303)
 
 
 @router.get("/api/status")
 def api_status(request: Request):
-    return JSONResponse(request.app.state.service.status())
+    return JSONResponse(svc_for(request).status())
 
 
 @router.get("/health")
 def health(request: Request, probe: int = 0):
     from coach.app.health import run_health
 
-    svc = request.app.state.service
+    svc = svc_for(request)
     out = run_health(svc.cfg, svc.data_dir, svc.calib_path, in_use=svc.running,
                      probe_camera=bool(probe))
     for c in out["checks"]:
@@ -275,13 +283,13 @@ def _read_meta(d: Path) -> dict | None:
     return None
 
 
-def _replays(root: Path) -> list[dict]:
+def _replays(root: Path, owns=lambda meta: True) -> list[dict]:
     if not root.is_dir():
         return []
     out = []
     for d in sorted(root.iterdir(), reverse=True):
         m = _read_meta(d) if d.is_dir() and not d.is_symlink() else None
-        if (m and (d / "tier1.npz").is_file() and not (d / "tier1.npz").is_symlink()
+        if (m and owns(m) and (d / "tier1.npz").is_file() and not (d / "tier1.npz").is_symlink()
                 and isinstance(m.get("session"), dict) and m["session"].get("variation")
                 and isinstance(m.get("summary"), dict) and (m.get("stats") or {}).get("frames") != 0):
             out.append({"dir": d.name, "variation": m["session"]["variation"],
@@ -290,9 +298,9 @@ def _replays(root: Path) -> list[dict]:
     return out
 
 
-def _summary_from_disk(root: Path, sid: str) -> dict | None:
+def _summary_from_disk(root: Path, sid: str, owns=lambda meta: True) -> dict | None:
     d = _recording_dir(root, sid)
     m = _read_meta(d) if d else None
-    if not m or not isinstance(m.get("summary"), dict):
+    if not m or not owns(m) or not isinstance(m.get("summary"), dict):
         return None
     return dict(m["summary"]) | {"session_id": sid}

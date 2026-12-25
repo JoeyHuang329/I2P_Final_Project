@@ -27,6 +27,24 @@ ASSET_PATHS = {"/static/cam.js", "/static/cam.css", "/static/explain.js", "/stat
                *(f"/models/{m}" for m in POSE_MODELS)}
 
 
+# ─────────────── 每一條路由是給誰的（docs/v4/E14 §2.4）───────────────
+# 新增頁面時一定要放進其中一類，漏了 tests/test_hub.py 會失敗。
+#   PUBLIC  不屬於任何人的檔案；手機功能打開時，從 Tunnel 也拿得到（逐檔列在 ASSET_PATHS）
+#   PLAYER  顯示或改變某位玩家的東西：一定要用 gate.svc_for／runner_for，錄檔要用 svc.owns 檢查
+#   LOCAL   這台筆電本身的設定，只有本機瀏覽器能用
+ROUTES = {
+    "PUBLIC": {"/static", "/models/{name}"},
+    "PLAYER": {"/", "/exercise/{ex}", "/variation/{vid}", "/live", "/rest", "/planner", "/insights", "/summary/{sid}", "/review/{sid}",
+               "/cam", "/ws/cam", "/events", "/stream.mjpg",
+               "/api/start", "/api/stop", "/api/replay", "/api/status", "/api/lang", "/api/relock", "/api/skip-setup", "/api/calibrate",
+               "/api/insights/{sid}", "/api/coach-analysis/{sid}", "/api/workout-plan", "/api/progress/undo",
+               "/api/plan/activate", "/api/plan/start", "/api/plan/resume", "/api/plan/skip-rest", "/api/plan/stop-set", "/api/plan/end",
+               "/api/review/{sid}", "/api/review/{sid}/frame/{idx}.jpg", "/api/review/{sid}/video.webm", "/api/qr"},
+    "LOCAL": {"/health", "/openapi.json", "/api/ai-setup", "/api/phone",
+              "/api/player/select", "/api/player/new", "/api/player/rename"},
+}
+
+
 def new_token() -> str:
     return secrets.token_urlsafe(12)
 

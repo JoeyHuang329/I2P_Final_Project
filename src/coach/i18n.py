@@ -25,7 +25,16 @@ LANGS = ("zh_TW", "en")
 I18N_DIR = REPO_ROOT / "i18n"
 CUES_DIR = REPO_ROOT / "knowledge" / "cues"
 _state = {"lang": "zh_TW"}
-_only_here: ContextVar[str | None] = ContextVar("coach_lang_only_here", default=None)
+
+
+class Own:
+    """一位玩家的語言（v4 HUB1）。同一位玩家的引擎、課表、網頁請求都跟著同一個物件，換語言時一起換。"""
+
+    def __init__(self, lang: str):
+        self.lang = _known(lang)
+
+
+_only_here: ContextVar[str | Own | None] = ContextVar("coach_lang_only_here", default=None)
 
 
 @cache
@@ -39,22 +48,30 @@ def cues(lang: str) -> dict[str, dict]:
     return data.get("cues", {})
 
 
-def set_lang(lang: str) -> None:
+def _known(lang: str) -> str:
     if lang not in LANGS:
         raise ValueError(f"unknown language '{lang}' (known: {LANGS})")
-    _state["lang"] = lang
+    return lang
+
+
+def set_lang(lang: str) -> None:
+    _state["lang"] = _known(lang)
 
 
 def get_lang() -> str:
-    return _only_here.get() or _state["lang"]
+    here = _only_here.get()
+    return _state["lang"] if here is None else here.lang if isinstance(here, Own) else here
+
+
+def follow(own: Own | None) -> None:
+    """這個執行緒從現在起跟著某位玩家的語言。新執行緒不會繼承 ContextVar，要在自己裡面呼叫。"""
+    _only_here.set(own)
 
 
 @contextmanager
-def using(lang: str):
+def using(lang: str | Own):
     """只有這個區塊（而且只有目前的執行緒／工作）用另一種語言，其他地方不受影響。"""
-    if lang not in LANGS:
-        raise ValueError(f"unknown language '{lang}' (known: {LANGS})")
-    token = _only_here.set(lang)
+    token = _only_here.set(lang if isinstance(lang, Own) else _known(lang))
     try:
         yield
     finally:

@@ -394,6 +394,13 @@ class XpCfg(Strict):
     per_unit: dict[str, float] = {}                  # 每一下（棒式：每秒）的分數，一張卡一個
 
 
+class RoomsCfg(Strict):
+    """HUB1／RM1：多位玩家與房間（docs/v4/E14）。開關是 features.players／rooms／versus。"""
+
+    max_players: int = Field(4, ge=1, le=8)          # 同時訓練的人數；8 人實測跟不上（E14 §1）
+    idle_s: float = Field(600, gt=0)                 # 玩家的引擎閒置這麼久就收掉
+
+
 class FeaturesCfg(Strict):
     """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
 
@@ -460,6 +467,7 @@ class AppCfg(Strict):
     overtime: OvertimeCfg = Field(default_factory=OvertimeCfg)
     progress: ProgressCfg = Field(default_factory=ProgressCfg)
     xp: XpCfg = Field(default_factory=XpCfg)
+    rooms: RoomsCfg = Field(default_factory=RoomsCfg)
     battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 

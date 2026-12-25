@@ -16,6 +16,7 @@ from coach import i18n
 from coach.engine.explain import UNMEASURED_CODES
 from coach.engine.standards import default_dose
 from coach.web import coach_analysis as ca
+from coach.web.gate import anyone_training, svc_for
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -275,7 +276,7 @@ def workout_plan(request: Request, req: PlanRequest):
     from coach.web.routes import catalog
     if request.headers.get('x-coach-plan') != '1' or request.headers.get('sec-fetch-site') == 'cross-site':
         raise HTTPException(403)
-    svc = request.app.state.service
+    svc = svc_for(request)
     zh = i18n.get_lang() == 'zh_TW'
     cat = catalog()
     evidence = _selected_workout(svc, req.sid, cat)
@@ -289,7 +290,7 @@ def workout_plan(request: Request, req: PlanRequest):
         else:
             try:
                 setup = getattr(request.app.state, 'ai_setup', None)
-                if svc.running or (setup is not None and setup.running):
+                if anyone_training(request.app) or (setup is not None and setup.running):
                     mode = _word('mode.wait', zh)
                 else:
                     overview, selections = _generate(req, layout, evidence, zh)

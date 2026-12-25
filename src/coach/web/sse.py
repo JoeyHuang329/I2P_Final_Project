@@ -14,6 +14,8 @@ import time
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
+from coach.web.gate import svc_for
+
 router = APIRouter()
 KEEPALIVE_S = 10.0
 _PLACEHOLDER: bytes | None = None
@@ -32,7 +34,7 @@ def _placeholder() -> bytes:
 
 @router.get("/events")
 async def events(request: Request, max_s: float | None = None):
-    svc = request.app.state.service
+    svc = svc_for(request)
     q = svc.subscribe()
 
     async def gen():
@@ -67,10 +69,18 @@ async def events(request: Request, max_s: float | None = None):
 
 @router.get("/stream.mjpg")
 async def stream(request: Request, max_frames: int | None = None):
-    svc = request.app.state.service
+    svc = svc_for(request)
     period = 1.0 / svc.cfg.web.mjpeg_fps
 
     async def gen():
+        svc.watch(1)                                 # lazy_preview：有人在看才畫
+        try:
+            async for part in frames():
+                yield part
+        finally:
+            svc.watch(-1)
+
+    async def frames():
         last_seq, n, last_sent = -1, 0, 0.0
         while True:
             seq, jpg = svc.latest_jpeg()

@@ -5,14 +5,16 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
 
 from coach import i18n
 from coach.app.engine_service import EngineService
 from coach.web import access
+from coach.web.gate import anyone_training, expected_token, svc_for
 
 WEB_DIR = Path(__file__).resolve().parent
 # 不依賴 mimetypes：它在 Windows 上會讀登錄檔，別的軟體可能把 .js 改成 text/plain，
@@ -34,17 +36,28 @@ class CoachStaticFiles(StaticFiles):
         return r
 
 
+@pass_context
+def _level(ctx) -> dict:
+    return svc_for(ctx["request"]).xp.level()
+
+
+@pass_context
+def _players(ctx) -> dict:
+    return ctx["request"].app.state.hub.view()
+
+
 def create_app(service: EngineService) -> FastAPI:
     app = FastAPI(title="coach", docs_url=None, redoc_url=None)
     app.state.service = service
     app.state.phone_token = access.new_token()        # 每次啟動都不同
+    app.state.hub = None                              # HUB1：多位玩家才有；runner 接好之後才建立
     app.state.public_url = None                       # Tunnel 的網址（tools/tunnel.ps1 告訴我們）
 
     @app.middleware("http")
     async def reject_cross_site(request, call_next):
         # This also covers browser mode, not only the desktop wrapper.
-        path, headers = request.url.path, request.headers
-        if not access.allowed(path, headers, app.state.phone_token, request.query_params.get("k"),
+        path, headers, given = request.url.path, request.headers, request.query_params.get("k")
+        if not access.allowed(path, headers, expected_token(request, given), given,
                               service.cfg.features.phone_camera):
             text = i18n.t("web.cam.bad_link") if path == "/cam" else "Forbidden"
             return PlainTextResponse(text, status_code=403)
@@ -55,12 +68,19 @@ def create_app(service: EngineService) -> FastAPI:
         if request.method not in ("GET", "HEAD", "OPTIONS") and headers.get("origin"):
             if not access.same_origin(headers, request.url.scheme):
                 return PlainTextResponse("Forbidden", status_code=403)
-        return await call_next(request)
+        if app.state.hub is None:
+            return await call_next(request)
+        try:
+            own = svc_for(request).own
+        except HTTPException:                             # 手機頁的靜態檔：不屬於哪一位玩家，也沒有文字
+            return await call_next(request)
+        with i18n.using(own):
+            return await call_next(request)
 
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
     templates.env.globals.update(t=i18n.t, reason=i18n.reason, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
                                  web=service.cfg.web, features=service.cfg.features,
-                                 level=lambda: service.xp.level())
+                                 level=_level, players=_players)
     templates.env.filters.update(sin_=math.sin, cos_=math.cos, pct=lambda x: f"{100 * x:.0f}%")
     app.state.templates = templates
     app.mount("/static", CoachStaticFiles(directory=str(WEB_DIR / "static")), name="static")
@@ -83,10 +103,21 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(phone_router)
     from coach.web.review_routes import Reviews
     from coach.web.review_routes import router as review_router
-    app.state.reviews = Reviews(service.data_dir, lambda: service.running)
+    app.state.reviews = Reviews(service.data_dir, lambda: anyone_training(app))
     app.include_router(review_router)
+    from coach.web.hub import EngineHub
+    from coach.web.hub import router as player_router
+    app.include_router(player_router)
     from coach.web.plan_runner import PlanRunner
     from coach.web.plans import dose_for
-    service.default_dose = dose_for(service, routes.catalog)
-    app.state.runner = PlanRunner(service, routes.catalog) if service.cfg.features.plan_runner else None
+
+    def runner_of(svc: EngineService) -> PlanRunner | None:
+        svc.default_dose = dose_for(svc, routes.catalog)
+        return PlanRunner(svc, routes.catalog) if svc.cfg.features.plan_runner else None
+
+    if service.cfg.features.players:
+        app.state.hub = EngineHub(service, app.state.phone_token, runner_of)
+        app.state.runner = app.state.hub.get(app.state.hub.first).runner
+    else:
+        app.state.runner = runner_of(service)
     return app
