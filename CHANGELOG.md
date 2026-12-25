@@ -3,6 +3,17 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 fix pack from the 12/26 real-camera test - 2026-12-26
+
+### Fixed
+- The skeleton could disappear for a whole set when the person was locked while standing and lost for a moment while
+  getting into position. Before anything is counted, the only person in view is now locked again after
+  `perception.tier1.relock_after_s` (1.5 s). After the first rep or held second the subject lock is as strict as before.
+
+### Added
+- `tools/review_clip.py`: turns a recording into an annotated video, a contact sheet and a text diagnosis
+  (hidden joints, jumping joints, why each rep did not count). It changes nothing.
+
 ## [Unreleased] - v4 L1: goal taxonomy - 2026-12-24
 
 ### Added
