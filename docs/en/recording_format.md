@@ -113,6 +113,9 @@ Added in v4 X1: `rep` events carry `explain`, next to `rep` (older recordings la
     "t": 8.9, "key_ts": [8.1, 8.5, 9.1], "text_key": "explain.KNEE_BENT", "status": null}]}}
 ```
 
+Added in v4 BG2: `summary.trailing` = index of the last attempt when it was a tracking loss right before the user ended
+a free practice set. `summary.reps_attempted` and `invalid_reasons` leave it out; the `rep` event stays as it was.
+
 Added in v4 SK1, only when the admin skipped the setup checks (the summary then has `setup_skipped: true`):
 
 ```json

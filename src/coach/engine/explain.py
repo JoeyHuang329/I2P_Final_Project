@@ -120,8 +120,10 @@ def explain(rep, cfg, detections: Iterable[Detection] = ()) -> RepExplanation:
         elif code == "TOO_FAST":
             out.append(_finding(code, joint, rep.con_s, cfg.min_con_s, "s", rep.t_min, key_ts, "explain.TOO_FAST"))
         elif code == "TIMEOUT":
-            out.append(_finding(code, None, rep.t_end - rep.t_start, cfg.max_rep_s, "s", rep.t_end, key_ts,
-                                "explain.TIMEOUT"))
+            key = "explain.TIMEOUT"                                    # 開合跳逾時就是沒有收回來
+            if cfg.signal.startswith("jack"):
+                key += ".jack_cross" if cfg.signal == "jack_cross" else ".jack"
+            out.append(_finding(code, None, rep.t_end - rep.t_start, cfg.max_rep_s, "s", rep.t_end, key_ts, key))
         elif code in UNMEASURED_CODES:
             out.append(from_missing(rep.cause or Missing(code), key_ts))
         else:                                                          # 偵測器違規

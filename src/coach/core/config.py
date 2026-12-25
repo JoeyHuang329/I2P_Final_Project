@@ -178,6 +178,7 @@ class SessionCfg(Strict):
     # v4 A2：做到目標就結束這一組。都是 None = 自由練習，行為與沒有這個功能時相同
     target_reps: int | None = Field(None, ge=1, le=100)
     target_hold_s: float | None = Field(None, ge=1, le=600)
+    trailing_s: float = Field(3.0, ge=0, le=10)      # 按結束前這麼久內的追蹤中斷 = 走去按按鈕，不算嘗試；0 = 關閉
     finish_max_s: float = Field(5.0, gt=0, le=30)    # 達標後最多等語音播這麼久
 
 

@@ -33,6 +33,11 @@ CODES = {'HALF_REP', 'TOO_FAST', 'BOUNCING', 'LOST_TRACKING', 'TIMEOUT', 'SQ_VAL
 KNOBS = {'tempo', 'rom', 'width'}
 
 
+def label_key(code, exercise):
+    special = f'label.{code}.{exercise}'
+    return special if f'coach.{special}' in i18n.strings('en') else f'label.{code}'
+
+
 def say(key, **kw):
     return i18n.t('coach.' + key, **kw)
 
@@ -145,7 +150,8 @@ def report(s, prior):
         if past:
             rate = sum(x['reps_valid'] for x in past)/sum(x['reps_attempted'] for x in past)
             facts.append(say('fact.trend', now=f'{v/n:.0%}', before=f'{rate:.0%}', n=len(past)))
-        reps = s.get('reps') or []
+        # BG2: the attempt cut off by walking away to end the set says nothing about the exercise
+        reps = [r for r in s.get('reps') or [] if not s.get('trailing') or r.get('index') != s['trailing']]
         good = [r for r in reps if r.get('valid') is True]
         times = [r['t_end']-r['t_start'] for r in good if 't_end' in r and 't_start' in r and r['t_end']>r['t_start']]
         if times:
@@ -177,7 +183,7 @@ def report(s, prior):
             action = (range_cue if code == 'HALF_REP' else tracking_tip(exercise) if code == 'LOST_TRACKING'
                       else say(f'tip.{code}'))
             measured = typical(s.get('reps') or [], code) if code in POSTURE_CODES else ''
-            add(say(f'ev.{label}', label=say(f'label.{code}'), n=count)+measured+suffix, action,
+            add(say(f'ev.{label}', label=say(label_key(code, s.get('exercise'))), n=count)+measured+suffix, action,
                 0 if code == 'LOST_TRACKING' else 1 if key == 'invalid_reasons' else 2)
     for k,item in ((s.get('prescription') or {}).get('knobs') or {}).items():
         if k in KNOBS and item.get('n') and item['ok']<item['n']:

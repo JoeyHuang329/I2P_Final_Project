@@ -285,7 +285,7 @@ class EngineService:
         from coach import i18n
         from coach.app.live import _calib_dict, audio_stats, make_audio, make_recorder
         from coach.app.pipeline import Tier1Pipeline
-        from coach.app.session import SetSession
+        from coach.app.session import SetSession, drop_trailing
         from coach.core.capabilities import PerceptionCapabilities
         from coach.core.profiler import FpsMeter
         from coach.geometry.calibration import Calibration
@@ -402,6 +402,8 @@ class EngineService:
                     recorder.log_event(e)
             backend.close()
             summ = session.summary().as_dict()
+            if self._stop.is_set() and session.control is None and not interrupted:
+                drop_trailing(summ, session.t_last, cfg.session.trailing_s)
             if self._battle:
                 self._status["battle"] = summ["battle"] = self._battle.snapshot()
             summ["audio"] = audio_stats(cue_log)
@@ -503,7 +505,7 @@ def _event_to_web(e, exercise=None) -> dict | None:
     if e.kind == "rep" and e.rep is not None:
         r = e.rep
         return {"type": "rep", "index": r.index, "valid": r.valid,
-                "reasons": [i18n.t(f"reason.{x}") for x in r.reasons],
+                "reasons": [i18n.reason(x, exercise) for x in r.reasons],
                 "rom": None if UNMEASURED_CODES & set(r.reasons) else round(r.rom_min, 1),     # 沒量完就不給角度
                 "rom_unit": "" if exercise == "jack" else "°", "ecc_s": round(r.ecc_s, 2)}
     if e.kind == "phase":

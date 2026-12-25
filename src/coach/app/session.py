@@ -19,7 +19,7 @@ v1（程式碼包 A）：有 session.variation（變化卡）時，流程變成
 from __future__ import annotations
 
 import time
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -55,6 +55,20 @@ class RepLog:
             for x in r["reasons"]:
                 out[x] = out.get(x, 0) + 1
         return out
+
+
+def drop_trailing(summ: dict, t_last: float, within_s: float) -> None:
+    """BG2：走去按「結束這一組」時，身體離開鏡頭會多一下「追蹤中斷」。只改摘要；events.jsonl 與重播照舊。"""
+    reps = summ.get("reps") or []
+    last = reps[-1] if reps else None
+    if not last or last["valid"] or "LOST_TRACKING" not in last["reasons"] or not 0 <= t_last - last["t_end"] <= within_s:
+        return
+    summ["reps"] = [*reps[:-1], last | {"trailing": True}]
+    summ["trailing"] = last["index"]
+    summ["reps_attempted"] -= 1
+    counts = Counter(summ["invalid_reasons"])
+    counts.subtract(last["reasons"])
+    summ["invalid_reasons"] = {k: n for k, n in counts.items() if n > 0}
 
 
 @dataclass
@@ -442,6 +456,10 @@ class SetSession:
             if d is not None:
                 out.append(d)
         return out
+
+    @property
+    def t_last(self) -> float:
+        return self._t_last
 
     def summary(self) -> SessionSummary:
         if self.is_hold:

@@ -182,7 +182,7 @@ class PlanRunner:
                 if it.unit == "seconds" else i18n.t("plan.result.reps", n=r.valid, target=it.target))
         if r.reasons:
             code, n = max(r.reasons.items(), key=lambda x: x[1])
-            text += i18n.t("joint.sep") + i18n.t("plan.result.reason", n=n, reason=i18n.t(f"reason.{code}"))
+            text += i18n.t("joint.sep") + i18n.t("plan.result.reason", n=n, reason=i18n.reason(code, self.catalog()[r.card].exercise))
         return text
 
     def _last_text(self, run: Run, cat) -> str:

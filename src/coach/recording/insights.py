@@ -206,7 +206,8 @@ def analyze(root: Path, sid: str, rows=None):
     out = dict(session=selected, reps=[], reference=None, edges=[(JOINTS.index(a), JOINTS.index(b)) for a,b in EDGES],
                note='', advice=[])
     # Counts are the original engine's decisions, not ground truth.
-    reasons = Counter(str(x) for r in reps for x in (r.get('reasons') or []))
+    left = (meta.get('summary') or {}).get('trailing')           # walked away to end the set: not an attempt
+    reasons = Counter(str(x) for r in reps if not left or r['index'] != left for x in (r.get('reasons') or []))
     tips = {'HALF_REP': 'Review the required range of motion on the exercise card.',
             'BOUNCING': 'Try a slower, controlled movement.', 'TOO_FAST': 'Use a controlled pace.',
             'LOST_TRACKING': tracking_tip(selected['exercise'], 'en'),       # /insights is English only

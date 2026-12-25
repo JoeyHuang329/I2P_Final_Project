@@ -9,6 +9,12 @@ from coach.eval.common import OUT, TBD, card_thresholds, find_session, stats, ta
 from coach.eval.replay import live_summary, meta, replay
 
 
+def live_attempted(summary: dict) -> int | None:
+    """The web page leaves out the attempt cut off when the user left to end the set; replay still sees it."""
+    n = summary.get("reps_attempted")
+    return n if n is None else n + bool(summary.get("trailing"))
+
+
 def evaluate(rows: list[gtm.GTRow], root: Path | None = None, figures: bool = True,
              out: Path = OUT, replayed: dict | None = None) -> dict:
     """replayed: {session: summary} cache shared with the other evaluators."""
@@ -27,7 +33,7 @@ def evaluate(rows: list[gtm.GTRow], root: Path | None = None, figures: bool = Tr
         row = {"session": r.session, "card": r.card or rp.get("variation") or "", "condition": r.condition,
                "true_attempted": r.true_attempted, "true_valid": r.true_valid,
                "replay_attempted": rp.get("reps_attempted"), "replay_valid": rp.get("reps_valid"),
-               "live_attempted": lv.get("reps_attempted"), "live_valid": lv.get("reps_valid")}
+               "live_attempted": live_attempted(lv), "live_valid": lv.get("reps_valid")}
         row["err_valid"] = row["replay_valid"] - r.true_valid
         row["err_attempted"] = row["replay_attempted"] - r.true_attempted
         per.append(row)

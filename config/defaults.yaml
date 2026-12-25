@@ -113,6 +113,7 @@ session:                    # 一次錄製 = 一組；CLI：--exercise --view --
   slow_eccentric: false     # v1：K4「慢慢下」開關；CLI：--slow
   target_reps: null         # v4 A2：做到這麼多「有效」下就結束這一組；null = 自由練習（由課表帶入）
   target_hold_s: null       # v4 A2：棒式的有效秒數目標
+  trailing_s: 3.0           # v4 BG2：自由練習按「結束這一組」前這麼久內的追蹤中斷，算是離開鏡頭，不列入嘗試；0 = 關閉
   finish_max_s: 5.0         # v4 A2：達標後等語音播完再結束，最多等這麼久
 
 setup:                      # 架機檢核器（T2.6）

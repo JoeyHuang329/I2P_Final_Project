@@ -551,3 +551,11 @@ ready.jj_cross: "Face the camera, ankles crossed, arms crossed in front of your 
 ready.bu_no_jump: "Side-on to the camera, stand tall, leave room in front to get down."
 ready.bu_std: "Side-on to the camera, stand tall, leave room in front, check there is no lamp above you."
 ready.bu_pushup: "Side-on to the camera, stand tall, leave room in front, check there is no lamp above you."
+
+# BG1 開合跳逾時、BG2 結束時離開
+reason.TIMEOUT.jack: did not return to the start position
+explain.TIMEOUT.jack: "Did not return to the start position (feet together, arms down)"
+explain.TIMEOUT.jack_cross: "Did not return to the start position (ankles crossed, arms crossed in front of the chest)"
+coach.label.TIMEOUT.jack: "Did not return to the start position"
+web.summary.trailing: left at the end
+web.summary.trailing_note: "One more attempt was cut off when you left the view to end the set. It is not counted."

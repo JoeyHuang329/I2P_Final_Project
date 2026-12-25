@@ -551,3 +551,11 @@ ready.jj_cross: "面向鏡頭，雙腳交叉站，雙手在胸前交叉。"
 ready.bu_no_jump: "側對鏡頭站直，前方留出趴下的空間。"
 ready.bu_std: "側對鏡頭站直，前方留出趴下的空間，確認頭上沒有燈。"
 ready.bu_pushup: "側對鏡頭站直，前方留出趴下的空間，確認頭上沒有燈。"
+
+# BG1 開合跳逾時、BG2 結束時離開
+reason.TIMEOUT.jack: 沒有收回到起始姿勢
+explain.TIMEOUT.jack: "沒有收回到起始姿勢（雙腳併攏、雙手放下）"
+explain.TIMEOUT.jack_cross: "沒有收回到起始姿勢（雙腳交叉、雙手在胸前交叉）"
+coach.label.TIMEOUT.jack: "沒有收回到起始姿勢"
+web.summary.trailing: 結束時離開
+web.summary.trailing_note: "另有一下是結束時離開鏡頭造成的，不列入計算。"

@@ -57,7 +57,7 @@ def create_app(service: EngineService) -> FastAPI:
         return await call_next(request)
 
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
-    templates.env.globals.update(t=i18n.t, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
+    templates.env.globals.update(t=i18n.t, reason=i18n.reason, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
                                  web=service.cfg.web, features=service.cfg.features)
     templates.env.filters.update(sin_=math.sin, cos_=math.cos, pct=lambda x: f"{100 * x:.0f}%")
     app.state.templates = templates

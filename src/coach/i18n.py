@@ -60,6 +60,12 @@ def t(key: str, lang: str | None = None, **kw) -> str:
         return s
 
 
+def reason(code: str, exercise: str | None = None) -> str:
+    """原因的短名稱；同一個原因碼在某個動作有更清楚的說法時用那一句。"""
+    special = f"reason.{code}.{exercise}"
+    return t(special if special in strings("en") else f"reason.{code}")
+
+
 def cue_text(cue_id: str, lang: str | None = None, **kw) -> str:
     lang = lang or get_lang()
     c = cues(lang).get(cue_id) or cues("en").get(cue_id)

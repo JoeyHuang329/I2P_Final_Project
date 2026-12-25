@@ -3,6 +3,16 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 BG1 + BG2: clearer jack timeout, walking away is not an attempt - 2026-12-26
+
+### Changed
+- Jumping jacks: a timeout now says that you did not return to the start position. The code `TIMEOUT` is unchanged.
+
+### Fixed
+- Free practice: when the last attempt is a tracking loss within `session.trailing_s` (3 s) before you end the set, it is
+  not counted as an attempt or a reason any more (`summary.trailing` = its index). The table still lists it.
+  `events.jsonl`, replay and the golden recordings are unchanged; workouts of a plan are counted as before.
+
 ## [Unreleased] - v4 ST1 + ST2: ready pose, corrected pictures - 2026-12-26
 
 ### Added

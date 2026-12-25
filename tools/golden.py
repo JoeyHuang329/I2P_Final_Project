@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
             if sm.get("hold"):
                 exp |= {"breaks": sm["hold"]["n_breaks"], "effective_s": sm["hold"]["effective_s"]}
             else:
-                exp |= {"reps_valid": sm.get("reps_valid"), "reps_attempted": sm.get("reps_attempted")}
+                exp |= {"reps_valid": sm.get("reps_valid"), "reps_attempted": sm.get("reps_attempted", 0) + bool(sm.get("trailing"))}   # replay still sees it
         for k, v in (("reps_valid", a.expect_valid), ("reps_attempted", a.expect_attempted),
                      ("breaks", a.expect_breaks), ("effective_s", a.expect_effective)):
             if v is not None:
