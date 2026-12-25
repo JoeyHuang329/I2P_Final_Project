@@ -129,6 +129,8 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 if last_idx is not None and raw.frame_idx > last_idx + 1:
                     summ.drops += raw.frame_idx - last_idx - 1
                 last_idx = raw.frame_idx
+                if session is not None:
+                    backend.allow_relock(session.nothing_counted)
                 st: FrameState = pipe.step(raw)
                 summ.frames += 1
                 summ.pose_ok += int(st.pose_raw.ok)

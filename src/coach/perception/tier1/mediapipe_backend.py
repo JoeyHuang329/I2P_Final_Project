@@ -74,7 +74,7 @@ class MediaPipeBackend(PoseBackend):
         )
         self._lm = vision.PoseLandmarker.create_from_options(opts)
         self._last_ms = -1
-        self._subject = SubjectLock()
+        self._subject = SubjectLock(cfg.relock_after_s)
         self._consecutive_errors = 0
         self.model_path = path
 
@@ -118,6 +118,9 @@ class MediaPipeBackend(PoseBackend):
                          skeleton=self.skeleton, ok=True, image_wh=(w, h), kp3d=kp3d,
                          frame_idx=raw.frame_idx, backend="mediapipe", n_persons=len(cands),
                          tracking_status="locked")
+
+    def allow_relock(self, allowed: bool) -> None:
+        self._subject.allow_relock = allowed
 
     def close(self) -> None:
         self._lm.close()

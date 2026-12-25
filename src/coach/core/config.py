@@ -114,6 +114,7 @@ class Tier1Cfg(Strict):
     min_detection_conf: float = Field(0.5, ge=0, le=1)
     min_presence_conf: float = Field(0.5, ge=0, le=1)
     min_tracking_conf: float = Field(0.5, ge=0, le=1)
+    relock_after_s: float = Field(1.5, ge=0)    # 還沒開始計數時，主角跟丟這麼久就重新鎖定唯一的人；0 = 不重新鎖定
 
 
 class Tier2Cfg(Strict):

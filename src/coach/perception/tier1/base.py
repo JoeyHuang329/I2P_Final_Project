@@ -23,5 +23,8 @@ class PoseBackend(ABC):
     def declares(self) -> set[str]:
         """此 backend 提供的感知能力（給 PerceptionCapabilities.probe）。"""
 
+    def allow_relock(self, allowed: bool) -> None:  # noqa: B027
+        """這一組還沒有任何成績時為 True：主角跟丟後可以重新鎖定畫面中唯一的人。沒有主角鎖定的 backend 不用理會。"""
+
     def close(self) -> None:  # noqa: B027  （刻意的空預設）
         pass

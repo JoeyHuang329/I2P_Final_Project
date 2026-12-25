@@ -76,6 +76,43 @@ def test_no_silent_relock_after_absence_or_large_jump():
         np.testing.assert_allclose(lock.last.center, target.center)
 
 
+def test_relocks_on_the_only_person_before_anything_is_counted():
+    """Locked while standing, lost for a moment while lying down: must not stay lost for the whole set."""
+    lock = SubjectLock(relock_after_s=1.5)
+    lock.allow_relock = True
+    lock_on(lock, subject())
+    prone = subject(400, 420, colour=3)
+    got = [lock.choose([prone], 0.12 + i * 0.04) for i in range(60)]
+    assert got[:34] == [None] * 34                      # not before relock_after_s
+    assert got[-20:] == [0] * 20
+    np.testing.assert_allclose(lock.last.center, prone.center)
+
+
+@pytest.mark.parametrize("people", [[subject(400), subject(600)], [subject(400), None]])
+def test_does_not_relock_when_it_is_unclear_who_the_subject_is(people):
+    lock = SubjectLock(relock_after_s=1.5)
+    lock.allow_relock = True
+    lock_on(lock, subject())
+    for i in range(100):
+        assert lock.choose(people, 0.12 + i * 0.04) is None
+
+
+def test_session_allows_relock_only_until_something_counts():
+    from coach.catalog import variation_cli
+    for card, seconds in (("sq_std", 14), ("pl_std", 8), ("bu_no_jump", 9)):
+        cfg = load_config(profile="synthetic", cli=[*variation_cli(card), "recording.enabled=false",
+                                                    "session.side_only_squat=true",
+                                                    f"source.synthetic.seconds={seconds}"])
+        from coach.app.live import build
+        source, backend, _ = build(cfg, realtime_synthetic=False)
+        pipe, session, seen = Tier1Pipeline(cfg, backend), SetSession(cfg), []
+        for raw in source:
+            seen.append(session.nothing_counted)
+            session.step(pipe.step(raw))
+        assert seen[0] and not seen[-1], card
+        assert seen == sorted(seen, reverse=True), card   # never allowed again once something counted
+
+
 def test_multiple_people_at_start_never_acquire():
     lock = SubjectLock()
     for t in np.arange(0, 2, 0.04):

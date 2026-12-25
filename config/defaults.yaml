@@ -68,6 +68,7 @@ perception:
     min_detection_conf: 0.5
     min_presence_conf: 0.5
     min_tracking_conf: 0.5
+    relock_after_s: 1.5     # 還沒有任何一下（或任何有效秒數）時，跟丟這麼久就重新鎖定畫面中唯一的人；0 = 關
   tier2:
     enabled: false          # ★ 預設關閉，整條管線不依賴它（W8 才接 S1）
     backend: rtmw

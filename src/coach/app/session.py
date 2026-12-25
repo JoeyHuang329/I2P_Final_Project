@@ -234,6 +234,15 @@ class SetSession:
         return Missing("OUT_OF_POSITION", "trunk", v, band[0] if v < band[0] else band[1],
                        FEATURE_REGISTRY[feat].unit)
 
+    @property
+    def nothing_counted(self) -> bool:
+        """這一組還沒有任何成績：主角跟丟時可以放心重新鎖定，不會把別人的動作算進來。"""
+        if self.state != "counting":
+            return True
+        if self.is_hold:
+            return self.hold.total_s == 0
+        return self.fsm.reps_attempted == 0 and not self.fsm.in_rep
+
     # ─────────────── 主迴圈 ───────────────
     def step(self, st: FrameState, roll_calib: float | None = None) -> SessionTick:
         t = st.raw.ts

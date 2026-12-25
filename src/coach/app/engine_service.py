@@ -331,6 +331,7 @@ class EngineService:
                     i18n.set_lang(lang)
                     audio.set_lang(lang)
                     self._publish({"type": "lang", "lang": lang})
+                backend.allow_relock(session.nothing_counted)
                 st = pipe.step(raw)
                 frames += 1
                 pose_ok += int(st.pose_raw.ok)

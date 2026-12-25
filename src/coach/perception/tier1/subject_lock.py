@@ -3,8 +3,10 @@
 No face recognition, identities, image storage, or external inference. When two
 people pass nearby, continue on a confident match. Only abstain when the
 subject is actually lost or continuity is uncertain.
-The lock is retained until a session restarts; a missing person is never silently
-replaced by the biggest remaining detection.
+A missing person is never silently replaced by the biggest remaining detection.
+The one exception: before anything has been counted (``allow_relock``), a subject lost for
+``relock_after_s`` is forgotten and the only person in view is acquired again. Otherwise somebody
+who was locked while standing and lost for a moment while lying down stays lost for the whole set.
 """
 
 from __future__ import annotations
@@ -101,7 +103,9 @@ def _match(a: Subject, b: Subject, max_distance: float, reacquiring: bool) -> fl
 
 
 class SubjectLock:
-    def __init__(self):
+    def __init__(self, relock_after_s: float = 1.5):
+        self.relock_after_s = relock_after_s     # 0 = never
+        self.allow_relock = False                # set every frame by the owner of the session
         self.last: Subject | None = None
         self.last_ts: float | None = None
         self.velocity = np.zeros(2)
@@ -118,6 +122,10 @@ class SubjectLock:
 
     def choose(self, candidates: list[Subject | None], ts: float) -> int | None:
         valid = [(i, s) for i, s in enumerate(candidates) if s is not None]
+        if (self.allow_relock and self.relock_after_s > 0 and self.last is not None and self.paused
+                and len(candidates) == len(valid) == 1 and ts - self.last_ts >= self.relock_after_s):
+            self.last, self.last_ts = None, None
+            self.pending, self.confirmed = None, 0
         if not valid:
             self.miss("lost" if self.last is not None else "acquiring")
             return None
