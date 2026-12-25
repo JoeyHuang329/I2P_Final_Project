@@ -19,6 +19,7 @@
     <div id="subject-tracking-hint" class="note" role="status" hidden></div>
     <div id="exercise-tracking-hint" class="note" hidden></div>
     <div id="waiting" class="note" hidden>{{ t('web.live.waiting_position') }}</div>
+    <div id="ready-box" class="ready" hidden><h3>{{ t('ready.title') }}</h3><img id="ready-img" alt=""><p id="ready-text"></p></div>
     <div id="setup-box" hidden><h3>{{ t('web.live.setup') }}</h3><ul id="setup"></ul></div>
     {% if features.admin_skip %}
     <div id="admin" class="admin" hidden data-session="{{ status.session_id or '' }}" data-waiting="{{ t('admin.waiting') }}" data-help="{{ t('admin.skip.help') }}">

@@ -63,6 +63,11 @@ if (page === "live") {
         if (e.target) $("goal").textContent = e.target.text;
         $("phase").textContent = e.phase_text;
         window.showExplainCard(e.card);
+        $("ready-box").hidden = !e.ready;                    // 只有還沒開始計數時才有
+        if (e.ready && $("ready-text").textContent !== e.ready.text) {
+          $("ready-text").textContent = e.ready.text;
+          $("ready-img").src = `/static/generated/mannequin/${e.ready.card}_ready.png`;
+        }
         $("setup-box").hidden = !e.setup;
         if (e.setup) list($("setup"), e.setup.map((c) => ({ ...c, text: `${c.status === "pass" ? "✓" : c.status === "fail" ? "✗" : "·"} ${c.label} ${c.hint}` })), (c) => c.status);
         $("knob-box").hidden = !e.knobs;

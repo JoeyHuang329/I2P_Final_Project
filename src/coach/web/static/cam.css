@@ -9,6 +9,7 @@ html, body { margin: 0; height: 100%; background: #111; color: #fff; overflow: h
        max-width: min(60vw, 30rem); text-shadow: 0 1px 4px #000; pointer-events: none; }
 #count b { font-size: 5rem; line-height: 1; } #count small { font-size: 2rem; opacity: .8; }
 #phase { font-size: 1.2rem; opacity: .85; }
+#ready { font-size: 1.15rem; line-height: 1.4; margin-top: .3rem; }
 #msg { font-size: 1.25rem; font-weight: 600; margin-top: .3rem; }
 #last.bad { color: #ff9aa8; } #last.ok { color: #8ee6ae; }
 #dock { position: fixed; bottom: 0; left: 0; right: 0; }

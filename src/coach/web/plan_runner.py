@@ -157,7 +157,7 @@ class PlanRunner:
                    "note": i18n.t(self._note) if self._note else "", "last": self._last_text(run, cat)}
             if run.status == "active":
                 it = run.items[run.item]
-                out |= {"card": it.card, "name": card_name(cat, it.card),
+                out |= {"card": it.card, "name": card_name(cat, it.card), "ready": i18n.t(f"ready.{it.card}"),
                         "goal": i18n.t(f"plan.goal.{it.unit}", n=it.target),
                         "where": i18n.t("plan.where", item=run.item + 1, items=len(run.items),
                                         set=run.set + 1, sets=it.sets)}

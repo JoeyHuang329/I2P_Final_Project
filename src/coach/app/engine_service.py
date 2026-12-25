@@ -532,6 +532,11 @@ def _tick_to_web(session, tick, fps: float) -> dict:
     out = {"type": "tick", "state": session.state, "phase": session.phase,
            "phase_text": i18n.t(f"phase.{session.phase_label}"), "fps": round(fps, 1),
            "in_position": bool(tick.in_position)}
+    if session.spec is not None and session.state != "counting":
+        # 要先面向鏡頭量站距的卡：轉身之前不能說「側對鏡頭」
+        turn_later = session.spec.two_stage and session.state == "setup"
+        out["ready"] = {"card": session.spec.id,
+                        "text": i18n.t("web.camera.two_stage" if turn_later else f"ready.{session.spec.id}")}
     if session.control is not None:
         out["target"] = session.control.as_dict()
         out["target"]["text"] = (i18n.t("plan.end.target") if out["target"]["reached"]

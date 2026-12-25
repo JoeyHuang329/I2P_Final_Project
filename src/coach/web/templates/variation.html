@@ -5,6 +5,9 @@
 <p><a href="/exercise/{{ spec.exercise }}">← {{ t('web.exercise.' ~ spec.exercise) }}</a></p>
 <div class="detail">
   <div class="detail-visual">
+    <h2 class="step">{{ t('ready.step1') }}</h2>
+    <div class="ready" id="ready"><img src="/static/generated/mannequin/{{ spec.id }}_ready.png" alt=""><p>{{ t('ready.' ~ spec.id) }}</p></div>
+    <h2 class="step">{{ t('ready.step2') }}</h2>
     <img class="demo big" src="{{ c.gif }}" alt="">
     <div class="maps big"><img src="{{ c.img_front }}" alt=""><img src="{{ c.img_back }}" alt=""></div>
   </div>

@@ -8,6 +8,7 @@
   </div><div class="rest-next">
     <img src="/static/generated/mannequin/{{ p.card }}.gif" alt="">
     <small>{{ t('plan.next') }} · {{ p.where }}</small><strong>{{ p.name }}</strong><b>{{ p.goal }}</b>
+    <div class="ready"><img src="/static/generated/mannequin/{{ p.card }}_ready.png" alt=""><p><b>{{ t('ready.title') }}</b><br>{{ p.ready }}</p></div>
       <p class="muted">{{ t('plan.next_help') }}</p>
   </div></div>
   {% if p.last %}<p class="rest-last">{{ p.last }}</p>{% endif %}

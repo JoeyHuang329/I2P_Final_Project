@@ -100,7 +100,7 @@ function showPlan(e) {
   $("plan-where").textContent = active ? e.where : "";
   $("plan-name").textContent = active ? e.name : "";
   $("plan-goal").textContent = active ? e.goal : "";
-  $("plan-note").textContent = e.phase === "paused" ? `${e.note} ${T.pausedHelp}` : "";
+  $("plan-note").textContent = e.phase === "paused" ? `${e.note} ${T.pausedHelp}` : e.phase === "rest" ? e.ready : "";
 }
 
 function onEvent(e) {
@@ -112,6 +112,7 @@ function onEvent(e) {
     $("attempted").textContent = "/" + (hold ? Math.round(e.hold_total_s) + " s" : e.attempted);
     $("goal").textContent = e.target ? e.target.text : "";
     $("phase").textContent = e.phase_text;
+    $("ready").textContent = e.ready ? e.ready.text : "";
     if (e.setup) say(e.setup.filter((c) => c.hint).map((c) => `${c.label}: ${c.hint}`).join(" · "));
     else if (e.waiting_position) say(T.waiting);
     else if ($("msg").dataset.cue !== "1") say("");
@@ -126,7 +127,7 @@ function onEvent(e) {
   } else if (e.type === "status" && e.state === "running") { $("plan").hidden = true; $("last").textContent = ""; say(""); showCard(null);
   } else if (e.type === "camera") showCard(null);
   else if (e.type === "plan") showPlan(e);
-  else if (e.type === "done") { say(T.ended); showCard(null); $("phase").textContent = ""; }
+  else if (e.type === "done") { $("ready").textContent = ""; say(T.ended); showCard(null); $("phase").textContent = ""; }
   else if (e.type === "error") say(T.error);
 }
 

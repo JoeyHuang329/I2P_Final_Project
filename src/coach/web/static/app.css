@@ -110,3 +110,13 @@ header.top, header.top nav { flex-wrap: wrap; }
 .rest-next { flex: 1; min-width: 300px; } .rest-next img { max-width: 100%; height: 190px; object-fit: contain; }
 .rest-next small { display: block; font-size: 1.1rem; color: var(--muted); }
 .rest-next strong { display: block; font-size: 2.4rem; } .rest-next b { font-size: 1.8rem; }
+
+/* v4 ST1：準備姿勢（圖 + 一句話） */
+.step { margin: .2rem 0 .5rem; font-size: 1.2rem; }
+.ready { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; margin: 0 0 1rem; font-size: 1.15rem; line-height: 1.5; }
+.ready[hidden] { display: none; }
+.ready h3, .ready p { margin: 0; }
+.ready img, .rest-next .ready img { display: block; height: 130px; max-width: 100%; object-fit: contain; margin: 0 auto; }
+.rest-next .ready { display: flex; gap: 1rem; align-items: center; margin-top: .8rem; } .rest-next .ready img { margin: 0; } .rest-next .ready b { font-size: 1.15rem; }
+#ready-box:not([hidden]) { display: grid; grid-template-columns: 100px 1fr; gap: 0 .6rem; align-items: center; padding: .5rem .7rem; }
+#ready-box h3 { grid-column: 1 / -1; } #ready-box img { height: 90px; }

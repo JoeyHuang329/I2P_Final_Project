@@ -3,6 +3,18 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 ST1 + ST2: ready pose, corrected pictures - 2026-12-26
+
+### Added
+- Every card has a ready pose (one sentence in both languages, one picture `<id>_ready.png`): on the card page before the
+  demonstration, on the live page and the phone until counting starts, and on the rest page for the next item.
+
+### Fixed
+- Jumping jack pictures: both sides have the same colour. In the step jack the stepping foot is on the floor and an arrow
+  shows that it goes out to the side.
+- Side plank, knee plank and long-lever plank have their own pictures; they all showed a standard plank before.
+- Only the drawing changed. `sim/rig.py`, which also makes the synthetic test data, did not.
+
 ## [Unreleased] - v4 K1: result page review in both languages - 2026-12-26
 
 ### Changed
