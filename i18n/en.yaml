@@ -559,3 +559,21 @@ explain.TIMEOUT.jack_cross: "Did not return to the start position (ankles crosse
 coach.label.TIMEOUT.jack: "Did not return to the start position"
 web.summary.trailing: left at the end
 web.summary.trailing_note: "One more attempt was cut off when you left the view to end the set. It is not counted."
+
+# ── Overtime and personal standard (v4 BX1, PG1; docs/v4/E13) ──
+plan.over.waiting: Target reached! Keep going if you like
+plan.over.reps: "Over target +{n} reps"
+plan.over.seconds: "Over target +{n} s"
+progress.over.reps: "{n} reps over your standard!"
+progress.over.seconds: "{n} seconds over your standard!"
+progress.better.reps: "Your standard for {name}: {old} → {new} reps, from your next workout."
+progress.better.seconds: "Your standard for {name}: {old} → {new} seconds, from your next workout."
+progress.low.reps: "Your standard for {name}: {old} → {new} reps. Make every rep solid first."
+progress.low.seconds: "Your standard for {name}: {old} → {new} seconds. Make the hold solid first."
+progress.undo_low.reps: "Your standard for {name} is back to {new} reps."
+progress.undo_low.seconds: "Your standard for {name} is back to {new} seconds."
+progress.same.reps: "Your standard for {name}: {new} reps per set."
+progress.same.seconds: "Your standard for {name}: {new} seconds per set."
+progress.undo: Change it back
+progress.undone: Changed back to the previous standard.
+progress.harder: "You reached the limit for this card. You could try: {name}"

@@ -295,6 +295,27 @@ battle:                     # 魔王戰（v4 BO1）：血量 = hp_base + hp_per_
   hp_base: 40
   hp_per_level: 20
 
+overtime:                   # BX1：做到目標後繼續做（docs/v4/E13 §2）；開關是 features.overtime
+  idle_s: 5.0               # 達標後這麼久沒有開始新的一下就結束
+  stuck_s: 12.0             # 停在一下的中間這麼久，當作已經不做了
+  off_pose_s: 2.0           # 棒式：姿勢跑掉這麼久就結束
+  bad_reps: 2               # 連續無效幾下就結束
+  warnings: 3               # 塌腰等安全警示累計幾次就結束
+  max_factor: 3.0           # 最多做到目標的幾倍，而且不超過下面的安全上限（下；棒式是秒）
+  max_reps: {pushup: 60, squat: 100, jack: 150, leg_raise: 60, burpee: 30, plank: 180}
+
+progress:                   # PG1：個人標準值自動調整（docs/v4/E13 §3）；開關是 features.standards
+  up_fraction: 0.5          # 超過標準時往上調差距的幾成；1.0 = 直接跟上
+  min_quality: 0.8          # 有效 ÷ 嘗試低於這個值就不往上調
+  max_factor: 2.0           # 一次最多變成幾倍
+  ignore_last: 2            # 超標階段最後連續的無效，算品質時最多不計幾下
+  low_fraction: 0.7         # 連續兩個訓練日都不到標準的七成 → 往下調
+  down_fraction: 0.1
+  cap_reps: 30              # 單卡上限；到了就建議換難一點的卡
+  cap_hold_s: 60
+  min_reps: 3
+  min_hold_s: 5
+
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──
   phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true

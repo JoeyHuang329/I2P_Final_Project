@@ -285,6 +285,14 @@ cues:
     text: Target reached. Well done!
     track: cognitive
     level: L3
+  cue_target_go_on:
+    text: Target reached! Keep going if you want more.
+    track: cognitive
+    level: L3
+  cue_overtime_done:
+    text: Great work going past your target!
+    track: cognitive
+    level: L3
   cue_rest_over:
     text: Get ready for the next set. Step back into the frame.
     track: cognitive

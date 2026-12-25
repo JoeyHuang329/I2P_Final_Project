@@ -351,6 +351,33 @@ class BattleCfg(Strict):
     hp_per_level: int = Field(20, ge=1)
 
 
+class OvertimeCfg(Strict):
+    """BX1：做到目標之後繼續做（docs/v4/E13 §2）。開關是 features.overtime。"""
+
+    idle_s: float = Field(5.0, gt=0, le=30)          # 達標後這麼久沒有開始新的一下就結束
+    stuck_s: float = Field(12.0, gt=0, le=60)        # 停在一下的中間這麼久，當作已經不做了
+    off_pose_s: float = Field(2.0, gt=0, le=30)      # 棒式：姿勢跑掉這麼久就結束
+    bad_reps: int = Field(2, ge=1)                   # 連續無效幾下就結束
+    warnings: int = Field(3, ge=1)                   # 塌腰等安全警示累計幾次就結束
+    max_factor: float = Field(3.0, ge=1)             # 最多做到目標的幾倍
+    max_reps: dict[str, int] = {}                    # 每個動作的安全上限（下；棒式是秒）
+
+
+class ProgressCfg(Strict):
+    """PG1：個人標準值自動調整（docs/v4/E13 §3）。開關是 features.standards。"""
+
+    up_fraction: float = Field(0.5, gt=0, le=1)      # 超過標準時往上調差距的幾成；1.0 = 直接跟上
+    min_quality: float = Field(0.8, ge=0, le=1)
+    max_factor: float = Field(2.0, ge=1)
+    ignore_last: int = Field(2, ge=0)                # 超標階段最後連續的無效，算品質時最多不計幾下
+    low_fraction: float = Field(0.7, ge=0, le=1)
+    down_fraction: float = Field(0.1, ge=0, le=1)
+    cap_reps: int = Field(30, ge=1, le=100)
+    cap_hold_s: int = Field(60, ge=1, le=100)
+    min_reps: int = Field(3, ge=1)
+    min_hold_s: int = Field(5, ge=1)
+
+
 class FeaturesCfg(Strict):
     """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
 
@@ -414,6 +441,8 @@ class AppCfg(Strict):
     audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
     web: WebCfg = Field(default_factory=WebCfg)
+    overtime: OvertimeCfg = Field(default_factory=OvertimeCfg)
+    progress: ProgressCfg = Field(default_factory=ProgressCfg)
     battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 

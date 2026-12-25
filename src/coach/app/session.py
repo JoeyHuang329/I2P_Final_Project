@@ -32,7 +32,7 @@ from coach.engine.explain import explain
 from coach.engine.fsm import FsmEvent, RepFSM
 from coach.engine.hold import HoldFSM, HoldPhase
 from coach.engine.set_control import CODE as TARGET_CODE
-from coach.engine.set_control import SetController
+from coach.engine.set_control import OvertimeRules, SetController
 from coach.engine.setup_check import SetupReport, SetupValidator
 from coach.engine.view_contract import ViewContract
 from coach.features.core import FEATURE_REGISTRY, Missing
@@ -187,6 +187,7 @@ class SetSession:
         self.history: list[tuple[float, float | None, str]] = []   # (t, signal, phase)：UI 小圖
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
+        self.safety_warnings = 0
         self.setup_skipped: dict | None = None                 # SK1：管理員跳過檢查時，當時沒過的項目
         self._carry: list[FsmEvent] = []                       # 在兩幀之間產生、要跟著下一幀記錄的事件
         self._shown: tuple[float, dict] | None = None          # 上一下的解說（C1；下一下開始就清掉）
@@ -203,8 +204,18 @@ class SetSession:
             raise ValueError(f"{self.exercise} needs session."
                              f"{'target_hold_s' if self.is_hold else 'target_reps'}, not the other one")
         if self.is_hold:
-            return None if s.target_hold_s is None else SetController(s.target_hold_s, "seconds")
-        return None if s.target_reps is None else SetController(s.target_reps, "reps")
+            return None if s.target_hold_s is None else SetController(
+                s.target_hold_s, "seconds", rules=self._overtime(s.target_hold_s, self.cfg.overtime.off_pose_s))
+        return None if s.target_reps is None else SetController(
+            s.target_reps, "reps", rules=self._overtime(s.target_reps, self.cfg.overtime.idle_s))
+
+    def _overtime(self, target: float, idle_s: float) -> OvertimeRules | None:
+        """BX1：達標之後可以繼續做。關閉時沒有規則，做到目標就結束。"""
+        o = self.cfg.overtime
+        if not self.cfg.features.overtime:
+            return None
+        most = min(target * o.max_factor, o.max_reps.get(self.exercise, target))
+        return OvertimeRules(idle_s, o.stuck_s, o.bad_reps, o.warnings, max(target, most))
 
     # ─────────────── 查詢 ───────────────
     @property
@@ -363,11 +374,15 @@ class SetSession:
         for d in detections:
             events.append(FsmEvent("detection", t, info=d.as_dict()))
             self.det_counts[d.code] = self.det_counts.get(d.code, 0) + 1
+            self.safety_warnings += d.level == "L0"
             self.last_detection = d
         cues = [CueRequest(d.cue, d.level, d.code, d.t_confirm, d.t_decided)
                 for d in detections if d.cue] + cues           # L0 排在前面
         if self.control is not None and self.state == "counting":
-            new, say = self.control.update(t, self.hold.effective_s if self.is_hold else self.fsm.reps_valid)
+            new, say = (self.control.update(t, self.hold.effective_s, busy=self.hold.phase is HoldPhase.HOLD,
+                                            warnings=self.safety_warnings) if self.is_hold
+                        else self.control.update(t, self.fsm.reps_valid, self.fsm.reps_attempted, self.fsm.in_rep,
+                                                 self.safety_warnings))
             events += new
             cues += [CueRequest(c, "cognitive", TARGET_CODE, t, time.perf_counter()) for c in say]
 

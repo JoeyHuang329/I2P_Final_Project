@@ -20,6 +20,17 @@
       <div class="muted">{{ t('web.summary.valid') }} / {{ t('web.summary.attempted') }}</div>
     {% endif %}
 
+    {% if progress %}
+    <div class="panel standard" id="standard">
+      {% if progress.over %}<b class="ok">{{ progress.over }}</b>{% endif %}
+      <p>{{ progress.line }}</p>
+      {% if progress.can_undo %}
+      <form method="post" action="/api/progress/undo" class="inline"><input type="hidden" name="card" value="{{ progress.card }}"><input type="hidden" name="sid" value="{{ sid }}"><button class="ghost">{{ t('progress.undo') }}</button></form>
+      {% elif progress.undone %}<p class="muted">{{ t('progress.undone') }}</p>{% endif %}
+      {% if progress.harder %}<p><a href="/variation/{{ progress.harder.card }}">{{ progress.harder.text }}</a></p>{% endif %}
+    </div>
+    {% endif %}
+
     <h3>{{ t('web.summary.invalid') }}</h3>
     {% if s.invalid_reasons %}
       <ul>{% for k, n in s.invalid_reasons.items() %}<li>{{ reason(k, s.exercise) }} × {{ n }}</li>{% endfor %}</ul>

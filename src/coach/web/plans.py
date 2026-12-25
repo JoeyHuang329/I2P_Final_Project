@@ -10,14 +10,17 @@ import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from coach import i18n
+from coach.engine.standards import default_dose
 from coach.recording.recorder import write_json_atomic
-from coach.web.workout_plan import DAY_NAMES
+from coach.web.gate import needs
+from coach.web.workout_plan import DAY_NAMES, plannable
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -112,11 +115,29 @@ def today(plan: Plan, cat, now: datetime) -> dict:
     return days[0] | {"is_today": days[0]["weekday"] == order[0], "days": days}
 
 
+def with_standards(svc, items: list[Item]) -> list[Item]:
+    """PG1：每項的目標換成這位使用者的標準值；還沒有的照菜單。功能關閉時原樣回傳。"""
+    if svc.progress is None:
+        return items
+    return [i if (v := svc.progress.standard(i.card)) is None else i.model_copy(update={"target": min(v, 100)}) for i in items]
+
+
+def dose_for(svc, cat):
+    """還沒有標準值時，這張卡的起點：本週計畫裡的劑量，沒有就用初學者的劑量。"""
+    def dose(card: str, exercise: str) -> int:
+        plan, _ = load(svc, cat())
+        return next((i.target for d in (plan.days if plan else []) for i in d.items if i.card == card),
+                    default_dose(exercise, "beginner"))
+    return dose
+
+
 def home_context(svc, cat, runner, now: datetime | None = None) -> dict | None:
     """首頁「今天」區塊；功能關閉時為 None。有一場還沒做完時，先處理那一場。"""
     if runner is None:
         return None
     plan, broken = load(svc, cat)
+    if plan:
+        plan = plan.model_copy(update={"days": [d.model_copy(update={"items": with_standards(svc, d.items)}) for d in plan.days]})
     exclude = svc.cfg.web.plan_exclude
     testing = sorted({i.card for d in plan.days for i in d.items if i.card in exclude}) if plan else []
     return {"broken": broken, "testing": [card_name(cat, c) for c in testing], "plan": today(plan, cat, now or datetime.now()) if plan else None,
@@ -161,7 +182,10 @@ def start_plan(request: Request, weekday: str = Form(...), source: str = Form("c
     items = next((d.items for d in plan.days if d.weekday == weekday), None) if plan else None
     if items is None:
         return RedirectResponse("/", status_code=303)          # 計畫在別的分頁換掉了
-    runner.start(plan.id, weekday, items, source)
+    if svc.progress is not None and not runner.unfinished:
+        for i in items:                                        # 第一次做的卡：菜單的劑量就是標準值
+            svc.progress.ensure(i.card, i.unit, i.target)
+    runner.start(plan.id, weekday, with_standards(svc, items), source)
     return here(request)
 
 
@@ -205,3 +229,32 @@ def activate(request: Request, new: NewPlan):
     path_of(svc).parent.mkdir(parents=True, exist_ok=True)
     write_json_atomic(path_of(svc), plan.model_dump())
     return {"id": plan.id}
+
+
+@router.post("/api/progress/undo", dependencies=needs("standards"))
+def undo_standard(request: Request, card: str = Form(...), sid: str = Form(...)):
+    """結算頁的「改回」：只能把這一組造成的調整改回去。"""
+    svc = request.app.state.service
+    svc.progress.undo(card, sid)
+    return RedirectResponse(f"/summary/{quote(sid, safe='')}", status_code=303)
+
+
+def progress_view(svc, cat, s: dict, sid: str) -> dict | None:
+    """結算頁的「標準值」區塊；文字在這裡翻好。"""
+    p = s.get("progress")
+    if svc.progress is None or not p or s.get("variation") not in cat:
+        return None
+    card, change = s["variation"], p["change"]
+    name, now = card_name(cat, card), svc.progress.last_change(card)
+    out = {"card": card, "over": i18n.t(f"progress.over.{p['unit']}", n=p["over"]) if p["over"] else "",
+           "line": i18n.t(f"progress.{'same' if change is None else change['why']}.{p['unit']}", name=name, old=change and change["old"],
+                          new=change["new"] if change else p["value"]),
+           "undone": bool(change and now and now.sid == sid and now.why == "manual"),
+           "can_undo": bool(change and now and now.sid == sid and now.why != "manual"), "harder": None}
+    if p["at_cap"]:
+        spec = cat[card]
+        more = sorted((c for c in plannable(cat, svc.cfg.web.plan_exclude).values()
+                       if c.exercise == spec.exercise and c.difficulty > spec.difficulty), key=lambda c: (c.difficulty, c.axis != "base", c.id))
+        if more:
+            out["harder"] = {"card": more[0].id, "text": i18n.t("progress.harder", name=card_name(cat, more[0].id))}
+    return out

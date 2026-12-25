@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from coach import i18n
 from coach.engine.explain import UNMEASURED_CODES
+from coach.engine.standards import default_dose
 from coach.web import coach_analysis as ca
 
 router = APIRouter()
@@ -102,13 +103,7 @@ def _layout(req, cat, evidence=None):
 def _dose(req, family):
     # The free-text model never sets the dose, time or recovery schedule.
     sets = 1 if req.minutes == 15 else 2
-    if family == 'plank':
-        return sets, 10 if req.level == 'beginner' else 15, 'seconds'
-    if family == 'burpee':
-        return sets, 3, 'reps'
-    if family == 'jack':
-        return sets, 8 if req.level == 'beginner' else 10, 'reps'
-    return sets, 5 if req.level == 'beginner' else 8, 'reps'
+    return sets, default_dose(family, req.level), 'seconds' if family == 'plank' else 'reps'
 
 
 def _selection(req, layout, zh):

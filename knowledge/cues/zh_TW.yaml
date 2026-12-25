@@ -276,6 +276,14 @@ cues:
     text: 達標，做得好！
     track: cognitive
     level: L3
+  cue_target_go_on:
+    text: 達標！還想做就直接繼續。
+    track: cognitive
+    level: L3
+  cue_overtime_done:
+    text: 超標完成，太厲害了！
+    track: cognitive
+    level: L3
   cue_rest_over:
     text: 準備下一組，請回到畫面內。
     track: cognitive

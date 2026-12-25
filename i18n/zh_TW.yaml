@@ -559,3 +559,21 @@ explain.TIMEOUT.jack_cross: "沒有收回到起始姿勢（雙腳交叉、雙手
 coach.label.TIMEOUT.jack: "沒有收回到起始姿勢"
 web.summary.trailing: 結束時離開
 web.summary.trailing_note: "另有一下是結束時離開鏡頭造成的，不列入計算。"
+
+# ── 超標與標準值（v4 BX1、PG1；docs/v4/E13）──
+plan.over.waiting: 達標！想做就直接繼續
+plan.over.reps: "超標 +{n} 下"
+plan.over.seconds: "超標 +{n} 秒"
+progress.over.reps: "超標 {n} 下！"
+progress.over.seconds: "超標 {n} 秒！"
+progress.better.reps: "您的{name}標準：{old} → {new} 下，下一場開始使用。"
+progress.better.seconds: "您的{name}標準：{old} → {new} 秒，下一場開始使用。"
+progress.low.reps: "您的{name}標準：{old} → {new} 下。先把每一下做穩。"
+progress.low.seconds: "您的{name}標準：{old} → {new} 秒。先把姿勢撐穩。"
+progress.undo_low.reps: "您的{name}標準恢復為 {new} 下。"
+progress.undo_low.seconds: "您的{name}標準恢復為 {new} 秒。"
+progress.same.reps: "您的{name}標準：一組 {new} 下。"
+progress.same.seconds: "您的{name}標準：一組 {new} 秒。"
+progress.undo: 改回原本的標準
+progress.undone: 已改回原本的標準。
+progress.harder: "這張卡已經到上限，可以試試：{name}"

@@ -29,6 +29,8 @@ from pathlib import Path
 
 from coach.core.config import AppCfg, load_config
 from coach.core.paths import resolve_dir
+from coach.engine.standards import default_dose
+from coach.progress import Progress
 
 log = logging.getLogger("coach.engine_service")
 
@@ -87,6 +89,9 @@ class EngineService:
         self.current_id: str | None = None
         self.last_error: str | None = None
         self._finish_by: float | None = None        # A2：達標後最晚什麼時候結束（monotonic）
+        self.progress = Progress(self.data_dir, self.cfg.session.subject_id, self.cfg.progress) \
+            if self.cfg.features.standards else None                # PG1：標準值
+        self.default_dose: Callable[[str, str], int] = lambda card, exercise: default_dose(exercise, "beginner")
         self.plan_event: Callable[[], dict | None] = lambda: None   # A2：PlanRunner 接上；重連的頁面也拿得到
 
     # ─────────────── 對外 API ───────────────
@@ -335,7 +340,7 @@ class EngineService:
         frames = pose_ok = 0
         t0 = time.perf_counter()
         stream = self._frames(cfg, source)
-        interrupted = False
+        interrupted = ending = False
         try:
             for raw in stream:
                 if self._lang_req is not None:
@@ -372,7 +377,7 @@ class EngineService:
                 now = time.perf_counter()
                 shown = session.shown_explanation()
                 card = (shown and (shown[1]["index"], shown[0] <= cfg.ui.explain_joint_s),
-                        session.control is not None and session.control.reached_at is not None)
+                        session.control is not None and session.control.phase)
                 if now - last_tick >= 1.0 / TICK_HZ or card != last_card:      # 解說卡出現與收掉都不等下一拍
                     last_tick, last_card = now, card
                     message = _tick_to_web(session, tick, fps)
@@ -384,8 +389,12 @@ class EngineService:
                 if now - last_jpeg >= 1.0 / cfg.web.mjpeg_fps:
                     last_jpeg = now
                     self._encode(self._draw(cfg, st, fps, session, tick, roll), cfg)
-                if session.control is not None and session.control.reached_at is not None:
-                    if self._finish_by is None:              # 之後就算沒有新影格，_frames 也會準時結束
+                if session.control is not None and session.control.phase in ("waiting", "overtime"):
+                    # 達標後鏡頭斷了、再也沒有新影格：由 _frames 準時結束。每一幀往後延，正常時不會用到
+                    self._finish_by = time.monotonic() + cfg.overtime.stuck_s + cfg.session.finish_max_s
+                elif session.control is not None and session.control.finished_at is not None:
+                    if not ending:                           # 之後就算沒有新影格，_frames 也會準時結束
+                        ending = True
                         self._finish_by = time.monotonic() + cfg.session.finish_max_s
                     if not audio.busy:
                         break
@@ -417,6 +426,11 @@ class EngineService:
                 summ["setup_skipped"] = True
             if session.control is not None:
                 summ["target"] = session.control.as_dict()
+            if self.progress is not None and cfg.session.variation:
+                try:
+                    summ["progress"] = self._record_progress(cfg, summ)
+                except Exception:                                  # noqa: BLE001
+                    log.exception("could not update the personal standard")
             if recorder is not None:
                 recorder.finalize({"summary": {k: v for k, v in summ.items() if k != "reps"},
                                    "calibration": _calib_dict(pipe), "ui": "web"})
@@ -425,6 +439,11 @@ class EngineService:
             if not interrupted:
                 self._status |= {"state": "done", "session_id": sid}
                 self._publish({"type": "done", "session_id": sid})
+
+    def _record_progress(self, cfg: AppCfg, summ: dict) -> dict | None:
+        unit = "seconds" if summ["exercise"] == "plank" else "reps"
+        return self.progress.record(cfg.session.variation, unit, summ,
+                                    self.default_dose(cfg.session.variation, summ["exercise"]))
 
     def _draw(self, cfg: AppCfg, st, fps: float, session, tick, roll):
         from coach.app.overlay import (
@@ -541,7 +560,10 @@ def _tick_to_web(session, tick, fps: float) -> dict:
                         "text": i18n.t("web.camera.two_stage" if turn_later else f"ready.{session.spec.id}")}
     if session.control is not None:
         out["target"] = session.control.as_dict()
-        out["target"]["text"] = (i18n.t("plan.end.target") if out["target"]["reached"]
+        out["target"]["text"] = (i18n.t(f"plan.over.{session.control.unit}", n=session.control.over)
+                                 if session.control.over and session.control.rules
+                                 else i18n.t("plan.over.waiting") if session.control.phase in ("waiting", "overtime")
+                                 else i18n.t("plan.end.target") if out["target"]["reached"]
                                  else i18n.t(f"plan.left.{session.control.unit}", n=session.control.left))
     status = tick.tracking_status
     out["tracking_hint"] = (i18n.t(f"tracking.{status}")

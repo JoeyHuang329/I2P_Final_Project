@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N1：超標繼續做、個人標準值（預設關）
+
+- `features.overtime`（BX1）：做到目標後可以繼續做；5 秒沒動作、連續 2 下無效、到上限、安全警示 3 次就結束。參數在 `overtime.*`。
+- `features.standards`（PG1）：每張卡的標準值依表現調整，存在 `players/<id>/progress.json`；結算頁說明原因，可以改回。參數在 `progress.*`。
+- 新語音 `cue_target_go_on`、`cue_overtime_done`（還沒合成時用嗶聲）。
+
 ## [Unreleased] - v4 BG1 + BG2: clearer jack timeout, walking away is not an attempt - 2026-12-26
 
 ### Changed
