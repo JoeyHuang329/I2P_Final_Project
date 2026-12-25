@@ -121,7 +121,9 @@ def summary(request: Request, sid: str):
     if s.get("battle"):
         s = s | {"battle": with_totals(s["battle"])}
     from coach.web.plans import progress_view, xp_view
-    return render(request, "summary.html", s=s, sid=sid, card=card, progress=progress_view(svc, cat, s, sid), xp=xp_view(svc, s))
+    from coach.web.review_routes import can_review
+    return render(request, "summary.html", s=s, sid=sid, card=card, progress=progress_view(svc, cat, s, sid), xp=xp_view(svc, s),
+                  review=can_review(svc, sid))
 
 
 # ─────────────── API ───────────────

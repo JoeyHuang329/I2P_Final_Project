@@ -590,3 +590,69 @@ xp.card: "{name} +{n}"
 xp.plan: "整份菜單完成（×{factor}）+{n}"
 xp.total: "等級 {level} · {total}/{next} XP"
 xp.level_up: "升到第 {n} 級！"
+
+# ── 檢討影片（v4 RV1；docs/v4/E13 §1）；review.tool.* 是 tools/review_clip.py 與下載影片上的文字 ──
+review.title: 檢討這一組
+review.open: 檢討這一組
+review.working: 正在整理這一組的骨架與影像…
+review.busy: 訓練進行中。結束後會自動開始整理，不會影響計數。
+review.failed: 這段錄檔讀不出來，沒有辦法檢討。
+review.none.reps: 這一組沒有任何一下可以看。
+review.none.hold: 這一組棒式沒有中斷，沒有需要檢討的地方。
+review.no_video: 這段是手機錄的（或沒有存影像），所以只畫骨架。
+review.changed: 用現在的規則重算，結果和當時的結算不同。
+review.item.good: "第 {n} 下 · 有效"
+review.item.bad: "第 {n} 下 · 不算"
+review.item.break: "第 {n} 次中斷 · {reason}"
+review.closest: 最接近門檻的一下
+review.next_time: "下次怎麼做：{tip}"
+review.see.low: "{joint}最低 {v}°"
+review.need.low: "需要 {limit}° 以下，還差 {gap}°"
+review.margin.low: "門檻是 {limit}°，餘裕 {gap}°"
+review.see.sag: "腰部往下掉了 {v}°"
+review.see.pike: "臀部抬高了 {v}°"
+review.need.line: "合格範圍的界線是 {limit}°，超出 {gap}°"
+review.need.unmeasured: 這一下沒有量完，所以沒有角度可以比較。
+review.need.see_above: 綠色虛線是需要到的位置。
+review.need.no_line: 這個動作沒有單一角度，看紅色的部位。
+review.solid: 立體角度
+review.limit.high: 合格上限
+review.limit.low: 合格下限
+review.limit.start: 起始
+review.limit.bottom: 算到底
+review.btn.play: 播放
+review.btn.pause: 暫停
+review.btn.key: 最低點
+review.btn.marks: 標註
+review.btn.compare: 並排比較：這組最好的一下
+review.btn.download: 下載有標註的影片（webm）
+review.btn.making: 正在產生影片…
+review.legend: 藍色是左側、橘色是右側、紅色是這一下出問題的部位、綠色虛線是需要到的位置。
+review.back: 回結算
+review.tool.setup_bad: "架機檢查：{what}"
+review.tool.setup_ok: 架機檢查通過，等 1 秒
+review.tool.setup_passed: 有通過
+review.tool.setup_skipped: 管理員跳過，角度與次數可能不準
+review.tool.setup_never: 沒有通過，所以一下都不會算
+review.tool.and: ；
+review.tool.caption: "{t} 秒　{phase}　有效 {valid} / {tried} {unit}"
+review.tool.signal: "　訊號 {v}"
+review.tool.no_pose: "骨架消失：系統沒有鎖定到人　{why}"
+review.tool.signal_ok: 訊號正常
+review.tool.no_signal: 整段都沒有訊號
+review.tool.rep_ok: "第 {n} 下 有效"
+review.tool.rep_bad: "第 {n} 下 無效"
+review.tool.gap: 這段沒有訊號
+review.tool.card: "- 卡片：`{card}` {name}　長度 {s} 秒，{n} 幀"
+review.tool.result: "- 結果（用現在的程式重算）：**{result}**"
+review.tool.result_reps: "有效 {good}／嘗試 {total}"
+review.tool.result_hold: "有效 {good} 秒／撐了 {total} 秒，中斷 {n} 次"
+review.tool.setup: "- 架機檢查：{what}"
+review.tool.lost: "- 沒有骨架的時間：{n}%"
+review.tool.silent: "- 計數期間沒有訊號：{n}%"
+review.tool.nobody: 沒有骨架
+review.tool.joints: "| 關節 | 左：看得清楚 | 左：跳動 | 右：看得清楚 | 右：跳動 |"
+review.tool.ankles: "兩個腳踝幾乎疊在一起的時間：{n}"
+review.tool.reps: "| 第幾下 | 時間 | 結果 | 說明 |"
+review.tool.ok: 有效
+review.tool.bad: 無效

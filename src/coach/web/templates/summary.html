@@ -8,6 +8,7 @@
 {% if s.interrupted %}<p class="warn">{{ t('coach.page.interrupted') }}</p>{% endif %}
 {% if s.setup_skipped %}<p class="warn" id="setup-skipped">{{ t('admin.skipped') }}</p>{% endif %}
 {% if s.battle %}{% set fight = s.battle %}{% set finished = true %}{% include "_battle.html" %}{% endif %}
+{% if review %}<p><a class="button big" id="review-link" href="/review/{{ sid | urlencode }}">{{ t('review.open') }}</a></p>{% endif %}
 {% include "analysis.html" %}
 <p><a class="button ghost" href="/planner?sid={{ sid | urlencode }}">{{ "規劃下次訓練" if get_lang() == "zh_TW" else "Plan my next workouts" }}</a></p>
 <div class="summary">

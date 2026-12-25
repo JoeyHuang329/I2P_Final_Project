@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N3：檢討影片（預設關）
+
+- `features.highlights`（RV1）：結算頁與訓練分析頁多了「檢討這一組」。逐下慢動作播放，畫出角度弧、需要到的位置（綠色虛線）、出問題的部位（紅色），並說明「看到什麼、差多少、下次怎麼做」；可和這組最好的一下並排比較，也能下載 `.webm`。
+- 角度與門檻都是計數時的同一個訊號。整理錄檔在背景進行，有人在訓練時會停下來。
+- `tools/review_clip.py` 的重播與繪圖移到 `src/coach/recording/review.py`；工具多了 `--lang en`，影片也畫出角度弧。
+
 ## [Unreleased] — night-1226 N2：經驗值與等級（預設關）
 
 - `features.xp`（XP1，需要 `standards`）：每一組、打倒的 Boss、整份菜單做完都有 XP；每日同一動作家族做太多會遞減。參數與每張卡的分數在 `xp.*`。

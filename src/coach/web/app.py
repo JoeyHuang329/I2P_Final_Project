@@ -78,6 +78,10 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(planner_router)
     from coach.web.plans import router as plans_router
     app.include_router(plans_router)
+    from coach.web.review_routes import Reviews
+    from coach.web.review_routes import router as review_router
+    app.state.reviews = Reviews(service.data_dir, lambda: service.running)
+    app.include_router(review_router)
     from coach.web.plan_runner import PlanRunner
     from coach.web.plans import dose_for
     service.default_dose = dose_for(service, routes.catalog)

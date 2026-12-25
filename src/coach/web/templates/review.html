@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page %}review{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="/static/review.css">
+<h1>{{ t('review.title') }} <span id="rv-name" class="muted"></span></h1>
+<p id="rv-status" role="status">{{ t('review.working') }}</p>
+<ul id="rv-notes" class="muted"></ul>
+<section id="rv" hidden data-sid="{{ sid }}">
+  <div class="rv-top">
+    <div class="rv-views"><canvas id="rv-main"></canvas><canvas id="rv-best" hidden></canvas></div>
+    <aside class="panel" id="rv-text"><small id="rv-closest" class="muted" hidden>{{ t('review.closest') }}</small>
+      <h2 id="rv-title"></h2><ol id="rv-lines"></ol></aside>
+  </div>
+  <canvas id="rv-plot"></canvas>
+  <div class="rv-controls">
+    <button id="rv-play" data-play="{{ t('review.btn.play') }}" data-pause="{{ t('review.btn.pause') }}">{{ t('review.btn.play') }}</button>
+    <span role="group">{% for s in ('0.25', '0.5', '1') %}<button class="ghost small" data-speed="{{ s }}">{{ s }}×</button>{% endfor %}</span>
+    <button class="ghost small" id="rv-key">{{ t('review.btn.key') }}</button>
+    <label><input type="checkbox" id="rv-marks" checked> {{ t('review.btn.marks') }}</label>
+    <label id="rv-compare-row"><input type="checkbox" id="rv-compare"> {{ t('review.btn.compare') }}</label>
+  </div>
+  <div class="rv-reps" id="rv-reps"></div>
+  <p class="note">{{ t('review.legend') }}</p>
+  <p><button class="ghost small" id="rv-download" data-making="{{ t('review.btn.making') }}">{{ t('review.btn.download') }}</button></p>
+</section>
+<p><a href="/summary/{{ sid | urlencode }}">{{ t('review.back') }}</a></p>
+<script id="rv-l" type="application/json">{{ {'solid': t('review.solid')} | tojson }}</script>
+<script src="/static/review.js"></script>
+{% endblock %}

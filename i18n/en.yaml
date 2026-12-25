@@ -590,3 +590,69 @@ xp.card: "{name} +{n}"
 xp.plan: "Whole workout completed (×{factor}) +{n}"
 xp.total: "Level {level} · {total}/{next} XP"
 xp.level_up: "Level {n} reached!"
+
+# ── Review player (v4 RV1; docs/v4/E13 §1); review.tool.* is the text of tools/review_clip.py and the download ──
+review.title: Review this set
+review.open: Review this set
+review.working: Preparing the skeleton and pictures of this set…
+review.busy: A workout is running. This starts by itself afterwards, so it cannot disturb the counting.
+review.failed: This recording cannot be read, so it cannot be reviewed.
+review.none.reps: There are no reps to look at in this set.
+review.none.hold: This plank had no breaks, so there is nothing to review.
+review.no_video: This set was recorded with the phone (or without video), so only the skeleton is drawn.
+review.changed: Recomputed with the current rules, the result differs from the summary shown at the time.
+review.item.good: "Rep {n} · valid"
+review.item.bad: "Rep {n} · not counted"
+review.item.break: "Break {n} · {reason}"
+review.closest: The rep closest to the limit
+review.next_time: "Next time: {tip}"
+review.see.low: "{joint}: lowest angle {v}°"
+review.need.low: "It has to reach {limit}° or less: {gap}° to go"
+review.margin.low: "The limit is {limit}°: {gap}° to spare"
+review.see.sag: "Your hips dropped by {v}°"
+review.see.pike: "Your hips were raised by {v}°"
+review.need.line: "The limit is {limit}°: {gap}° too much"
+review.need.unmeasured: This rep was not measured to the end, so there is no angle to compare.
+review.need.see_above: The green dashed line is the position you need to reach.
+review.need.no_line: This exercise has no single angle. Look at the red parts.
+review.solid: 3D angle
+review.limit.high: Upper limit
+review.limit.low: Lower limit
+review.limit.start: Start
+review.limit.bottom: Low enough
+review.btn.play: Play
+review.btn.pause: Pause
+review.btn.key: Lowest point
+review.btn.marks: Marks
+review.btn.compare: Side by side with the best rep of this set
+review.btn.download: Download the annotated video (webm)
+review.btn.making: Making the video…
+review.legend: Blue is your left side, orange your right side, red the part that failed, and the green dashed line the position to reach.
+review.back: Back to the summary
+review.tool.setup_bad: "Setup check: {what}"
+review.tool.setup_ok: Setup check passed, waiting 1 s
+review.tool.setup_passed: passed
+review.tool.setup_skipped: skipped by the administrator, angles and counts may be off
+review.tool.setup_never: never passed, so nothing can count
+review.tool.and: "; "
+review.tool.caption: "{t} s  {phase}  valid {valid} / {tried} {unit}"
+review.tool.signal: "  signal {v}"
+review.tool.no_pose: "No skeleton: nobody is tracked  {why}"
+review.tool.signal_ok: Signal OK
+review.tool.no_signal: No signal in the whole recording
+review.tool.rep_ok: "Rep {n} valid"
+review.tool.rep_bad: "Rep {n} invalid"
+review.tool.gap: No signal here
+review.tool.card: "- Card: `{card}` {name}, {s} s, {n} frames"
+review.tool.result: "- Result (recomputed with the current code): **{result}**"
+review.tool.result_reps: "{good} valid / {total} attempted"
+review.tool.result_hold: "{good} s valid / {total} s held, {n} breaks"
+review.tool.setup: "- Setup check: {what}"
+review.tool.lost: "- Time without a skeleton: {n}%"
+review.tool.silent: "- No signal while counting: {n}%"
+review.tool.nobody: no skeleton
+review.tool.joints: "| Joint | Left: seen clearly | Left: jumps | Right: seen clearly | Right: jumps |"
+review.tool.ankles: "Time with both ankles almost on top of each other: {n}"
+review.tool.reps: "| Rep | Time | Result | Explanation |"
+review.tool.ok: valid
+review.tool.bad: invalid
