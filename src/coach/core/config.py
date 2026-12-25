@@ -399,6 +399,16 @@ class RoomsCfg(Strict):
 
     max_players: int = Field(4, ge=1, le=8)          # 同時訓練的人數；8 人實測跟不上（E14 §1）
     idle_s: float = Field(600, gt=0)                 # 玩家的引擎閒置這麼久就收掉
+    turn_s: float = Field(60, gt=0)                  # 合作打 Boss：一棒
+    time_s: float = Field(60, gt=0)                  # 限時賽
+    countdown_s: float = Field(3, ge=0)
+    grace_s: float = Field(1.5, ge=0)                # 時間到時正在做的那一下
+    idle_end_s: float = Field(10, gt=0)              # 耐久賽：沒有新的有效下
+    bad_reps: int = Field(3, ge=1)
+    hp_factor: float = Field(0.8, gt=0)
+    idle_close_s: float = Field(7200, gt=0)
+    wrong_codes: int = Field(10, ge=1)
+    block_s: float = Field(60, gt=0)
 
 
 class FeaturesCfg(Strict):

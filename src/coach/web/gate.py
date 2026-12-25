@@ -63,3 +63,8 @@ def expected_token(conn: HTTPConnection, given: str | None) -> str:
 def anyone_training(app) -> bool:
     """本機 AI、整理檢討影片都很吃資源：任何一位玩家在訓練時都不做。"""
     return app.state.service.running if hub_of(app) is None else hub_of(app).training
+
+
+def same_player_cookie(app, token: str | None) -> str | None:
+    """加入頁記在手機上的通行碼對應的玩家；認不得就是 None。"""
+    return hub_of(app).by_token(token)

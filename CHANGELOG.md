@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N6：房間與輪流模式（預設關）
+
+- `features.rooms`（RM1，需要 `players`）：`/rooms` 建立房間，輪流玩合作打 Boss、60 秒限時賽、耐久賽，可以讓分；大螢幕在 `/room/<房間碼>`。通過架機檢查後倒數 3、2、1 才開始計分。中斷的那一棒會重來，重開伺服器可以繼續。
+- 手機掃 QR code 從 `/join/<房間碼>` 加入。對外只多開這一條；連續輸入錯誤 10 次暫停 1 分鐘。
+- 比分規則在 `app/match.py`（純邏輯），參數在 `rooms.*`。新語音 5 句：`cue_go_3`、`cue_go_2`、`cue_go_1`、`cue_go`、`cue_turn_done`。
+
 ## [Unreleased] — night-1226 N5：多位玩家、沒人看就不畫預覽（預設關）
 
 - `features.players`（HUB1）：右上角選玩家、新增、改名。每位玩家有自己的引擎、課表、標準值、XP、校準、語言與手機通行碼；錄檔只看得到自己的。筆電鏡頭同時只有一位能用，全部最多 4 人同時訓練（`rooms.max_players`）。

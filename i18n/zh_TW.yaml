@@ -672,3 +672,77 @@ player.rename: 改名
 player.busy: 有一組正在進行，結束後才能換玩家。
 player.bad_name: "名字要 1 到 {n} 個字。"
 player.full: 同時訓練的人數已滿，或筆電鏡頭正由另一位玩家使用。
+
+# ── 房間：輪流與對戰（v4 RM1；docs/v4/E14 §3、§4）──
+room.title: 多人遊戲
+room.open: 進行中的房間
+room.new: 建立房間
+room.create: 建立
+room.mode: 玩法
+room.mode.pve: 合作打 Boss
+room.mode.pvp_time: 限時賽
+room.mode.pvp_endurance: 耐久賽
+room.help.pve: 輪流上場，血量共用。至少打倒一隻就贏。
+room.help.pvp_time: 60 秒內有效下數最多的人贏。
+room.help.pvp_endurance: 不限時間，做到停下來為止，有效下數最多的人贏。
+room.card: 動作
+room.level: Boss 等級
+room.handicap: 讓分
+room.handicap.help: 打開後可以各選不同難度的動作，依難度換算分數。
+room.players: 參加的人
+room.players.help: 依照名單的順序上場。之後也能在房間裡增加。
+room.phase.lobby: 等待開始
+room.phase.ready: 換人中
+room.phase.live: 進行中
+room.phase.done: 已結束
+room.code: 房間碼
+room.boss: 熔爐巨人
+room.turn: 輪到
+room.now: 正在挑戰
+room.start: 準備好了，開始
+room.skip: 跳過這一位
+room.stop: 結束這一棒
+room.begin: 開始比賽
+room.again: 再玩一次
+room.close: 關閉房間
+room.add: 加入
+room.leave: 退出
+room.qr: 用手機掃描就能加入
+room.no_tunnel: 想用手機加入，請先在另一個 PowerShell 7 視窗執行：
+room.source.camera: 用筆電鏡頭
+room.source.remote: 用自己的手機
+room.source.synthetic: 合成示範（測試用）
+room.col.player: 玩家
+room.col.card: 動作
+room.col.valid: 有效／嘗試
+room.col.points: 換算分數
+room.col.combo: 最高連擊
+room.col.damage: 傷害
+room.end.time: 時間到
+room.end.idle: 10 秒內沒有新的有效下
+room.end.bad_reps: 連續無效
+room.end.limit: 達到上限
+room.end.warnings: 安全提醒太多次，先休息
+room.end.stopped: 自己結束
+room.end.lost: 斷線
+room.end.left: 已退出
+room.won: "打倒了 {n} 隻 Boss，全隊獲勝！"
+room.lost: "差一點！Boss 還剩 {hp} HP"
+room.winner: "{name} 獲勝！"
+room.tie: "平手：{name}"
+room.nobody: 沒有人完成有效的一下
+room.mvp: "MVP：{name}，造成 {n} 點傷害"
+room.retry: 剛才那一棒中斷了，成績沒有算。按開始重來一次。
+room.err.phase: 現在不能這樣做，畫面可能是舊的。請重新整理。
+room.err.full: 房間已滿。
+room.err.member: 這位玩家不在房間裡。
+room.err.players: 人數不夠：合作至少 1 人，對戰至少 2 人。
+room.err.same_card: 沒有打開讓分時，每個人都要用同一個動作。
+room.err.phone_off: 手機鏡頭功能沒有打開。
+room.err.rooms: 房間太多了，請先關閉不用的房間。
+room.err.gone: 這個房間已經關閉。
+join.title: 加入房間
+join.go: 加入
+join.help: 加入後會打開手機鏡頭頁。影像只留在這支手機。
+join.wrong: 沒有這個房間，請重新掃描 QR code。
+join.blocked: 錯誤太多次，請一分鐘後再試。

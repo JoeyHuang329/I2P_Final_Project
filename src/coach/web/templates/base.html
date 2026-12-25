@@ -15,6 +15,7 @@
   <nav>
     <a class="pill" href="/planner">{{ "訓練計畫" if get_lang() == "zh_TW" else "Workout planner" }}</a>
     <a class="pill" href="/insights">{{ "訓練分析" if get_lang() == "zh_TW" else "Workout insights" }}</a>
+    {% if features.rooms %}<a class="pill" href="/rooms">{{ t('room.title') }}</a>{% endif %}
     {% if running %}<a class="pill live" href="/live">● {{ t('web.nav.live') }}</a>{% endif %}
     {% if features.xp %}{% set lv = level() %}<span class="level" id="level" title="{{ t('xp.next', n=lv.next - lv.total) }}">Lv {{ lv.level }} <span class="bar"><span style="width: {{ (100 * lv.part) | round }}%"></span></span> {{ lv.total }}/{{ lv.next }}</span>{% endif %}
     {% if features.players %}{% include "_player.html" %}{% endif %}

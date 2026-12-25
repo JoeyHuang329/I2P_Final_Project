@@ -248,6 +248,8 @@ class EngineHub:
 def shutdown(app, timeout: float = 10) -> None:
     """伺服器要關：每一位做到一半的那組記成中斷，下次可以繼續。"""
     seats = [(app.state.runner, app.state.service)] if app.state.hub is None else [(s.runner, s.service) for s in app.state.hub.seats()]
+    if getattr(app.state, "rooms", None) is not None:
+        app.state.rooms.shutdown()
     for runner, _ in seats:
         if runner is not None:
             runner.shutdown()

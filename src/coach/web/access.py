@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 from collections.abc import Mapping
 from urllib.parse import urlsplit
@@ -33,7 +34,7 @@ ASSET_PATHS = {"/static/cam.js", "/static/cam.css", "/static/explain.js", "/stat
 #   PLAYER  顯示或改變某位玩家的東西：一定要用 gate.svc_for／runner_for，錄檔要用 svc.owns 檢查
 #   LOCAL   這台筆電本身的設定，只有本機瀏覽器能用
 ROUTES = {
-    "PUBLIC": {"/static", "/models/{name}"},
+    "PUBLIC": {"/static", "/models/{name}", "/join/{code}"},
     "PLAYER": {"/", "/exercise/{ex}", "/variation/{vid}", "/live", "/rest", "/planner", "/insights", "/summary/{sid}", "/review/{sid}",
                "/cam", "/ws/cam", "/events", "/stream.mjpg",
                "/api/start", "/api/stop", "/api/replay", "/api/status", "/api/lang", "/api/relock", "/api/skip-setup", "/api/calibrate",
@@ -41,8 +42,12 @@ ROUTES = {
                "/api/plan/activate", "/api/plan/start", "/api/plan/resume", "/api/plan/skip-rest", "/api/plan/stop-set", "/api/plan/end",
                "/api/review/{sid}", "/api/review/{sid}/frame/{idx}.jpg", "/api/review/{sid}/video.webm", "/api/qr"},
     "LOCAL": {"/health", "/openapi.json", "/api/ai-setup", "/api/phone",
-              "/api/player/select", "/api/player/new", "/api/player/rename"},
+              "/api/player/select", "/api/player/new", "/api/player/rename",
+              "/rooms", "/room/{code}", "/api/rooms", "/api/room/{code}", "/api/room/{code}/qr", "/api/room/{code}/member", "/api/room/{code}/{action}"},
 }
+
+
+JOIN = re.compile(r"/join/[A-Za-z0-9]{4}")            # 房間功能打開時才對外開放；次數限制在 web/rooms.py
 
 
 def new_token() -> str:
@@ -78,11 +83,11 @@ def same_origin(headers: Mapping[str, str], scheme: str) -> bool:
 
 
 def allowed(path: str, headers: Mapping[str, str], token: str, given: str | None,
-            phone_camera: bool) -> bool:
+            phone_camera: bool, rooms: bool = False) -> bool:
     if is_local(headers):
         return True
     if not phone_camera:
         return False
     if path in TOKEN_PATHS:
         return secrets.compare_digest((given or "").encode(), token.encode())
-    return path in ASSET_PATHS
+    return path in ASSET_PATHS or (rooms and JOIN.fullmatch(path) is not None)

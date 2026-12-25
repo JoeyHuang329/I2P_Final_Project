@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ 'zh-Hant-TW' if lang == 'zh_TW' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ t('join.title') }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/cam.css">
+</head>
+<body class="join">
+<main>
+  <h1>{{ t('join.title') }} {{ code }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if code %}<form method="post" action="/join/{{ code }}">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    <label>{{ t('player.name') }}<input name="name" maxlength="{{ max_name }}" required autofocus autocomplete="nickname"></label>
+    <button>{{ t('join.go') }}</button> <a class="ghost" href="/join/{{ code }}?lang={{ other }}">{{ t('lang.name', other) }}</a>
+  </form><p>{{ t('join.help') }}</p>{% endif %}
+</main>
+</body>
+</html>

@@ -292,3 +292,24 @@ cues:
     text: 今天的訓練完成，辛苦了！
     track: cognitive
     level: L3
+  # ── 房間（v4 RM1）──
+  cue_go_3:
+    text: 三
+    track: cognitive
+    level: L3
+  cue_go_2:
+    text: 二
+    track: cognitive
+    level: L3
+  cue_go_1:
+    text: 一
+    track: cognitive
+    level: L3
+  cue_go:
+    text: 開始！
+    track: cognitive
+    level: L3
+  cue_turn_done:
+    text: 這一輪結束，辛苦了！
+    track: cognitive
+    level: L3

@@ -301,3 +301,24 @@ cues:
     text: Workout complete. Great job today!
     track: cognitive
     level: L3
+  # ── Rooms (v4 RM1)──
+  cue_go_3:
+    text: Three
+    track: cognitive
+    level: L3
+  cue_go_2:
+    text: Two
+    track: cognitive
+    level: L3
+  cue_go_1:
+    text: One
+    track: cognitive
+    level: L3
+  cue_go:
+    text: Go!
+    track: cognitive
+    level: L3
+  cue_turn_done:
+    text: "Your round is over, well done!"
+    track: cognitive
+    level: L3

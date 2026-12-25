@@ -30,3 +30,7 @@ button:disabled { opacity: .5; }
 #plan-where { display: block; font-size: 4.8vmin; opacity: .9; } #plan-name { display: block; font-size: 10vmin; line-height: 1.15; }
 #plan-goal { font-size: 9vmin; line-height: 1.15; color: #ff9aa8; } #plan-last { font-size: 4.5vmin; opacity: .85; }
 #plan-note { font-size: 4.8vmin; }
+/* 加入房間（v4 RM1）：沿用這個檔案，對外就不必多開靜態檔 */
+.join { overflow: auto; } .join main { max-width: 26rem; margin: 0 auto; padding: 2rem 1.2rem; font-size: 1.15rem; line-height: 1.5; }
+.join input { display: block; width: 100%; font-size: 1.4rem; padding: .7rem; margin: .4rem 0 1rem; border-radius: 10px; border: 0; }
+.join [role=alert] { color: #ff9aa8; font-weight: 700; }

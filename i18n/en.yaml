@@ -672,3 +672,77 @@ player.rename: Rename
 player.busy: A set is running. You can change the player when it is over.
 player.bad_name: "A name has 1 to {n} characters."
 player.full: Too many players are training at the same time, or another player is using the laptop camera.
+
+# ── Rooms: taking turns and versus (v4 RM1; docs/v4/E14 §3, §4) ──
+room.title: Multiplayer
+room.open: Open rooms
+room.new: New room
+room.create: Create
+room.mode: Game
+room.mode.pve: Boss fight together
+room.mode.pvp_time: Time trial
+room.mode.pvp_endurance: Endurance
+room.help.pve: Take turns against one shared boss. Defeat at least one to win.
+room.help.pvp_time: Most valid reps in 60 seconds wins.
+room.help.pvp_endurance: No time limit. Go on until you stop; most valid reps wins.
+room.card: Exercise
+room.level: Boss level
+room.handicap: Handicap
+room.handicap.help: Everyone may pick a different difficulty; points are adjusted for it.
+room.players: Players
+room.players.help: They play in this order. You can add more in the room.
+room.phase.lobby: Waiting
+room.phase.ready: Changing players
+room.phase.live: Playing
+room.phase.done: Finished
+room.code: Room code
+room.boss: Kiln
+room.turn: Next up
+room.now: Playing now
+room.start: Ready, start
+room.skip: Skip this player
+room.stop: End this turn
+room.begin: Start the game
+room.again: Play again
+room.close: Close the room
+room.add: Add
+room.leave: Leave
+room.qr: Scan with your phone to join
+room.no_tunnel: "To join with a phone, first run this in another PowerShell 7 window:"
+room.source.camera: Laptop camera
+room.source.remote: Own phone
+room.source.synthetic: Synthetic demo (for tests)
+room.col.player: Player
+room.col.card: Exercise
+room.col.valid: Valid / tried
+room.col.points: Points
+room.col.combo: Best combo
+room.col.damage: Damage
+room.end.time: Time is up
+room.end.idle: No new valid rep for 10 seconds
+room.end.bad_reps: Too many invalid reps in a row
+room.end.limit: Reached the limit
+room.end.warnings: Too many safety warnings, take a rest
+room.end.stopped: Stopped
+room.end.lost: Disconnected
+room.end.left: Left
+room.won: "{n} bosses defeated. Your team wins!"
+room.lost: "So close! The boss has {hp} HP left"
+room.winner: "{name} wins!"
+room.tie: "Tie: {name}"
+room.nobody: Nobody made a valid rep
+room.mvp: "MVP: {name} with {n} damage"
+room.retry: That turn was interrupted and does not count. Press start to try again.
+room.err.phase: This is not possible now; the page may be old. Please reload.
+room.err.full: The room is full.
+room.err.member: This player is not in the room.
+room.err.players: "Not enough players: 1 for a boss fight, 2 for a versus game."
+room.err.same_card: Without the handicap everybody needs the same exercise.
+room.err.phone_off: The phone camera feature is turned off.
+room.err.rooms: Too many rooms. Please close one first.
+room.err.gone: This room is closed.
+join.title: Join room
+join.go: Join
+join.help: The phone camera page opens next. The pictures stay on this phone.
+join.wrong: There is no such room. Please scan the QR code again.
+join.blocked: Too many wrong codes. Please try again in one minute.

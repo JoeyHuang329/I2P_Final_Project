@@ -86,6 +86,7 @@ class EngineService:
         self.player: str | None = None
         self.own: i18n.Own | None = None
         self.gate: Callable = lambda source: nullcontext()          # 不能開始時丟 EngineFull
+        self.on_step: Callable | None = None        # RM1：房間在每一幀看結果；回傳要說的話（list[CueRequest]）
         self.muted = False                          # 筆電的喇叭換成別人用：這一組接下來不出聲
         self.plans_dir = self.data_dir / "plans"
         self._viewers = 0                           # 幾個人在看 /stream.mjpg
@@ -408,7 +409,7 @@ class EngineService:
                 tick = session.step(st, roll)
                 if self._battle:
                     self._battle.update(tick.events, session.hold.effective_s if session.is_hold else None)
-                for c in tick.cues:
+                for c in [*tick.cues, *self._watcher(session, tick, raw.ts)]:
                     audio.request(c)
                     self._publish({"type": "cue", "cue_id": c.cue_id, "level": c.level,
                                    "text": i18n.cue_text(c.cue_id)})
@@ -487,6 +488,21 @@ class EngineService:
             if not interrupted:
                 self._status |= {"state": "done", "session_id": sid}
                 self._publish({"type": "done", "session_id": sid})
+
+    def _watcher(self, session, tick, t: float) -> list:
+        """房間的比分出錯不可以影響這一組的計數與安全提示。"""
+        if self.on_step is None:
+            return []
+        try:
+            return self.on_step(session, tick, t)
+        except Exception:                                          # noqa: BLE001
+            log.exception("the match could not follow this set")
+            self.on_step = None
+            return []
+
+    def finish_in(self, seconds: float) -> None:
+        """最晚這麼久之後結束這一組，就算沒有新的影格。"""
+        self._finish_by = time.monotonic() + seconds
 
     def _record_progress(self, cfg: AppCfg, summ: dict) -> dict | None:
         unit = "seconds" if summ["exercise"] == "plank" else "reps"

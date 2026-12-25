@@ -338,6 +338,16 @@ xp:                         # XP1：經驗值與等級（docs/v4/E13 §4）；�
 rooms:                      # HUB1／RM1：多位玩家與房間（docs/v4/E14）；開關是 features.players／rooms／versus
   max_players: 4            # 同時訓練的人數上限（8 人實測跟不上）
   idle_s: 600               # 玩家的引擎閒置這麼久就收掉，資料都在檔案裡
+  turn_s: 60                # 合作打 Boss：一棒幾秒
+  time_s: 60                # 限時賽幾秒
+  countdown_s: 3            # 通過架機檢查後倒數幾秒才開始計分
+  grace_s: 1.5              # 時間到時正在做的那一下，這麼久之內完成就算
+  idle_end_s: 10            # 耐久賽：這麼久沒有新的有效下就結束
+  bad_reps: 3               # 耐久賽：連續無效幾下就結束（上限與安全警示次數用 overtime 的）
+  hp_factor: 0.8            # Boss 血量 = 單人血量 × 人數 × 這個
+  idle_close_s: 7200        # 房間這麼久沒有動作就關閉
+  wrong_codes: 10           # 同一個來源連續輸入錯誤的房間碼幾次就暫停
+  block_s: 60               # 暫停幾秒
 
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──

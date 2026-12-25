@@ -8,6 +8,11 @@ from dataclasses import dataclass, field
 MAX_LEVEL = 5
 
 
+def blow(combo: int) -> int:
+    """連擊第幾下 → 傷害。單人與多人（app/match.py）共用。"""
+    return 10 + min(10, 2 * (combo - 1))
+
+
 @dataclass
 class Battle:
     level: int                  # of the boss on screen; it rises during the set
@@ -39,7 +44,7 @@ class Battle:
         self.events += 1
         self.combo = self.combo + 1 if valid else 0
         self.best = max(self.best, self.combo)
-        self.damage = min(self.hp, 10 + min(10, 2 * (self.combo - 1))) if valid else 0
+        self.damage = min(self.hp, blow(self.combo)) if valid else 0
         self.hp -= self.damage
         self.total_damage += self.damage
         self.hits += int(valid)

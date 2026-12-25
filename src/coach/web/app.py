@@ -51,6 +51,7 @@ def create_app(service: EngineService) -> FastAPI:
     app.state.service = service
     app.state.phone_token = access.new_token()        # 每次啟動都不同
     app.state.hub = None                              # HUB1：多位玩家才有；runner 接好之後才建立
+    app.state.rooms = None                            # RM1：房間
     app.state.public_url = None                       # Tunnel 的網址（tools/tunnel.ps1 告訴我們）
 
     @app.middleware("http")
@@ -58,12 +59,12 @@ def create_app(service: EngineService) -> FastAPI:
         # This also covers browser mode, not only the desktop wrapper.
         path, headers, given = request.url.path, request.headers, request.query_params.get("k")
         if not access.allowed(path, headers, expected_token(request, given), given,
-                              service.cfg.features.phone_camera):
+                              service.cfg.features.phone_camera, service.cfg.features.rooms):
             text = i18n.t("web.cam.bad_link") if path == "/cam" else "Forbidden"
             return PlainTextResponse(text, status_code=403)
         # 從聊天軟體或信件裡點開 /cam 連結也算 cross-site；它只是一個頁面，不會改任何狀態
-        opening_cam = path == "/cam" and request.method == "GET"
-        if headers.get("sec-fetch-site") == "cross-site" and not opening_cam:
+        opening = request.method == "GET" and (path == "/cam" or access.JOIN.fullmatch(path) is not None)
+        if headers.get("sec-fetch-site") == "cross-site" and not opening:
             return PlainTextResponse("Forbidden", status_code=403)
         if request.method not in ("GET", "HEAD", "OPTIONS") and headers.get("origin"):
             if not access.same_origin(headers, request.url.scheme):
@@ -108,6 +109,10 @@ def create_app(service: EngineService) -> FastAPI:
     from coach.web.hub import EngineHub
     from coach.web.hub import router as player_router
     app.include_router(player_router)
+    from coach.web.rooms import Rooms, join_router
+    from coach.web.rooms import router as rooms_router
+    app.include_router(rooms_router)
+    app.include_router(join_router)
     from coach.web.plan_runner import PlanRunner
     from coach.web.plans import dose_for
 
@@ -118,6 +123,8 @@ def create_app(service: EngineService) -> FastAPI:
     if service.cfg.features.players:
         app.state.hub = EngineHub(service, app.state.phone_token, runner_of)
         app.state.runner = app.state.hub.get(app.state.hub.first).runner
+        if service.cfg.features.rooms:
+            app.state.rooms = Rooms(app.state.hub, routes.catalog)
     else:
         app.state.runner = runner_of(service)
     return app
