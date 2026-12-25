@@ -10,6 +10,7 @@ from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Request
 
+from coach.app.battle import with_totals
 from coach.recording.insights import POSTURE_TIPS, tracking_tip
 
 router = APIRouter()
@@ -134,8 +135,9 @@ def report(s, prior):
     facts, options = [], []
     fight = s.get('battle')
     if fight:
-        facts.append(f"Level {fight['level']} battle: {fight['max_hp'] - fight['hp']} of "
-                     f"{fight['max_hp']} damage, best combo {fight['best']}.")
+        fight = with_totals(fight)
+        facts.append(f"Boss battle from level {fight['start_level']}: {len(fight['defeated'])} defeated, "
+                     f"{fight['total_damage']} total damage, best combo {fight['best']}.")
     if s.get('interrupted'):
         facts.append('This workout was interrupted; measurements are partial.')
     if s.get('source') in ('synthetic', 'replay'):

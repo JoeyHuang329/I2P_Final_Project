@@ -7,6 +7,8 @@
 
 ## 1. Boss 戰（Kiln／熔爐巨人）
 
+> **12/26 改版（v4 BO1，docs/v4/E10 §4）**：下面是 V3 的原始規則。現在打倒一隻就接下一級（Lv 5 之後重複 Lv 5），連擊跨魔王累計，開始的等級可以選，血量係數在 `config/defaults.yaml` 的 `battle:`；`snapshot()` 多了 `start_level`、`stage`、`defeated`、`total_damage`。傷害只來自有效動作，這點沒變。
+
 ### 1.1 規則（`battle.py`，51 行）
 
 | 項目 | 規則 |

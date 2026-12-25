@@ -10,6 +10,12 @@
 .invite:hover b { background:white }
 .fight-choice { flex:1 0 100%; display:flex; align-items:center; gap:.75rem; padding:.85rem; border:1px solid #d3d1dd; border-radius:12px; cursor:pointer; font-size:.92rem }
 .fight-choice:has(:checked) { background:#fff2ee; border-color:#e84538 }
+.fight { flex:1 0 100% }
+.levels { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.1rem; margin:.5rem 0 0; padding:.5rem .85rem .7rem; border:1px solid #d3d1dd; border-radius:12px; font-size:.95rem }
+.levels label { cursor:pointer; white-space:nowrap }
+.levels input { width:18px; height:18px; vertical-align:-3px; accent-color:#ce253d }
+.levels small { flex:1 0 100%; color:var(--muted) }
+.fight:not(:has([name="battle"]:checked)) .levels { display:none }
 .fight-choice input { width:21px; height:21px; flex:none; accent-color:#ce253d }
 .battle-body { flex:1; min-width:0 }
 .battle-line { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; font-size:.92rem; font-variant-numeric:tabular-nums }

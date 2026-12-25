@@ -1,13 +1,12 @@
 {% set zh = get_lang() == 'zh_TW' %}
-<section class="duel" id="arena" data-zh="{{ 1 if zh else 0 }}" data-events="{{ fight.events }}" data-won="{{ 1 if not fight.hp else 0 }}">
+<section class="duel" id="arena" data-zh="{{ 1 if zh else 0 }}" data-events="{{ fight.events }}" data-defeated="{{ fight.defeated | length }}" data-next="{{ t('battle.next') }}" data-won="0">
   {% include "_kiln.html" %}
   <div class="battle-body">
-    <div class="battle-line"><strong>{{ "熔爐巨人" if zh else "KILN" }} · Lv {{ fight.level }}</strong>
-      <b><span id="boss-hp">{{ fight.hp }}</span> / {{ fight.max_hp }} HP</b></div>
+    <div class="battle-line"><strong>{{ "熔爐巨人" if zh else "KILN" }} · Lv <span id="boss-level">{{ fight.level }}</span></strong>
+      <b><span id="boss-hp">{{ fight.hp }}</span> / <span id="boss-max">{{ fight.max_hp }}</span> HP</b></div>
     <progress aria-label="HP" id="boss-bar" max="{{ fight.max_hp }}" value="{{ fight.hp }}"></progress>
     <div class="battle-line"><span role="status" id="boss-effect">
-    {% if not fight.hp %}{{ "勝利！" if zh else "Victory!" }}
-    {% elif finished %}{{ "本回合結束" if zh else "Round ended" }}
+    {% if finished %}{{ "本回合結束" if zh else "Round ended" }}
     {% else %}{{ "有效動作即可攻擊" if zh else "Land a clean move to attack" }}{% endif %}
     </span><span>{{ "最高連擊" if zh else "Best combo" }} ×<b id="boss-best">{{ fight.best }}</b></span></div>
   </div>
@@ -42,8 +41,10 @@
 </script>
 {% endif %}
 {% if finished %}
-<p>{{ "總傷害" if zh else "Total damage" }} <b>{{ fight.max_hp - fight.hp }}</b> · {{ "命中" if zh else "Hits" }} <b>{{ fight.hits }}</b>
-{% if card %} · <a href="/variation/{{ card.spec.id }}?battle=1#challenge">{{ "再戰一次" if zh else "Rematch" }}</a>{% endif %}</p>
+<p id="battle-result">{{ t('battle.defeated') }} <b>{{ fight.defeated | length }}</b>{% if fight.defeated %} (Lv {{ fight.defeated | join(', ') }}){% endif %}
+ · {{ "最高連擊" if zh else "Best combo" }} <b>×{{ fight.best }}</b>
+ · {{ "總傷害" if zh else "Total damage" }} <b>{{ fight.total_damage }}</b> · {{ "命中" if zh else "Hits" }} <b>{{ fight.hits }}</b>
+{% if card %} · <a href="/variation/{{ card.spec.id }}?battle=1&level={{ fight.start_level }}#challenge">{{ "再戰一次" if zh else "Rematch" }}</a>{% endif %}</p>
 {% else %}
 <script src="/static/battle.js"></script>
 {% endif %}

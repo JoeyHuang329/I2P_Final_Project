@@ -394,3 +394,9 @@ plan.end.target: Target reached
 plan.end.stopped: Set stopped early
 plan.end.session_ended: Workout ended
 plan.end.interrupted: Interrupted
+
+# BO1 魔王連戰
+battle.next: "Lv {a} defeated! Next: Lv {b}"
+battle.defeated: "Bosses defeated"
+battle.start_level: "Start at level"
+battle.gauntlet: "When a boss falls, a stronger one steps in, until you stop. Your combo carries over."

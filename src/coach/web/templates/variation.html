@@ -87,12 +87,20 @@
         {{ "加測站距（先面向鏡頭，再轉側面）" if zh else "Check stance width first (face the camera, then turn sideways)" }}
       </label>
       {% endif %}
+      {% set level = request.query_params.get("level") %}
+      {% set level = level | int if level in ("1", "2", "3", "4", "5") else spec.difficulty %}
+      <div class="fight">
       <label class="fight-choice"><input type="checkbox" name="battle" value="1" {% if request.query_params.get("battle") == "1" %}checked{% endif %}>
-        <span><b>{{ "魔王戰" if zh else "Boss Battle" }} · Lv {{ spec.difficulty }}</b><br>
+        <span><b>{{ "魔王戰" if zh else "Boss Battle" }}</b><br>
         {% if spec.exercise == "plank" %}{{ "每累積 3 秒有效支撐攻擊一次。" if zh else "Strike every 3 seconds of effective hold time." }}
         {% else %}{{ "有效動作造成傷害，失敗會中斷連擊。" if zh else "Valid reps hit. Rejected reps reset your combo." }}{% endif %}
         {{ "連擊提升傷害，隨時可停止。" if zh else "Combos boost damage. Stop anytime." }}</span>
       </label>
+      <fieldset class="levels"><legend>{{ t('battle.start_level') }}</legend>
+        {% for n in range(1, 6) %}<label><input type="radio" name="battle_level" value="{{ n }}" {{ 'checked' if n == level }}> Lv {{ n }}</label>{% endfor %}
+        <small>{{ t('battle.gauntlet') }}</small>
+      </fieldset>
+      </div>
       <input type="hidden" name="variation" value="{{ spec.id }}">
       {% if has_tempo %}<label class="check"><input type="checkbox" name="slow" value="1"> {{ t('web.slow') }}</label>{% endif %}
       <button class="primary big" name="source" value="camera" {{ 'disabled' if running }}>{{ t('web.start') }}</button>

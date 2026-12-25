@@ -110,7 +110,7 @@ class EngineService:
         cfg = load_config(profile=self.profile, cli=cli)
         sid = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + f"_{mode if mode != 'session' else variation}_{source}"
         from coach.app.battle import Battle
-        self._battle = Battle(battle_level) if battle_level else None
+        self._battle = Battle(battle_level, **cfg.battle.model_dump()) if battle_level else None
         self.current_id = sid
         self._stop.clear()
         self._finish_by = None

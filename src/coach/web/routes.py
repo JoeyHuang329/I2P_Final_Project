@@ -11,6 +11,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from coach import i18n
+from coach.app.battle import MAX_LEVEL, with_totals
 from coach.app.engine_service import EngineBusy
 from coach.web.coach_analysis import start_without_analysis
 
@@ -117,6 +118,8 @@ def summary(request: Request, sid: str):
                                             s["calibration"].get("status", "")), status_code=303)
     cat = catalog()
     card = _card(cat[s["variation"]]) if s.get("variation") in cat else None
+    if s.get("battle"):
+        s = s | {"battle": with_totals(s["battle"])}
     return render(request, "summary.html", s=s, sid=sid, card=card)
 
 
@@ -124,7 +127,7 @@ def summary(request: Request, sid: str):
 @router.post("/api/start")
 def api_start(request: Request, variation: str = Form(...), source: str = Form("camera"),
               slow: str | None = Form(None), replay: str | None = Form(None),
-              battle: bool = Form(False), stance_check: bool = Form(False)):
+              battle: bool = Form(False), battle_level: int | None = Form(None), stance_check: bool = Form(False)):
     svc = request.app.state.service
     if variation not in catalog():
         raise HTTPException(404, f"unknown variation {variation}")
@@ -138,11 +141,14 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
     if _busy_with_plan(request):
         return RedirectResponse("/live", status_code=303)
     card = catalog()[variation]
+    level = card.difficulty if battle_level is None else battle_level
+    if not 1 <= level <= MAX_LEVEL:
+        raise HTTPException(400, "battle_level must be 1 to 5")
     side_only = card.exercise == "squat" and card.two_stage and not stance_check and source != "replay"
     try:
         start_without_analysis(svc, variation, lang=i18n.get_lang(), source=source, slow=bool(slow), replay=replay,
                                extra_cli=["session.side_only_squat=true"] if side_only else None,
-                               battle_level=card.difficulty if battle and source != "replay" else 0)
+                               battle_level=level if battle else 0)
     except EngineBusy:
         return RedirectResponse("/live", status_code=303)
     return RedirectResponse("/live", status_code=303)

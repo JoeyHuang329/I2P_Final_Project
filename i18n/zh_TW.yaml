@@ -394,3 +394,9 @@ plan.end.target: 達標
 plan.end.stopped: 提早結束這組
 plan.end.session_ended: 結束整場
 plan.end.interrupted: 中斷
+
+# BO1 魔王連戰
+battle.next: "打倒 Lv {a}！下一隻 Lv {b}"
+battle.defeated: "打倒魔王"
+battle.start_level: "從哪一級開始"
+battle.gauntlet: "打倒一隻，下一隻更強的馬上出現，做到您停止為止。連擊不會因為換魔王中斷。"

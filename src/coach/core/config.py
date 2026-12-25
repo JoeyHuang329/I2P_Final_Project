@@ -343,6 +343,13 @@ class WebCfg(Strict):
     plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「測試中」
 
 
+class BattleCfg(Strict):
+    """魔王戰（v4 BO1）：血量 = hp_base + hp_per_level × 等級。傷害只來自引擎判定有效的動作。"""
+
+    hp_base: int = Field(40, ge=0)
+    hp_per_level: int = Field(20, ge=1)
+
+
 class FeaturesCfg(Strict):
     """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
 
@@ -385,6 +392,7 @@ class AppCfg(Strict):
     audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
     web: WebCfg = Field(default_factory=WebCfg)
+    battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)

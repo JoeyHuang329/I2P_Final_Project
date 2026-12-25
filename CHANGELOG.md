@@ -3,6 +3,15 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] - v4 BO1: boss gauntlet - 2026-12-26
+
+### Changed
+- A defeated boss is replaced at once by the next level (level 5 repeats) until the set ends. The combo carries over;
+  only a rejected rep or a hold break resets it.
+- The starting level can be chosen (1 to 5) on the card page; it defaults to the difficulty of the card.
+- The result page shows bosses defeated, best combo and total damage. Older recordings still open.
+- Boss HP is set in `config/defaults.yaml` (`battle.hp_base`, `battle.hp_per_level`).
+
 ## [Unreleased] - v4 PX1: automatic plans use verified cards only - 2026-12-26
 
 ### Fixed
