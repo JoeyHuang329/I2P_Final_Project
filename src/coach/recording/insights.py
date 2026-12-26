@@ -193,7 +193,7 @@ def extract(path, meta, valid_only=False, limit=30):
     return result
 
 
-def analyze(root: Path, sid: str, rows=None):
+def analyze(root: Path, sid: str, rows=None, lang='en'):
     rows = history(root) if rows is None else rows
     selected = next((r for r in rows if r['id'] == sid), None)
     if selected is None:
@@ -208,12 +208,10 @@ def analyze(root: Path, sid: str, rows=None):
     # Counts are the original engine's decisions, not ground truth.
     left = (meta.get('summary') or {}).get('trailing')           # walked away to end the set: not an attempt
     reasons = Counter(str(x) for r in reps if not left or r['index'] != left for x in (r.get('reasons') or []))
-    tips = {'HALF_REP': 'Review the required range of motion on the exercise card.',
-            'BOUNCING': 'Try a slower, controlled movement.', 'TOO_FAST': 'Use a controlled pace.',
-            'LOST_TRACKING': tracking_tip(selected['exercise'], 'en'),       # /insights is English only
-            'TIMEOUT': 'Check the setup and exercise instructions.',
-            **{c: t(f'coach.tip.{c}', 'en') for c in POSTURE_CODES}}
-    out['advice'] = [tips.get(code, f'Review the recorded feedback: {code}.') for code, _ in reasons.most_common(3)]
+    tips = {**{c: t(f'insights.tip.{c}', lang) for c in ('HALF_REP', 'BOUNCING', 'TOO_FAST', 'TIMEOUT')},
+            'LOST_TRACKING': tracking_tip(selected['exercise'], lang),
+            **{c: t(f'coach.tip.{c}', lang) for c in POSTURE_CODES}}
+    out['advice'] = [tips.get(code) or t('insights.tip.other', lang, code=code) for code, _ in reasons.most_common(3)]
     try:
         clips = extract(path, meta)
     except (OSError, ValueError, KeyError, EOFError):
@@ -249,9 +247,9 @@ def analyze(root: Path, sid: str, rows=None):
                                 deviation=round(d, 3) if d is not None else None,
                                 clip=serialize_clip(a) if a is not None else None))
     if not out['reference']:
-        out['note'] = 'No sufficiently visible, accepted reference repetition yet.'
+        out['note'] = t('insights.note.none', lang)
     elif out['reference']['same_session']:
-        out['note'] = 'Reference is from this workout; this is not an independent progress comparison.'
+        out['note'] = t('insights.note.same', lang)
     else:
-        out['note'] = 'Reference selected from previous accepted repetitions of this card and subject.'
+        out['note'] = t('insights.note.earlier', lang)
     return out

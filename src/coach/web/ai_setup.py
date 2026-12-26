@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -14,10 +15,39 @@ from threading import Lock, Thread
 
 from fastapi import APIRouter, HTTPException, Request
 
+from coach import i18n
 from coach.web.coach_analysis import DEFAULT_MODEL, MODELS
 
 router = APIRouter()
 CHOICES = {'both': tuple(MODELS), 'gemma': (DEFAULT_MODEL,), 'gpt': ('gpt-oss:20b',)}
+log = logging.getLogger('coach.ai_setup')
+# Ollama 的下載狀態（英文）→ 我們的說法；其他狀態一律說「下載中」
+STEPS = (('pulling', 'pulling'), ('verifying', 'verifying'), ('writing', 'writing'), ('success', 'success'))
+
+
+class Text(str):
+    """一句給使用者看的話。本身是英文（紀錄檔用），顯示時才依目前的語言翻譯。"""
+
+    def __new__(cls, key, **kw):
+        self = super().__new__(cls, i18n.t('aisetup.' + key, 'en', **kw))
+        self.key, self.kw = 'aisetup.' + key, kw
+        return self
+
+
+def shown(message):
+    if not isinstance(message, Text):
+        return message
+    return i18n.t(message.key, **{k: shown(v) for k, v in message.kw.items()})
+
+
+def why(exc):
+    """我們自己的錯誤有翻譯；其他的只說沒有預期，細節寫進紀錄檔。"""
+    if exc.args and isinstance(exc.args[0], Text):
+        return exc.args[0]
+    log.warning('local AI setup failed: %s', exc)
+    return Text('err.other')
+
+
 _server_lock = Lock()
 _creation_lock = Lock()
 
@@ -61,20 +91,20 @@ def ensure_server(allow_install=False, notify=lambda s: None):
         exe = find_ollama()
         if not exe and allow_install:
             if sys.platform != 'win32':
-                raise RuntimeError('Install Ollama for your OS from ollama.com, then retry.')
+                raise RuntimeError(Text('err.os'))
             winget = shutil.which('winget.exe')
             if not winget:
-                raise RuntimeError('Windows App Installer (WinGet) is missing. Install Ollama from ollama.com/download/windows, then retry.')
-            notify('Installing Ollama using Windows Package Manager…')
+                raise RuntimeError(Text('err.winget'))
+            notify(Text('installing'))
             result = subprocess.run([winget, 'install', '--id', 'Ollama.Ollama', '--exact', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1200, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             exe = find_ollama()
             if result.returncode != 0 and not exe and installed_models() is None:
-                raise RuntimeError('Ollama installation failed. Check internet, storage or WinGet permissions, then retry.')
+                raise RuntimeError(Text('err.install'))
             if installed_models() is not None:
                 return
         if not exe:
-            raise RuntimeError('Ollama is not installed. Use AI setup on the home page.')
-        notify('Starting local Ollama service…')
+            raise RuntimeError(Text('err.missing'))
+        notify(Text('starting'))
         opts = {'creationflags': getattr(subprocess,'DETACHED_PROCESS',0) | getattr(subprocess,'CREATE_NEW_PROCESS_GROUP',0)} if sys.platform == 'win32' else {'start_new_session': True}
         env = dict(os.environ, OLLAMA_HOST='127.0.0.1:11434', OLLAMA_NO_CLOUD='1')
         subprocess.Popen([exe, 'serve'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, **opts)
@@ -82,7 +112,7 @@ def ensure_server(allow_install=False, notify=lambda s: None):
             if installed_models() is not None:
                 return
             time.sleep(1)
-        raise RuntimeError('Ollama did not start. Check whether port 11434 is available.')
+        raise RuntimeError(Text('err.start'))
 
 
 def pull_model(model, notify):
@@ -95,21 +125,24 @@ def pull_model(model, notify):
         conn.request('POST','/api/pull',json.dumps({'model':model,'stream':True}),{'Content-Type':'application/json'})
         resp = conn.getresponse()
         if resp.status != 200:
-            raise RuntimeError('Ollama could not start the model download.')
+            raise RuntimeError(Text('err.pull'))
         while line := resp.readline(1024*1024):
             event = json.loads(line)
             if event.get('error'):
-                raise RuntimeError(str(event['error'])[:250])
+                log.warning('Ollama: %s', str(event['error'])[:250])
+                raise RuntimeError(Text('err.pull'))
             if event.get('digest') and event.get('total'):
                 layers[event['digest']] = (event.get('completed',0), event['total'])
             done = sum(x[0] for x in layers.values())
             total = sum(x[1] for x in layers.values())
-            progress = f' · {done/1e9:.2f} / {total/1e9:.2f} GB (known layers)' if total else ''
-            notify(f'{MODELS[model]}: {event.get("status","downloading")}{progress}')
+            status = str(event.get('status', ''))
+            step = Text('step.' + next((k for word, k in STEPS if word in status), 'downloading'))
+            notify(Text('progress', model=MODELS[model], step=step, done=f'{done/1e9:.2f}', total=f'{total/1e9:.2f}') if total
+                   else Text('step', model=MODELS[model], step=step))
             if event.get('status') == 'success':
                 success = True
         if not success:
-            raise RuntimeError('Download interrupted. Retry to reuse existing downloaded layers.')
+            raise RuntimeError(Text('err.interrupted'))
     finally:
         conn.close()
 
@@ -135,7 +168,7 @@ class Setup:
             choice = None
         autostart = choice in (*CHOICES,)
         with self.lock:
-            return dict(running=self.running,message=self.message,service=names is not None,
+            return dict(running=self.running,message=shown(self.message),service=names is not None,
                         ollama=bool(find_ollama()) or names is not None, ready=[m for m in MODELS if m in (names or set())],
                         first_launch=not autostart and choice != 'skip', autostart=autostart)
 
@@ -151,10 +184,10 @@ class Setup:
                 return False
             if choice == 'skip':
                 self.save(choice)
-                self.message = 'AI setup skipped. You can install models later.'
+                self.message = Text('skipped')
                 return True
             self.running = True
-            self.message = 'Preparing local AI…'
+            self.message = Text('preparing')
         Thread(target=self.worker, args=(choice,), daemon=True).start()
         return True
 
@@ -163,17 +196,17 @@ class Setup:
             ensure_server(allow_install=choice != 'service', notify=self.notify)
             names = installed_models()
             if names is None:
-                raise RuntimeError('Local service is unavailable.')
+                raise RuntimeError(Text('err.service'))
             for model in CHOICES.get(choice, ()):
                 if model not in names:
                     pull_model(model, self.notify)
             if choice != 'service':
                 if not set(CHOICES[choice]).issubset(installed_models() or set()):
-                    raise RuntimeError('Selected models were not found after download.')
+                    raise RuntimeError(Text('err.not_found'))
                 self.save(choice)
-            self.notify('Local AI ready. Choose an installed model after your workout.')
+            self.notify(Text('ready'))
         except (OSError, ProtocolError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-            self.notify(f'Setup not finished: {exc}. Regular Coach still works; retry when ready.')
+            self.notify(Text('failed', why=why(exc)))
         finally:
             with self.lock:
                 self.running = False
@@ -205,7 +238,7 @@ def setup_start(request: Request, choice: str):
     setup = get_setup(request)
     try:
         if not setup.start(choice):
-            raise HTTPException(409,'Setup already running.')
+            raise HTTPException(409, i18n.t('aisetup.err.running'))
     except ValueError as exc:
         raise HTTPException(400,str(exc)) from exc
     return {'accepted': True}

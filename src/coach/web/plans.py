@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -178,7 +179,8 @@ def rest_page(request: Request):
         return RedirectResponse("/live", status_code=303)
     svc = svc_for(request)
     return render(request, "rest.html", p=runner.snapshot(), results=runner.results(),
-                  xp=run_xp_view(svc, catalog(), runner.run) if runner.run.phase == "done" else None)
+                  xp=run_xp_view(svc, catalog(), runner.run) if runner.run.phase == "done" else None,
+                  whole=run_summary(svc, catalog(), runner.run) if runner.run.phase == "done" else None)
 
 
 @router.post("/api/plan/start")
@@ -304,6 +306,51 @@ def run_xp_view(svc, cat, run) -> dict | None:
         lines.append(i18n.t("xp.plan", n=bonus["xp"], factor=_num(svc.cfg.xp.plan_factor)))
     return _gain(svc, sum(by_card.values()) + (bonus["xp"] if bonus else 0), sets[0]["level_before"],
                  (bonus or sets[-1])["level"], lines)
+
+
+def run_summary(svc, cat, run) -> dict | None:
+    """整場摘要（A3；docs/v4/E05 §2.3）：每一項的目標與實際、超標、不計的原因、標準值的變化。文字在這裡翻好。"""
+    if not svc.cfg.features.session_summary:
+        return None
+    from coach.web.review_routes import can_review
+    items, over_all, done = [], 0, 0
+    for n, it in enumerate(run.items):
+        sets, reasons = [], Counter()
+        spec = cat[it.card] if it.card in cat else None
+        for r in (r for r in run.sets if r.item == n and r.end != "interrupted"):
+            value = round(r.hold_s or 0) if it.unit == "seconds" else r.valid
+            over = max(0, value - it.target)
+            over_all, done = over_all + (over > 0), done + (r.end == "target")
+            reasons.update(r.reasons)
+            what = i18n.t(f"plan.result.{it.unit}", n=value, target=it.target)
+            if it.unit == "reps":
+                what += i18n.t("session.tried", n=r.attempted)
+            sets.append({"n": i18n.t("plan.set_n", n=r.set + 1), "text": what, "over": i18n.t(f"plan.over.{it.unit}", n=over) if over else "",
+                         "end": i18n.t(f"plan.end.{r.end}"), "ok": r.end == "target", "sid": r.sid, "review": bool(r.sid) and can_review(svc, r.sid)})
+        left = it.sets - len(sets)
+        items.append({"card": it.card, "name": card_name(cat, it.card) if spec else it.card, "sets": sets, "left": i18n.t("session.left", n=left) if left > 0 else "",
+                      "reasons": i18n.t("joint.sep").join(i18n.t("plan.result.reason", n=k, reason=i18n.reason(c, spec.exercise if spec else None))
+                                                          for c, k in reasons.most_common(2)),
+                      "standard": _standard_line(svc, cat, run, it)})
+    planned = sum(it.sets for it in run.items)
+    lines = [i18n.t("session.done", n=done, total=planned)]
+    if over_all:
+        lines.append(i18n.t("session.over", n=over_all))
+    try:
+        minutes = max(1, round((datetime.fromisoformat(run.ended) - datetime.fromisoformat(run.created)).total_seconds() / 60))
+        lines.append(i18n.t("session.minutes", n=minutes))
+    except (TypeError, ValueError):                              # 沒有結束時間的舊檔
+        pass
+    return {"lines": lines, "items": items}
+
+
+def _standard_line(svc, cat, run, it) -> str:
+    """這一場有沒有改變這張卡的標準值。使用者改回去的就不說。"""
+    sids = {r.sid for r in run.sets if r.sid and r.card == it.card}
+    changes = [] if svc.progress is None or it.card not in cat else [c for c in svc.progress.changes(it.card) if c.sid in sids]
+    if not changes or changes[-1].why == "manual" or changes[0].old == changes[-1].new:
+        return ""
+    return i18n.t(f"progress.{changes[-1].why}.{it.unit}", name=card_name(cat, it.card), old=changes[0].old, new=changes[-1].new)
 
 
 def _gain(svc, gain: int, before: int, after: int, lines: list[str]) -> dict:

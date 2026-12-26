@@ -20,7 +20,7 @@
   <h1>{{ t('plan.done_title') if p.status == 'completed' else t('plan.ended_title') }}</h1>
   {% endif %}
   {% if xp %}{% set x = xp %}{% include "_xp.html" %}{% endif %}
-  {% if p.phase != 'rest' and results %}
+  {% if whole %}{% include "_session.html" %}{% elif p.phase != 'rest' and results %}
   <table class="reps-table">
     {% for r in results %}<tr><td><b>{{ r.name }}</b></td><td>{{ t('plan.set_n', n=r.set) }}</td><td>{{ r.text }}</td>
       <td class="{{ 'ok' if r.end == 'target' else 'warn' }}">{{ t('plan.end.' ~ r.end) }}</td></tr>{% endfor %}

@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/app.css">
 <link rel="stylesheet" href="/static/battle.css">
-{% if features.standards or features.xp or features.players %}<link rel="stylesheet" href="/static/progress.css">
+{% if features.standards or features.xp or features.players or features.session_summary %}<link rel="stylesheet" href="/static/progress.css">
 {% endif %}</head>
 <body data-idle="{{ web.idle_home_s|int }}" data-page="{% block page %}{% endblock %}">
 <header class="top">

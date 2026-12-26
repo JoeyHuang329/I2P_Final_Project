@@ -101,6 +101,11 @@ class Progress:
             c = self._data.cards.get(card)
             return c.history[-1] if c and c.history else None
 
+    def changes(self, card: str) -> list[Change]:
+        with self._lock:
+            c = self._data.cards.get(card)
+            return list(c.history) if c else []
+
     # ─────────────── 更新 ───────────────
     def ensure(self, card: str, unit: str, dose: int) -> int:
         """還沒有標準值就存成菜單的劑量；回傳現在的標準值。"""

@@ -1,23 +1,25 @@
 <section class="panel" id="ai-setup" style="margin:1rem 0">
-  <h2>Coach V3 · Local AI setup</h2>
-  <p class="muted">Optional. Install Ollama and download local AI models once. The normal workout coach works without these downloads.</p>
-  <p id="ai-setup-status" role="status" aria-live="polite">Checking local AI…</p>
-  <progress id="ai-download" style="width:100%" aria-label="Download progress" hidden></progress>
+  <h2>{{ t('aisetup.title') }}</h2>
+  <p class="muted">{{ t('aisetup.intro') }}</p>
+  <p id="ai-setup-status" role="status" aria-live="polite">{{ t('aisetup.checking') }}</p>
+  <progress id="ai-download" style="width:100%" aria-label="{{ t('aisetup.bar') }}" hidden></progress>
   <details id="ai-setup-options">
-    <summary>Install or manage AI models</summary>
-    <p>Internet and storage required for initial downloads. Choose Gemma 3 4B for a smaller download. For both models, allow 30 GB of free space including setup files. GPT-OSS may not fit in 16 GB RAM. Downloads can take a long time.</p>
+    <summary>{{ t('aisetup.manage') }}</summary>
+    <p>{{ t('aisetup.space') }}</p>
     <div class="actions" style="display:flex;flex-wrap:wrap;gap:.5rem">
-      <button type="button" class="primary" data-setup="gemma">Install Gemma 3 4B (recommended)</button>
-      <button type="button" data-setup="gpt">Install GPT-OSS 20B only</button>
-      <button type="button" data-setup="both">Install both models</button>
-      <button type="button" class="ghost" data-setup="skip">Skip for now</button>
-      <button type="button" class="ghost" data-setup="service">Start installed Ollama</button>
+      <button type="button" class="primary" data-setup="gemma">{{ t('aisetup.gemma') }}</button>
+      <button type="button" data-setup="gpt">{{ t('aisetup.gpt') }}</button>
+      <button type="button" data-setup="both">{{ t('aisetup.both') }}</button>
+      <button type="button" class="ghost" data-setup="skip">{{ t('aisetup.skip') }}</button>
+      <button type="button" class="ghost" data-setup="service">{{ t('aisetup.service') }}</button>
     </div>
-    <p class="muted">Selecting install authorizes WinGet to install Ollama if missing and download the chosen model(s). Keep Coach open during setup. You can start a workout or boss battle while the files download.</p>
+    <p class="muted">{{ t('aisetup.consent') }}</p>
   </details>
 </section>
 <script>
 (() => {
+  const T={{ {'refused': t('aisetup.refused'), 'unavailable': t('aisetup.unavailable'), 'installed': t('aisetup.installed'), 'none': t('aisetup.none'),
+    'running': t('aisetup.running'), 'stopped': t('aisetup.stopped'), 'still': t('aisetup.still')} | tojson }};
   const panel=document.getElementById('ai-setup'), status=document.getElementById('ai-setup-status'), options=document.getElementById('ai-setup-options');
   const buttons=[...panel.querySelectorAll('[data-setup]')], headers={'X-Coach-Setup':'1'};
   let timer, first=true, started=false;
@@ -25,7 +27,7 @@
     buttons.forEach(b=>b.disabled=true);
     try {
       const r=await fetch('/api/ai-setup?choice='+encodeURIComponent(choice),{method:'POST',headers});
-      if(!r.ok) throw Error('Unable to start setup.');
+      if(!r.ok) throw Error(T.refused);
       await refresh();
     } catch(e){status.textContent=e.message; buttons.forEach(b=>b.disabled=false);}
   }
@@ -33,7 +35,7 @@
     clearTimeout(timer);
     try {
       const r=await fetch('/api/ai-setup',{headers,cache:'no-store'});
-      if(!r.ok) throw Error('Local AI setup is unavailable.');
+      if(!r.ok) throw Error(T.unavailable);
       const d=await r.json();
       const meter=document.getElementById('ai-download');
       meter.hidden=!d.running;
@@ -42,11 +44,11 @@
         meter.max=Number(sizes[2]); meter.value=Number(sizes[1]);
       } else meter.removeAttribute('value');
       if(first){options.open=d.first_launch && d.ready.length<2;first=false;}
-      status.textContent=(d.ready.length?'Installed: '+d.ready.join(', ')+'. ':'No models detected. ')+(d.message || (d.service?'Local Ollama is running.':'Local Ollama is not running.'));
+      status.textContent=(d.ready.length?T.installed.replace('[models]',d.ready.join(', ')):T.none)+' '+(d.message || (d.service?T.running:T.stopped));
       buttons.forEach(b=>b.disabled=d.running);
       if(d.running){options.open=true;timer=setTimeout(refresh,1500);}
       else if(!started && d.autostart && d.ollama && !d.service && !d.message){started=true;await action('service');}
-    } catch(e){status.textContent=e.message+' Normal workout mode is still available.';buttons.forEach(b=>b.disabled=false);}
+    } catch(e){status.textContent=(e instanceof TypeError?T.unavailable:e.message)+' '+T.still;buttons.forEach(b=>b.disabled=false);}
   }
   buttons.forEach(b=>b.addEventListener('click',()=>action(b.dataset.setup)));
   refresh();

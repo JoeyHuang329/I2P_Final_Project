@@ -3,6 +3,11 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N12：整場摘要與雙語
+
+- `features.session_summary`（A3，預設關）：整場做完的頁面列出每一項的目標與實際、嘗試次數、超標、不計的原因、標準值變化，並連到每一組的結算。
+- 首頁的「本機 AI 設定」與「訓練分析」頁（`/insights`）現在兩種語言都完整；文字移到 `i18n`。安裝過程的訊息也會跟著語言。
+
 ## [Unreleased] — night-1226 N11：雲端模式與部署檔（只寫程式，沒有部署）
 
 - `--profile cloud`（DP1，E15 §4）：沒有本機管理者，沒登入看不到任何人的資料；訪客或 Google 登入；每個人用自己裝置的鏡頭（只傳骨架）。

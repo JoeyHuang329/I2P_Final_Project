@@ -85,6 +85,7 @@ def svc_of(app, p):  # noqa: F811
 # ─────────────── 計數與單獨跑相同 ───────────────
 def test_four_players_count_the_same_as_alone_and_only_after_the_common_start(app, web, squat, steps):  # noqa: F811
     first = svc_of(app, "s00")
+    first.cfg.rooms.time_s = 600                          # 時間到的保護看真實時間；電腦很忙時四個引擎可能超過 30 秒，這一題要比的是計數
     first.start("sq_std", source="remote", extra_cli=SIDE)
     Phone(first, squat).send()
     until(lambda: steps["s00"] == len(squat.poses))
