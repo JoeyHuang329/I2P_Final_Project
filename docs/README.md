@@ -9,9 +9,19 @@
 | [ARCHITECTURE_TOUR.md](ARCHITECTURE_TOUR.md) | EN | Understand the code in ten minutes · 十分鐘看懂程式 |
 | [CHANGE_DRILLS.md](CHANGE_DRILLS.md) | EN | Ten changes with proof commands · 改碼演練 |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | EN | Google sign-in and Cloud Run · 登入與部署 |
+| [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md) | 中文 | Commands for the day of the demo · Demo 當日終端機清單 |
 | [flags.md](flags.md) | 中文 | Every feature switch · 所有功能開關 |
 | [v4/問題紀錄_coach.md](v4/問題紀錄_coach.md) | 中文 | Known problems and limits · 問題與限制 |
 | [../CHANGELOG.md](../CHANGELOG.md) | EN・中文 | What changed · 更新紀錄 |
+
+## Technical report · 技術報告（2026-12-26，繳交版）
+
+| Document | Language | Content |
+|---|---|---|
+| [report/01_提案說明書.md](report/01_提案說明書.md) | 中文 | Problems and how each feature solves them · 功能與問題解決 |
+| [report/02_方法說明書.md](report/02_方法說明書.md) | 中文 | Exact angles, state machines and thresholds · 判斷角度、狀態機與門檻 |
+| [report/03_版本差異_本機_Tunnel_Google.md](report/03_版本差異_本機_Tunnel_Google.md) | 中文 | Laptop, tunnel and Google versions compared · 三個版本的差異 |
+| [report/system_architecture.svg](report/system_architecture.svg), [report/feature_architecture.svg](report/feature_architecture.svg) | 中文 | System and feature diagrams · 系統架構圖、功能架構圖 |
 
 ## Evidence · 驗證資料
 
@@ -28,7 +38,7 @@
 | Document | Content |
 |---|---|
 | [v4/](v4/) | E00 is the task overview, E01–E18 one design each · 任務總表與各項設計 |
-| [技術報告（上）](技術報告_上_問題定義與感知.md)、[（中）](技術報告_中_動作判斷與處方.md)、[（下）](技術報告_下_語音介面與驗證.md) | Technical report · 技術報告 |
+| [技術報告（上）](技術報告_上_問題定義與感知.md)、[（中）](技術報告_中_動作判斷與處方.md)、[（下）](技術報告_下_語音介面與驗證.md) | Older technical report of 2026-11, replaced by `report/` · 11 月的舊版技術報告，已由 `report/` 取代 |
 | [en/conventions.md](en/conventions.md), [en/recording_format.md](en/recording_format.md) | Coordinates, signs, recording format · 座標與錄檔格式 |
 | [handoff/](handoff/) | Handover up to V3 · V3 以前的交接文件 |
 

@@ -1,0 +1,389 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1176" width="1600" height="1176" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<title id="t">SPP Coach 功能架構圖</title><desc id="d">依訓練流程排列的功能，標示本機版、Tunnel 版與 Google 版各能使用哪些</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5668"/></marker><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f5fbf"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#157347"/></marker></defs>
+<rect width="1600" height="1176" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" fill="#1b2430" text-anchor="start" font-weight="700">SPP Coach 功能架構圖</text>
+<text x="40" y="78" font-size="15.5" fill="#566173" text-anchor="start">依照一次訓練的順序排列。每一欄回答使用者的一個問題。</text>
+<circle cx="690" cy="45" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="690" y="49.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="714" cy="45" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="714" y="49.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="738" cy="45" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="738" y="49.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<text x="758" y="50" font-size="13.5" fill="#566173" text-anchor="start">實心＝可以用　空心＝不能用</text>
+<text x="1000" y="50" font-size="13.5" fill="#566173" text-anchor="start">本＝本機版　T＝Tunnel 版（筆電照常，手機也能連進來）　G＝Google 版</text>
+<rect x="40.0" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="40.0" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="54.0" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">1 選擇</text>
+<text x="54.0" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">今天要練什麼？</text>
+<rect x="50.0" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="62.0" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">動作卡</text>
+<text x="62.0" y="231" font-size="13" fill="#566173" text-anchor="start">6 類 22 張，難易分級</text>
+<circle cx="72.0" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="72.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="96.0" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="96.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="120.0" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="120.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="50.0" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="62.0" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">每週計畫</text>
+<text x="62.0" y="337" font-size="13" fill="#566173" text-anchor="start">依目標、程度、時間排</text>
+<circle cx="72.0" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="72.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="96.0" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="96.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="120.0" cy="372" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="120.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="50.0" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="62.0" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">聊天排菜單</text>
+<text x="62.0" y="443" font-size="13" fill="#566173" text-anchor="start">說「練腿、膝蓋不舒服」</text>
+<circle cx="72.0" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="72.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="96.0" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="96.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="120.0" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="120.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="50.0" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="62.0" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">課表自動執行</text>
+<text x="62.0" y="549" font-size="13" fill="#566173" text-anchor="start">組數、休息、自動停</text>
+<circle cx="72.0" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="72.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="96.0" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="96.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="120.0" cy="584" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="120.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<path d="M277.0 139 L295.8 139" fill="none" stroke="#4a5668" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="296.8" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="296.8" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="310.8" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">2 準備</text>
+<text x="310.8" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">我擺對了嗎？</text>
+<rect x="306.8" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="318.8" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">準備姿勢圖</text>
+<text x="318.8" y="231" font-size="13" fill="#566173" text-anchor="start">鏡頭位置與起始姿勢</text>
+<circle cx="328.8" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="328.8" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="352.8" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="352.8" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="376.8" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="376.8" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="306.8" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="318.8" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">架機檢查</text>
+<text x="318.8" y="337" font-size="13" fill="#566173" text-anchor="start">7 項，顯示量到與需要多少</text>
+<circle cx="328.8" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="328.8" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="352.8" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="352.8" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="376.8" cy="372" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="376.8" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="306.8" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="318.8" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">處方確認</text>
+<text x="318.8" y="443" font-size="13" fill="#566173" text-anchor="start">傾斜、寬度、膝蓋著地</text>
+<circle cx="328.8" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="328.8" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="352.8" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="352.8" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="376.8" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="376.8" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="306.8" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="318.8" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">主角鎖定</text>
+<text x="318.8" y="549" font-size="13" fill="#566173" text-anchor="start">有人經過也不會換人算</text>
+<circle cx="328.8" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="328.8" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="352.8" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="352.8" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="376.8" cy="584" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="376.8" y="588.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<path d="M533.8 139 L552.5999999999999 139" fill="none" stroke="#4a5668" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="553.6" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="553.6" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="567.6" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">3 計數</text>
+<text x="567.6" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">這一下算不算？</text>
+<rect x="563.6" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="575.6" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">次數狀態機</text>
+<text x="575.6" y="231" font-size="13" fill="#566173" text-anchor="start">半程、彈震、太快不算</text>
+<circle cx="585.6" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="585.6" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="609.6" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="609.6" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="633.6" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="633.6" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="563.6" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="575.6" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">棒式計時</text>
+<text x="575.6" y="337" font-size="13" fill="#566173" text-anchor="start">只算姿勢合格的秒數</text>
+<circle cx="585.6" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="585.6" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="609.6" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="609.6" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="633.6" cy="372" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="633.6" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="563.6" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="575.6" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">不算的原因</text>
+<text x="575.6" y="443" font-size="13" fill="#566173" text-anchor="start">哪個關節、差幾度</text>
+<circle cx="585.6" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="585.6" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="609.6" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="609.6" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="633.6" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="633.6" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="563.6" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="575.6" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">波比跳階段判斷</text>
+<rect x="729.6" y="513" width="42.0" height="20" rx="10" fill="#f1f3f6" stroke="#8a97a8" stroke-width="1"/>
+<text x="750.6" y="527.5" font-size="12" fill="#566173" text-anchor="middle">beta</text>
+<text x="575.6" y="549" font-size="13" fill="#566173" text-anchor="start">順序錯或漏做就不算</text>
+<circle cx="585.6" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="585.6" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="609.6" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="609.6" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="633.6" cy="584" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="633.6" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<path d="M790.6 139 L809.4 139" fill="none" stroke="#4a5668" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="810.4" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="810.4" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="824.4" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">4 提醒</text>
+<text x="824.4" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">現在需要注意嗎？</text>
+<rect x="820.4" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="832.4" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">塌腰警示</text>
+<text x="832.4" y="231" font-size="13" fill="#566173" text-anchor="start">伏地挺身、棒式</text>
+<circle cx="842.4" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="842.4" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="866.4" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="866.4" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="890.4" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="890.4" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="820.4" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="832.4" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">語音提示</text>
+<text x="832.4" y="337" font-size="13" fill="#566173" text-anchor="start">中英文，安全提示優先</text>
+<circle cx="842.4" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="842.4" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="866.4" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="866.4" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="890.4" cy="372" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="890.4" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="820.4" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="832.4" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">目標倒數</text>
+<text x="832.4" y="443" font-size="13" fill="#566173" text-anchor="start">剩 3、2、1 下與達標</text>
+<circle cx="842.4" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="842.4" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="866.4" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="866.4" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="890.4" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="890.4" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="820.4" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="832.4" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">方向看不準就不講</text>
+<text x="832.4" y="549" font-size="13" fill="#566173" text-anchor="start">視角合約決定能不能判斷</text>
+<circle cx="842.4" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="842.4" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="866.4" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="866.4" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="890.4" cy="584" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="890.4" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<path d="M1047.4 139 L1066.2 139" fill="none" stroke="#4a5668" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="1067.2" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="1067.2" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="1081.2" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">5 檢討</text>
+<text x="1081.2" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">哪裡要改？</text>
+<rect x="1077.2" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1089.2" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">結算與原因</text>
+<text x="1089.2" y="231" font-size="13" fill="#566173" text-anchor="start">每一下的結果與建議</text>
+<circle cx="1099.2" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1099.2" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1123.2" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1123.2" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1147.2" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1147.2" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1077.2" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1089.2" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">檢討影片</text>
+<text x="1089.2" y="337" font-size="13" fill="#566173" text-anchor="start">骨架、角度、門檻、慢動作</text>
+<circle cx="1099.2" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1099.2" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1123.2" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1123.2" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1147.2" cy="372" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1147.2" y="376.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<rect x="1077.2" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1089.2" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">歷史與比較</text>
+<text x="1089.2" y="443" font-size="13" fill="#566173" text-anchor="start">進步曲線、疊影比對</text>
+<circle cx="1099.2" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1099.2" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1123.2" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1123.2" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1147.2" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1147.2" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1077.2" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1089.2" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">AI 講評</text>
+<rect x="1247.2" y="513" width="38" height="20" rx="10" fill="#f1f3f6" stroke="#8a97a8" stroke-width="1"/>
+<text x="1266.2" y="527.5" font-size="12" fill="#566173" text-anchor="middle">選用</text>
+<text x="1089.2" y="549" font-size="13" fill="#566173" text-anchor="start">數字不符就不採用</text>
+<circle cx="1099.2" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1099.2" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1123.2" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1123.2" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1147.2" cy="584" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1147.2" y="588.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<path d="M1304.2 139 L1323.0 139" fill="none" stroke="#4a5668" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="1324.0" y="104" width="236" height="512" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<rect x="1324.0" y="104" width="236" height="70" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="1338.0" y="133" font-size="19" fill="#fff" text-anchor="start" font-weight="700">6 進步</text>
+<text x="1338.0" y="159" font-size="14.5" fill="#dfe7f2" text-anchor="start">我有沒有變強？</text>
+<rect x="1334.0" y="186" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1346.0" y="210" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">個人標準</text>
+<text x="1346.0" y="231" font-size="13" fill="#566173" text-anchor="start">依實際表現調整目標</text>
+<circle cx="1356.0" cy="266" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1356.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1380.0" cy="266" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1380.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1404.0" cy="266" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1404.0" y="270.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1334.0" y="292" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1346.0" y="316" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">超標加成</text>
+<text x="1346.0" y="337" font-size="13" fill="#566173" text-anchor="start">達標後可以繼續做</text>
+<circle cx="1356.0" cy="372" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1356.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1380.0" cy="372" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1380.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1404.0" cy="372" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1404.0" y="376.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1334.0" y="398" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1346.0" y="422" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">經驗值與等級</text>
+<text x="1346.0" y="443" font-size="13" fill="#566173" text-anchor="start">每天有上限，避免過量</text>
+<circle cx="1356.0" cy="478" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1356.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1380.0" cy="478" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1380.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1404.0" cy="478" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1404.0" y="482.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1334.0" y="504" width="216" height="96" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1346.0" y="528" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">整場摘要</text>
+<text x="1346.0" y="549" font-size="13" fill="#566173" text-anchor="start">一場課表的總結</text>
+<circle cx="1356.0" cy="584" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="1356.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1380.0" cy="584" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1380.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1404.0" cy="584" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1404.0" y="588.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<path d="M1442.0 616 L1442.0 640 L158.0 640 L158.0 619" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="690" y="628" width="220" height="24" rx="8" fill="#fff" stroke="#fff" stroke-width="0"/>
+<text x="800" y="645" font-size="14" fill="#566173" text-anchor="middle">下一次用新的標準再開始</text>
+<rect x="40" y="670" width="1520" height="146" rx="10" fill="#f7f9fb" stroke="#c4cedb" stroke-width="1"/>
+<rect x="40" y="670" width="190" height="146" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="56" y="710" font-size="19" fill="#fff" text-anchor="start" font-weight="700">多人與遊戲</text>
+<text x="56" y="738" font-size="14" fill="#dfe7f2" text-anchor="start">一個人練很無聊</text>
+<text x="56" y="760" font-size="14" fill="#dfe7f2" text-anchor="start">想和朋友一起</text>
+<rect x="244.0" y="684" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="256.0" y="708" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">單人魔王戰</text>
+<text x="256.0" y="729" font-size="13" fill="#566173" text-anchor="start">有效的一下才有傷害</text>
+<text x="256.0" y="747" font-size="13" fill="#566173" text-anchor="start">連續有效傷害更高</text>
+<text x="256.0" y="765" font-size="13" fill="#566173" text-anchor="start">打倒後接下一隻</text>
+<circle cx="266.0" cy="786" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="266.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="290.0" cy="786" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="290.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="314.0" cy="786" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="314.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="573.0" y="684" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="585.0" y="708" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">輪流接力 Boss</text>
+<text x="585.0" y="729" font-size="13" fill="#566173" text-anchor="start">一台筆電就能玩</text>
+<text x="585.0" y="747" font-size="13" fill="#566173" text-anchor="start">血量接續，每棒 60 秒</text>
+<text x="585.0" y="765" font-size="13" fill="#566173" text-anchor="start">比分重開也在</text>
+<circle cx="595.0" cy="786" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="595.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="619.0" cy="786" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="619.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="643.0" cy="786" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="643.0" y="790.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<rect x="902.0" y="684" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="914.0" y="708" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">限時賽、耐久賽</text>
+<text x="914.0" y="729" font-size="13" fill="#566173" text-anchor="start">60 秒比有效下數</text>
+<text x="914.0" y="747" font-size="13" fill="#566173" text-anchor="start">或做到停下來為止</text>
+<text x="914.0" y="765" font-size="13" fill="#566173" text-anchor="start">不同難度可以讓分</text>
+<circle cx="924.0" cy="786" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="924.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="948.0" cy="786" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="948.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="972.0" cy="786" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="972.0" y="790.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<rect x="1231.0" y="684" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1243.0" y="708" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">同時對戰</text>
+<text x="1243.0" y="729" font-size="13" fill="#566173" text-anchor="start">筆電鏡頭＋手機</text>
+<text x="1243.0" y="747" font-size="13" fill="#566173" text-anchor="start">分割畫面、一起倒數</text>
+<text x="1243.0" y="765" font-size="13" fill="#566173" text-anchor="start">最多 4 人（真人測過 2 人）</text>
+<circle cx="1253.0" cy="786" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1253.0" y="790.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1277.0" cy="786" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="1277.0" y="790.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1301.0" cy="786" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1301.0" y="790.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<rect x="40" y="832" width="1520" height="146" rx="10" fill="#f7f9fb" stroke="#c4cedb" stroke-width="1"/>
+<rect x="40" y="832" width="190" height="146" rx="10" fill="#24364f" stroke="#24364f" stroke-width="1"/>
+<text x="56" y="872" font-size="19" fill="#fff" text-anchor="start" font-weight="700">連線與帳號</text>
+<text x="56" y="900" font-size="14" fill="#dfe7f2" text-anchor="start">筆電鏡頭位置不好</text>
+<text x="56" y="922" font-size="14" fill="#dfe7f2" text-anchor="start">想分開每個人的紀錄</text>
+<rect x="244.0" y="846" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="256.0" y="870" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">手機當鏡頭</text>
+<text x="256.0" y="891" font-size="13" fill="#566173" text-anchor="start">掃 QR code</text>
+<text x="256.0" y="909" font-size="13" fill="#566173" text-anchor="start">影像不離開手機</text>
+<text x="256.0" y="927" font-size="13" fill="#566173" text-anchor="start">斷線會自動接回</text>
+<circle cx="266.0" cy="948" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="266.0" y="952.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">本</text>
+<circle cx="290.0" cy="948" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="290.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="314.0" cy="948" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="314.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="573.0" y="846" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="585.0" y="870" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">多位玩家</text>
+<text x="585.0" y="891" font-size="13" fill="#566173" text-anchor="start">不用帳號，直接切換</text>
+<text x="585.0" y="909" font-size="13" fill="#566173" text-anchor="start">各自的歷史與等級</text>
+<circle cx="595.0" cy="948" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="595.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="619.0" cy="948" r="9.5" fill="#b45309" stroke="#b45309" stroke-width="1.4"/>
+<text x="619.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">T</text>
+<circle cx="643.0" cy="948" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="643.0" y="952.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">G</text>
+<rect x="902.0" y="846" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="914.0" y="870" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">Google 登入</text>
+<text x="914.0" y="891" font-size="13" fill="#566173" text-anchor="start">每人只看得到自己的</text>
+<text x="914.0" y="909" font-size="13" fill="#566173" text-anchor="start">本機要用 localhost</text>
+<text x="914.0" y="927" font-size="13" fill="#566173" text-anchor="start">Tunnel 的網址不能登入</text>
+<circle cx="924.0" cy="948" r="9.5" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="924.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">本</text>
+<circle cx="948.0" cy="948" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="948.0" y="952.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">T</text>
+<circle cx="972.0" cy="948" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="972.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="1231.0" y="846" width="315.0" height="118" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1243.0" y="870" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">訪客</text>
+<text x="1243.0" y="891" font-size="13" fill="#566173" text-anchor="start">不登入也能試用</text>
+<text x="1243.0" y="909" font-size="13" fill="#566173" text-anchor="start">24 小時後刪除資料</text>
+<circle cx="1253.0" cy="948" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1253.0" y="952.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">本</text>
+<circle cx="1277.0" cy="948" r="9.5" fill="#fff" stroke="#b6c0cd" stroke-width="1.4"/>
+<text x="1277.0" y="952.2" font-size="11.5" fill="#9aa5b4" text-anchor="middle" font-weight="700">T</text>
+<circle cx="1301.0" cy="948" r="9.5" fill="#157347" stroke="#157347" stroke-width="1.4"/>
+<text x="1301.0" y="952.2" font-size="11.5" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="40" y="994" width="1520" height="158" rx="10" fill="#eef2f8" stroke="#c4cedb" stroke-width="1"/>
+<text x="56" y="1022" font-size="17" fill="#1b2430" text-anchor="start" font-weight="700">共同基礎（三個版本共用）</text>
+<rect x="56.0" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="68.0" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">固定規則</text>
+<text x="68.0" y="1089" font-size="13" fill="#566173" text-anchor="start">計數與警示不用 AI，</text>
+<text x="68.0" y="1109" font-size="13" fill="#566173" text-anchor="start">同樣輸入得到同樣結果</text>
+<rect x="306.3" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="318.3" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">YAML 設定</text>
+<text x="318.3" y="1089" font-size="13" fill="#566173" text-anchor="start">門檻、動作卡、句子</text>
+<text x="318.3" y="1109" font-size="13" fill="#566173" text-anchor="start">都不寫死在程式裡</text>
+<rect x="556.7" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="568.7" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">錄檔與重播</text>
+<text x="568.7" y="1089" font-size="13" fill="#566173" text-anchor="start">每一組都能重算，</text>
+<text x="568.7" y="1109" font-size="13" fill="#566173" text-anchor="start">用來除錯與評測</text>
+<rect x="807.0" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="819.0" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">雙語</text>
+<text x="819.0" y="1089" font-size="13" fill="#566173" text-anchor="start">介面、語音、原因</text>
+<text x="819.0" y="1109" font-size="13" fill="#566173" text-anchor="start">都有中文與英文</text>
+<rect x="1057.3" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1069.3" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">自動測試</text>
+<text x="1069.3" y="1089" font-size="13" fill="#566173" text-anchor="start">1,250 多個測試，</text>
+<text x="1069.3" y="1109" font-size="13" fill="#566173" text-anchor="start">Windows 與 Ubuntu 各跑一次</text>
+<rect x="1307.7" y="1036" width="236.3" height="98" rx="7" fill="#fff" stroke="#c4cedb" stroke-width="1.2"/>
+<text x="1319.7" y="1063" font-size="15.5" fill="#1b2430" text-anchor="start" font-weight="700">功能開關</text>
+<text x="1319.7" y="1089" font-size="13" fill="#566173" text-anchor="start">新功能可以單獨關閉，</text>
+<text x="1319.7" y="1109" font-size="13" fill="#566173" text-anchor="start">計數不受影響</text>
+</svg>

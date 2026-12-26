@@ -227,6 +227,8 @@ tests/        自動測試                  docs/      索引見 docs/README.md
 
 ## 文件
 
+技術報告：[提案](docs/report/01_提案說明書.md)、[方法](docs/report/02_方法說明書.md)、[版本差異](docs/report/03_版本差異_本機_Tunnel_Google.md)。
+
 全部文件的索引在 [docs/README.md](docs/README.md)。建議先看[架構導覽](docs/ARCHITECTURE_TOUR.md)、[改碼演練](docs/CHANGE_DRILLS.md)、[部署](docs/DEPLOYMENT.md)與[更新紀錄](CHANGELOG.md)。
 
 ## 隱私與授權

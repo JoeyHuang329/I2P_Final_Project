@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<title id="t">標準深蹲的計數曲線</title><desc id="d">合成人偶做三下深蹲：77.0 度有效、108.0 度半程不算、91.8 度有效</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5668"/></marker><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f5fbf"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b45309"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#157347"/></marker></defs>
+<rect width="1200" height="560" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" fill="#1b2430" text-anchor="start" font-weight="700">標準深蹲：膝角曲線與狀態機的判斷</text>
+<text x="30" y="63" font-size="14" fill="#566173" text-anchor="start">合成人偶的資料，由正式的計數程式產生；不是真人準確度</text>
+<rect x="175.5" y="92" width="194.4" height="378" fill="#eaf6ee"/>
+<rect x="438.1" y="92" width="184.2" height="378" fill="#fdeeee"/>
+<rect x="690.6" y="92" width="187.6" height="378" fill="#eaf6ee"/>
+<line x1="80" y1="167.6" x2="960" y2="167.6" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="161.60000000000002" font-size="13.5" fill="#1b2430" text-anchor="start" font-weight="700">top_enter 165°</text>
+<text x="972" y="177.60000000000002" font-size="12.5" fill="#566173" text-anchor="start">站直：回到這裡才結束一下</text>
+<line x1="80" y1="196.4" x2="960" y2="196.4" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="210.39999999999998" font-size="13.5" fill="#1b2430" text-anchor="start" font-weight="700">descend_enter 155°</text>
+<text x="972" y="226.39999999999998" font-size="12.5" fill="#566173" text-anchor="start">低於這裡才開始一下</text>
+<line x1="80" y1="340.4" x2="960" y2="340.4" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="334.4" font-size="13.5" fill="#1b2430" text-anchor="start" font-weight="700">bottom_exit 105°</text>
+<text x="972" y="350.4" font-size="12.5" fill="#566173" text-anchor="start">高於這裡才算離開底部</text>
+<line x1="80" y1="369.2" x2="960" y2="369.2" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="383.2" font-size="13.5" fill="#1b2430" text-anchor="start" font-weight="700">bottom_enter 95°</text>
+<text x="972" y="399.2" font-size="12.5" fill="#566173" text-anchor="start">低於這裡才算蹲到底</text>
+<text x="70" y="474.0" font-size="12.5" fill="#566173" text-anchor="end">60°</text>
+<text x="70" y="416.4" font-size="12.5" fill="#566173" text-anchor="end">80°</text>
+<text x="70" y="358.8" font-size="12.5" fill="#566173" text-anchor="end">100°</text>
+<text x="70" y="301.20000000000005" font-size="12.5" fill="#566173" text-anchor="end">120°</text>
+<text x="70" y="243.6" font-size="12.5" fill="#566173" text-anchor="end">140°</text>
+<text x="70" y="186.0" font-size="12.5" fill="#566173" text-anchor="end">160°</text>
+<text x="70" y="128.40000000000003" font-size="12.5" fill="#566173" text-anchor="end">180°</text>
+<text x="30" y="86" font-size="13" fill="#566173" text-anchor="start">膝角</text>
+<polyline fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round" points="80.0,124.9 83.4,124.7 86.9,124.7 90.2,124.7 93.6,125.2 97.1,125.4 100.5,125.1 103.8,124.7 107.3,126.4 110.7,126.0 114.1,125.8 117.6,125.8 120.9,125.1 124.3,125.0 127.8,125.4 131.2,124.8 134.5,124.5 138.0,125.0 141.4,125.2 144.8,125.1 148.3,126.3 151.6,126.2 155.0,128.3 158.5,132.0 161.9,134.7 165.2,138.9 168.7,146.8 172.1,154.0 175.5,162.9 178.9,169.4 182.3,181.1 185.7,193.8 189.2,205.2 192.6,217.0 195.9,227.9 199.4,239.3 202.8,252.2 206.2,268.6 209.6,277.4 213.0,289.7 216.4,302.9 219.9,313.8 223.3,327.4 226.6,338.3 230.1,350.1 233.5,359.5 236.9,370.4 240.3,379.3 243.7,387.1 247.1,396.8 250.6,401.5 254.0,407.3 257.3,410.8 260.8,415.0 264.2,417.5 267.6,418.9 271.0,420.9 274.4,420.9 277.8,420.3 281.3,419.6 284.7,418.1 288.0,416.7 291.5,413.6 294.9,409.5 298.3,402.3 301.7,393.5 305.1,385.1 308.5,375.3 312.0,364.0 315.3,351.3 318.7,338.4 322.2,326.9 325.6,315.3 329.0,302.0 332.4,289.6 335.8,274.9 339.2,265.5 342.7,251.0 346.0,239.2 349.4,226.0 352.9,216.4 356.3,202.5 359.7,190.2 363.1,181.4 366.5,175.5 369.9,160.1 373.4,151.0 376.7,145.4 380.1,138.7 383.6,134.8 387.0,130.2 390.4,129.1 393.8,127.7 397.2,127.2 400.6,125.5 404.1,125.0 407.4,126.1 410.8,127.9 414.3,128.2 417.7,130.8 421.1,133.1 424.5,138.2 427.9,144.7 431.3,148.8 434.8,155.5 438.1,162.8 441.5,172.0 445.0,175.3 448.4,187.2 451.7,194.1 455.2,202.4 458.6,213.2 462.0,219.8 465.5,228.1 468.8,238.7 472.2,248.2 475.7,256.5 479.1,265.7 482.4,274.6 485.9,280.9 489.3,287.3 492.7,294.1 496.2,299.7 499.5,304.4 502.9,311.2 506.4,316.8 509.8,319.1 513.1,322.2 516.6,324.4 520.0,326.7 523.4,329.6 526.9,331.5 530.2,331.7 533.6,330.8 537.1,330.2 540.5,328.2 543.8,326.8 547.3,325.7 550.7,324.2 554.1,319.2 557.6,313.5 560.9,307.9 564.3,301.6 567.8,293.7 571.2,285.9 574.5,279.1 578.0,272.5 581.4,262.1 584.8,253.0 588.3,242.2 591.6,233.1 595.0,224.2 598.5,209.9 601.9,203.2 605.2,194.6 608.7,189.7 612.1,184.3 615.5,173.6 618.9,170.3 622.3,164.2 625.7,155.2 629.2,150.3 632.6,147.3 635.9,139.9 639.4,134.8 642.8,131.5 646.2,127.9 649.6,127.1 653.0,126.9 656.4,126.2 659.9,127.6 663.3,127.9 666.6,128.9 670.1,129.9 673.5,132.7 676.9,136.5 680.3,141.2 683.7,147.1 687.1,153.8 690.6,163.3 694.0,175.0 697.3,181.9 700.8,192.5 704.2,201.0 707.6,213.1 711.0,223.7 714.4,229.6 717.8,241.7 721.3,252.9 724.7,261.9 728.0,275.9 731.5,284.9 734.9,294.4 738.3,303.7 741.7,315.0 745.1,324.8 748.5,330.3 752.0,340.1 755.3,345.6 758.7,354.3 762.2,358.6 765.6,363.0 769.0,367.9 772.4,370.8 775.8,374.5 779.2,375.5 782.7,375.9 786.0,377.3 789.4,378.5 792.9,377.7 796.3,375.0 799.7,372.2 803.1,368.7 806.5,365.3 809.9,359.5 813.4,353.5 816.7,347.3 820.1,338.6 823.6,329.9 827.0,322.1 830.4,308.8 833.8,300.3 837.2,286.7 840.6,274.1 844.1,266.4 847.4,258.9 850.8,246.0 854.3,235.7 857.7,222.7 861.1,213.7 864.5,203.3 867.9,194.1 871.3,186.1 874.8,178.4 878.1,166.6 881.5,158.2 885.0,151.0 888.4,145.9 891.7,140.3 895.2,135.3 898.6,130.4 902.0,129.2 905.5,127.2 908.8,126.1 912.2,125.1 915.7,125.8 919.1,126.3 922.4,128.1 925.9,129.1 929.3,133.9 932.7,136.4 936.2,143.9 939.5,150.4 942.9,159.3 946.4,172.0 949.8,182.1 953.1,194.7 956.6,206.4 960.0,218.6"/>
+<circle cx="274.4" cy="420.9" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+<text x="274.4186046511628" y="442.9248" font-size="13.5" fill="#1b2430" text-anchor="middle">最低 77.0°</text>
+<text x="274.4186046511628" y="112" font-size="15.5" fill="#157347" text-anchor="middle" font-weight="700">✓ 有效</text>
+<circle cx="530.2" cy="331.7" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+<text x="530.2325581395348" y="353.67359999999996" font-size="13.5" fill="#1b2430" text-anchor="middle">最低 108.0°</text>
+<text x="530.2325581395348" y="112" font-size="15.5" fill="#b42318" text-anchor="middle" font-weight="700">✗ 不算：半程</text>
+<circle cx="789.4" cy="378.5" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+<text x="789.4232558139535" y="400.5024" font-size="13.5" fill="#1b2430" text-anchor="middle">最低 91.8°</text>
+<text x="789.4232558139535" y="112" font-size="15.5" fill="#157347" text-anchor="middle" font-weight="700">✓ 有效</text>
+<line x1="80" y1="470" x2="960" y2="470" stroke="#8a97a8"/>
+<text x="90.23255813953489" y="488" font-size="12.5" fill="#566173" text-anchor="middle">1 s</text>
+<text x="192.5581395348837" y="488" font-size="12.5" fill="#566173" text-anchor="middle">2 s</text>
+<text x="294.8837209302326" y="488" font-size="12.5" fill="#566173" text-anchor="middle">3 s</text>
+<text x="397.2093023255814" y="488" font-size="12.5" fill="#566173" text-anchor="middle">4 s</text>
+<text x="499.5348837209302" y="488" font-size="12.5" fill="#566173" text-anchor="middle">5 s</text>
+<text x="601.860465116279" y="488" font-size="12.5" fill="#566173" text-anchor="middle">6 s</text>
+<text x="704.186046511628" y="488" font-size="12.5" fill="#566173" text-anchor="middle">7 s</text>
+<text x="806.5116279069767" y="488" font-size="12.5" fill="#566173" text-anchor="middle">8 s</text>
+<text x="908.8372093023256" y="488" font-size="12.5" fill="#566173" text-anchor="middle">9 s</text>
+<rect x="103.8" y="502" width="98.6" height="26" fill="#dbe3ee" stroke="#fff" stroke-width="1.5"/>
+<text x="153.1279069767442" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">TOP</text>
+<rect x="202.8" y="502" width="33.7" height="26" fill="#9ec5f4" stroke="#fff" stroke-width="1.5"/>
+<rect x="236.9" y="502" width="81.5" height="26" fill="#1f5fbf" stroke="#fff" stroke-width="1.5"/>
+<text x="277.60697674418606" y="520" font-size="11.5" fill="#fff" text-anchor="middle">BOTTOM</text>
+<rect x="318.7" y="502" width="64.4" height="26" fill="#c7dbf5" stroke="#fff" stroke-width="1.5"/>
+<text x="350.9232558139535" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">ASCEND</text>
+<rect x="383.6" y="502" width="84.9" height="26" fill="#dbe3ee" stroke="#fff" stroke-width="1.5"/>
+<text x="426.0302325581396" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">TOP</text>
+<rect x="468.8" y="502" width="166.7" height="26" fill="#9ec5f4" stroke="#fff" stroke-width="1.5"/>
+<text x="552.1976744186047" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">DESCEND</text>
+<rect x="635.9" y="502" width="81.5" height="26" fill="#dbe3ee" stroke="#fff" stroke-width="1.5"/>
+<text x="676.6767441860464" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">TOP</text>
+<rect x="717.8" y="502" width="54.2" height="26" fill="#9ec5f4" stroke="#fff" stroke-width="1.5"/>
+<rect x="772.4" y="502" width="47.3" height="26" fill="#1f5fbf" stroke="#fff" stroke-width="1.5"/>
+<rect x="820.1" y="502" width="71.3" height="26" fill="#c7dbf5" stroke="#fff" stroke-width="1.5"/>
+<text x="855.746511627907" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">ASCEND</text>
+<rect x="891.7" y="502" width="71.3" height="26" fill="#dbe3ee" stroke="#fff" stroke-width="1.5"/>
+<text x="927.3744186046512" y="520" font-size="11.5" fill="#1b2430" text-anchor="middle">TOP</text>
+<text x="972" y="520" font-size="12.5" fill="#566173" text-anchor="start">狀態機目前的狀態</text>
+</svg>

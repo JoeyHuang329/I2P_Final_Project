@@ -228,6 +228,8 @@ tests/        automated tests           docs/      see docs/README.md
 
 ## Documentation
 
+The technical report (Traditional Chinese): [proposal](docs/report/01_提案說明書.md), [methods](docs/report/02_方法說明書.md), [versions compared](docs/report/03_版本差異_本機_Tunnel_Google.md).
+
 [docs/README.md](docs/README.md) lists every document. Start with the [architecture tour](docs/ARCHITECTURE_TOUR.md), the [change drills](docs/CHANGE_DRILLS.md), [deployment](docs/DEPLOYMENT.md) and the [changelog](CHANGELOG.md).
 
 ## Privacy and licences
