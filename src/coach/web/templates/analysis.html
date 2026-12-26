@@ -1,0 +1,65 @@
+<section class="panel" id="coach-review" data-id="{{ sid | e }}" style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--line, #aaa); border-radius: 12px;">
+  <h2>{{ t('coach.page.title') }}</h2>
+  {% if not cloud %}<p class="muted">{{ t('coach.page.intro') }}</p>{% endif %}
+  <div class="actions" style="display:flex;flex-wrap:wrap;gap:0.5rem">
+    <button type="button" class="primary coach-model" data-model="gemma3:4b">{{ t('cloud.review') if cloud else 'Gemma 3 4B' }}</button>
+    {% if not cloud %}<button type="button" class="coach-model" data-model="gpt-oss:20b">GPT-OSS 20B (beta)</button>{% endif %}
+    <a class="button ghost" href="/insights">{{ t('coach.page.history') }}</a>
+  </div>
+  {% if not cloud %}<p class="muted">{{ t('coach.page.note') }}</p>{% endif %}
+  <div aria-live="polite" id="analysis-result"></div>
+</section>
+<script>
+(() => {
+ const T={{ {'checking': t('coach.page.checking'), 'analysis': t('coach.page.analysis'), 'next': t('coach.page.next'), 'facts': t('coach.page.facts'),
+   'why': t('coach.page.why'), 'improve': t('coach.page.improve'), 'also': t('coach.page.also'), 'failed': t('coach.mode.failed'),
+   'timeout': t('coach.err.timeout'), 'retry': t('coach.err.retry')} | tojson }};
+ const panel=document.getElementById('coach-review'), out=document.getElementById('analysis-result');
+ const buttons=[...panel.querySelectorAll('.coach-model')];
+ function line(tag,value) {
+   const item=document.createElement(tag);
+   item.textContent=value;
+   out.append(item);
+ }
+ async function run(button) {
+   if(panel.dataset.busy==='1') return;
+   panel.dataset.busy='1'; buttons.forEach(b=>b.disabled=true);
+   const model=button.dataset.model;
+   out.textContent=T.checking;
+   async function show(preview) {
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),preview?15000:510000);
+     try {
+       const response=await fetch('/api/coach-analysis/'+encodeURIComponent(panel.dataset.id)+'?model='+encodeURIComponent(model),
+          {method:'POST',headers:{'X-Coach-Review':'1','X-Coach-Preview':preview?'1':'0'},signal:controller.signal});
+       const data=await response.json();
+       if(!response.ok) throw Object.assign(Error(),{detail:data.detail});
+       out.replaceChildren();
+       line('h3',data.mode);
+       if(data.coaching) {
+         line('h3',T.analysis);
+         line('p',data.coaching.analysis);
+         line('h3',T.next);
+         line('p',data.coaching.next_set);
+       }
+       line('h4',T.facts);
+       data.facts.forEach(fact=>line('p',fact));
+       data.tips.forEach((tip,i)=>{
+         if(i===0) line('h3',data.coaching?T.why:T.improve);
+         if(i===1) line('h3',T.also);
+         line('strong',tip.evidence);
+         line('p',tip.action);
+       });
+       return data.tips.length;
+     } finally {clearTimeout(timer);}
+   }
+   try { if(await show(true){% if cloud %} && false{% endif %}) await show(false); }
+   catch(e) {
+     if(out.querySelector('h3')) out.querySelector('h3').textContent=T.failed;
+     else out.textContent=e.name==='AbortError'?T.timeout:typeof e.detail==='string'?e.detail:T.retry;
+   }
+   finally {panel.dataset.busy='0';buttons.forEach(b=>b.disabled=false);window.dispatchEvent(new Event('mousemove'));}
+ }
+ buttons.forEach(button=>button.addEventListener('click',()=>run(button)));
+})();
+</script>

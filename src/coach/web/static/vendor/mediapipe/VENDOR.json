@@ -1,0 +1,14 @@
+{
+  "package": "@mediapipe/tasks-vision",
+  "version": "1.5.0",
+  "source": "https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-1.5.0.tgz",
+  "integrity": "sha512-xO/MMBsBGxJAdFMWOh4B95tPC4sP1p7qIYL3M3Is69r/h7/Vc0dfYAj4+MQRXQDG8TwwPzflgldiH/2FGrX6EQ==",
+  "license": "Apache-2.0",
+  "sha256": {
+    "LICENSE": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+    "NOTICE": "44210917e6f97ec62d50fdf5910325779fa61b3007cbeaf688476ebeffd043db",
+    "vision_bundle.mjs": "841243fae6e875aabc14ee1578edb8ca3eb718aaa2914685dedb9ad198a5e43e",
+    "wasm/vision_wasm_internal.js": "67b4ad679449712b3711f2979a580f893980e05e6ccec74c89149094387ed8b4",
+    "wasm/vision_wasm_internal.wasm": "19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122"
+  }
+}

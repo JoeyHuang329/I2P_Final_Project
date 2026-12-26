@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 318" width="1000" height="318" role="img" aria-label="Key angles" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Key angles</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="1000" height="318" fill="#fff"/>
+<rect x="6" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M18.0 212.0 L186.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="102.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">Squat</text>
+<text x="102.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">bottom: knee ≤ 95°</text>
+<text x="102.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">finish: ≥ 165°</text>
+<path d="M98.0 82.0 L68.0 142.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68.0 142.0 L128.0 148.0 L118.0 204.0 L140.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100.0 86.0 L154.0 92.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="110.0" cy="54.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M101.1 145.3 A27 27 0 0 0 123.3 174.6" fill="none" stroke="#D7263D" stroke-width="4"/>
+<rect x="205" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M217.0 212.0 L385.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="301.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">Push-up</text>
+<text x="301.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">bottom: elbow ≤ 90°</text>
+<text x="301.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">torso tilt −40 to 45°</text>
+<path d="M345.0 150.0 L289.0 168.0 L225.0 196.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M225.0 196.0 L221.0 207.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M345.0 150.0 L305.0 158.0 L317.0 205.0 L333.0 207.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="371.0" cy="138.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M328.5 153.3 A24 24 0 0 1 310.9 181.3" fill="none" stroke="#D7263D" stroke-width="4"/>
+<rect x="404" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M416.0 212.0 L584.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="500.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">Plank</text>
+<text x="500.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">body line −10 to +8°</text>
+<text x="500.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">shoulder lift h ≥ 0.25</text>
+<path d="M540.0 146.0 L486.0 164.0 L424.0 190.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M424.0 190.0 L420.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M540.0 146.0 L538.0 204.0 L576.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="568.0" cy="134.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M424.0 174.0 L534.0 126.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M516.0 160.0 L516.0 202.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<text x="496.0" y="192.0" font-size="18" fill="#1f6f78" text-anchor="start" font-weight="700">h</text>
+<rect x="603" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M615.0 212.0 L783.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="699.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">Jumping jack</text>
+<text x="699.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">arms ≥ 125° and</text>
+<text x="699.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">feet &gt; 1.45 × shoulders</text>
+<path d="M699.0 78.0 L699.0 134.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L661.0 26.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L737.0 26.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L655.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L743.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="699.0" cy="50.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M718.6 54.2 A34 34 0 0 1 699.0 116.0" fill="none" stroke="#D7263D" stroke-width="4"/>
+<path d="M663.0 188.0 L735.0 188.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<rect x="802" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M814.0 212.0 L982.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="898.0" y="240.0" font-size="18" fill="#b26a00" text-anchor="middle" font-weight="700">Leg raise (beta)</text>
+<text x="898.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">top: hip ≤ 110°</text>
+<text x="898.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">both legs visible</text>
+<path d="M848.0 196.0 L912.0 200.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M912.0 200.0 L920.0 142.0 L930.0 84.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M852.0 200.0 L894.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="826.0" cy="190.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M882.1 198.1 A30 30 0 0 1 916.6 170.4" fill="none" stroke="#D7263D" stroke-width="4"/>
+</svg>

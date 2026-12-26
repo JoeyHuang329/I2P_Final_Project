@@ -1,0 +1,22 @@
+# 肌群詞彙表（封閉清單；03 §5.2、07 §4）。知識包的 muscles[].id 必須在這裡。
+# view：這個區塊畫在正面圖、背面圖或兩者；regions：assets/bodymap/*.json 的多邊形名稱。
+schema_ver: 1
+muscles:
+  chest:       {zh_TW: 胸, en: Chest, view: [front], regions: [chest]}
+  front_delts: {zh_TW: 前肩, en: Front shoulders, view: [front], regions: [front_delts]}
+  triceps:     {zh_TW: 手臂後側, en: Back of upper arms, view: [back], regions: [triceps]}
+  serratus:    {zh_TW: 前鋸肌（腋下肋骨側）, en: Serratus anterior (side of ribs), view: [front], regions: [serratus]}
+  abs:         {zh_TW: 腹部, en: Abs, view: [front], regions: [abs]}
+  obliques:    {zh_TW: 側腹, en: Obliques (sides of the waist), view: [front], regions: [obliques]}
+  lower_back:  {zh_TW: 下背, en: Lower back, view: [back], regions: [lower_back]}
+  upper_back:  {zh_TW: 上背, en: Upper back, view: [back], regions: [upper_back]}
+  glutes:      {zh_TW: 臀, en: Glutes, view: [back], regions: [glutes]}
+  abductors:   {zh_TW: 髖外側, en: Outer hips (gluteus medius), view: [back], regions: [abductors]}
+  adductors:   {zh_TW: 大腿內側, en: Inner thighs, view: [front], regions: [adductors]}
+  quads:       {zh_TW: 大腿前側, en: Front of thighs, view: [front], regions: [quads]}
+  hamstrings:  {zh_TW: 大腿後側, en: Back of thighs, view: [back], regions: [hamstrings]}
+  calves:      {zh_TW: 小腿, en: Calves, view: [back], regions: [calves]}
+
+  biceps: {zh_TW: 手臂前側, en: Biceps, view: [front], regions: [biceps]}
+  deltoids: {zh_TW: 肩部, en: Deltoids, view: [front], regions: [front_delts]}
+  hip_flexors: {zh_TW: 髖屈肌（前髖深層）, en: Hip flexors (deep front of hips), view: [front], regions: [hip_flexors]}

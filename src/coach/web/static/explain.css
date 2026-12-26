@@ -1,0 +1,24 @@
+/* C1 解說卡：使用者離螢幕 2–3 公尺，主要數字要夠大 */
+.explain { position: absolute; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 1.4rem;
+           padding: .6rem 1.4rem .9rem; background: rgba(20, 20, 24, .84); color: #fff; border-left: 14px solid #ff5a6e; }
+.explain[hidden], .explain [hidden] { display: none; }
+.explain-big { font-weight: 800; line-height: 1.05; white-space: nowrap; font-size: clamp(6rem, 12vw, 11rem); }
+.explain.words .explain-big { white-space: normal; font-size: clamp(3rem, 6vw, 5.5rem); }
+.explain-body { min-width: 0; flex: 1; }
+.explain-title { font-size: clamp(1.6rem, 2.6vw, 2.4rem); color: #ff9aa8; }
+.explain-text { margin: .2rem 0 .5rem; font-weight: 700; line-height: 1.25; font-size: clamp(1.5rem, 2.4vw, 2.2rem); }
+.explain-bar { height: 1rem; border-radius: 99px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.explain-bar i { display: block; height: 100%; background: #ff5a6e; }
+.explain.good { right: auto; padding: .3rem 1rem; border-left-color: #46c27a; }
+.explain.good .explain-big, .explain.good .explain-title { display: none; }
+.explain.good .explain-text { margin: 0; color: #8ee6ae; }
+/* 筆電：蓋在預覽上緣，下半身的紅色關節看得到 */
+.preview { position: relative; align-self: start; }
+.preview .explain { top: 0; border-radius: 12px 12px 0 0; }
+/* 手機：在按鈕列上方。不放進 #stage，自拍鏡頭的鏡像才不會把字翻過來 */
+body.cam .explain { position: static; background: rgba(20, 20, 24, .6); }      /* 橫放時會蓋到腿，要透得出紅色關節 */
+body.cam .explain.good { width: max-content; }
+body.cam .explain-big { font-size: 32vmin; }
+body.cam .explain.words .explain-big { font-size: 15vmin; }
+body.cam .explain-title { font-size: 6vmin; } body.cam .explain-text { font-size: 5.5vmin; }
+@media (orientation: portrait) { body.cam .explain:not(.good) { flex-direction: column; align-items: stretch; gap: .2rem; } }

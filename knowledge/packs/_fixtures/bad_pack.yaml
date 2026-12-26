@@ -1,0 +1,28 @@
+# 驗證器的反例（tests/test_kb.py）：每一種硬錯誤各一個。不會被 app 載入（_fixtures/ 不在 packs/*.yaml）。
+schema_ver: 1
+pack:
+  id: bad_fixture
+  provenance: {generator: teammate_pipeline, model: test, prompt_version: t1, created: 2026-11-26}
+variations:
+  - id: pu_narrow
+    names: {zh_TW: 窄距伏地挺身, en: Narrow push-up}
+    muscles:
+      - {id: rhomboids, role: primary, basis: practice, sources: [v1]}          # 未知肌群
+      - {id: triceps, role: primary, basis: emg, sources: [v1]}                 # emg 卻沒有論文
+      - {id: chest, role: secondary, basis: practice, sources: []}              # 沒有出處
+    how_to:
+      zh_TW: ["只有一步"]                                                       # 少於 2 步
+      en: ["Hands under your chest", "Elbows in"]
+    cues:
+      - {id: cue_pu_elbows_in, track: reflex, zh_TW: 手肘夾緊並且保持身體成一直線不要塌腰, en: Elbows in, sources: [v1]}
+    cautions:
+      - {zh_TW: 这个动作可以治好背痛, en: This cures back pain, sources: [v1]}    # 簡體＋醫療宣稱
+    review: {status: draft}
+  - id: pu_superman
+    names: {zh_TW: 超人伏地挺身, en: Superman push-up}
+    how_to: {zh_TW: [a, b], en: [a, b]}
+sources:
+  - id: v1
+    type: video
+    title: some video
+    quote: "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix"

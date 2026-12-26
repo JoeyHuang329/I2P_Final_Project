@@ -1,0 +1,29 @@
+# 雲端模式（DP1；docs/v4/E15 §4）。沒有本機管理者：每個人只看得到自己的資料。
+#   在筆電上試： uv run python -m coach.web --profile cloud --port 8799 --no-browser --set web.host=127.0.0.1
+#   放在 Cloud Run 時，埠由環境變數 PORT 決定（見 Dockerfile、tools/deploy_cloud.ps1）
+run: {profile: cloud}
+cloud: {enabled: true}
+web: {host: 0.0.0.0, open_browser: false, show_debug: false}
+source:
+  kind: remote                      # 只有手機／瀏覽器的鏡頭，而且只傳骨架
+perception:
+  tier1: {backend: remote, num_poses: 1}
+recording: {save_video: false}
+audio: {enabled: false}             # 聲音從使用者的手機出來
+features:
+  players: true
+  google_login: true                # 沒有設定 client ID 時只有訪客
+  phone_camera: true
+  phone_qr: true
+  phone_voice: true
+  lazy_preview: true
+  overtime: true
+  standards: true
+  xp: true
+  goal_chat: true
+  session_summary: true
+  # 雲端沒有的：房間（要有人坐在主機前面控制）、檢討影片（吃 CPU）、跳過架機檢查
+  rooms: false
+  versus: false
+  highlights: false
+  admin_skip: false

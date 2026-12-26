@@ -34,6 +34,8 @@ class ReplaySource:
         if not r.session:
             raise ValueError("source.replay.session is empty")
         self.session = load_session(Path(r.session))
+        if self.session.n == 0:
+            raise ValueError("This recording has no pose frames to replay.")
         self.with_video = r.with_video
         self.realtime = realtime and r.realtime
         t = self.session.tier1
@@ -56,22 +58,24 @@ class ReplaySource:
             cap = cv2.VideoCapture(str(self.session.dir / "video.mp4"))
         vidx = self.session.tier1["video_idx"]
         t0_wall, t0 = time.perf_counter(), None
-        for i, pose in enumerate(self.session.pose_frames()):
-            if cap is not None and vidx[i] >= 0:
-                while next_vid <= vidx[i]:            # 以 video_idx 對齊；掉幀的列沿用上一張
-                    ok, f = cap.read()
-                    next_vid += 1
-                    if ok:
-                        frame = f
-            if self.realtime:
-                t0 = pose.ts if t0 is None else t0
-                delay = t0_wall + (pose.ts - t0) - time.perf_counter()
-                if delay > 0:
-                    time.sleep(delay)
-            yield RawFrame(ts=pose.ts, bgr=frame, frame_idx=pose.frame_idx,
-                           truth={"pose": pose})
-        if cap is not None:
-            cap.release()
+        try:
+            for i, pose in enumerate(self.session.pose_frames()):
+                if cap is not None and vidx[i] >= 0:
+                    while next_vid <= vidx[i]:            # 以 video_idx 對齊；掉幀的列沿用上一張
+                        ok, f = cap.read()
+                        next_vid += 1
+                        if ok:
+                            frame = f
+                if self.realtime:
+                    t0 = pose.ts if t0 is None else t0
+                    delay = t0_wall + (pose.ts - t0) - time.perf_counter()
+                    if delay > 0:
+                        time.sleep(delay)
+                yield RawFrame(ts=pose.ts, bgr=frame, frame_idx=pose.frame_idx,
+                               truth={"pose": pose})
+        finally:
+            if cap is not None:
+                cap.release()
 
     def close(self) -> None: ...
 

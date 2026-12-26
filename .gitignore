@@ -5,8 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-build/
-dist/
+# only the root packaging output; src/coach/build/ is source code (v1 pack B)
+/build/
+/dist/
 
 # 模型檔（用 tools/fetch_models.py 下載，靠 models/models.lock.json 驗證）
 models/*
@@ -44,3 +45,22 @@ desktop.ini
 
 # devlog 裡的大型截圖請壓縮後再放；原始影片不進 repo
 docs/devlog/**/*.mp4
+
+# Local desktop build outputs and private device diagnostics
+.venv-build/
+/release/
+*.exe
+*.msi
+*.log
+*.zip
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+/docs/devlog/env/
+
+/win/
+/remove-files.nsh
+
+!installer/BodyweightCoach_V3_Setup.exe

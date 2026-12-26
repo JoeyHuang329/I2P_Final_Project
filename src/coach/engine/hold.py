@@ -9,6 +9,7 @@
             訊號消失超過 max_gap_s → BROKEN（LOST_TRACKING）
     BROKEN  姿勢跑掉。回到合格帶持續 resume_confirm_s → HOLD
     離開姿勢（例如站起來、跪下）持續 break_confirm_s → SETUP（OUT_OF_POSITION；這一組暫停）
+            判斷姿勢要用的關節看不到時也會暫停，但原因記 LOST_TRACKING（v4 X1）
 
 計時規則（不對稱遲滯，偏向嚴格）：
 * total_s     ：HOLD 或 BROKEN（且在姿勢中）的時間——「您撐了多久」
@@ -28,7 +29,8 @@ from enum import StrEnum
 
 import numpy as np
 
-from coach.engine.fsm import FsmEvent
+from coach.engine.fsm import FsmEvent, GapLog
+from coach.features.core import Missing
 
 
 class HoldPhase(StrEnum):
@@ -85,6 +87,7 @@ class HoldFSM:
         self._t_last_signal: float | None = None
         self._pending: dict[str, float] = {}
         self._open_break: HoldBreak | None = None
+        self._gap = GapLog()                    # 不在姿勢的這段時間：真的離開，還是閘門要的關節看不到
 
     # ─────────────── 小工具 ───────────────
     def _held(self, key: str, cond: bool, t: float, need_s: float) -> float | None:
@@ -118,8 +121,21 @@ class HoldFSM:
     def _reason(self, s: float) -> str:
         return "SAG" if s > self.cfg.band[1] else "PIKE"
 
+    def interrupt_tracking(self, t: float) -> list[FsmEvent]:
+        """Do not accrue time during a subject-lock interruption."""
+        events: list[FsmEvent] = []
+        if self.phase is HoldPhase.HOLD:
+            self._open("LOST_TRACKING", self._t_last_signal or t, events, None)
+            self._go(HoldPhase.BROKEN, t, events, {"reason": "LOST_TRACKING"})
+        self._pending.clear()
+        self._t_prev = t
+        self._t_last_signal = None
+        return events
+
     # ─────────────── 主更新 ───────────────
-    def update(self, s: float | None, t: float, in_position: bool = True) -> list[FsmEvent]:
+    def update(self, s: float | None, t: float, in_position: bool = True,
+               why: Missing | None = None) -> list[FsmEvent]:
+        """why：不在姿勢時的原因；沒給就當成離開姿勢。只決定中斷原因，不影響計時。"""
         c, ev = self.cfg, []
         dt = 0.0 if self._t_prev is None else max(0.0, min(t - self._t_prev, c.max_gap_s))
         self._t_prev = t
@@ -130,6 +146,11 @@ class HoldFSM:
             self.total_s += dt
             if self.phase is HoldPhase.HOLD and self._in_band(s) and "out" not in self._pending:
                 self.effective_s += dt
+
+        if valid and in_position:
+            self._gap.seen(t)
+        else:
+            self._gap.add(t, why if why is not None or not valid else Missing("OUT_OF_POSITION"))
 
         if not valid:
             self._pending.pop("enter", None)
@@ -144,10 +165,11 @@ class HoldFSM:
         # ── 離開姿勢（站起來、跪下）──
         if self.phase is not HoldPhase.SETUP:
             if self._held("out_of_pos", not in_position, t, c.break_confirm_s) is not None:
+                reason = self._gap.cause().code
                 if self.phase is HoldPhase.HOLD:
-                    self._open("OUT_OF_POSITION", t, ev, None)
+                    self._open(reason, t, ev, None)
                 self._close_break(t)
-                self._go(HoldPhase.SETUP, t, ev, {"reason": "OUT_OF_POSITION"})
+                self._go(HoldPhase.SETUP, t, ev, {"reason": reason})
                 return ev
             if not in_position:
                 return ev

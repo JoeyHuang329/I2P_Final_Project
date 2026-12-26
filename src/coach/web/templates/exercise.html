@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page %}exercise{% endblock %}
+{% block main %}
+<h1>{{ t('web.exercise.' ~ ex) }}</h1>
+{% for axis in ('difficulty', 'muscle') %}
+  {% if rows[axis] %}
+  <h2 class="row-title">{{ t('web.row.' ~ axis) }}</h2>
+  <div class="cards">{% for c in rows[axis] %}{% include "_card.html" %}{% endfor %}</div>
+  {% endif %}
+{% endfor %}
+{% endblock %}

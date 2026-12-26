@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1230" width="1600" height="1230" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<title id="t">SPP Coach 系統架構圖</title><desc id="d">使用者裝置、連線方式、教練程式、資料與外部服務，以及本機版、Tunnel 版與 Google 版的差別</desc>
+<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5668"/></marker><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker></defs>
+<rect width="1600" height="1230" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" fill="#23262b" text-anchor="start" font-weight="700">SPP Coach 系統架構圖</text>
+<text x="40" y="78" font-size="15.5" fill="#5d626a" text-anchor="start">同一套程式、三種執行方式。影像怎麼進來不同，從骨架到「這一下算不算」的流程完全相同。</text>
+<line x1="1180" y1="45" x2="1210" y2="45" stroke="#D7263D" stroke-width="4"/>
+<text x="1218" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">本機版</text>
+<line x1="1310" y1="45" x2="1340" y2="45" stroke="#b26a00" stroke-width="4"/>
+<text x="1348" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">Tunnel 版</text>
+<line x1="1440" y1="45" x2="1470" y2="45" stroke="#1f6f78" stroke-width="4"/>
+<text x="1478" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">Google 版</text>
+<rect x="24" y="98" width="1552" height="162" rx="12" fill="#f7f9fb" stroke="#dbe1e9" stroke-width="1"/>
+<text x="40" y="123" font-size="15" fill="#5d626a" text-anchor="start" font-weight="700">使用者的裝置</text>
+<rect x="60" y="134" width="250" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電鏡頭</text>
+<text x="74" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">1280×720，每秒 30 張</text>
+<text x="74" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">影像只在筆電裡</text>
+<rect x="350" y="134" width="680" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="364" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機瀏覽器（/cam）</text>
+<text x="364" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">鏡頭 → MediaPipe 在手機上算 → 只送 33 個關節點、亮度與擷取時間</text>
+<text x="364" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">影像不離開手機。Google 版也可以用電腦的瀏覽器與鏡頭</text>
+<rect x="1070" y="134" width="470" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="1084" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電瀏覽器</text>
+<text x="1084" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">選動作、即時畫面、結算、檢討、房間大螢幕</text>
+<text x="1084" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">http://127.0.0.1:8765，只有這台筆電打得開</text>
+<rect x="60" y="312" width="250" height="84" rx="8" fill="#fdecee" stroke="#D7263D" stroke-width="1.3"/>
+<text x="74" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">OpenCV 直接讀取</text>
+<text x="74" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">沒有網路也能用</text>
+<rect x="350" y="312" width="320" height="84" rx="8" fill="#fff6d6" stroke="#b26a00" stroke-width="1.3"/>
+<text x="364" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare Quick Tunnel</text>
+<text x="364" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">每次不同的 https 網址 → 這台筆電</text>
+<rect x="710" y="312" width="320" height="84" rx="8" fill="#e4f1f2" stroke="#1f6f78" stroke-width="1.3"/>
+<text x="724" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="724" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">固定的 https 網址 → 雲端的一台機器</text>
+<rect x="1070" y="312" width="470" height="84" rx="8" fill="#fdecee" stroke="#D7263D" stroke-width="1.3"/>
+<text x="1084" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">本機 HTTP</text>
+<text x="1084" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">頁面、SSE 事件、MJPEG 即時畫面</text>
+<path d="M185 242 L185 310" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#al)"/>
+<path d="M510 242 L510 310" fill="none" stroke="#b26a00" stroke-width="2" stroke-linejoin="round" marker-end="url(#at)" marker-start="url(#at)"/>
+<path d="M870 242 L870 310" fill="none" stroke="#1f6f78" stroke-width="2" stroke-linejoin="round" marker-end="url(#ag)" marker-start="url(#ag)"/>
+<path d="M1305 242 L1305 310" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#al)" marker-start="url(#al)"/>
+<text x="522" y="281" font-size="13" fill="#5d626a" text-anchor="start">WebSocket</text>
+<text x="882" y="281" font-size="13" fill="#5d626a" text-anchor="start">WebSocket＋頁面</text>
+<rect x="24" y="424" width="1552" height="560" rx="12" fill="#f7f8fa" stroke="#c4cedb" stroke-width="1.6"/>
+<text x="200" y="460" font-size="18" fill="#23262b" text-anchor="start" font-weight="700">教練程式</text>
+<text x="200" y="484" font-size="13" fill="#5d626a" text-anchor="start">Python，src/coach</text>
+<text x="200" y="504" font-size="13" fill="#5d626a" text-anchor="start">本機、Tunnel 版：</text>
+<text x="200" y="524" font-size="13" fill="#5d626a" text-anchor="start">　在筆電執行</text>
+<text x="200" y="544" font-size="13" fill="#5d626a" text-anchor="start">Google 版：</text>
+<text x="200" y="564" font-size="13" fill="#5d626a" text-anchor="start">　在雲端執行</text>
+<rect x="350" y="470" width="1190" height="58" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="364" y="505" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">存取控制　　access.py：這個網址能開哪一頁　→　gate.py：這個請求是哪一位玩家</text>
+<path d="M510 396 L510 468" fill="none" stroke="#b26a00" stroke-width="2" stroke-linejoin="round" marker-end="url(#at)" marker-start="url(#at)"/>
+<path d="M870 396 L870 468" fill="none" stroke="#1f6f78" stroke-width="2" stroke-linejoin="round" marker-end="url(#ag)" marker-start="url(#ag)"/>
+<path d="M1305 396 L1305 468" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#al)" marker-start="url(#al)"/>
+<rect x="350" y="566" width="320" height="64" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="364" y="593" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">/ws/cam</text>
+<text x="364" y="616" font-size="13.5" fill="#5d626a" text-anchor="start">收骨架，送回次數與提示</text>
+<rect x="710" y="566" width="830" height="64" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="724" y="593" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">網頁（FastAPI）</text>
+<text x="724" y="616" font-size="13.5" fill="#5d626a" text-anchor="start">首頁、即時、結算、檢討、歷史、週計畫、聊天、房間、登入</text>
+<path d="M510 528 L510 564" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M1125 528 L1125 564" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<rect x="44" y="672" width="1512" height="186" rx="10" fill="#fbf3f4" stroke="#e2b9bf" stroke-width="1.4"/>
+<text x="330" y="698" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">EngineHub：每位玩家一個 EngineService 執行緒，最多 4 人同時訓練</text>
+<rect x="60" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="74" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">① 來源 source</text>
+<text x="74" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">鏡頭、手機、錄檔、合成</text>
+<text x="74" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">每一幀都帶擷取時間</text>
+<rect x="330" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="344" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">② 姿勢 perception</text>
+<text x="344" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">MediaPipe 33 點（CPU）</text>
+<text x="344" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">主角鎖定；手機版略過</text>
+<rect x="600" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="614" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">③ 濾波 filtering</text>
+<text x="614" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">One Euro 兩路：</text>
+<text x="614" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">平滑（計數）、快速（警示）</text>
+<rect x="870" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="884" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">④ 特徵 features</text>
+<text x="884" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">視角、膝角、肘角、身體線</text>
+<text x="884" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">看不清楚就回傳「不知道」</text>
+<rect x="1140" y="712" width="400" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.8"/>
+<text x="1154" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">⑤ 一組訓練 SetSession（engine）</text>
+<text x="1154" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">架機檢查 → 處方確認 → 計數狀態機</text>
+<text x="1154" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">安全偵測與計數同時進行（固定規則）</text>
+<path d="M290 776 L328 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M560 776 L598 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M830 776 L868 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M1100 776 L1138 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="74" y="822" font-size="12.5" fill="#5d626a" text-anchor="start">鏡頭 → 影像；手機 → 骨架</text>
+<text x="1154" y="802" font-size="13.5" fill="#5d626a" text-anchor="start">輸出：事件（相位、一下、原因、警示、語音）</text>
+<path d="M185 396 L185 710" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#al)"/>
+<text x="197" y="628" font-size="13.5" fill="#5d626a" text-anchor="start">影像</text>
+<path d="M510 630 L510 651 L250 651 L250 710" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="270" y="645" font-size="13.5" fill="#5d626a" text-anchor="start">骨架</text>
+<path d="M1340 712 L1340 632" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<text x="1352" y="660" font-size="13.5" fill="#5d626a" text-anchor="start">事件、即時畫面</text>
+<rect x="60" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">語音 audio</text>
+<text x="74" y="938" font-size="13" fill="#5d626a" text-anchor="start">嗶聲＋預先做好的 WAV</text>
+<text x="74" y="958" font-size="13" fill="#5d626a" text-anchor="start">用手機鏡頭時由手機播放</text>
+<rect x="362" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="376" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">錄檔 recording</text>
+<text x="376" y="938" font-size="13" fill="#5d626a" text-anchor="start">骨架、事件、設定、影片</text>
+<text x="376" y="958" font-size="13" fill="#5d626a" text-anchor="start">可以重播出相同結果</text>
+<rect x="664" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="678" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">進步 progress</text>
+<text x="678" y="938" font-size="13" fill="#5d626a" text-anchor="start">個人標準、經驗值、等級</text>
+<text x="678" y="958" font-size="13" fill="#5d626a" text-anchor="start">每位玩家分開</text>
+<rect x="966" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="980" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">課表 plan_runner</text>
+<text x="980" y="938" font-size="13" fill="#5d626a" text-anchor="start">組數、達標自動停、休息</text>
+<text x="980" y="958" font-size="13" fill="#5d626a" text-anchor="start">當機後從同一組繼續</text>
+<rect x="1268" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="1282" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">房間 rooms、match</text>
+<text x="1282" y="938" font-size="13" fill="#5d626a" text-anchor="start">輪流或同時、比分、勝負</text>
+<text x="1282" y="958" font-size="13" fill="#5d626a" text-anchor="start">Google 版不開放</text>
+<path d="M1340 840 V872 M196 872 H1404" stroke="#4a5668" stroke-width="2" fill="none"/>
+<path d="M196 872 L196 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M498 872 L498 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M800 872 L800 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M1102 872 L1102 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<path d="M1404 872 L1404 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#ak)"/>
+<rect x="24" y="1006" width="1552" height="196" rx="12" fill="#f7f9fb" stroke="#dbe1e9" stroke-width="1"/>
+<text x="40" y="1031" font-size="15" fill="#5d626a" text-anchor="start" font-weight="700">資料與外部服務</text>
+<rect x="60" y="1046" width="390" height="136" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">資料放在哪裡</text>
+<text x="74" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">本機版、Tunnel 版：筆電的 COACH_DATA_DIR</text>
+<text x="74" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">　sessions、players、plans、rooms、語音快取</text>
+<text x="74" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">Google 版：Cloud Storage bucket，掛載成 /data</text>
+<text x="74" y="1156" font-size="13.5" fill="#5d626a" text-anchor="start">　（重新部署後紀錄是否保留，還沒確認）</text>
+<rect x="478" y="1046" width="320" height="136" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="492" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">設定與內容（YAML）</text>
+<text x="492" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">catalog：22 張動作卡</text>
+<text x="492" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">config：所有門檻、開關、設定檔</text>
+<text x="492" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">knowledge：視角合約、語音句子、肌群</text>
+<text x="492" y="1156" font-size="13.5" fill="#5d626a" text-anchor="start">改這裡就能改規則，不必改 Python</text>
+<rect x="826" y="1046" width="340" height="136" rx="8" fill="#fff" stroke="#D7263D" stroke-width="1.6"/>
+<text x="840" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">本機 AI：Ollama（選用）</text>
+<text x="840" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">由結算頁、週計畫、聊天呼叫</text>
+<text x="840" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">不在計數路徑上；沒有它也能完整使用</text>
+<text x="840" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">只有筆電有，Google 版沒有</text>
+<rect x="1194" y="1046" width="346" height="136" rx="8" fill="#fff" stroke="#1f6f78" stroke-width="1.6"/>
+<text x="1208" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Google 登入（選用）</text>
+<text x="1208" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">只驗證身分，存固定編號與顯示名稱</text>
+<text x="1208" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">本機的 localhost 與 Google 版可以用</text>
+<text x="1208" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">Tunnel 網址每次不同，不能用</text>
+</svg>

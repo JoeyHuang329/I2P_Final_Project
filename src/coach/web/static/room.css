@@ -1,0 +1,17 @@
+/* 房間與大螢幕（v4 RM1）：3 公尺外看得到 */
+fieldset { border: 1px solid var(--line); border-radius: 12px; margin: .8rem 0; } .modes label { display: flex; gap: .6rem; margin: .5rem 0; } .who { display: inline-block; margin: .3rem 1rem .3rem 0; }
+#new-room select, .screen select { font: inherit; padding: .3rem; max-width: 100%; }
+.who i, .screen i { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .3em; }
+.screen main { max-width: 1500px; } .code { font-size: 1.8rem; letter-spacing: .15em; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center; margin: 1rem 0; } .stage h1 { font-size: 3.4rem; margin: 0; }
+.stage p { font-size: 1.4rem; margin: .4rem 0; } .stage .view img { width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; }
+.clock { font-size: 5.5rem; font-weight: 800; line-height: 1; min-height: 1em; } .score b { font-size: 7rem; line-height: 1; color: var(--ok); } .score small { font-size: 2rem; }
+.boss { display: grid; grid-template-columns: 130px 1fr; gap: 1rem; align-items: center; background: #1d1b2b; color: #fff; border-radius: 16px; padding: .8rem 1.4rem; font-size: 1.4rem; }
+.boss progress { width: 100%; height: 26px; accent-color: #ff7b3d; } .boss .line { display: flex; justify-content: space-between; } #b-effect { color: #ffcf70; font-weight: 700; }
+.board { width: 100%; border-collapse: collapse; background: #fff; font-size: 1.5rem; margin: 1rem 0; } .board th, .board td { padding: .5rem .7rem; text-align: left; border-bottom: 1px solid var(--line); }
+.board th { font-size: 1rem; color: var(--muted); } .board tr.now { background: #fff6d6; } .board .valid { font-weight: 800; } .board .end { font-size: 1rem; color: var(--muted); } .board form { font-size: 1rem; }
+.lobby { display: flex; justify-content: space-between; gap: 2rem; } .qr { text-align: center; } .result h1 { font-size: 3.4rem; }
+/* 兩個人同時：左右分割，次數放大 */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; } .split figure { margin: 0; border: 5px solid; border-radius: 16px; overflow: hidden; background: #1d1b2b; color: #fff; }
+.split figcaption { display: flex; justify-content: space-between; align-items: center; padding: .2rem 1.2rem; font-size: 2rem; } .split .big { font-size: 5.5rem; line-height: 1.1; } .split img { display: block; width: 100%; height: 46vh; object-fit: contain; }
+.stage.slim { display: block; margin: 0; } .slim .turn { display: flex; align-items: center; gap: 2rem; } .slim .turn > :last-child { margin-left: auto; } .slim .view { display: none; }

@@ -78,4 +78,24 @@ def test_build_detectors_filters_by_exercise():
 
     cfg = load_config(profile="synthetic")
     assert set(build_detectors(cfg.engine, "plank")) == {"PL_SAG"}
-    assert build_detectors(cfg.engine, "squat") == {}
+    # v1：深蹲有 SQ_VALGUS、伏地挺身有 PU_SAG；變化卡可以只開其中幾個
+    assert set(build_detectors(cfg.engine, "squat")) == {"SQ_VALGUS"}
+    assert set(build_detectors(cfg.engine, "pushup")) == {"PU_SAG"}
+    assert build_detectors(cfg.engine, "pushup", only=[]) == {}
+
+
+def test_pl_sag_uses_card_signal_override():
+    """pl_knee: shins on the floor, so the body line must be shoulder–hip–knee."""
+    from coach.catalog import load_catalog
+    from coach.core.config import load_config
+    from coach.engine.detectors import build_detectors
+
+    cfg = load_config(profile="synthetic")
+    knee = load_catalog()["pl_knee"]
+    dets = build_detectors(cfg.engine, "plank", only=knee.detectors,
+                           overrides=knee.detector_overrides)
+    assert dets["PL_SAG"].signal == "body_line_knee_deg"
+    std = load_catalog()["pl_std"]
+    dets = build_detectors(cfg.engine, "plank", only=std.detectors,
+                           overrides=std.detector_overrides)
+    assert dets["PL_SAG"].signal == "body_line_deg"

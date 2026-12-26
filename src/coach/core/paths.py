@@ -7,9 +7,11 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = (Path(sys._MEIPASS) if getattr(sys, "frozen", False)
+             else Path(__file__).resolve().parents[3])
 CONFIG_DIR = REPO_ROOT / "config"
 
 

@@ -1,0 +1,7 @@
+{# x：xp_view() 的結果 #}
+<div class="panel xp" id="xp">
+  <span class="gain">+{{ x.gain }} XP</span>
+  {% if x.level_up %}<span class="level-up" id="level-up">{{ x.level_up }}</span>{% endif %}
+  <ul>{% for line in x.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+  <p class="muted">{{ x.total }}</p>
+</div>

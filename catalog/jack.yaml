@@ -1,0 +1,56 @@
+schema_ver: 1
+variations:
+- id: jj_std
+  exercise: jack
+  axis: base
+  difficulty: 2
+  beginner: true
+  view: frontal
+  intro_cue: cue_jj_std
+  fsm_overrides:
+    signal: jack_standard
+  detectors: []
+  demo:
+    pose: jack
+    depths:
+    - 1.0
+    period_s: 1.5
+    jack_mode: standard
+    distance_m: 3.9
+    cam_height_m: 0.1
+- id: jj_step
+  exercise: jack
+  axis: difficulty
+  difficulty: 1
+  beginner: true
+  view: frontal
+  intro_cue: cue_jj_step
+  fsm_overrides:
+    signal: jack_step
+  detectors: []
+  demo:
+    pose: jack
+    depths:
+    - 1.0
+    period_s: 1.7
+    jack_mode: step
+    distance_m: 3.9
+    cam_height_m: 0.1
+- id: jj_cross
+  exercise: jack
+  axis: muscle
+  difficulty: 3
+  beginner: false
+  view: frontal
+  intro_cue: cue_jj_cross
+  fsm_overrides:
+    signal: jack_cross
+  detectors: []
+  demo:
+    pose: jack
+    depths:
+    - 1.0
+    period_s: 1.65
+    jack_mode: cross
+    distance_m: 3.9
+    cam_height_m: 0.1

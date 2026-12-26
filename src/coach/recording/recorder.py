@@ -27,6 +27,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
@@ -37,7 +38,14 @@ def write_json_atomic(path: Path, obj: dict) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2, default=_json_default),
                    encoding="utf-8")
-    os.replace(tmp, path)
+    for left in range(20, -1, -1):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:          # Windows：別的程式（防毒、索引、讀檔的人）正開著它，等一下就好
+            if left == 0:
+                raise
+            time.sleep(0.025)
 
 
 def _json_default(o):
@@ -53,9 +61,8 @@ def _json_default(o):
 
 
 def session_dir_name(subject: str, exercise: str | None, view: str) -> str:
-    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
-    return f"{stamp}_{subject}_{exercise or 'free'}_{view}"
-
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S_%f")
+    return f"{stamp}_{uuid4().hex}_{subject}_{exercise or 'free'}_{view}"
 
 class SessionRecorder:
     def __init__(self, out_dir: Path, meta: dict, fps: float, save_video: bool = True,
@@ -111,7 +118,7 @@ class SessionRecorder:
         if self._closed:
             return
         video_idx = -1
-        if self.save_video:
+        if self.save_video and raw.bgr is not None:      # 手機鏡頭沒有影像 → video_idx 維持 -1
             try:
                 self.q.put_nowait(("frame", raw.bgr))
                 video_idx = self._video_written
@@ -123,8 +130,12 @@ class SessionRecorder:
             self._n_joints = pose.n_joints
         k = self._n_joints
         kp3d = pose.kp3d if pose.kp3d is not None else np.full((k, 3), np.nan)
-        self._rows.append((pose.ts, raw.frame_idx, video_idx, bool(pose.ok), pose.kp2d,
-                           pose.vis, kp3d, pose.kp3d is not None, int(pose.n_persons)))
+        kp2d = pose.kp2d
+        if tuple(pose.image_wh) != self._image_wh:       # 手機中途轉向：npz 只存一個尺寸，換算成同樣的像素
+            kp2d = pose.kp2d_px() / np.asarray(self._image_wh, dtype=np.float64)
+        self._rows.append((pose.ts, raw.frame_idx, video_idx, bool(pose.ok), kp2d,
+                           pose.vis, kp3d, pose.kp3d is not None, int(pose.n_persons),
+                           pose.tracking_status))
         for e in events or ():
             self.log_event(e)
 
@@ -140,7 +151,7 @@ class SessionRecorder:
         n, k = len(self._rows), self._n_joints
         if n == 0:
             return {"schema_ver": np.array(SCHEMA_VER), "n": np.array(0)}
-        ts, fidx, vidx, ok, kp2d, vis, kp3d, has3d, npers = zip(*self._rows, strict=True)
+        ts, fidx, vidx, ok, kp2d, vis, kp3d, has3d, npers, tracking = zip(*self._rows, strict=True)
         return {
             "schema_ver": np.array(SCHEMA_VER),
             "skeleton": np.array(self._skeleton),
@@ -154,6 +165,7 @@ class SessionRecorder:
             "kp3d": np.stack(kp3d).astype(np.float32).reshape(n, k, 3),
             "has_kp3d": np.asarray(has3d, dtype=bool),
             "n_persons": np.asarray(npers, dtype=np.int16),
+            "tracking_status": np.asarray(tracking, dtype=str),
         }
 
     def finalize(self, extra_meta: dict | None = None) -> Path:

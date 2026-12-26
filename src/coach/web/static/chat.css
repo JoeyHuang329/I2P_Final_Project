@@ -1,0 +1,7 @@
+/* 聊天排菜單（v4 L2） */
+.chat-head, .menu li, .say, .menu .actions, .adjust { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; } .chat-head { justify-content: space-between; }
+.chat { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; } .bubble { margin: 0; padding: .7rem 1rem; border-radius: 16px; max-width: 80%; font-size: 1.1rem; overflow-wrap: anywhere; }
+.bubble.coach { background: #fff; border: 1px solid var(--line); align-self: flex-start; } .bubble.user { background: #22313f; color: #fff; align-self: flex-end; }
+.options { display: flex; flex-wrap: wrap; gap: .5rem; } .menu ol { padding: 0; list-style: none; } .menu li { flex-wrap: nowrap; margin: .7rem 0; } .menu li > div { flex: 1; } .menu li img { width: 92px; border-radius: 10px; }
+.adjust { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; } .say input { flex: 1; font: inherit; font-size: 1.1rem; padding: .8rem; border-radius: 12px; border: 1px solid var(--line); min-width: 12rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

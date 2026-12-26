@@ -66,7 +66,7 @@
 |---|---|
 | 一下的時間 | 離心 = 最後一次在頂端（≥ `top_enter`）→ 訊號最低點；底部停留 = 停在「最低點 + 5°」內的時間；向心 = 最低點 → 回到 ≥ `top_enter` |
 | 次數 | `reps_attempted` = 所有結算的下（含無效）；`reps_valid` = 原因清單為空者；`RepResult.index` 從 1 開始，按嘗試編號 |
-| 無效原因 | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / 違規碼（如 `SQ_VALGUS`）；半程時不再疊加節奏原因 |
+| 無效原因 | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / 姿勢條件碼（`features/core.py` 的 `POSTURE_CODES`，如 `KNEE_BENT`）/ 違規碼（如 `SQ_VALGUS`）；`LOST_TRACKING` 只代表沒有骨架或必要關節看不到；半程時不再疊加節奏原因 |
 | 視角凍結 | 架機檢核放行瞬間的 φ 用於整組的 `can_diagnose`；即時 φ 只用於 UI 提示 |
 | 錄檔對齊 | `tier1.npz` 第 i 列 ↔ `video.mp4` 第 `video_idx[i]` 幀（−1 = 該幀未寫入影片）。**跨檔對齊一律用整數索引，不用浮點時間戳** |
 | 棒式計時（W3） | total = 在姿勢中且已開始（HOLD 或 BROKEN）的時間；effective = HOLD 且 `body_line_deg` 在合格帶內的時間；未確認的短暫偏離不計入 effective、也不算中斷 |

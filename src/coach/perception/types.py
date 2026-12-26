@@ -27,6 +27,8 @@ class PoseFrame:
     backend: str = ""
     n_persons: int = 1                # 畫面中偵測到幾個人（num_poses ≥ 2 時才有意義；架機檢核器用）
 
+    tracking_status: str = ""          # live subject lock; empty for legacy recordings
+
     @property
     def n_joints(self) -> int:
         return int(self.kp2d.shape[0])

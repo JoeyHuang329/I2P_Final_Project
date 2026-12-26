@@ -1,0 +1,21 @@
+# 合法的組員知識包範例（tests/test_kb.py 的合併測試）：pu_narrow 已審閱、與 vanilla 衝突一項
+schema_ver: 1
+pack:
+  id: teammate_fixture
+  provenance: {generator: teammate_pipeline, model: gemini-x, prompt_version: p1, created: 2026-12-01}
+variations:
+  - id: pu_narrow
+    names: {zh_TW: 窄距伏地挺身（組員）, en: Narrow push-up (team)}
+    muscles:
+      - {id: triceps, role: primary, basis: emg, sources: [cogley2005, vid1]}
+      - {id: chest, role: secondary, basis: emg, sources: [cogley2005]}
+    how_to:
+      zh_TW: [雙手在胸口下方, 手肘貼近身體]
+      en: [Hands under your chest, Elbows close to your body]
+    review: {status: reviewed, reviewer: author, date: 2026-12-04}
+  - id: pu_std
+    names: {zh_TW: 標準伏地挺身（組員草稿）, en: Standard push-up (team draft)}
+    how_to: {zh_TW: [一, 二], en: [one, two]}
+sources:
+  - {id: cogley2005, type: paper, title: Comparison of muscle activation using various hand positions during the push-up exercise, authors: Cogley et al., year: 2005}
+  - {id: vid1, type: video, title: Narrow push-up tutorial, channel: x, url: "https://www.youtube.com/watch?v=x", locator: "01:00-01:20", summary: Keep elbows tucked.}

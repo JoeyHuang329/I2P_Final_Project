@@ -201,3 +201,24 @@ def test_resolve_device_prefers_wasapi_on_windows(monkeypatch):
     info = eng_mod.resolve_device(SD, "auto", None, 24000)
     assert info.index == 7 and info.hostapi == "Windows WASAPI"
     assert info.samplerate == 48000 and info.channels == 2
+
+
+def test_v1_cognitive_cues_are_loaded_when_synthesized(tmp_path):
+    """v1：開場／轉身指示（認知軌）若已合成就播語音；沒合成不算 problem（只響警示音）。"""
+    import json
+
+    from coach.audio.bank import CueBank
+    from coach.audio.wav import sha256, text_sha
+
+    d = tmp_path / "zh_TW"
+    d.mkdir()
+    sr = 24000
+    data = write_wav(d / "cue_turn_lateral.wav", np.zeros(sr // 10, np.float32), sr)
+    man = {"engine": "test", "cues": {"cue_turn_lateral": {
+        "sha256": sha256(data), "text_sha256": text_sha("x"), "duration_s": 0.1}}}
+    (d / "manifest.json").write_text(json.dumps(man), "utf-8")
+    bank = CueBank(d, "zh_TW", sr)
+    assert bank.cognitive_loaded == 1
+    assert bank.get("cue_turn_lateral")[1] is True
+    assert bank.get("cue_sq_chair")[1] is False          # 沒合成 → 警示音
+    assert "cue_sq_chair" not in bank.report.missing     # 認知軌缺檔不列為問題

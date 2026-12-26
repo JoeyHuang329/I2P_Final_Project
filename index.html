@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPP Coach explained</title>
+<meta name="claude:search" content="An English chapter-by-chapter explanation of SPP Coach, a single-camera bodyweight training coach. Covers pose angles, the counting state machine, per-exercise rules, phone and multiplayer links, cloud deployment, plan making and test evidence, with diagrams and a small interactive squat demo. Navy, blue and sage sections on cream with a chapter list.">
+<style>
+/* 配色：主色 #1C273C、底色 #FDF6E8、文字純黑、其他 #6984A8 #6A827E；紅色 #780000 只給最重點的敘述（.hot）與「不算」。整頁固定一種配色，不跟著深色模式改變 */
+:root{color-scheme:light;--main:#1C273C;--hot:#780000;--blue:#6984A8;--sage:#6A827E;--navy:#1C273C;--bg:#FDF6E8;--ink:#000;--line:#D9CDB6;--soft:#F6ECD8;--card:#FFFDF8}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+a{color:inherit}code{font:.88em Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.in{max-width:1240px;margin:auto;padding-inline:max(20px,3vw)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{background:var(--main);color:var(--bg);padding-block:clamp(32px,6vw,72px)}.hero .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin:.2em 0 .4em}.hero .lead{font-size:clamp(19px,2.2vw,24px);line-height:1.55;font-weight:700;margin:0 0 .6em}.hero p{margin:.4em 0;max-width:34em}.tag{font-size:15px}.heroart svg{display:block;width:100%;height:auto}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px!important}.go a{background:var(--bg);color:var(--main);font-weight:700;text-decoration:none;padding:9px 22px;border-radius:12px}.go .alt{background:none;color:var(--bg);box-shadow:inset 0 0 0 2px var(--bg)}
+.layout{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+nav ol{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.5}nav a{display:block;padding:6px 10px;text-decoration:none;border-radius:8px}nav a:hover{background:var(--soft)}nav summary{cursor:pointer;font-weight:700;padding:10px}
+nav .tp{margin-top:12px;font-weight:700}.tp.red a{background:var(--main);color:var(--bg)}.tp.night a{background:var(--blue)}.tp.teal a{background:var(--sage)}.tp.amber a{background:var(--main);color:var(--bg)}nav .tp a:hover{text-decoration:underline}nav a.on{background:#E1E3E6;font-weight:700}
+.part{margin:44px 0 12px;border-radius:16px;color:var(--bg);padding:clamp(22px,4vw,38px)}.part h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.3}.part p{margin:.5em 0 0}
+.part.red{background:var(--main)}.part.night{background:var(--blue);color:#000}.part.teal{background:var(--sage);color:#000}.part.amber{background:var(--main)}
+.chap{--c:var(--navy);--tint:#E1E3E6}.chap.night{--c:var(--blue);--tint:#DCE3EA}.chap.teal{--c:var(--sage);--tint:#DFE5DA}.chap.amber{--c:var(--navy);--tint:#E1E3E6}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.35;margin:2.1em 0 .7em;padding-bottom:.3em;border-bottom:3px solid var(--c);color:var(--main)}h3{font-size:20px;line-height:1.45;margin:1.9em 0 .4em}h4{margin:0;font-size:18px}
+main p,main li{max-width:44em}main li{margin:.25em 0}main ul,main ol{padding-inline-start:1.5em}main li::marker{color:var(--main);font-weight:700}
+.tw{background:var(--card);margin:1.1em 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.65}th{background:var(--tint);text-align:start}th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:600}.hot{color:var(--hot);font-weight:700}
+/* 功能格子 */
+.feat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:1.2em 0 .6em}.feat section{background:var(--card);grid-column:span 2;border:1px solid var(--line);border-radius:14px;overflow:hidden}.feat .half{grid-column:span 3}
+.feat h4{background:var(--navy);color:var(--bg);padding:10px 14px;line-height:1.4}.feat h4 span{display:block;font-size:14px;font-weight:400;color:var(--bg)}.feat ul{list-style:none;margin:0;padding:0}
+.feat li{padding:9px 14px;margin:0;border-top:1px solid var(--line);line-height:1.5}.feat li>span:not(.dots){display:block;font-size:14px;color:var(--ink)}.feat small{margin-inline-start:6px;border:1px solid var(--ink);border-radius:9px;padding:0 7px;font-size:13px;font-weight:400}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}.dots i{font:700 13px/20px sans-serif;width:20px;height:20px;border-radius:50%;text-align:center;color:#000}.a{background:var(--main);color:var(--bg)}.b{background:var(--sage)}.g{background:var(--blue)}.dots .a{color:var(--bg)}.dots .no{background:none;color:#000;box-shadow:inset 0 0 0 1.5px #8C8674}.cap{font-size:15px;color:var(--ink);margin-top:0}
+@media(max-width:860px){.feat section,.feat .half{grid-column:span 3}}@media(max-width:600px){.feat section,.feat .half{grid-column:1/-1}}
+.key,.rules,.lab{border-radius:14px;padding:16px 22px;margin:1.3em 0}.key{background:var(--tint)}.key p{margin:.3em 0}.rules{background:var(--card);border:1.5px solid var(--c)}.rules ol,.rules ul{margin:0}
+figure{margin:1.5em 0}.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.fig svg{display:block;width:100%;height:auto;margin:auto;min-width:min(var(--mw),1000px)}.fig:not(.wide) svg{max-width:640px;min-width:300px}figcaption{font-size:15px;color:var(--ink);margin-top:8px}
+math{font-size:1.12em}math[display=block]{margin:1em 0;padding:4px 0;overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lab{background:var(--soft);border:1px solid var(--line)}.lab p{margin:.4em 0}.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:16px;margin-top:8px}.ctl output{font-weight:700;white-space:nowrap}input[type=range]{width:100%;height:36px;accent-color:var(--main);margin:0}.res svg{width:100%;max-width:340px;display:block;margin:auto}#l-out{border-radius:12px;padding:10px 14px;text-align:center;font-weight:700;min-height:84px;display:grid;place-content:center}
+.bar{display:inline-block;width:88px;height:12px;background:var(--line);border-radius:6px;overflow:hidden;vertical-align:middle}.bar i{display:block;height:100%;background:var(--sage);border-radius:6px}.bad td{background:#F1DDD3}.bad td:last-child{color:var(--hot);font-weight:700;font-size:20px}
+.qa details,.more{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}.qa details[open],.more[open]{padding-bottom:14px}.qa summary,.more summary{cursor:pointer;font-weight:700;padding:11px 0}
+footer{background:var(--navy);color:var(--bg);margin-top:56px;padding-block:26px;font-size:15px}footer code{background:#000}
+@media(min-width:1080px){.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px}nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding-block:36px}nav summary{display:none}}
+@media(max-width:1079px){nav{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 10px}}
+@media(max-width:760px){.hero .in,.labgrid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}.stack td{display:block;border:0;padding:2px 0}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--ink);font-weight:400}.stack td:first-child{font-size:17px}.key,.rules,.lab{padding:14px 16px}}
+@media print{.layout{display:block}nav,.lab,.go{display:none}.part,.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure,.key,.rules,tr{break-inside:avoid}.scroll{overflow:visible}.fig svg{min-width:0!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+html:lang(en) body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.65}
+html:lang(en) main p,html:lang(en) main li{max-width:40em}
+</style></head><body>
+<header class="hero"><div class="in"><div><p class="tag">National Tsing Hua University, I2P final project, Team 21, 27 December 2026</p><h1>SPP Coach explained</h1><p class="lead">One camera judges every rep of a bodyweight workout as it happens, and says what is missing.</p><p>Counting and safety warnings follow fixed rules: the same data always gives the same result. When it cannot see well, it says “unknown” instead of guessing.</p><p class="go"><a href="#c1">Start reading</a><a href="#c14" class="alt">Go to the questions</a><!--LANG--><a href="SPP_Coach_%E8%AC%9B%E8%A7%A3.html" class="alt" lang="zh-Hant">中文版</a><!--/LANG--></p></div>
+<div class="heroart"><svg viewBox="0 0 420 330" role="img" aria-label="A squat with a knee angle of 108 degrees; 95 is needed"><rect x="0" y="0" width="420" height="330" rx="18" fill="#FDF6E8"/><path d="M34 286H386" stroke="#CFC3AB" stroke-width="3"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M196 176 L120 206" stroke="#6A827E" stroke-width="6" stroke-dasharray="3 13"/><path d="M110 160 L150 88" stroke="#1C273C" stroke-width="16"/><path d="M150 96 L232 112" stroke="#1C273C" stroke-width="13"/><path d="M110 160 L196 176 L182 280" stroke="#780000" stroke-width="17"/><path d="M182 280 L222 280" stroke="#1C273C" stroke-width="13"/><path d="M160 169 A36 36 0 0 0 191 212" stroke="#000" stroke-width="4"/></g><circle cx="164" cy="50" r="23" fill="#1C273C"/><g font-family="'Segoe UI',Arial,sans-serif" fill="#000"><text x="96" y="240" font-size="27" font-weight="700">108°</text><text x="262" y="160" font-size="16" fill="#000">Measured</text><text x="262" y="186" font-size="21" font-weight="700">knee at 108°</text><text x="262" y="222" font-size="16" fill="#000">Needed</text><text x="262" y="248" font-size="21" font-weight="700" fill="#780000">95°, 13° short</text></g><g><rect x="262" y="34" width="124" height="46" rx="23" fill="#780000"/><text x="324" y="64" font-size="20" font-weight="700" text-anchor="middle" fill="#FDF6E8" font-family="'Segoe UI',Arial,sans-serif">half rep</text></g></svg>
+</div></div></header>
+<div class="layout"><nav aria-label="Chapters"><details open id="toc"><summary>Chapters</summary><ol><li class="tp red"><a href="#p1">Product</a></li><li class="red"><a href="#c1">1　Why we built it</a></li><li class="red"><a href="#c2">2　How a workout runs</a></li><li class="red"><a href="#c3">3　Architecture and the three versions</a></li><li class="tp night"><a href="#p2">Decisions</a></li><li class="night"><a href="#c4">4　Measuring an angle, and trusting it</a></li><li class="night"><a href="#c5">5　What makes one rep</a></li><li class="night"><a href="#c6">6　The rules for each exercise</a></li><li class="night"><a href="#c7">7　Warnings and review</a></li><li class="tp teal"><a href="#p3">Connections</a></li><li class="teal"><a href="#c8">8　Phones as cameras, and multiplayer</a></li><li class="teal"><a href="#c9">9　Levels and Google accounts</a></li><li class="teal"><a href="#c10">10　Google Cloud deployment</a></li><li class="teal"><a href="#c11">11　Plans and the language model</a></li><li class="tp amber"><a href="#p4">Evidence</a></li><li class="amber"><a href="#c12">12　Evaluation</a></li><li class="amber"><a href="#c13">13　Limits and next steps</a></li><li class="amber"><a href="#c14">14　Questions you may have</a></li><li class="amber"><a href="#c15">Terms and references</a></li></ol></details></nav><main>
+<section class="part red" id="p1"><div><h1>Part 1　Product: the problem we solve</h1><p>Who it is for, how a workout runs, and why one program runs in three ways.</p></div></section><div class="chap red">
+<h2 id="c1">1　Why we built it</h2>
+<p>Someone does squats in a dorm room. They have watched the videos and copy them, but nobody is watching back.</p>
+<ul>
+<li>They cannot tell whether their <strong>posture is right</strong>.</li>
+<li>They cannot tell whether a rep <strong>counts</strong>. People who count for themselves get shallower without noticing.</li>
+<li>Even when something is wrong, they do not know <strong>what is wrong</strong>.</li>
+<li>In a push-up or a plank they face the floor and <strong>cannot see a screen</strong>.</li>
+<li>They do not know <strong>what to train next, or how much</strong>.</li>
+<li>Training alone, they <strong>soon give up</strong>.</li>
+</ul>
+<p>SPP Coach answers these six problems with one camera.</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>The user’s problem</th>
+<th>Our feature</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Is my posture right?</td>
+<td>Ready-pose picture, setup check</td>
+<td>Shows where the camera and body go, then checks it with the camera. A failed check shows the measured and the required value</td>
+</tr>
+<tr class="even">
+<td>Does this rep count?</td>
+<td>Rep counting, plank timer</td>
+<td>Reach the bottom, return to the top, not too fast, no sagging hips. A plank counts only the seconds held in good form</td>
+</tr>
+<tr class="odd">
+<td>What is wrong?</td>
+<td>Live reason, review</td>
+<td>Names the joint, says how many degrees are missing, and draws where the limb should be</td>
+</tr>
+<tr class="even">
+<td>I cannot see the screen</td>
+<td>Voice</td>
+<td>A beep first, then the words. Safety cues go first</td>
+</tr>
+<tr class="odd">
+<td>What next, how much?</td>
+<td>Weekly plan, chat, personal standard</td>
+<td>Picks exercises by goal and level, then adapts to real results</td>
+</tr>
+<tr class="even">
+<td>I give up easily</td>
+<td>Levels, boss fights, two-player matches</td>
+<td><strong>Only a valid rep</strong> scores or does damage</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>A harder problem behind all of these</strong></p>
+<p>A single camera sees a <strong>projection</strong>, not the real 3D angle. <span class="hot">Stand at the wrong angle, and the same squat measures more than ten degrees off.</span> A program that ignores this will confidently say wrong things. Chapter 4 explains what we do about it.</p>
+</div>
+<p>We decided early what <strong>not</strong> to do: no language model judges a rep, no medical diagnosis, no need for a graphics card or wearables, and no phone video is uploaded.</p>
+<h2 id="c2">2　How a workout runs</h2>
+<div class="feat"><section><h4>1 Choose<span>What shall I train today?</span></h4><ul><li><b>Exercise cards</b><span>22 cards in 6 families, by difficulty</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Weekly plan</b><span>By goal, level and time</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Plan by chat</b><span>Say “legs, my knee hurts”</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Automatic workout</b><span>Sets, rests and stops</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li></ul></section><section><h4>2 Get ready<span>Am I in the right position?</span></h4><ul><li><b>Ready-pose picture</b><span>Camera position and starting pose</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Setup check</b><span>7 checks: measured and required values</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Posture check</b><span>Incline, width, knees on the floor</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Subject lock</b><span>Passers-by are not counted</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li></ul></section><section><h4>3 Count<span>Does this rep count?</span></h4><ul><li><b>Rep state machine</b><span>Rejects half, bounced and rushed reps</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Plank timer</b><span>Counts only seconds in good form</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Reason for rejection</b><span>Which joint, how many degrees</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Burpee phases<small>beta</small></b><span>Wrong order or missing steps do not count</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li></ul></section><section><h4>4 Warn<span>Do I need to correct something now?</span></h4><ul><li><b>Sagging-hip warning</b><span>Push-ups and planks</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Voice cues</b><span>Chinese and English, safety first</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Countdown</b><span>Last 3, 2, 1 and target reached</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Silent when unsure</b><span>The view contract decides</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li></ul></section><section><h4>5 Review<span>What should I change?</span></h4><ul><li><b>Results and reasons</b><span>Outcome and advice for each rep</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Review video</b><span>Skeleton, angle, limits, slow motion</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li><li><b>History and comparison</b><span>Progress curves, overlay</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>AI comments<small>optional</small></b><span>Discarded if a number does not match</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li></ul></section><section><h4>6 Progress<span>Am I getting stronger?</span></h4><ul><li><b>Personal standard</b><span>Target follows real results</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Bonus reps</b><span>Go on after the target</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>XP and levels</b><span>Daily cap against overtraining</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Workout summary</b><span>A summary of the whole session</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li></ul></section><section class="half"><h4>Multiplayer and games<span>Training alone is boring; I want to play with friends</span></h4><ul><li><b>Solo boss fight</b><span>Only valid reps do damage, streaks do more, then the next boss</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Boss relay</b><span>One laptop is enough, 60 s per turn, scores survive a restart</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li><li><b>Time trial, endurance</b><span>Most valid reps in 60 s, or until you stop; handicaps available</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li><li><b>Simultaneous match</b><span>Laptop camera + phones, split screen, one countdown, up to 4 (2 tested in person)</span><span class="dots"><i class="a no" title="Local: not available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li></ul></section><section class="half"><h4>Connections and accounts<span>The laptop camera is badly placed; everyone wants their own records</span></h4><ul><li><b>Phone as camera</b><span>Scan a QR code, video stays on the phone, reconnects by itself</span><span class="dots"><i class="a no" title="Local: not available">L</i><i class="b" title="Tunnel: available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Several players</b><span>Switch without accounts, separate history and levels</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b" title="Tunnel: available">T</i><i class="g no" title="Google: not available">G</i></span></li><li><b>Google sign-in</b><span>You see only your own data; use localhost on the laptop; not on the tunnel address</span><span class="dots"><i class="a" title="Local: available">L</i><i class="b no" title="Tunnel: not available">T</i><i class="g" title="Google: available">G</i></span></li><li><b>Guests</b><span>Try it without signing in, data deleted after 24 hours</span><span class="dots"><i class="a no" title="Local: not available">L</i><i class="b no" title="Tunnel: not available">T</i><i class="g" title="Google: available">G</i></span></li></ul></section></div><p class="cap">Features in the order of a workout. <span class="dots"><i class="a">L</i><i class="b">T</i><i class="g">G</i></span> stand for the local, tunnel and Google versions; a hollow circle means not available.</p>
+<p>Take “standard squat, 10 reps”:</p>
+<ol type="1">
+<li><strong>Choose</strong>: pick an exercise card, or type “legs, 15 minutes” in the chat.</li>
+<li><strong>Set up</strong>: place the laptop to the side as shown. All seven checks must pass and hold for 1 second.</li>
+<li><strong>Get ready</strong>: stand straight. Exercises with a required hand width or body incline are measured first; this waits 10 seconds at most, so nobody gets stuck.</li>
+<li><strong>Train</strong>: every rep is judged at once. The last 3, 2, 1 are counted down. After the target you may stop, or go on for a bonus.</li>
+<li><strong>Results</strong>: valid reps, the reason for each rejected one, and experience points.</li>
+<li><strong>Review</strong>: the picture stops at the deepest moment and shows how many degrees are missing.</li>
+<li><strong>Next time</strong>: start with the updated personal standard.</li>
+</ol>
+<p>There are 22 exercise cards in 6 families. The side plank, three leg raises and three burpees are marked <strong>beta</strong>: you can practise them, but automatic plans leave them out, because tests with people were not good enough or have not been done.</p>
+<h2 id="c3">3　Architecture and the three versions</h2>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="System architecture"><!--FIGURE system--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="System architecture" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>System architecture</title>
+<defs>
+<marker id="system-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8C8674"/></marker>
+<marker id="system-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="system-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="system-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="system-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="1000" height="640" fill="#FFFDF8"/>
+<path d="M620.0 22.0 L648.0 22.0" fill="none" stroke="#1C273C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="656.0" y="28.0" font-size="16.5" fill="#000" text-anchor="start" font-weight="700">Local</text>
+<path d="M750.0 22.0 L778.0 22.0" fill="none" stroke="#6A827E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="786.0" y="28.0" font-size="16.5" fill="#000" text-anchor="start" font-weight="700">Tunnel</text>
+<path d="M880.0 22.0 L908.0 22.0" fill="none" stroke="#6984A8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="916.0" y="28.0" font-size="16.5" fill="#000" text-anchor="start" font-weight="700">Google</text>
+<text x="20.0" y="28.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">User devices</text>
+<rect x="20" y="42" width="210" height="78" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="32.0" y="67.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Laptop camera</text>
+<text x="32.0" y="89.0" font-size="15.5" fill="#000" text-anchor="start">Video stays on the laptop</text>
+<rect x="260" y="42" width="440" height="78" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="272.0" y="67.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Phone browser: pose estimation on the phone</text>
+<text x="272.0" y="89.0" font-size="15.5" fill="#000" text-anchor="start">Sends 33 landmarks and capture time, never video</text>
+<rect x="730" y="42" width="250" height="78" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="742.0" y="67.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Laptop browser</text>
+<text x="742.0" y="89.0" font-size="15.5" fill="#000" text-anchor="start">All pages, local only</text>
+<rect x="260" y="158" width="205" height="74" rx="10" fill="#DFE5DA" stroke="#6A827E" stroke-width="2"/>
+<text x="272.0" y="183.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Cloudflare Tunnel</text>
+<text x="272.0" y="205.0" font-size="15.5" fill="#000" text-anchor="start">to this laptop</text>
+<rect x="495" y="158" width="205" height="74" rx="10" fill="#DCE3EA" stroke="#6984A8" stroke-width="2"/>
+<text x="507.0" y="183.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="507.0" y="205.0" font-size="15.5" fill="#000" text-anchor="start">one cloud instance</text>
+<path d="M360.0 120.0 L360.0 156.0" fill="none" stroke="#6A827E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-warn)" marker-start="url(#system-warn)"/>
+<path d="M597.0 120.0 L597.0 156.0" fill="none" stroke="#6984A8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-teal)" marker-start="url(#system-teal)"/>
+<rect x="20" y="262" width="960" height="236" rx="14" fill="#F6ECD8" stroke="#CFC3AB" stroke-width="1.8"/>
+<text x="612.0" y="290.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Coaching program (Python)</text>
+<rect x="250" y="304" width="215" height="58" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="262.0" y="329.0" font-size="16.5" fill="#000" text-anchor="start" font-weight="700">Access control</text>
+<text x="262.0" y="352.0" font-size="14.5" fill="#000" text-anchor="start">which page, which player</text>
+<rect x="495" y="304" width="465" height="58" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="507.0" y="329.0" font-size="16.5" fill="#000" text-anchor="start" font-weight="700">Pages and WebSocket (FastAPI)</text>
+<text x="507.0" y="352.0" font-size="14.5" fill="#000" text-anchor="start">pages, live events, landmarks, scores</text>
+<path d="M362.0 232.0 L362.0 302.0" fill="none" stroke="#6A827E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-warn)" marker-start="url(#system-warn)"/>
+<path d="M597.0 232.0 L597.0 250.0 L420.0 250.0 L420.0 302.0" fill="none" stroke="#6984A8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-teal)" marker-start="url(#system-teal)"/>
+<path d="M855.0 120.0 L855.0 302.0" fill="none" stroke="#1C273C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-red)" marker-start="url(#system-red)"/>
+<path d="M467.0 333.0 L493.0 333.0" fill="none" stroke="#8C8674" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)" marker-start="url(#system-ink)"/>
+<rect x="34" y="412" width="172" height="70" rx="10" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.6"/>
+<text x="46.0" y="438.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Source</text>
+<text x="46.0" y="462.0" font-size="14.5" fill="#000" text-anchor="start">video or pose</text>
+<rect x="224" y="412" width="172" height="70" rx="10" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.6"/>
+<text x="236.0" y="438.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Pose</text>
+<text x="236.0" y="462.0" font-size="14.5" fill="#000" text-anchor="start">MediaPipe, 33 pts</text>
+<path d="M207.0 447.0 L222.0 447.0" fill="none" stroke="#8C8674" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="414" y="412" width="172" height="70" rx="10" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.6"/>
+<text x="426.0" y="438.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Filter</text>
+<text x="426.0" y="462.0" font-size="14.5" fill="#000" text-anchor="start">One Euro ×2</text>
+<path d="M397.0 447.0 L412.0 447.0" fill="none" stroke="#8C8674" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="604" y="412" width="172" height="70" rx="10" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.6"/>
+<text x="616.0" y="438.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Features</text>
+<text x="616.0" y="462.0" font-size="14.5" fill="#000" text-anchor="start">angles, view</text>
+<path d="M587.0 447.0 L602.0 447.0" fill="none" stroke="#8C8674" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="794" y="412" width="172" height="70" rx="10" fill="#E1E3E6" stroke="#1C273C" stroke-width="2"/>
+<text x="806.0" y="438.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">State machines</text>
+<text x="806.0" y="462.0" font-size="14.5" fill="#000" text-anchor="start">count, reason, warn</text>
+<path d="M777.0 447.0 L792.0 447.0" fill="none" stroke="#8C8674" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="610.0" y="400.0" font-size="15" fill="#000" text-anchor="start">one engine per player, up to 4</text>
+<path d="M125.0 120.0 L125.0 410.0" fill="none" stroke="#1C273C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-red)"/>
+<text x="136.0" y="210.0" font-size="15.5" fill="#000" text-anchor="start">video</text>
+<path d="M560.0 362.0 L560.0 382.0 L170.0 382.0 L170.0 410.0" fill="none" stroke="#8C8674" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="236.0" y="377.0" font-size="15.5" fill="#000" text-anchor="start">landmarks</text>
+<path d="M910.0 410.0 L910.0 364.0" fill="none" stroke="#8C8674" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="918.0" y="392.0" font-size="15.5" fill="#000" text-anchor="start">events</text>
+<rect x="20" y="528" width="300" height="98" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="32.0" y="553.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Data</text>
+<text x="32.0" y="575.0" font-size="15.5" fill="#000" text-anchor="start">Laptop folder, or</text>
+<text x="32.0" y="595.0" font-size="15.5" fill="#000" text-anchor="start">Cloud Storage bucket</text>
+<rect x="350" y="528" width="300" height="98" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="362.0" y="553.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Configuration (YAML)</text>
+<text x="362.0" y="575.0" font-size="15.5" fill="#000" text-anchor="start">Cards, thresholds, view</text>
+<text x="362.0" y="595.0" font-size="15.5" fill="#000" text-anchor="start">contract, voice cues</text>
+<rect x="680" y="528" width="300" height="98" rx="10" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="692.0" y="553.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Optional, not used for counting</text>
+<text x="692.0" y="575.0" font-size="15.5" fill="#000" text-anchor="start">Local LLM (Ollama)</text>
+<text x="692.0" y="595.0" font-size="15.5" fill="#000" text-anchor="start">Google sign-in</text>
+<path d="M170.0 498.0 L170.0 526.0" fill="none" stroke="#8C8674" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)" marker-start="url(#system-ink)"/>
+<path d="M500.0 526.0 L500.0 500.0" fill="none" stroke="#8C8674" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+</svg><!--/FIGURE--></div><figcaption>System architecture: video arrives in different ways, but the five steps from landmarks to the decision are the same.</figcaption></figure>
+<p>A frame passes through five steps: <strong>source → pose → filter → features → state machine</strong>. The last step emits events, such as “rep 3 rejected: half rep”. Voice, recordings, pages and games only read these events. <span class="hot">They never judge a movement themselves</span>, so a game score cannot disagree with the count.</p>
+<details class="more">
+<summary>
+Open the detailed diagram (with module names)
+</summary>
+<figure class="fig wide" style="--mw:1000px"><div class="scroll" tabindex="0" role="group" aria-label="Detailed architecture"><!--FIGURE system_architecture--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1230" width="1600" height="1230" role="img" aria-labelledby="t d" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title id="system_architecture-t">SPP Coach system architecture</title><desc id="system_architecture-d">User devices, connections, the coaching program, data and outside services</desc>
+<defs><marker id="system_architecture-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8C8674"/></marker><marker id="system_architecture-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker><marker id="system_architecture-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker><marker id="system_architecture-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker></defs>
+<rect width="1600" height="1230" fill="#FFFDF8"/>
+<text x="40" y="50" font-size="28" fill="#000" text-anchor="start" font-weight="700">SPP Coach system architecture</text>
+<text x="40" y="78" font-size="15.5" fill="#000" text-anchor="start">One program, three ways to run it. Video arrives differently; the path from landmarks to “does this rep count” is the same.</text>
+<line x1="1180" y1="45" x2="1210" y2="45" stroke="#1C273C" stroke-width="4"/>
+<text x="1218" y="50" font-size="15" fill="#000" text-anchor="start" font-weight="700">Local</text>
+<line x1="1310" y1="45" x2="1340" y2="45" stroke="#6A827E" stroke-width="4"/>
+<text x="1348" y="50" font-size="15" fill="#000" text-anchor="start" font-weight="700">Tunnel</text>
+<line x1="1440" y1="45" x2="1470" y2="45" stroke="#6984A8" stroke-width="4"/>
+<text x="1478" y="50" font-size="15" fill="#000" text-anchor="start" font-weight="700">Google</text>
+<rect x="24" y="98" width="1552" height="162" rx="12" fill="#F6ECD8" stroke="#CFC3AB" stroke-width="1"/>
+<text x="40" y="123" font-size="15" fill="#000" text-anchor="start" font-weight="700">User devices</text>
+<rect x="60" y="134" width="250" height="108" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="74" y="161" font-size="17" fill="#000" text-anchor="start" font-weight="700">Laptop camera</text>
+<text x="74" y="184" font-size="13.5" fill="#000" text-anchor="start">1280×720, 30 fps</text>
+<text x="74" y="204" font-size="13.5" fill="#000" text-anchor="start">Video stays here</text>
+<rect x="350" y="134" width="680" height="108" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="364" y="161" font-size="17" fill="#000" text-anchor="start" font-weight="700">Phone browser (/cam)</text>
+<text x="364" y="184" font-size="13.5" fill="#000" text-anchor="start">Camera → MediaPipe on the phone → sends only 33 landmarks, brightness, capture time</text>
+<text x="364" y="204" font-size="13.5" fill="#000" text-anchor="start">Video never leaves the phone. The Google version also works in a computer browser</text>
+<rect x="1070" y="134" width="470" height="108" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="1084" y="161" font-size="17" fill="#000" text-anchor="start" font-weight="700">Laptop browser</text>
+<text x="1084" y="184" font-size="13.5" fill="#000" text-anchor="start">Choose, live view, results, review, room screen</text>
+<text x="1084" y="204" font-size="13.5" fill="#000" text-anchor="start">http://127.0.0.1:8765, this laptop only</text>
+<rect x="60" y="312" width="250" height="84" rx="8" fill="#E1E3E6" stroke="#1C273C" stroke-width="1.3"/>
+<text x="74" y="339" font-size="16" fill="#000" text-anchor="start" font-weight="700">Read by OpenCV</text>
+<text x="74" y="362" font-size="13.5" fill="#000" text-anchor="start">Works offline</text>
+<rect x="350" y="312" width="320" height="84" rx="8" fill="#DFE5DA" stroke="#6A827E" stroke-width="1.3"/>
+<text x="364" y="339" font-size="16" fill="#000" text-anchor="start" font-weight="700">Cloudflare Quick Tunnel</text>
+<text x="364" y="362" font-size="13.5" fill="#000" text-anchor="start">New https address each time → this laptop</text>
+<rect x="710" y="312" width="320" height="84" rx="8" fill="#DCE3EA" stroke="#6984A8" stroke-width="1.3"/>
+<text x="724" y="339" font-size="16" fill="#000" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="724" y="362" font-size="13.5" fill="#000" text-anchor="start">Fixed https address → one cloud machine</text>
+<rect x="1070" y="312" width="470" height="84" rx="8" fill="#E1E3E6" stroke="#1C273C" stroke-width="1.3"/>
+<text x="1084" y="339" font-size="16" fill="#000" text-anchor="start" font-weight="700">Local HTTP</text>
+<text x="1084" y="362" font-size="13.5" fill="#000" text-anchor="start">Pages, SSE events, MJPEG live view</text>
+<path d="M185 242 L185 310" fill="none" stroke="#1C273C" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)"/>
+<path d="M510 242 L510 310" fill="none" stroke="#6A827E" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-at)" marker-start="url(#system_architecture-at)"/>
+<path d="M870 242 L870 310" fill="none" stroke="#6984A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ag)" marker-start="url(#system_architecture-ag)"/>
+<path d="M1305 242 L1305 310" fill="none" stroke="#1C273C" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)" marker-start="url(#system_architecture-al)"/>
+<text x="522" y="281" font-size="13" fill="#000" text-anchor="start">WebSocket</text>
+<text x="882" y="281" font-size="13" fill="#000" text-anchor="start">WebSocket + pages</text>
+<rect x="24" y="424" width="1552" height="560" rx="12" fill="#F6ECD8" stroke="#CFC3AB" stroke-width="1.6"/>
+<text x="200" y="460" font-size="18" fill="#000" text-anchor="start" font-weight="700">Coach</text>
+<text x="200" y="484" font-size="13" fill="#000" text-anchor="start">Python, src/coach</text>
+<text x="200" y="504" font-size="13" fill="#000" text-anchor="start">Local, Tunnel:</text>
+<text x="200" y="524" font-size="13" fill="#000" text-anchor="start">　on the laptop</text>
+<text x="200" y="544" font-size="13" fill="#000" text-anchor="start">Google:</text>
+<text x="200" y="564" font-size="13" fill="#000" text-anchor="start">　in the cloud</text>
+<rect x="350" y="470" width="1190" height="58" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="364" y="505" font-size="16" fill="#000" text-anchor="start" font-weight="700">Access control　　access.py: which page may this address open　→　gate.py: which player is asking</text>
+<path d="M510 396 L510 468" fill="none" stroke="#6A827E" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-at)" marker-start="url(#system_architecture-at)"/>
+<path d="M870 396 L870 468" fill="none" stroke="#6984A8" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ag)" marker-start="url(#system_architecture-ag)"/>
+<path d="M1305 396 L1305 468" fill="none" stroke="#1C273C" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)" marker-start="url(#system_architecture-al)"/>
+<rect x="350" y="566" width="320" height="64" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="364" y="593" font-size="16" fill="#000" text-anchor="start" font-weight="700">/ws/cam</text>
+<text x="364" y="616" font-size="13.5" fill="#000" text-anchor="start">Landmarks in, counts and cues out</text>
+<rect x="710" y="566" width="830" height="64" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="724" y="593" font-size="16" fill="#000" text-anchor="start" font-weight="700">Pages (FastAPI)</text>
+<text x="724" y="616" font-size="13.5" fill="#000" text-anchor="start">Home, live, results, review, history, weekly plan, chat, rooms, sign-in</text>
+<path d="M510 528 L510 564" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)" marker-start="url(#system_architecture-ak)"/>
+<path d="M1125 528 L1125 564" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)" marker-start="url(#system_architecture-ak)"/>
+<rect x="44" y="672" width="1512" height="186" rx="10" fill="#ECEBE6" stroke="#CFC3AB" stroke-width="1.4"/>
+<text x="330" y="698" font-size="15" fill="#000" text-anchor="start" font-weight="700">EngineHub: one EngineService thread per player, up to 4 at once</text>
+<rect x="60" y="712" width="230" height="128" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="74" y="739" font-size="16" fill="#000" text-anchor="start" font-weight="700">① Source</text>
+<text x="74" y="762" font-size="13.5" fill="#000" text-anchor="start">Camera, phone, file, synthetic</text>
+<text x="74" y="782" font-size="13.5" fill="#000" text-anchor="start">Capture time per frame</text>
+<rect x="330" y="712" width="230" height="128" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="344" y="739" font-size="16" fill="#000" text-anchor="start" font-weight="700">② Perception</text>
+<text x="344" y="762" font-size="13.5" fill="#000" text-anchor="start">MediaPipe, 33 pts (CPU)</text>
+<text x="344" y="782" font-size="13.5" fill="#000" text-anchor="start">Subject lock (not phones)</text>
+<rect x="600" y="712" width="230" height="128" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="614" y="739" font-size="16" fill="#000" text-anchor="start" font-weight="700">③ Filtering</text>
+<text x="614" y="762" font-size="13.5" fill="#000" text-anchor="start">One Euro, two branches:</text>
+<text x="614" y="782" font-size="13.5" fill="#000" text-anchor="start">smooth (count), fast (warn)</text>
+<rect x="870" y="712" width="230" height="128" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="884" y="739" font-size="16" fill="#000" text-anchor="start" font-weight="700">④ Features</text>
+<text x="884" y="762" font-size="13.5" fill="#000" text-anchor="start">View, knee, elbow, body line</text>
+<text x="884" y="782" font-size="13.5" fill="#000" text-anchor="start">Unclear → “unknown”</text>
+<rect x="1140" y="712" width="400" height="128" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.8"/>
+<text x="1154" y="739" font-size="16" fill="#000" text-anchor="start" font-weight="700">⑤ One set: SetSession (engine)</text>
+<text x="1154" y="762" font-size="13.5" fill="#000" text-anchor="start">Setup check → posture check → counting state machine</text>
+<text x="1154" y="782" font-size="13.5" fill="#000" text-anchor="start">Safety checks run beside counting (fixed rules)</text>
+<path d="M290 776 L328 776" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M560 776 L598 776" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M830 776 L868 776" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1100 776 L1138 776" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="74" y="822" font-size="12.5" fill="#000" text-anchor="start">Camera: video; phone: landmarks</text>
+<text x="1154" y="802" font-size="13.5" fill="#000" text-anchor="start">Output: events (phase, rep, reason, warning, voice)</text>
+<path d="M185 396 L185 710" fill="none" stroke="#1C273C" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)"/>
+<text x="197" y="628" font-size="13.5" fill="#000" text-anchor="start">video</text>
+<path d="M510 630 L510 651 L250 651 L250 710" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="270" y="645" font-size="13.5" fill="#000" text-anchor="start">landmarks</text>
+<path d="M1340 712 L1340 632" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="1352" y="660" font-size="13.5" fill="#000" text-anchor="start">events, live view</text>
+<rect x="60" y="888" width="272" height="82" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="74" y="915" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">Audio</text>
+<text x="74" y="938" font-size="13" fill="#000" text-anchor="start">Beep + prepared WAV files</text>
+<text x="74" y="958" font-size="13" fill="#000" text-anchor="start">Played by the phone if used</text>
+<rect x="362" y="888" width="272" height="82" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="376" y="915" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">Recording</text>
+<text x="376" y="938" font-size="13" fill="#000" text-anchor="start">Landmarks, events, settings, video</text>
+<text x="376" y="958" font-size="13" fill="#000" text-anchor="start">Replays to the same result</text>
+<rect x="664" y="888" width="272" height="82" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="678" y="915" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">Progress</text>
+<text x="678" y="938" font-size="13" fill="#000" text-anchor="start">Personal standard, XP, level</text>
+<text x="678" y="958" font-size="13" fill="#000" text-anchor="start">Separate for each player</text>
+<rect x="966" y="888" width="272" height="82" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="980" y="915" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">Workout: plan_runner</text>
+<text x="980" y="938" font-size="13" fill="#000" text-anchor="start">Sets, automatic stop, rests</text>
+<text x="980" y="958" font-size="13" fill="#000" text-anchor="start">Resumes at the same set</text>
+<rect x="1268" y="888" width="272" height="82" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="1282" y="915" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">Rooms, match</text>
+<text x="1282" y="938" font-size="13" fill="#000" text-anchor="start">Turns or together, score, result</text>
+<text x="1282" y="958" font-size="13" fill="#000" text-anchor="start">Not in the Google version</text>
+<path d="M1340 840 V872 M196 872 H1404" stroke="#8C8674" stroke-width="2" fill="none"/>
+<path d="M196 872 L196 886" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M498 872 L498 886" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M800 872 L800 886" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1102 872 L1102 886" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1404 872 L1404 886" fill="none" stroke="#8C8674" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<rect x="24" y="1006" width="1552" height="196" rx="12" fill="#F6ECD8" stroke="#CFC3AB" stroke-width="1"/>
+<text x="40" y="1031" font-size="15" fill="#000" text-anchor="start" font-weight="700">Data and outside services</text>
+<rect x="60" y="1046" width="390" height="136" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="74" y="1073" font-size="17" fill="#000" text-anchor="start" font-weight="700">Where data lives</text>
+<text x="74" y="1096" font-size="13.5" fill="#000" text-anchor="start">Local, Tunnel: COACH_DATA_DIR on the laptop</text>
+<text x="74" y="1116" font-size="13.5" fill="#000" text-anchor="start">　sessions, players, plans, rooms, voice cache</text>
+<text x="74" y="1136" font-size="13.5" fill="#000" text-anchor="start">Google: Cloud Storage bucket mounted at /data</text>
+<text x="74" y="1156" font-size="13.5" fill="#000" text-anchor="start">　(survival after redeployment not confirmed)</text>
+<rect x="478" y="1046" width="320" height="136" rx="8" fill="#FFFDF8" stroke="#8C8674" stroke-width="1.3"/>
+<text x="492" y="1073" font-size="17" fill="#000" text-anchor="start" font-weight="700">Settings and content (YAML)</text>
+<text x="492" y="1096" font-size="13.5" fill="#000" text-anchor="start">catalog: 22 exercise cards</text>
+<text x="492" y="1116" font-size="13.5" fill="#000" text-anchor="start">config: limits, switches, profiles</text>
+<text x="492" y="1136" font-size="13.5" fill="#000" text-anchor="start">knowledge: view contract, cues, muscles</text>
+<text x="492" y="1156" font-size="13.5" fill="#000" text-anchor="start">Rules change here, without Python</text>
+<rect x="826" y="1046" width="340" height="136" rx="8" fill="#FFFDF8" stroke="#1C273C" stroke-width="1.6"/>
+<text x="840" y="1073" font-size="17" fill="#000" text-anchor="start" font-weight="700">Local AI: Ollama (optional)</text>
+<text x="840" y="1096" font-size="13.5" fill="#000" text-anchor="start">Used by results, plans and chat</text>
+<text x="840" y="1116" font-size="13.5" fill="#000" text-anchor="start">Not used for counting; may be absent</text>
+<text x="840" y="1136" font-size="13.5" fill="#000" text-anchor="start">Laptop only, not in Google version</text>
+<rect x="1194" y="1046" width="346" height="136" rx="8" fill="#FFFDF8" stroke="#6984A8" stroke-width="1.6"/>
+<text x="1208" y="1073" font-size="17" fill="#000" text-anchor="start" font-weight="700">Google sign-in (optional)</text>
+<text x="1208" y="1096" font-size="13.5" fill="#000" text-anchor="start">Identity only: account number, name</text>
+<text x="1208" y="1116" font-size="13.5" fill="#000" text-anchor="start">Works on localhost and Google version</text>
+<text x="1208" y="1136" font-size="13.5" fill="#000" text-anchor="start">Not on the changing tunnel address</text>
+</svg><!--/FIGURE--></div><figcaption>Detailed architecture</figcaption></figure>
+</details>
+<p>The three versions are <strong>one program</strong>. They differ in where it runs and who can reach it.</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th></th>
+<th>Local</th>
+<th>Tunnel</th>
+<th>Google</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Runs on</td>
+<td>Laptop</td>
+<td>Laptop</td>
+<td>Google Cloud Run</td>
+</tr>
+<tr class="even">
+<td>Camera</td>
+<td>Laptop</td>
+<td>Laptop and phones</td>
+<td>The user’s own device</td>
+</tr>
+<tr class="odd">
+<td>Address</td>
+<td><code>127.0.0.1</code></td>
+<td>Random https, new each time</td>
+<td>Fixed https</td>
+</tr>
+<tr class="even">
+<td>Needs the internet</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Laptop must stay on</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Multiplayer</td>
+<td>By turns</td>
+<td>By turns and together</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td>Review video</td>
+<td>Yes</td>
+<td>Yes; landmarks only for phones</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Records</td>
+<td>Laptop folder</td>
+<td>Laptop folder</td>
+<td>Cloud Storage</td>
+</tr>
+<tr class="odd">
+<td>Local AI</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No, rules instead</td>
+</tr>
+<tr class="even">
+<td>Best for</td>
+<td>Training alone at home</td>
+<td><strong>The demo, and playing with friends in the room</strong></td>
+<td>People who are not there</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two common misunderstandings:</p>
+<ul>
+<li><strong>Google sign-in is not the Google version.</strong> Sign-in is a feature, and it also works on the laptop at <code>localhost</code>.</li>
+<li><strong>The tunnel is a Cloudflare service</strong> and has nothing to do with Google. The tunnel version cannot use Google sign-in, because Google needs the address registered in advance and a Quick Tunnel address changes every time.</li>
+</ul>
+</div><section class="part night" id="p2"><div><h1>Part 2　Decisions: from picture to “does it count?”</h1><p>How angles are measured, how far to trust them, how the state machine decides, and the rules for each exercise.</p></div></section><div class="chap night">
+<h2 id="c4">4　Measuring an angle, and trusting it</h2>
+<h3 id="from-33-points-to-one-angle">4.1　From 33 points to one angle</h3>
+<p>MediaPipe marks 33 body landmarks in every frame, each with a visibility value. With the knee B as the vertex, the hip A and the ankle C, the knee angle is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mo>arccos</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>A</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>C</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><msub><mi>p</mi><mi>A</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">∥</mo><msub><mi>p</mi><mi>C</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac></mrow></semantics></math></p>
+<p>Left and right are averaged, weighted by visibility. If neither side is clear, the result is “<strong>unknown</strong>”, not 0 and not the last value. Everything that follows rests on this.</p>
+<h3 id="jitter-steady-at-rest-quick-in-motion">4.2　Jitter: steady at rest, quick in motion</h3>
+<p>Landmarks shake a little in every frame. Smoothing reduces the shaking but adds delay. The One Euro filter changes its smoothing with speed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><msub><mi>f</mi><mo>min</mo></msub><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mover><mi>v</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">|</mo></mrow></semantics></math></p>
+<p>Slow movement gives a low cut-off and strong smoothing. Fast movement gives a high cut-off and a quick response.</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>Method (3 px of noise added)</th>
+<th>Jitter at rest</th>
+<th>Delay</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No filter</td>
+<td>0.99°</td>
+<td>0 ms</td>
+</tr>
+<tr class="even">
+<td>Fixed 1 Hz</td>
+<td>0.23°</td>
+<td>150 ms</td>
+</tr>
+<tr class="odd">
+<td>Fixed 4 Hz</td>
+<td>0.48°</td>
+<td>40 ms</td>
+</tr>
+<tr class="even">
+<td><strong>One Euro, for counting</strong></td>
+<td>0.47°</td>
+<td><strong>28 ms</strong></td>
+</tr>
+<tr class="odd">
+<td>One Euro, for warnings</td>
+<td>0.54°</td>
+<td>20 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Counting cares about an accurate lowest point; warnings care about speed. So the same data goes through <strong>two</strong> filters. Coordinates are divided by the trunk length first, so one set of parameters works near and far.</p>
+<h3 id="direction-a-wrong-viewpoint-gives-a-wrong-angle">4.3　Direction: a wrong viewpoint gives a wrong angle</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="The same squat with a 92° knee, filmed from different directions. The solid line is what our program measured; the dashed line is the formula."><!--FIGURE view--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 316" width="520" height="316" role="img" aria-label="Projection error" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Projection error</title>
+<defs>
+<marker id="view-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="view-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="view-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="view-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="view-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="316" fill="#FFFDF8"/>
+<rect x="56" y="28" width="183" height="208" fill="#DFE5DA"/>
+<text x="147.7" y="48.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">allowed</text>
+<path d="M56.0 202.7 L496.0 202.7" fill="none" stroke="#1C273C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="494.0" y="195.7" font-size="15" fill="#000" text-anchor="end">95°: depth limit</text>
+<path d="M56.0 217.0 L70.7 216.8 L85.3 216.3 L100.0 215.5 L114.7 214.3 L129.3 212.8 L144.0 210.9 L158.7 208.7 L173.3 206.2 L188.0 203.3 L202.7 200.0 L217.3 196.4 L232.0 192.4 L246.7 188.0 L261.3 183.2 L276.0 178.0 L290.7 172.3 L305.3 166.3 L320.0 159.8 L334.7 152.9 L349.3 145.5 L364.0 137.6 L378.7 129.2 L393.3 120.3 L408.0 110.9 L422.7 101.0 L437.3 90.6 L452.0 79.6 L466.7 68.1 L481.3 56.0 L496.0 43.4" fill="none" stroke="#6984A8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<path d="M56.0 219.3 L129.3 219.8 L202.7 211.2 L239.3 203.1 L276.0 192.2 L349.3 162.2 L386.0 141.7 L496.0 57.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="219.3" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="129.3" cy="219.8" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="202.7" cy="211.2" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="239.3" cy="203.1" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="276.0" cy="192.2" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="349.3" cy="162.2" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="386.0" cy="141.7" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<circle cx="496.0" cy="57.0" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.6"/>
+<path d="M56.0 236.0 L500.0 236.0" fill="none" stroke="#CFC3AB" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="56.0" y="256.0" font-size="15.5" fill="#000" text-anchor="middle">90°</text>
+<text x="166.0" y="256.0" font-size="15.5" fill="#000" text-anchor="middle">75°</text>
+<text x="276.0" y="256.0" font-size="15.5" fill="#000" text-anchor="middle">60°</text>
+<text x="386.0" y="256.0" font-size="15.5" fill="#000" text-anchor="middle">45°</text>
+<text x="496.0" y="256.0" font-size="15.5" fill="#000" text-anchor="middle">30°</text>
+<text x="48.0" y="231.5" font-size="15.5" fill="#000" text-anchor="end">90°</text>
+<text x="48.0" y="183.9" font-size="15.5" fill="#000" text-anchor="end">100°</text>
+<text x="48.0" y="136.2" font-size="15.5" fill="#000" text-anchor="end">110°</text>
+<text x="48.0" y="88.6" font-size="15.5" fill="#000" text-anchor="end">120°</text>
+<text x="276.0" y="278.0" font-size="15.5" fill="#000" text-anchor="middle">Viewing angle (90° = side view), true knee angle 92°</text>
+<path d="M104.0 300.0 L136.0 300.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="144.0" y="305.0" font-size="15.5" fill="#000" text-anchor="start">measured</text>
+<path d="M262.0 300.0 L294.0 300.0" fill="none" stroke="#6984A8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<text x="302.0" y="305.0" font-size="15.5" fill="#000" text-anchor="start">predicted by the formula</text>
+</svg><!--/FIGURE--></div><figcaption>The same squat with a 92° knee, filmed from different directions. The solid line is what our program measured; the dashed line is the formula.</figcaption></figure>
+<p>Assume the movement stays in the side plane of the body, and let φ be the angle between the camera and the front of the body (90° is an exact side view). Horizontal lengths shrink by sin φ, so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mtext mathvariant="normal">seen</mtext></msub><mo>=</mo><mn>2</mn><mo>arctan</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mo>tan</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>sin</mo><mi>φ</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>θ</mi></mrow></semantics></math></p>
+<p>In short, <strong>from a wrong angle a squat looks shallower than it is</strong>. The error leads to missed reps, not extra ones. Below 60° a correct squat already appears to exceed 95°, so side-view exercises require 65–90°.</p>
+<div class="lab"><h4>Try it: how direction and tempo change the result</h4><p>Move the sliders and see whether this standard squat counts. The angle comes from the formula above and the limits from chapter 5. This is a simplified demonstration, not the product’s code.</p>
+<div class="labgrid"><div class="ctl">
+<label for="l-knee">Real lowest knee angle <output id="o-knee"></output></label><input type="range" id="l-knee" min="60" max="140" value="92">
+<label for="l-view">Camera direction (90° = side view) <output id="o-view"></output></label><input type="range" id="l-view" min="30" max="90" value="85">
+<label for="l-down">Lowering time <output id="o-down"></output></label><input type="range" id="l-down" min="0.2" max="2" step="0.05" value="1">
+<label for="l-up">Rising time <output id="o-up"></output></label><input type="range" id="l-up" min="0.1" max="2" step="0.05" value="0.8">
+</div><div class="res"><svg viewBox="0 0 300 190" role="img" aria-label="Measured knee angle" id="l-svg"></svg><p id="l-out" aria-live="polite"></p></div></div></div>
+<h3 id="the-view-contract-if-we-cannot-see-it-well-we-say-nothing">4.4　The view contract: if we cannot see it well, we say nothing</h3>
+<p>A table lists from which directions each measurement can be trusted:</p>
+<ul>
+<li><strong>Reliable</strong>: judge normally.</li>
+<li><strong>Weak</strong>: relax the limit by a factor of 1.25.</li>
+<li><strong>Unreliable</strong>: do not judge and do not speak.</li>
+</ul>
+<p>Knees falling inward must be seen from the front, while squats are counted from the side. In a side-view squat that warning is therefore off. <span class="hot">We choose silence over guessing</span>, because after a few false alarms nobody listens any more.</p>
+<h3 id="seven-setup-checks">4.5　Seven setup checks</h3>
+<p>Whole body in the picture, distance, level camera, direction, light, standing still, and only one person. Each check guards against one source of error. Take distance: the smaller the person, the more the same jitter disturbs the angle, 0.72° at 2.5 m but 2.25° at 8 m. So the body must fill 45–85% of the picture.</p>
+<h3 id="when-someone-walks-past">4.6　When someone walks past</h3>
+<p>The program remembers the user’s trunk position, size and clothing colour. It uses <strong>no face recognition</strong>. If two people cannot be told apart, it pauses. Once counting has started it never switches to another person by itself: losing the user costs one rep, but following the wrong person would count somebody else’s movement.</p>
+<h2 id="c5">5　What makes one rep</h2>
+<h3 id="why-add-one-when-the-knee-is-below-95-fails">5.1　Why “add one when the knee is below 95°” fails</h3>
+<ul>
+<li>Shaking around 95° would add several reps.</li>
+<li>Squatting without standing up again would count.</li>
+<li>Sitting on a chair would count.</li>
+</ul>
+<p>So a rep is not a posture. <span class="hot">It is a complete path</span>: from standing, down to the bottom, and back to standing.</p>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="The counting state machine, with the limits of the standard squat."><!--FIGURE state_machine--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400" role="img" aria-label="Repetition state machine" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Repetition state machine</title>
+<defs>
+<marker id="state_machine-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="state_machine-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="state_machine-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="state_machine-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#780000"/></marker>
+<marker id="state_machine-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="400" fill="#FFFDF8"/>
+<rect x="14" y="20" width="126" height="54" rx="14" fill="#F6ECD8" stroke="#1C273C" stroke-width="2.2"/>
+<text x="77.0" y="44.0" font-size="17" fill="#000" text-anchor="middle" font-weight="700">SETUP</text>
+<text x="77.0" y="64.0" font-size="14.5" fill="#000" text-anchor="middle">not ready</text>
+<rect x="197" y="20" width="126" height="54" rx="14" fill="#DFE5DA" stroke="#6A827E" stroke-width="2.2"/>
+<text x="260.0" y="44.0" font-size="17" fill="#000" text-anchor="middle" font-weight="700">TOP</text>
+<text x="260.0" y="64.0" font-size="14.5" fill="#000" text-anchor="middle">standing</text>
+<rect x="36" y="172" width="126" height="54" rx="14" fill="#FFFDF8" stroke="#1C273C" stroke-width="2.2"/>
+<text x="99.0" y="196.0" font-size="17" fill="#000" text-anchor="middle" font-weight="700">DESCEND</text>
+<text x="99.0" y="216.0" font-size="14.5" fill="#000" text-anchor="middle">going down</text>
+<rect x="197" y="322" width="126" height="54" rx="14" fill="#E1E3E6" stroke="#1C273C" stroke-width="2.2"/>
+<text x="260.0" y="346.0" font-size="17" fill="#000" text-anchor="middle" font-weight="700">BOTTOM</text>
+<text x="260.0" y="366.0" font-size="14.5" fill="#000" text-anchor="middle">deep enough</text>
+<rect x="358" y="172" width="126" height="54" rx="14" fill="#FFFDF8" stroke="#1C273C" stroke-width="2.2"/>
+<text x="421.0" y="196.0" font-size="17" fill="#000" text-anchor="middle" font-weight="700">ASCEND</text>
+<text x="421.0" y="216.0" font-size="14.5" fill="#000" text-anchor="middle">coming up</text>
+<path d="M140.0 47.0 L194.0 47.0" fill="none" stroke="#1C273C" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#state_machine-ink)"/>
+<text x="167.0" y="36.0" font-size="15" fill="#000" text-anchor="middle" font-weight="700">≥165°</text>
+<path d="M215 76 C190 110 150 130 122 169" fill="none" stroke="#1C273C" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="110.0" y="116.0" font-size="16" fill="#000" text-anchor="start" font-weight="700">&lt;155°</text>
+<path d="M100 228 C110 280 150 320 194 342" fill="none" stroke="#1C273C" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="76.0" y="296.0" font-size="16" fill="#000" text-anchor="start" font-weight="700">≤95°</text>
+<path d="M325 342 C370 320 410 280 420 229" fill="none" stroke="#1C273C" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="424.0" y="300.0" font-size="16" fill="#000" text-anchor="start" font-weight="700">≥105°</text>
+<path d="M420 170 C410 120 370 80 326 56" fill="none" stroke="#6A827E" stroke-width="3" marker-end="url(#state_machine-ok)"/>
+<text x="394.0" y="92.0" font-size="16" fill="#000" text-anchor="start" font-weight="700">≥165°</text>
+<text x="394.0" y="112.0" font-size="15" fill="#000" text-anchor="start">judge the rep</text>
+<path d="M160 178 C200 150 232 120 246 78" fill="none" stroke="#780000" stroke-width="2.4" marker-end="url(#state_machine-warn)" stroke-dasharray="6 5"/>
+<text x="240.0" y="122.0" font-size="15" fill="#000" text-anchor="start">back too early:</text>
+<text x="240.0" y="141.0" font-size="15" fill="#000" text-anchor="start" font-weight="700">half rep</text>
+<path d="M352 208 C310 230 280 270 268 319" fill="none" stroke="#1C273C" stroke-width="1.8" marker-end="url(#state_machine-ink)" stroke-dasharray="4 5"/>
+<text x="222.0" y="236.0" font-size="14.5" fill="#000" text-anchor="start">down again:</text>
+<text x="222.0" y="254.0" font-size="14.5" fill="#000" text-anchor="start">same rep</text>
+</svg><!--/FIGURE--></div><figcaption>The counting state machine, with the limits of the standard squat.</figcaption></figure>
+<h3 id="the-state-machine-in-sentences">5.2　The state machine in sentences</h3>
+<div class="rules">
+<ol type="1">
+<li><strong>If</strong> the knee is ≥ 165° for 0.12 s, <strong>then</strong> the user is standing and may start.</li>
+<li><strong>If</strong> the knee drops below 155°, <strong>then</strong> a rep begins.</li>
+<li><strong>If</strong> the knee is ≤ 95°, <strong>then</strong> the bottom is reached.</li>
+<li><strong>If</strong> the knee returns to 165° without reaching the bottom, <strong>then</strong> the rep ends as a <strong>half rep</strong>.</li>
+<li><strong>If</strong> the knee rises above 105° after the bottom, <strong>then</strong> the user is coming up.</li>
+<li><strong>If</strong> it sinks below 95° again, <strong>then</strong> it is still <strong>the same rep</strong>.</li>
+<li><strong>If</strong> the knee is back at 165° for 0.12 s, <strong>then</strong> the rep ends and is judged.</li>
+<li><strong>If</strong> it takes over 10 s, or the joints are unseen for over 0.5 s, <strong>then</strong> it ends with a reason.</li>
+</ol>
+</div>
+<p>The judgement at the end:</p>
+<div class="rules">
+<ul>
+<li><strong>If</strong> the bottom was not reached, <strong>then</strong> rejected: half rep.</li>
+<li><strong>If</strong> lowering took under 0.50 s, <strong>then</strong> rejected: bouncing, which means dropping.</li>
+<li><strong>If</strong> rising took under 0.30 s, <strong>then</strong> rejected: too fast.</li>
+<li><strong>If</strong> a sagging-hip warning occurred, <strong>then</strong> rejected.</li>
+<li><strong>Otherwise</strong> the rep is valid.</li>
+</ul>
+</div>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="Three synthetic squats processed by the real counting program. The second one reached only 108° before standing up again."><!--FIGURE counting_curve--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title id="counting_curve-t">Counting curve of a standard squat</title><desc id="counting_curve-d">Three synthetic squats: 77 degrees valid, 108 degrees half rep, 91.8 degrees valid</desc>
+<defs><marker id="counting_curve-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker><marker id="counting_curve-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker><marker id="counting_curve-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker><marker id="counting_curve-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker></defs>
+<rect width="1200" height="560" fill="#FFFDF8"/>
+<text x="30" y="38" font-size="22" fill="#000" text-anchor="start" font-weight="700">Standard squat: knee angle and the state machine’s decisions</text>
+<text x="30" y="63" font-size="14" fill="#000" text-anchor="start">Synthetic person, processed by the real counting program; not human accuracy</text>
+<rect x="175.5" y="92" width="194.4" height="378" fill="#DFE5DA"/>
+<rect x="438.1" y="92" width="184.2" height="378" fill="#F1DDD3"/>
+<rect x="690.6" y="92" width="187.6" height="378" fill="#DFE5DA"/>
+<line x1="80" y1="167.6" x2="960" y2="167.6" stroke="#6984A8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="161.60000000000002" font-size="13.5" fill="#000" text-anchor="start" font-weight="700">top_enter 165°</text>
+<text x="972" y="177.60000000000002" font-size="12.5" fill="#000" text-anchor="start">Standing: a rep ends here</text>
+<line x1="80" y1="196.4" x2="960" y2="196.4" stroke="#6984A8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="210.39999999999998" font-size="13.5" fill="#000" text-anchor="start" font-weight="700">descend_enter 155°</text>
+<text x="972" y="226.39999999999998" font-size="12.5" fill="#000" text-anchor="start">Below this a rep starts</text>
+<line x1="80" y1="340.4" x2="960" y2="340.4" stroke="#6984A8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="334.4" font-size="13.5" fill="#000" text-anchor="start" font-weight="700">bottom_exit 105°</text>
+<text x="972" y="350.4" font-size="12.5" fill="#000" text-anchor="start">Above this the bottom is left</text>
+<line x1="80" y1="369.2" x2="960" y2="369.2" stroke="#6984A8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="383.2" font-size="13.5" fill="#000" text-anchor="start" font-weight="700">bottom_enter 95°</text>
+<text x="972" y="399.2" font-size="12.5" fill="#000" text-anchor="start">Below this it is deep enough</text>
+<text x="70" y="474.0" font-size="12.5" fill="#000" text-anchor="end">60°</text>
+<text x="70" y="416.4" font-size="12.5" fill="#000" text-anchor="end">80°</text>
+<text x="70" y="358.8" font-size="12.5" fill="#000" text-anchor="end">100°</text>
+<text x="70" y="301.20000000000005" font-size="12.5" fill="#000" text-anchor="end">120°</text>
+<text x="70" y="243.6" font-size="12.5" fill="#000" text-anchor="end">140°</text>
+<text x="70" y="186.0" font-size="12.5" fill="#000" text-anchor="end">160°</text>
+<text x="70" y="128.40000000000003" font-size="12.5" fill="#000" text-anchor="end">180°</text>
+<text x="30" y="86" font-size="13" fill="#000" text-anchor="start">Knee angle</text>
+<polyline fill="none" stroke="#1C273C" stroke-width="2.4" stroke-linejoin="round" points="80.0,124.9 83.4,124.7 86.9,124.7 90.2,124.7 93.6,125.2 97.1,125.4 100.5,125.1 103.8,124.7 107.3,126.4 110.7,126.0 114.1,125.8 117.6,125.8 120.9,125.1 124.3,125.0 127.8,125.4 131.2,124.8 134.5,124.5 138.0,125.0 141.4,125.2 144.8,125.1 148.3,126.3 151.6,126.2 155.0,128.3 158.5,132.0 161.9,134.7 165.2,138.9 168.7,146.8 172.1,154.0 175.5,162.9 178.9,169.4 182.3,181.1 185.7,193.8 189.2,205.2 192.6,217.0 195.9,227.9 199.4,239.3 202.8,252.2 206.2,268.6 209.6,277.4 213.0,289.7 216.4,302.9 219.9,313.8 223.3,327.4 226.6,338.3 230.1,350.1 233.5,359.5 236.9,370.4 240.3,379.3 243.7,387.1 247.1,396.8 250.6,401.5 254.0,407.3 257.3,410.8 260.8,415.0 264.2,417.5 267.6,418.9 271.0,420.9 274.4,420.9 277.8,420.3 281.3,419.6 284.7,418.1 288.0,416.7 291.5,413.6 294.9,409.5 298.3,402.3 301.7,393.5 305.1,385.1 308.5,375.3 312.0,364.0 315.3,351.3 318.7,338.4 322.2,326.9 325.6,315.3 329.0,302.0 332.4,289.6 335.8,274.9 339.2,265.5 342.7,251.0 346.0,239.2 349.4,226.0 352.9,216.4 356.3,202.5 359.7,190.2 363.1,181.4 366.5,175.5 369.9,160.1 373.4,151.0 376.7,145.4 380.1,138.7 383.6,134.8 387.0,130.2 390.4,129.1 393.8,127.7 397.2,127.2 400.6,125.5 404.1,125.0 407.4,126.1 410.8,127.9 414.3,128.2 417.7,130.8 421.1,133.1 424.5,138.2 427.9,144.7 431.3,148.8 434.8,155.5 438.1,162.8 441.5,172.0 445.0,175.3 448.4,187.2 451.7,194.1 455.2,202.4 458.6,213.2 462.0,219.8 465.5,228.1 468.8,238.7 472.2,248.2 475.7,256.5 479.1,265.7 482.4,274.6 485.9,280.9 489.3,287.3 492.7,294.1 496.2,299.7 499.5,304.4 502.9,311.2 506.4,316.8 509.8,319.1 513.1,322.2 516.6,324.4 520.0,326.7 523.4,329.6 526.9,331.5 530.2,331.7 533.6,330.8 537.1,330.2 540.5,328.2 543.8,326.8 547.3,325.7 550.7,324.2 554.1,319.2 557.6,313.5 560.9,307.9 564.3,301.6 567.8,293.7 571.2,285.9 574.5,279.1 578.0,272.5 581.4,262.1 584.8,253.0 588.3,242.2 591.6,233.1 595.0,224.2 598.5,209.9 601.9,203.2 605.2,194.6 608.7,189.7 612.1,184.3 615.5,173.6 618.9,170.3 622.3,164.2 625.7,155.2 629.2,150.3 632.6,147.3 635.9,139.9 639.4,134.8 642.8,131.5 646.2,127.9 649.6,127.1 653.0,126.9 656.4,126.2 659.9,127.6 663.3,127.9 666.6,128.9 670.1,129.9 673.5,132.7 676.9,136.5 680.3,141.2 683.7,147.1 687.1,153.8 690.6,163.3 694.0,175.0 697.3,181.9 700.8,192.5 704.2,201.0 707.6,213.1 711.0,223.7 714.4,229.6 717.8,241.7 721.3,252.9 724.7,261.9 728.0,275.9 731.5,284.9 734.9,294.4 738.3,303.7 741.7,315.0 745.1,324.8 748.5,330.3 752.0,340.1 755.3,345.6 758.7,354.3 762.2,358.6 765.6,363.0 769.0,367.9 772.4,370.8 775.8,374.5 779.2,375.5 782.7,375.9 786.0,377.3 789.4,378.5 792.9,377.7 796.3,375.0 799.7,372.2 803.1,368.7 806.5,365.3 809.9,359.5 813.4,353.5 816.7,347.3 820.1,338.6 823.6,329.9 827.0,322.1 830.4,308.8 833.8,300.3 837.2,286.7 840.6,274.1 844.1,266.4 847.4,258.9 850.8,246.0 854.3,235.7 857.7,222.7 861.1,213.7 864.5,203.3 867.9,194.1 871.3,186.1 874.8,178.4 878.1,166.6 881.5,158.2 885.0,151.0 888.4,145.9 891.7,140.3 895.2,135.3 898.6,130.4 902.0,129.2 905.5,127.2 908.8,126.1 912.2,125.1 915.7,125.8 919.1,126.3 922.4,128.1 925.9,129.1 929.3,133.9 932.7,136.4 936.2,143.9 939.5,150.4 942.9,159.3 946.4,172.0 949.8,182.1 953.1,194.7 956.6,206.4 960.0,218.6"/>
+<circle cx="274.4" cy="420.9" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="2"/>
+<text x="274.4186046511628" y="442.9248" font-size="13.5" fill="#000" text-anchor="middle">lowest 77.0°</text>
+<text x="274.4186046511628" y="112" font-size="15.5" fill="#000" text-anchor="middle" font-weight="700">✓ valid</text>
+<circle cx="530.2" cy="331.7" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="2"/>
+<text x="530.2325581395348" y="353.67359999999996" font-size="13.5" fill="#000" text-anchor="middle">lowest 108.0°</text>
+<text x="530.2325581395348" y="112" font-size="15.5" fill="#780000" text-anchor="middle" font-weight="700">✗ rejected: half rep</text>
+<circle cx="789.4" cy="378.5" r="5" fill="#1C273C" stroke="#FFFDF8" stroke-width="2"/>
+<text x="789.4232558139535" y="400.5024" font-size="13.5" fill="#000" text-anchor="middle">lowest 91.8°</text>
+<text x="789.4232558139535" y="112" font-size="15.5" fill="#000" text-anchor="middle" font-weight="700">✓ valid</text>
+<line x1="80" y1="470" x2="960" y2="470" stroke="#6984A8"/>
+<text x="90.23255813953489" y="488" font-size="12.5" fill="#000" text-anchor="middle">1 s</text>
+<text x="192.5581395348837" y="488" font-size="12.5" fill="#000" text-anchor="middle">2 s</text>
+<text x="294.8837209302326" y="488" font-size="12.5" fill="#000" text-anchor="middle">3 s</text>
+<text x="397.2093023255814" y="488" font-size="12.5" fill="#000" text-anchor="middle">4 s</text>
+<text x="499.5348837209302" y="488" font-size="12.5" fill="#000" text-anchor="middle">5 s</text>
+<text x="601.860465116279" y="488" font-size="12.5" fill="#000" text-anchor="middle">6 s</text>
+<text x="704.186046511628" y="488" font-size="12.5" fill="#000" text-anchor="middle">7 s</text>
+<text x="806.5116279069767" y="488" font-size="12.5" fill="#000" text-anchor="middle">8 s</text>
+<text x="908.8372093023256" y="488" font-size="12.5" fill="#000" text-anchor="middle">9 s</text>
+<rect x="103.8" y="502" width="98.6" height="26" fill="#DFE5DA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="153.1279069767442" y="520" font-size="11.5" fill="#000" text-anchor="middle">TOP</text>
+<rect x="202.8" y="502" width="33.7" height="26" fill="#A9B8CC" stroke="#FFFDF8" stroke-width="1.5"/>
+<rect x="236.9" y="502" width="81.5" height="26" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="277.60697674418606" y="520" font-size="11.5" fill="#FDF6E8" text-anchor="middle">BOTTOM</text>
+<rect x="318.7" y="502" width="64.4" height="26" fill="#DCE3EA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="350.9232558139535" y="520" font-size="11.5" fill="#000" text-anchor="middle">ASCEND</text>
+<rect x="383.6" y="502" width="84.9" height="26" fill="#DFE5DA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="426.0302325581396" y="520" font-size="11.5" fill="#000" text-anchor="middle">TOP</text>
+<rect x="468.8" y="502" width="166.7" height="26" fill="#A9B8CC" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="552.1976744186047" y="520" font-size="11.5" fill="#000" text-anchor="middle">DESCEND</text>
+<rect x="635.9" y="502" width="81.5" height="26" fill="#DFE5DA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="676.6767441860464" y="520" font-size="11.5" fill="#000" text-anchor="middle">TOP</text>
+<rect x="717.8" y="502" width="54.2" height="26" fill="#A9B8CC" stroke="#FFFDF8" stroke-width="1.5"/>
+<rect x="772.4" y="502" width="47.3" height="26" fill="#1C273C" stroke="#FFFDF8" stroke-width="1.5"/>
+<rect x="820.1" y="502" width="71.3" height="26" fill="#DCE3EA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="855.746511627907" y="520" font-size="11.5" fill="#000" text-anchor="middle">ASCEND</text>
+<rect x="891.7" y="502" width="71.3" height="26" fill="#DFE5DA" stroke="#FFFDF8" stroke-width="1.5"/>
+<text x="927.3744186046512" y="520" font-size="11.5" fill="#000" text-anchor="middle">TOP</text>
+<text x="972" y="520" font-size="12.5" fill="#000" text-anchor="start">Current state</text>
+</svg><!--/FIGURE--></div><figcaption>Three synthetic squats processed by the real counting program. The second one reached only 108° before standing up again.</figcaption></figure>
+<h3 id="three-properties-we-can-explain">5.3　Three properties we can explain</h3>
+<p><strong>No double counting.</strong> An extra rep needs the angle to travel from 165° to 95° and back. No disturbance smaller than 70° can do that.</p>
+<p><strong>Standing still creates no attempts.</strong> With a mean knee angle of 163° and 2° of noise for 10 minutes, our design produced 0 attempts. Without the gap between 165° and 155° and the 0.12 s hold, it produced 2,365.</p>
+<p><strong>What we cannot see only costs reps.</strong> “Unknown” never changes the state, so hidden joints cannot add a rep. This holds only while the program <strong>knows it cannot see</strong>. Chapter 12 shows the exception.</p>
+<div class="key">
+<p><strong>An easy mistake to make</strong></p>
+<p>The gap between entering at 95° and leaving at 105° does <strong>not</strong> prevent double counting. <span class="hot">What prevents it is the need to return to 165°.</span> The gap at the bottom only stops the state from flickering: 4.0 state changes per rep instead of 16.9, with the same correct count.</p>
+</div>
+<h2 id="c6">6　The rules for each exercise</h2>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="The angle that matters in each of the five families."><!--FIGURE angles--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 318" width="1000" height="318" role="img" aria-label="Key angles" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Key angles</title>
+<defs>
+<marker id="angles-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="angles-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="angles-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="angles-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="angles-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="1000" height="318" fill="#FFFDF8"/>
+<rect x="6" y="6" width="192" height="306" rx="14" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<path d="M18.0 212.0 L186.0 212.0" fill="none" stroke="#CFC3AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="102.0" y="240.0" font-size="18" fill="#000" text-anchor="middle" font-weight="700">Squat</text>
+<text x="102.0" y="264.0" font-size="15" fill="#000" text-anchor="middle">bottom: knee ≤ 95°</text>
+<text x="102.0" y="284.0" font-size="15" fill="#000" text-anchor="middle">finish: ≥ 165°</text>
+<path d="M98.0 82.0 L68.0 142.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68.0 142.0 L128.0 148.0 L118.0 204.0 L140.0 206.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100.0 86.0 L154.0 92.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="110.0" cy="54.0" r="14" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M101.1 145.3 A27 27 0 0 0 123.3 174.6" fill="none" stroke="#6984A8" stroke-width="4"/>
+<rect x="205" y="6" width="192" height="306" rx="14" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<path d="M217.0 212.0 L385.0 212.0" fill="none" stroke="#CFC3AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="301.0" y="240.0" font-size="18" fill="#000" text-anchor="middle" font-weight="700">Push-up</text>
+<text x="301.0" y="264.0" font-size="15" fill="#000" text-anchor="middle">bottom: elbow ≤ 90°</text>
+<text x="301.0" y="284.0" font-size="15" fill="#000" text-anchor="middle">torso tilt −40 to 45°</text>
+<path d="M345.0 150.0 L289.0 168.0 L225.0 196.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M225.0 196.0 L221.0 207.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M345.0 150.0 L305.0 158.0 L317.0 205.0 L333.0 207.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="371.0" cy="138.0" r="14" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M328.5 153.3 A24 24 0 0 1 310.9 181.3" fill="none" stroke="#6984A8" stroke-width="4"/>
+<rect x="404" y="6" width="192" height="306" rx="14" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<path d="M416.0 212.0 L584.0 212.0" fill="none" stroke="#CFC3AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="500.0" y="240.0" font-size="18" fill="#000" text-anchor="middle" font-weight="700">Plank</text>
+<text x="500.0" y="264.0" font-size="15" fill="#000" text-anchor="middle">body line −10 to +8°</text>
+<text x="500.0" y="284.0" font-size="15" fill="#000" text-anchor="middle">shoulder lift h ≥ 0.25</text>
+<path d="M540.0 146.0 L486.0 164.0 L424.0 190.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M424.0 190.0 L420.0 206.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M540.0 146.0 L538.0 204.0 L576.0 206.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="568.0" cy="134.0" r="14" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M424.0 174.0 L534.0 126.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M516.0 160.0 L516.0 202.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#angles-teal)" marker-start="url(#angles-teal)"/>
+<text x="496.0" y="192.0" font-size="18" fill="#000" text-anchor="start" font-weight="700">h</text>
+<rect x="603" y="6" width="192" height="306" rx="14" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<path d="M615.0 212.0 L783.0 212.0" fill="none" stroke="#CFC3AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="699.0" y="240.0" font-size="18" fill="#000" text-anchor="middle" font-weight="700">Jumping jack</text>
+<text x="699.0" y="264.0" font-size="15" fill="#000" text-anchor="middle">arms ≥ 125° and</text>
+<text x="699.0" y="284.0" font-size="15" fill="#000" text-anchor="middle">feet &gt; 1.45 × shoulders</text>
+<path d="M699.0 78.0 L699.0 134.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L661.0 26.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L737.0 26.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L655.0 206.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L743.0 206.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="699.0" cy="50.0" r="14" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M718.6 54.2 A34 34 0 0 1 699.0 116.0" fill="none" stroke="#6984A8" stroke-width="4"/>
+<path d="M663.0 188.0 L735.0 188.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#angles-teal)" marker-start="url(#angles-teal)"/>
+<rect x="802" y="6" width="192" height="306" rx="14" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<path d="M814.0 212.0 L982.0 212.0" fill="none" stroke="#CFC3AB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="898.0" y="240.0" font-size="18" fill="#000" text-anchor="middle" font-weight="700">Leg raise (beta)</text>
+<text x="898.0" y="264.0" font-size="15" fill="#000" text-anchor="middle">top: hip ≤ 110°</text>
+<text x="898.0" y="284.0" font-size="15" fill="#000" text-anchor="middle">both legs visible</text>
+<path d="M848.0 196.0 L912.0 200.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M912.0 200.0 L920.0 142.0 L930.0 84.0" fill="none" stroke="#1C273C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M852.0 200.0 L894.0 206.0" fill="none" stroke="#1C273C" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="826.0" cy="190.0" r="14" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M882.1 198.1 A30 30 0 0 1 916.6 170.4" fill="none" stroke="#6984A8" stroke-width="4"/>
+</svg><!--/FIGURE--></div><figcaption>The angle that matters in each of the five families.</figcaption></figure>
+<h3 id="squat-side-view">6.1　Squat (side view)</h3>
+<p><strong>Angle used</strong>: the knee angle, from hip, knee and ankle. About 180° when standing, smaller when lower.</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>Card</th>
+<th>Standing</th>
+<th>Bottom</th>
+<th>Why it differs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Standard</td>
+<td>≥ 165°</td>
+<td>≤ <strong>95°</strong></td>
+<td>Thighs close to horizontal</td>
+</tr>
+<tr class="even">
+<td>Chair</td>
+<td>≥ 165°</td>
+<td>≤ <strong>115°</strong></td>
+<td>The chair limits the depth, so beginners can do it</td>
+</tr>
+<tr class="odd">
+<td>Wide stance</td>
+<td>≥ 165°</td>
+<td>≤ <strong>100°</strong></td>
+<td>Feet 1.4–2.0 shoulder widths apart</td>
+</tr>
+<tr class="even">
+<td>Split squat</td>
+<td>≥ 150°</td>
+<td>≤ <strong>100°</strong></td>
+<td>Front leg only, with 3D angles, so the back leg does not interfere</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a standard squat the lowest knee angle may be <strong>40–95°</strong>. Lowering takes at least 0.50 s, rising at least 0.30 s.</p>
+<h3 id="push-up-side-view">6.2　Push-up (side view)</h3>
+<p><strong>Angles used</strong>: the elbow angle, from shoulder, elbow and wrist; the body incline, between the hip–shoulder line and the floor; and the body line, meaning how far shoulder, hip and ankle are from a straight line. A positive body line means sagging hips.</p>
+<div class="rules">
+<ol type="1">
+<li><strong>First: if</strong> the body incline is outside −40° to 45°, <strong>then</strong> do not judge. Arms are straight when standing too. Without this rule, bending the arms while standing would count.</li>
+<li><strong>If</strong> the elbow is ≥ 160°, <strong>then</strong> the arms are straight.</li>
+<li><strong>If</strong> the elbow is ≤ <strong>90°</strong>, <strong>then</strong> the bottom is reached, with the upper arm close to horizontal.</li>
+<li><strong>If</strong> the body line exceeds <strong>10°</strong> for 0.1 s, <strong>then</strong> warn about sagging hips and reject the rep.</li>
+</ol>
+</div>
+<p>The lowest elbow angle may be <strong>40–90°</strong>. Lowering takes at least 0.40 s, rising at least 0.25 s.</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>Variation</th>
+<th>Bottom</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wall</td>
+<td>≤ 100°</td>
+<td>The body leans, so the incline must be 30–90°</td>
+</tr>
+<tr class="even">
+<td>Hands on a chair</td>
+<td>≤ 95°</td>
+<td>Incline −10–65°</td>
+</tr>
+<tr class="odd">
+<td>Kneeling</td>
+<td>≤ 90°</td>
+<td>The body line uses the <strong>knee</strong>. The shins lie on the floor, so the ankle would always look like sagging</td>
+</tr>
+<tr class="even">
+<td>Narrow</td>
+<td>≤ 95°</td>
+<td>Filmed at 45–65°, to see both the hand width and the elbow</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="plank-side-view">6.3　Plank (side view)</h3>
+<p>A plank counts <strong>time</strong>. Three conditions must hold together, for 0.6 s at first:</p>
+<div class="rules">
+<ol type="1">
+<li><strong>If</strong> the body line is between −10° and +8°, <strong>then</strong> the body is straight. Above +8° the hips sag; below −10° they are too high.</li>
+<li><strong>If</strong> the body incline is between −35° and 40°, <strong>then</strong> the body is level.</li>
+<li><strong>If</strong> the shoulders are at least 0.25 trunk lengths above the elbows, <strong>then</strong> the body is <strong>held up</strong>.</li>
+</ol>
+</div>
+<p>As soon as the body leaves these ranges, valid time stops. It does not wait for confirmation.</p>
+<div class="key">
+<p><strong>The third rule came from a failure</strong></p>
+<p>In a test with a person, lying on the floor was counted as a 31.3-second plank. The program had no bug: a body lying down really is straight and level. <span class="hot">One rule was missing.</span> Held up, the shoulders were 0.46–0.53 trunk lengths above the elbows; lying down, 0.10. With the limit at 0.25, the same recording gives 0 seconds, and the six other recordings lost at most 0.96 s.</p>
+</div>
+<h3 id="jumping-jack-front-view">6.4　Jumping jack (front view)</h3>
+<p>Arms and feet must arrive <strong>together</strong>, and one angle cannot express that. So the pose is turned into a score first. Widths are divided by the shoulder width.</p>
+<div class="rules">
+<ol type="1">
+<li><strong>If</strong> the feet are &lt; 0.83 apart <strong>and</strong> both arms are &lt; 35° from the body, <strong>then</strong> it is closed: score 180.</li>
+<li><strong>If</strong> the feet are &gt; <strong>1.45</strong> apart, each foot is &gt; 0.35 out, <strong>and</strong> both arms are ≥ <strong>125°</strong>, <strong>then</strong> it is open: score 30.</li>
+<li><strong>Otherwise</strong> it is in between, with a score of 70–155.</li>
+<li>A score ≤ 45 counts as fully open, and the rep ends only back at 165 or more.</li>
+</ol>
+</div>
+<p>The lowest in-between score is 70, which never reaches 45. So <strong>moving only the arms, or only the feet, can never count</strong>.</p>
+<p>The stepping version moves one foot at a time: feet &gt; 1.1 apart, one foot &gt; 0.62 out and the other &lt; 0.30. In the crossing version, wrists and ankles must cross when closing.</p>
+<h3 id="leg-raise-and-burpee-beta">6.5　Leg raise and burpee (beta)</h3>
+<p><strong>Leg raise (side view)</strong> uses the hip angle, from shoulder, hip and knee: flat at ≥ 160°, raised at ≤ 110°. The trunk must lie flat and <strong>both legs must be visible</strong>. That is the problem: from the side, the near leg often hides the far one. This is a limit of the camera position, and tuning thresholds cannot fix it.</p>
+<p><strong>Burpee</strong> is judged by order. Each frame is classified as standing, crouching, high plank, low plank or in the air. Then the order is checked: stand → crouch → plank → crouch → stand → jump → land. Skipping a step makes it a half rep, and the program names the missing step. It has not been tested with people.</p>
+<h3 id="why-rules-and-not-a-trained-classifier">6.6　Why rules, and not a trained classifier</h3>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th></th>
+<th>Rules (our choice)</th>
+<th>Trained classifier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data needed</td>
+<td>Almost none</td>
+<td>Labelled recordings of many people per exercise</td>
+</tr>
+<tr class="even">
+<td>Can explain why</td>
+<td>Says how many degrees are missing</td>
+<td>Only a class and a score</td>
+</tr>
+<tr class="odd">
+<td>Can be changed on the spot</td>
+<td>Edit a settings file</td>
+<td>Train again</td>
+</tr>
+<tr class="even">
+<td>Weakness</td>
+<td>Every exercise needs its own design; cheating we did not think of may pass</td>
+<td>May learn patterns we did not think of</td>
+</tr>
+</tbody>
+</table></div>
+<p>We still use deep learning, where it is strongest: <strong>finding the joints</strong>.</p>
+<h2 id="c7">7　Warnings and review</h2>
+<h3 id="when-to-speak">7.1　When to speak</h3>
+<p>A missed warning lets a mistake last a little longer. After a few false alarms, users switch the sound off and miss <strong>every</strong> later warning. So five conditions must all hold:</p>
+<div class="rules">
+<ol type="1">
+<li><strong>If</strong> this phase of the movement needs the check,</li>
+<li><strong>and</strong> this direction can be trusted,</li>
+<li><strong>and</strong> the joints are clearly visible,</li>
+<li><strong>and</strong> the limit is exceeded for 80–100 ms <strong>without a break</strong>,</li>
+<li><strong>and</strong> the same sentence was not spoken in the last 4 s, <strong>then</strong> speak.</li>
+</ol>
+</div>
+<p>The sentences are recorded in advance and start with a short beep, so people react before the words end. The target is under 200 ms. So far only the audio output has been measured, at about 19 ms. <strong>The full delay has not been measured.</strong></p>
+<h3 id="review-show-what-to-change">7.2　Review: show what to change</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="How the review marks a rep"><!--FIGURE review--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" role="img" aria-label="Correction marking" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Correction marking</title>
+<defs>
+<marker id="review-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="review-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#780000"/></marker>
+<marker id="review-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="review-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="review-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="300" fill="#FFFDF8"/>
+<path d="M40.0 276.0 L300.0 276.0" fill="none" stroke="#CFC3AB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138.0 54.0 L98.0 128.0" fill="none" stroke="#1C273C" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M98.0 128.0 L196.0 176.0" fill="none" stroke="#780000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196.0 176.0 L182.0 270.0" fill="none" stroke="#780000" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 270.0 L218.0 272.0" fill="none" stroke="#1C273C" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="158.0" cy="26.0" r="17" fill="#1C273C" stroke="none" stroke-width="0"/>
+<path d="M196.0 176.0 L89.9 150.6" fill="none" stroke="#6A827E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<path d="M158.3 157.5 A42 42 0 0 0 189.8 217.5" fill="none" stroke="#1C273C" stroke-width="3.4"/>
+<text x="92.0" y="218.0" font-size="24" fill="#000" text-anchor="start" font-weight="700">108°</text>
+<text x="316.0" y="60.0" font-size="15.5" fill="#000" text-anchor="start">Measured</text>
+<text x="316.0" y="82.0" font-size="18" fill="#000" text-anchor="start" font-weight="700">knee bent to 108°</text>
+<text x="316.0" y="122.0" font-size="15.5" fill="#000" text-anchor="start">Needed</text>
+<text x="316.0" y="144.0" font-size="18" fill="#780000" text-anchor="start" font-weight="700">95°, short by 13°</text>
+<text x="316.0" y="184.0" font-size="15.5" fill="#000" text-anchor="start">Goal</text>
+<path d="M316.0 202.0 L360.0 202.0" fill="none" stroke="#6A827E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<text x="370.0" y="208.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">thigh target</text>
+</svg><!--/FIGURE--></div><figcaption>How the review marks a rep: measured 108°, needed 95°, 13° short.</figcaption></figure>
+<p>The biggest risk is a review that calculates differently from the counter and then disagrees with it. We store the landmarks <strong>before filtering</strong> and replay them through <strong>the same code</strong>. As long as the limits have not changed, the angles and reasons are the same as during the workout.</p>
+<p>The moment to look at is chosen automatically:</p>
+<ul>
+<li>Squats and push-ups stop at the deepest frame, planks at the worst sag.</li>
+<li>The first rejected rep comes first. If all are valid, the one closest to the limit.</li>
+<li>It can be shown next to the user’s <strong>own</strong> best rep, aligned at the lowest point.</li>
+</ul>
+<p>The grey-green dashed line shows where the thigh would be if the limit were just met. With knee c, ankle a, hip b and limit T, the direction of the shin is turned around the knee by T degrees, keeping the current thigh length:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><mi>c</mi><mo>+</mo><mo stretchy="false" form="prefix">∥</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>±</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mfrac><mrow><mi>a</mi><mo>−</mo><mi>c</mi></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac></mrow></semantics></math></p>
+<p>The text always has three lines: <strong>what was seen, how much is missing, what to do next time</strong>. Only one problem is named at a time, in this order: incomplete measurement → safety → depth → time limit → tempo.</p>
+</div><section class="part teal" id="p3"><div><h1>Part 3　Connections: phones, accounts and the cloud</h1><p>How data travels, where it is kept, who can see it, and what the language model may do.</p></div></section><div class="chap teal">
+<h2 id="c8">8　Phones as cameras, and multiplayer</h2>
+<h3 id="how-the-phone-sends-data-to-the-laptop">8.1　How the phone sends data to the laptop</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="The path from phone to laptop. The laptop opens the connection."><!--FIGURE phone--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 268" width="520" height="268" role="img" aria-label="Data path of a phone" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Data path of a phone</title>
+<defs>
+<marker id="phone-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="phone-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="phone-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="phone-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="phone-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="268" fill="#FFFDF8"/>
+<rect x="8" y="40" width="152" height="128" rx="10" fill="#E1E3E6" stroke="#1C273C" stroke-width="2"/>
+<text x="20.0" y="65.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Phone</text>
+<text x="20.0" y="87.0" font-size="15.5" fill="#000" text-anchor="start">camera</text>
+<text x="20.0" y="107.0" font-size="15.5" fill="#000" text-anchor="start">MediaPipe</text>
+<text x="20.0" y="127.0" font-size="15.5" fill="#000" text-anchor="start">33 landmarks</text>
+<rect x="196" y="40" width="128" height="128" rx="10" fill="#DFE5DA" stroke="#6A827E" stroke-width="2"/>
+<text x="208.0" y="65.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Cloudflare</text>
+<text x="208.0" y="87.0" font-size="15.5" fill="#000" text-anchor="start">public</text>
+<text x="208.0" y="107.0" font-size="15.5" fill="#000" text-anchor="start">https address</text>
+<rect x="360" y="40" width="152" height="128" rx="10" fill="#F6ECD8" stroke="#1C273C" stroke-width="2"/>
+<text x="372.0" y="65.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Laptop</text>
+<text x="372.0" y="87.0" font-size="15.5" fill="#000" text-anchor="start">check access</text>
+<text x="372.0" y="107.0" font-size="15.5" fill="#000" text-anchor="start">queue</text>
+<text x="372.0" y="127.0" font-size="15.5" fill="#000" text-anchor="start">counting engine</text>
+<path d="M161.0 88.0 L194.0 88.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<path d="M325.0 88.0 L358.0 88.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<path d="M194.0 126.0 L161.0 126.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<path d="M358.0 126.0 L325.0 126.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<path d="M436 38 C400 2 300 2 262 36" fill="none" stroke="#6A827E" stroke-width="2.4" marker-end="url(#phone-warn)" stroke-dasharray="6 5"/>
+<text x="260.0" y="14.0" font-size="15" fill="#000" text-anchor="end" font-weight="700">opened from the laptop</text>
+<path d="M14.0 198.0 L46.0 198.0" fill="none" stroke="#1C273C" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<text x="56.0" y="203.0" font-size="16" fill="#000" text-anchor="start">landmarks + capture time, about 57 kB/s</text>
+<path d="M46.0 226.0 L14.0 226.0" fill="none" stroke="#6984A8" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<text x="56.0" y="231.0" font-size="16" fill="#000" text-anchor="start">count, reason, voice cue, score</text>
+<text x="14.0" y="258.0" font-size="15.5" fill="#000" text-anchor="start">One WebSocket. Video never leaves the phone.</text>
+</svg><!--/FIGURE--></div><figcaption>The path from phone to laptop. The laptop opens the connection.</figcaption></figure>
+<ol type="1">
+<li><code>cloudflared</code> on the laptop <strong>opens</strong> the connection to Cloudflare. Phone data comes back along it, so no router port has to be opened.</li>
+<li>The phone scans a QR code and opens an https page. Browsers allow camera access only on https pages, which is the main reason for the tunnel.</li>
+<li>The phone computes the 33 landmarks <strong>itself</strong> and sends one message per frame, about 1.9 kB. At 30 frames per second that is about 57 kB/s.</li>
+<li>The laptop judges the reps and returns counts, reasons and scores over the same WebSocket.</li>
+</ol>
+<p><span class="hot">Video never leaves the phone.</span> All decisions are made on the laptop, so every player gets the same rules.</p>
+<h3 id="why-a-network-stall-does-not-break-the-count">8.2　Why a network stall does not break the count</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="Top"><!--FIGURE timing--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 272" width="520" height="272" role="img" aria-label="Capture time and arrival time" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Capture time and arrival time</title>
+<defs>
+<marker id="timing-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="timing-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="timing-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="timing-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="timing-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="272" fill="#FFFDF8"/>
+<text x="8.0" y="30.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Captured</text>
+<text x="8.0" y="124.0" font-size="17" fill="#000" text-anchor="start" font-weight="700">Arrived</text>
+<path d="M120.0 32.0 L128.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150.0 32.0 L162.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180.0 32.0 L186.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M210.0 32.0 L224.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240.0 32.0 L368.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270.0 32.0 L368.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300.0 32.0 L368.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 32.0 L368.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360.0 32.0 L368.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M390.0 32.0 L402.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420.0 32.0 L427.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450.0 32.0 L460.0 110.0" fill="none" stroke="#CFC3AB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="120.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="150.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="180.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="210.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="240.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="270.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="300.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="330.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="360.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="390.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="420.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="450.0" cy="25.0" r="6" fill="#6984A8" stroke="none" stroke-width="0"/>
+<circle cx="128.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="162.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="186.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="224.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="111.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="104.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="97.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="90.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="402.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="427.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<circle cx="460.0" cy="118.0" r="6" fill="#1C273C" stroke="none" stroke-width="0"/>
+<rect x="224" y="132" width="136" height="26" rx="6" fill="#F1DDD3" stroke="none" stroke-width="0"/>
+<text x="292.0" y="150.0" font-size="15" fill="#780000" text-anchor="middle" font-weight="700">0.6 s stall</text>
+<text x="8.0" y="192.0" font-size="15.5" fill="#780000" text-anchor="start">Arrival time: frames pile up, the move looks fast</text>
+<text x="8.0" y="214.0" font-size="15.5" fill="#780000" text-anchor="start" font-weight="700">  → correct count on 22 of 40 networks</text>
+<text x="8.0" y="238.0" font-size="15.5" fill="#000" text-anchor="start">Capture time: spacing is preserved</text>
+<text x="8.0" y="258.0" font-size="15.5" fill="#000" text-anchor="start" font-weight="700">  → correct count on 40 of 40</text>
+</svg><!--/FIGURE--></div><figcaption>Top: when the phone captured each frame. Bottom: when it arrived at the laptop.</figcaption></figure>
+<p>After a 0.6 s stall, the waiting frames arrive all at once. Measured by <strong>arrival</strong> time, the lowering phase shrinks to almost nothing, and a good rep is rejected as bouncing. So we use the phone’s <strong>capture</strong> time c plus one fixed offset, a₁ − c₁:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>−</mo><msub><mi>c</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>⇒</mo><mspace width="0.278em"></mspace><msub><mi>τ</mi><mi>j</mi></msub><mo>−</mo><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow></semantics></math></p>
+<p>The subtraction removes both the network delay and the difference between the two clocks. We sent one recording of 10 squats through 40 random networks. With capture time <span class="hot">all 40 counts were right</span>; with arrival time only 22.</p>
+<h3 id="keeping-a-match-fair">8.3　Keeping a match fair</h3>
+<ul>
+<li>Every player has a separate engine, record and key. Up to 4 people can train at once; 2 have been tested in person.</li>
+<li>The 3-second countdown starts only after everyone has passed the setup check.</li>
+<li><strong>If</strong> a rep starts after the countdown <strong>and</strong> within the 60 seconds, <strong>then</strong> it scores. A rep in progress at the end gets 1.5 s to finish.</li>
+<li>Ties are broken by score → share of valid reps → who got there first.</li>
+</ul>
+<p><strong>Boss fight</strong>: a valid rep does 10 damage, and each further valid rep in a row adds 2, up to 20. One rejected rep resets the streak. This rewards consistency, not speed. A boss has 40 + 20 × level health, and the next one follows.</p>
+<h3 id="is-it-safe-to-put-the-laptop-on-the-internet">8.4　Is it safe to put the laptop on the internet?</h3>
+<ul>
+<li><strong>Only the necessary pages are open.</strong> Everything except the phone camera and joining a room is refused (403). If a new page is not classified, an automatic test fails.</li>
+<li><strong>The IP address cannot tell who is local.</strong> Requests through the tunnel also come from 127.0.0.1, so we check the host name and proxy headers.</li>
+<li><strong>Each player has a random 96-bit key</strong> inside the QR code. It expires on restart.</li>
+<li>Limit: a player could cheat by sending fake landmarks. Preventing that would mean sending video to the host. We chose privacy.</li>
+</ul>
+<h2 id="c9">9　Levels and Google accounts</h2>
+<h3 id="personal-standard-one-set-to-go-up-two-days-to-go-down">9.1　Personal standard: one set to go up, two days to go down</h3>
+<div class="rules">
+<ul>
+<li><strong>If</strong> valid reps exceed the standard <strong>and</strong> at least 80% of attempts were valid, <strong>then</strong> the standard rises by half of the surplus, at least 1 rep.</li>
+<li><strong>If</strong> <strong>two training days</strong> in a row stay below 70% of the standard, <strong>then</strong> it drops by 10%.</li>
+</ul>
+</div>
+<p>With a standard of 10 and 16 valid reps, the next standard is 13, not 16. One great set does not make the next target jump, and one bad day does not lower it.</p>
+<h3 id="experience-points-no-reward-for-overtraining">9.2　Experience points: no reward for overtraining</h3>
+<ul>
+<li>Harder exercises earn more: 0.6 per standard squat, 1.0 per standard push-up.</li>
+<li>Reps above the personal standard earn 1.5 times as much, up to 3 times the standard.</li>
+<li>For each exercise family, the first 60 reps per day earn full points, reps up to 120 earn half, and later ones nothing.</li>
+<li>Going from level n to the next takes 50 + 25(n − 1) points.</li>
+</ul>
+<p>Points are stored as a list that only grows, and the total is its sum. Every entry has a unique number, so reloading a page never adds points twice.</p>
+<h3 id="what-happens-at-google-sign-in">9.3　What happens at Google sign-in</h3>
+<ol type="1">
+<li>The user types the password in <strong>Google’s own window</strong>. We never see it.</li>
+<li>Google gives the browser a signed proof of identity, the ID token.</li>
+<li>Our server checks that Google signed it, that it has not expired, that it was issued for <strong>us</strong>, and that this browser asked for it.</li>
+<li>The browser then gets our own session key. The server stores only its <strong>hash</strong>, so a leaked file cannot be used to sign in.</li>
+</ol>
+<p>We keep only Google’s account number and the display name, not the e-mail address or the photo.</p>
+<div class="key">
+<p><strong>Authentication and authorisation are different things</strong></p>
+<p>Authentication answers “who are you?”. Authorisation answers “what may you see?”. After sign-in, every request is still checked for whether the data belongs to this player. Guessing the number of someone else’s recording only returns 404.</p>
+</div>
+<h2 id="c10">10　Google Cloud deployment</h2>
+<h3 id="where-the-data-is">10.1　Where the data is</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="Data in the cloud version. The browser cannot reach the storage directly."><!--FIGURE cloud--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="520" height="372" role="img" aria-label="Where data lives in the cloud version" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Where data lives in the cloud version</title>
+<defs>
+<marker id="cloud-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="cloud-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1C273C"/></marker>
+<marker id="cloud-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6984A8"/></marker>
+<marker id="cloud-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+<marker id="cloud-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#6A827E"/></marker>
+</defs>
+<rect width="520" height="372" fill="#FFFDF8"/>
+<rect x="8" y="8" width="150" height="268" rx="14" fill="#E1E3E6" stroke="#1C273C" stroke-width="2"/>
+<text x="83.0" y="34.0" font-size="17.5" fill="#000" text-anchor="middle" font-weight="700">Front end</text>
+<text x="83.0" y="54.0" font-size="14.5" fill="#000" text-anchor="middle">user's browser</text>
+<rect x="185" y="8" width="150" height="268" rx="14" fill="#DCE3EA" stroke="#6984A8" stroke-width="2"/>
+<text x="260.0" y="34.0" font-size="17.5" fill="#000" text-anchor="middle" font-weight="700">Back end</text>
+<text x="260.0" y="54.0" font-size="14.5" fill="#000" text-anchor="middle">Cloud Run</text>
+<rect x="362" y="8" width="150" height="268" rx="14" fill="#DFE5DA" stroke="#6A827E" stroke-width="2"/>
+<text x="437.0" y="34.0" font-size="17.5" fill="#000" text-anchor="middle" font-weight="700">Storage</text>
+<text x="437.0" y="54.0" font-size="14.5" fill="#000" text-anchor="middle">bucket /data</text>
+<rect x="16" y="66" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#1C273C" stroke-width="1.5"/>
+<text x="83.0" y="90.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Video</text>
+<text x="83.0" y="111.0" font-size="14.5" fill="#000" text-anchor="middle">never sent</text>
+<rect x="16" y="132" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="83.0" y="156.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Landmarks</text>
+<text x="83.0" y="177.0" font-size="14.5" fill="#000" text-anchor="middle">sent at once</text>
+<rect x="16" y="208" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="83.0" y="232.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Cookie</text>
+<text x="83.0" y="253.0" font-size="14.5" fill="#000" text-anchor="middle">HttpOnly</text>
+<rect x="193" y="66" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#6984A8" stroke-width="1.5"/>
+<text x="260.0" y="90.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Check</text>
+<text x="260.0" y="111.0" font-size="14.5" fill="#000" text-anchor="middle">every request</text>
+<rect x="193" y="132" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="260.0" y="156.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Engine</text>
+<text x="260.0" y="177.0" font-size="14.5" fill="#000" text-anchor="middle">in memory</text>
+<rect x="193" y="208" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="260.0" y="232.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Session</text>
+<text x="260.0" y="253.0" font-size="14.5" fill="#000" text-anchor="middle">compare hash</text>
+<rect x="370" y="66" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="437.0" y="90.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Account</text>
+<text x="437.0" y="111.0" font-size="14.5" fill="#000" text-anchor="middle">ID, name, XP</text>
+<rect x="370" y="132" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="437.0" y="156.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Recordings</text>
+<text x="437.0" y="177.0" font-size="14.5" fill="#000" text-anchor="middle">pose, events</text>
+<rect x="370" y="208" width="134" height="56" rx="8" fill="#FFFDF8" stroke="#CFC3AB" stroke-width="1.5"/>
+<text x="437.0" y="232.0" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Hashes</text>
+<text x="437.0" y="253.0" font-size="14.5" fill="#000" text-anchor="middle">no tokens</text>
+<path d="M151.0 160.0 L191.0 160.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-red)"/>
+<path d="M328.0 160.0 L368.0 160.0" fill="none" stroke="#6984A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-teal)"/>
+<path d="M151.0 236.0 L191.0 236.0" fill="none" stroke="#1C273C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-ink)"/>
+<path d="M328.0 236.0 L368.0 236.0" fill="none" stroke="#1C273C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-ink)" marker-start="url(#cloud-ink)"/>
+<path d="M328.0 94.0 L368.0 94.0" fill="none" stroke="#6984A8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-teal)" marker-start="url(#cloud-teal)"/>
+<path d="M84 278 C120 330 400 330 436 280" fill="none" stroke="#1C273C" stroke-width="2.6" stroke-dasharray="7 6"/>
+<circle cx="260.0" cy="317.0" r="13" fill="#FFFDF8" stroke="#1C273C" stroke-width="2.6"/>
+<path d="M254.0 311.0 L266.0 323.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M266.0 311.0 L254.0 323.0" fill="none" stroke="#1C273C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="260.0" y="356.0" font-size="16" fill="#780000" text-anchor="middle" font-weight="700">The browser cannot reach the bucket directly</text>
+</svg><!--/FIGURE--></div><figcaption>Data in the cloud version. The browser cannot reach the storage directly.</figcaption></figure>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Front end (browser)</th>
+<th>Back end (Cloud Run)</th>
+<th>Stored (bucket)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Camera video</strong></td>
+<td>In memory only, then discarded</td>
+<td>Never sent</td>
+<td><strong>None</strong></td>
+</tr>
+<tr class="even">
+<td>Landmarks</td>
+<td>Sent as soon as computed</td>
+<td>The current set, in memory</td>
+<td>One file per set</td>
+</tr>
+<tr class="odd">
+<td>Counts and reasons</td>
+<td>Shown</td>
+<td>Decided</td>
+<td>Event log</td>
+</tr>
+<tr class="even">
+<td>Levels, plans</td>
+<td>Shown</td>
+<td>Cached</td>
+<td>One folder per player</td>
+</tr>
+<tr class="odd">
+<td>Sign-in state</td>
+<td>HttpOnly cookie</td>
+<td>Hash comparison</td>
+<td>Hash only</td>
+</tr>
+<tr class="even">
+<td>Google password, e-mail</td>
+<td>Only in Google’s window</td>
+<td>Not used</td>
+<td><strong>None</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="who-can-see-it">10.2　Who can see it</h3>
+<ol type="1">
+<li><strong>Platform</strong>: anyone can open the sign-in page. Public access to the storage is blocked, so files cannot be downloaded by address.</li>
+<li><strong>Authentication</strong>: without signing in, only the information and sign-in pages are visible.</li>
+<li><strong>Authorisation</strong>: every request is tied to one player, who can read and write only their own data.</li>
+</ol>
+<p>The cloud version has <strong>no administrator</strong>, and pretending to be <code>localhost</code> does not help. The developer who owns the Google Cloud project <strong>can still see</strong> landmarks and counts, but no video. Our notice page does not say this clearly yet, and it should.</p>
+<h3 id="why-only-one-machine">10.3　Why only one machine</h3>
+<p>A set in progress lives in memory. With two machines, a phone that reconnects might reach the other one, and the set would be lost. The mounted storage also has no file locking, so two machines could overwrite each other.</p>
+<p>The price is a limit of 4 people at once, and a cost even when nobody uses it. Serving more people would require moving the live state into shared storage and the accounts into a database.</p>
+<p>Other limits: a connection lasts 60 minutes at most, and the phone then reconnects. Guest data is deleted after 24 hours, and users can delete everything at once. <strong>Whether records survive a new deployment has not been confirmed.</strong></p>
+<h2 id="c11">11　Plans and the language model</h2>
+<p>Small language models write well but invent numbers. So we split the work: <span class="hot">rules decide what is allowed and how much</span>; the model only chooses among the options and explains the choice.</p>
+<ol type="1">
+<li><strong>Rules list the options</strong>: goal, level and equipment decide which cards fit each slot. Untested exercises never appear.</li>
+<li><strong>The model may only pick from the list</strong>: its answer is restricted to multiple choice, so it cannot plan an exercise that does not exist.</li>
+<li><strong>The program checks the text</strong>: sentences must be complete and <strong>contain no digits</strong>. If not, it tries once more and then uses the rule-based version.</li>
+<li><strong>Rules add sets, reps and rest</strong>, later adjusted by the personal standard.</li>
+</ol>
+<p>How much choice the model has, for 3 days a week of 20 minutes:</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Possible plans</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Beginner, no equipment</td>
+<td>1 (no choice)</td>
+</tr>
+<tr class="even">
+<td>Experienced, no equipment</td>
+<td>216</td>
+</tr>
+<tr class="odd">
+<td>Beginner, mat and chair</td>
+<td>1,728</td>
+</tr>
+<tr class="even">
+<td>Experienced, mat and chair</td>
+<td>32,768</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The chat</strong> also relies on rules first. For “legs, 15 minutes, my knee hurts”, a word list finds the body part, the time and what to avoid. If that is unclear, it asks. If the user mentions chest pain, it makes no plan. The model is asked only when the word list understands nothing, and its guess is used only after the user confirms it.</p>
+<p><strong>Comments after a set</strong> are stricter: every number in the text must appear in the measurements.</p>
+<p>The model (Gemma 3 4B) runs on the laptop and never during training. Without it, counting and safety warnings are <strong>exactly the same</strong>. We can claim that its plans are always allowed. We have <strong>not shown</strong> that they are better than those of the rules.</p>
+</div><section class="part amber" id="p4"><div><h1>Part 4　Evidence: how we know it works</h1><p>Tests with people, damaged input, deliberately broken code, and what we still do not know.</p></div></section><div class="chap amber">
+<h2 id="c12">12　Evaluation</h2>
+<p>Three kinds of evidence prove different things and must not be mixed:</p>
+<ul>
+<li><strong>Synthetic people</strong> have known answers. They show that the <strong>logic is right</strong>, not that it is accurate for real people.</li>
+<li><strong>Replayed recordings</strong> show that <strong>a change did not alter the result</strong>, not that the result was right before.</li>
+<li><strong>Tests with people</strong> show whether it <strong>works in practice</strong>.</li>
+</ul>
+<h3 id="tests-with-a-person-26-december-2026">12.1　Tests with a person (26 December 2026)</h3>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct jumping jacks, 5 + 10</td>
+<td>All 15 valid</td>
+</tr>
+<tr class="even">
+<td>Deliberately wrong jumping jacks, 2 sets</td>
+<td>0 counted as valid</td>
+</tr>
+<tr class="odd">
+<td>One long set of standard squats</td>
+<td>30 valid; 1 extra attempt from walking back to the laptop, since fixed</td>
+</tr>
+<tr class="even">
+<td>Lying on the floor as a “plank”</td>
+<td>31.3 s before the fix, 0 s after</td>
+</tr>
+<tr class="odd">
+<td>iPhone on Wi-Fi and mobile data</td>
+<td>Correct count; reconnects after a break</td>
+</tr>
+<tr class="even">
+<td>Laptop against iPhone</td>
+<td>One complete match</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>15 out of 15 is not “100% accuracy”</strong></p>
+<p>If the reps were independent, 15 correct ones only show an accuracy <span class="hot">above about 82%</span>, at 95% confidence. Claiming more than 95% would take 59 correct reps in a row. These tests also come mainly from one person in one room.</p>
+</div>
+<h3 id="damaging-the-input-on-purpose">12.2　Damaging the input on purpose</h3>
+<p>Ten synthetic squats, three of them deliberate half reps, so the right answer is 7. Each fault was repeated 10 times.</p>
+<div class="tw"><table class="faults stack"><thead><tr><th>Fault</th><th>All correct, of 10</th><th>Missed, mean</th><th>Extra, total</th></tr></thead><tbody><tr><td>Only 4 to 15 frames per second</td><td><span class="bar"><i style="width:100%"></i></span> 10</td><td>0</td><td>0</td></tr><tr><td>Half of the frames lost</td><td><span class="bar"><i style="width:100%"></i></span> 10</td><td>0</td><td>0</td></tr><tr><td>Nobody seen for 1 s, 5 times</td><td><span class="bar"><i style="width:0%"></i></span> 0</td><td>3.0</td><td>0</td></tr><tr><td>Knees unseen in 20% of frames</td><td><span class="bar"><i style="width:60%"></i></span> 6</td><td>0.2</td><td>0</td></tr><tr><td>Knees unseen in 50% of frames</td><td><span class="bar"><i style="width:0%"></i></span> 0</td><td>5.4</td><td>0</td></tr><tr class=bad><td><b>Knees misplaced in 5% of frames, with a confident model</b></td><td><span class="bar"><i style="width:20%"></i></span> 2</td><td>0.2</td><td>9</td></tr></tbody></table></div>
+<p>When the program cannot see, it only <strong>misses</strong> reps, which is the direction we want. The last row is different. The joints were in the wrong place while the model stayed confident, and <span class="hot">9 of 30 half reps were counted as valid</span>. The cause: a <strong>single frame</strong> below 95° is enough to reach the bottom.</p>
+<p>A simulation confirmed a fix: require 0.05 s at the bottom, and the extra reps disappear. But the program was frozen before the demo, and a change to the counting core needs new tests with people. <strong>The product does not include this fix.</strong></p>
+<h3 id="breaking-the-code-on-purpose">12.3　Breaking the code on purpose</h3>
+<p>More than 1,250 automatic tests run on Windows and Linux. Having many tests does not prove that they catch mistakes. So we broke 28 important rules, one at a time, and checked whether a test failed.</p>
+<p>The first round caught <strong>25</strong>. The 3 that escaped taught us most. One of them relaxed the squat limit by 8°, and every state-machine test still passed, because they only used depths such as 80° and 120°, far from the limit. After adding 6 test cases, all 28 were caught.</p>
+<h2 id="c13">13　Limits and next steps</h2>
+<p>What we know is missing:</p>
+<ol type="1">
+<li><strong>Little data from people</strong>, mostly one person. Push-ups work, but have no labelled accuracy.</li>
+<li><strong>The direction is not checked again after counting starts.</strong> Turning during a set can spoil the count without a warning.</li>
+<li><strong>Confidently wrong joints can add reps</strong> (12.2).</li>
+<li><strong>The full voice delay has not been measured.</strong></li>
+<li>Up to 4 people can compete at once, but only 2 have been tested in person.</li>
+<li>The cloud version was only just deployed. Record survival and the real sign-in flow are not fully tested.</li>
+<li>People who cannot fully straighten a knee or elbow may never reach 165° or 160°, and then no rep counts.</li>
+</ol>
+<p>Next steps, in order of priority:</p>
+<ol type="1">
+<li>Add the 0.05 s hold at the bottom, and test it with fast exercises such as jumping jacks.</li>
+<li>Collect labelled recordings from at least 10 people, and compute missed and false counts for each exercise.</li>
+<li>Keep checking the direction while counting.</li>
+<li>Measure the full delay from movement to sound.</li>
+<li>Let cloud rooms belong to an account, to allow remote multiplayer.</li>
+</ol>
+<h2 id="c14">14　Questions you may have</h2>
+<div class="qa">
+<details>
+<summary>
+Where does 95° come from?
+</summary>
+It is a common training standard, with the thigh close to horizontal. It was not learned from our data. It is written in a settings file, can be changed on the spot, and <code>tools/drill_proof.py</code> shows the effect.
+</details>
+<details>
+<summary>
+Why not let deep learning judge the movement?
+</summary>
+We use deep learning to find the joints and rules to decide. We need to say how many degrees are missing and to change rules on the spot, and we do not have enough labelled data.
+</details>
+<details>
+<summary>
+How accurate is it?
+</summary>
+We have too few samples for a general number. All 15 correct reps were counted and two deliberately wrong sets gave no false count, which only shows an accuracy above about 82%.
+</details>
+<details>
+<summary>
+What if the phone and laptop clocks differ?
+</summary>
+We only use time differences. The offset between the clocks cancels out.
+</details>
+<details>
+<summary>
+What if the camera is covered?
+</summary>
+After 0.5 s the current rep ends, and the screen says that nothing can be seen. When the view is clear again, start from standing. Earlier reps are kept.
+</details>
+<details>
+<summary>
+Can someone with the tunnel address see my camera?
+</summary>
+No. The live view, recordings and settings are open only on the laptop itself. Other requests get a 403.
+</details>
+<details>
+<summary>
+Is phone video sent to the laptop or the cloud?
+</summary>
+No. Only 33 landmarks, the brightness and the capture time are sent.
+</details>
+<details>
+<summary>
+Who can see the data on Google Cloud?
+</summary>
+Users see only their own. The project owner can see landmarks and counts, but no video, because video is never uploaded.
+</details>
+<details>
+<summary>
+Could it serve 1,000 people?
+</summary>
+Not now; the limit is 4 at once. The live state must first move out of memory and the accounts into a database. Then more machines can be added.
+</details>
+<details>
+<summary>
+Could the language model plan something dangerous?
+</summary>
+It can only choose from exercises the rules allow, and it does not set the sets or reps. The rules are not medical advice, however.
+</details>
+<details>
+<summary>
+Can players cheat?
+</summary>
+They could send fake landmarks. This is a game among friends in one room, and we chose to protect their video instead.
+</details>
+<details>
+<summary>
+Why not fix the weakness you already know?
+</summary>
+The fix works in simulation, but a change to the counting core needs new tests with people. After the freeze we only fix problems that would stop the demo.
+</details>
+</div>
+<h2 id="c15">Terms and references</h2>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>State machine</td>
+<td>The program remembers which step it is in, and moves on only when a condition is met</td>
+</tr>
+<tr class="even">
+<td>Hysteresis</td>
+<td>Different limits for entering and leaving, to avoid switching back and forth</td>
+</tr>
+<tr class="odd">
+<td>Visibility</td>
+<td>How sure the model is that a point can be seen, from 0 to 1. It is confidence, not accuracy</td>
+</tr>
+<tr class="even">
+<td>View contract</td>
+<td>The table of directions in which each measurement can be trusted</td>
+</tr>
+<tr class="odd">
+<td>WebSocket</td>
+<td>A connection on which browser and server can both send at any time</td>
+</tr>
+<tr class="even">
+<td>Tunnel</td>
+<td>A path opened by the laptop that lets others reach it</td>
+</tr>
+<tr class="odd">
+<td>ID token</td>
+<td>A proof of identity signed by Google</td>
+</tr>
+<tr class="even">
+<td>Bucket</td>
+<td>File storage in Google Cloud</td>
+</tr>
+<tr class="odd">
+<td>Mutation testing</td>
+<td>Breaking the code on purpose to see whether the tests notice</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Casiez, G., Roussel, N., &amp; Vogel, D. (2012). <em>1€ Filter.</em> CHI 2012.</li>
+<li>Bazarevsky, V., et al. (2020). <em>BlazePose: On-device Real-time Body Pose Tracking.</em> arXiv:2006.10204.</li>
+<li>Wu, G., et al. (2002). <em>ISB recommendation on definitions of joint coordinate system.</em> Journal of Biomechanics, 35(4), 543–548.</li>
+<li>Google. <a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">Verify the Google ID token on your server side</a></li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/run/docs/triggering/websockets">Using WebSockets</a>, <a href="https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts">Cloud Storage volume mounts</a></li>
+</ul>
+<p>The full parameters and derivations are in <code>docs/report/01</code>–<code>07</code> of the repository, in Chinese.</p>
+</div>
+</main></div>
+<footer><div class="in">SPP Coach, Team 21. Describes the frozen product version <code>demo-freeze</code>. Sources of the numbers and how to reproduce them: <code>docs/report/</code>.</div></footer>
+<script>
+{
+  // 手機上把表格欄名放到每一格
+  for (const c of document.querySelectorAll('.stack td')) c.dataset.l = c.closest('table').tHead?.rows[0].cells[c.cellIndex]?.textContent || '';
+  const small = matchMedia('(max-width:1079px)'), toc = document.getElementById('toc');
+  const fit = () => { toc.open = !small.matches; };
+  fit(); small.addEventListener('change', fit);
+  toc.addEventListener('click', e => { if (small.matches && e.target.closest('a')) toc.open = false; });
+
+  // 目前讀到哪一章
+  const links = new Map([...toc.querySelectorAll('li:not(.tp) a')].map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); links.get(e.target.id).classList.add('on'); } }, { rootMargin: '0px 0px -75% 0px' });
+  links.forEach((a, id) => spy.observe(document.getElementById(id)));
+
+  // 示範：投影公式＋標準深蹲的門檻
+  const $ = id => document.getElementById(id), rad = Math.PI / 180;
+  const EN = document.documentElement.lang === 'en', t = (zh, en) => EN ? en : zh;
+  const show = () => {
+    const knee = +$('l-knee').value, view = +$('l-view').value, down = +$('l-down').value, up = +$('l-up').value;
+    const seen = 2 * Math.atan(Math.tan(knee / 2 * rad) / Math.sin(view * rad)) / rad;
+    $('o-knee').textContent = knee + '°'; $('o-view').textContent = view + '°'; $('o-down').textContent = down.toFixed(2) + t(' 秒', ' s'); $('o-up').textContent = up.toFixed(2) + t(' 秒', ' s');
+    let ok = false, msg;
+    if (view < 65) msg = t('方向不合格，不開始計數|架機檢查要求 65–90°', 'Wrong direction: counting does not start|The setup check needs 65–90°');
+    else if (seen > 95) msg = t(`不算：半程|量到 ${seen.toFixed(0)}°，需要 95°，差 ${Math.max(1, seen - 95).toFixed(0)}°`, `Rejected: half rep|Measured ${seen.toFixed(0)}°, needed 95°, ${Math.max(1, seen - 95).toFixed(0)}° short`);
+    else if (down < .5) msg = t('不算：彈震|下降至少要 0.50 秒', 'Rejected: bouncing|Lowering must take at least 0.50 s');
+    else if (up < .3) msg = t('不算：太快|上升至少要 0.30 秒', 'Rejected: too fast|Rising must take at least 0.30 s');
+    else { ok = true; msg = t(`有效|量到 ${seen.toFixed(0)}°，在 95° 以內`, `Valid|Measured ${seen.toFixed(0)}°, within 95°`); }
+    const o = $('l-out'); o.replaceChildren(...msg.split('|').map(s => Object.assign(document.createElement('span'), { textContent: s })));
+    o.style.background = ok ? '#6A827E' : view < 65 ? '#6984A8' : '#780000'; o.style.color = ok || view < 65 ? '#000' : '#FDF6E8';
+    const K = [140, 95], leg = (a, r) => [K[0] + r * Math.cos(a), K[1] + r * Math.sin(a)];
+    const pic = (ang, col, w, dash) => { const h = ang / 2 * rad, p = leg(Math.PI + h, 82), q = leg(Math.PI - h, 82); return `<path d="M${p} L${K} L${q}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash}/>`; };
+    $('l-svg').innerHTML = pic(seen, '#1C273C', 13, '') + pic(knee, '#FDF6E8', 4, 'stroke-dasharray="1 9"') +
+      `<g font-size="17" font-weight="700" fill="currentColor"><text x="160" y="90">${t('量到', 'Measured')} ${seen.toFixed(0)}°</text><text x="160" y="114" font-weight="400" font-size="15" fill="currentColor">${t('真實', 'Real')} ${knee}°${t('（點線）', ' (dotted)')}</text><g font-weight="400" font-size="15" fill="currentColor"><text x="${leg(Math.PI + seen / 2 * rad, 104)[0] - 8}" y="${leg(Math.PI + seen / 2 * rad, 104)[1] + 5}">${t('髖', 'hip')}</text><text x="${leg(Math.PI - seen / 2 * rad, 104)[0] - 8}" y="${leg(Math.PI - seen / 2 * rad, 104)[1] + 5}">${t('踝', 'ankle')}</text></g></g>`;
+  };
+  for (const id of ['l-knee', 'l-view', 'l-down', 'l-up']) $(id).addEventListener('input', show);
+  show();
+}
+</script></body></html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 316" width="520" height="316" role="img" aria-label="Projection error" font-family="Arial,'Liberation Sans',Helvetica,sans-serif">
+<title>Projection error</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="316" fill="#fff"/>
+<rect x="56" y="28" width="183" height="208" fill="#e3f5ea"/>
+<text x="147.7" y="48.0" font-size="16" fill="#1f8a4c" text-anchor="middle" font-weight="700">allowed</text>
+<path d="M56.0 202.7 L496.0 202.7" fill="none" stroke="#D7263D" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="494.0" y="195.7" font-size="15" fill="#D7263D" text-anchor="end">95°: depth limit</text>
+<path d="M56.0 217.0 L70.7 216.8 L85.3 216.3 L100.0 215.5 L114.7 214.3 L129.3 212.8 L144.0 210.9 L158.7 208.7 L173.3 206.2 L188.0 203.3 L202.7 200.0 L217.3 196.4 L232.0 192.4 L246.7 188.0 L261.3 183.2 L276.0 178.0 L290.7 172.3 L305.3 166.3 L320.0 159.8 L334.7 152.9 L349.3 145.5 L364.0 137.6 L378.7 129.2 L393.3 120.3 L408.0 110.9 L422.7 101.0 L437.3 90.6 L452.0 79.6 L466.7 68.1 L481.3 56.0 L496.0 43.4" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<path d="M56.0 219.3 L129.3 219.8 L202.7 211.2 L239.3 203.1 L276.0 192.2 L349.3 162.2 L386.0 141.7 L496.0 57.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="219.3" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="129.3" cy="219.8" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="202.7" cy="211.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="239.3" cy="203.1" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="276.0" cy="192.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="349.3" cy="162.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="386.0" cy="141.7" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="496.0" cy="57.0" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<path d="M56.0 236.0 L500.0 236.0" fill="none" stroke="#d5d8dd" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="56.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">90°</text>
+<text x="166.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">75°</text>
+<text x="276.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">60°</text>
+<text x="386.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">45°</text>
+<text x="496.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">30°</text>
+<text x="48.0" y="231.5" font-size="15.5" fill="#5d626a" text-anchor="end">90°</text>
+<text x="48.0" y="183.9" font-size="15.5" fill="#5d626a" text-anchor="end">100°</text>
+<text x="48.0" y="136.2" font-size="15.5" fill="#5d626a" text-anchor="end">110°</text>
+<text x="48.0" y="88.6" font-size="15.5" fill="#5d626a" text-anchor="end">120°</text>
+<text x="276.0" y="278.0" font-size="15.5" fill="#5d626a" text-anchor="middle">Viewing angle (90° = side view), true knee angle 92°</text>
+<path d="M104.0 300.0 L136.0 300.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="144.0" y="305.0" font-size="15.5" fill="#23262b" text-anchor="start">measured</text>
+<path d="M262.0 300.0 L294.0 300.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<text x="302.0" y="305.0" font-size="15.5" fill="#23262b" text-anchor="start">predicted by Eq. (3)</text>
+</svg>

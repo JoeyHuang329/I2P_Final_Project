@@ -60,7 +60,9 @@ def test_every_reason_code_is_translated():
     codes = set(re.findall(r'"(too_\w+|out_of_frame|joints_not_visible|not_standing|tilted|'
                            r'turn_more_\w+|unstable_keypoints|nobody|others_in_frame|'
                            r'single_pose_mode|no_view_estimate|needs_standing_calibration)"', src))
-    codes |= {"HALF_REP", "BOUNCING", "TOO_FAST", "LOST_TRACKING", "TIMEOUT", "SAG", "PIKE",
+    from coach.features.core import POSTURE_CODES
+
+    codes |= {*POSTURE_CODES, "HALF_REP", "BOUNCING", "TOO_FAST", "LOST_TRACKING", "TIMEOUT", "SAG", "PIKE",
               "OUT_OF_POSITION"}
     for c in codes:
         assert f"reason.{c}" in i18n.strings("zh_TW"), c

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{ 'zh-Hant-TW' if lang == 'zh_TW' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ t('web.cam.title', lang) }}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/cam.css">
+<link rel="stylesheet" href="/static/explain.css">
+</head>
+<body class="cam">
+<div id="stage"><video id="video" playsinline muted></video><canvas id="canvas"></canvas></div>
+<div id="hud">
+  <div id="count" hidden><b id="valid">0</b><small id="attempted">/0</small></div>
+  <div id="goal"></div>
+  <div id="where"></div>
+  <div id="phase"></div>
+  <div id="ready"></div>
+  <div id="msg" role="status" aria-live="polite">{{ t('web.cam.intro', lang) }}</div>
+  <div id="last"></div>
+</div>
+<div id="plan" hidden>
+  <div><div id="plan-title"></div><div id="plan-left"></div></div>
+  <div><small id="plan-where"></small><strong id="plan-name"></strong><b id="plan-goal"></b>
+    <div id="plan-last"></div><div id="plan-note"></div></div>
+</div>
+{% if features.rooms %}<div id="room" hidden><b id="room-clock"></b><span id="room-text"></span><progress id="room-boss" hidden></progress><ul id="room-list"></ul></div>
+{% endif %}<div id="dock">
+{% include "_explain.html" %}
+<div id="bar">
+  <button id="start">{{ t('web.cam.start', lang) }}</button>
+  <button id="flip" class="ghost">{{ t('web.cam.flip', lang) }}</button>
+  <a class="ghost" id="lang" href="/cam?k={{ token|urlencode }}&amp;lang={{ other }}">{{ t('lang.name', other) }}</a>
+  {% if voice %}<button id="voice" class="ghost" data-on="{{ t('web.cam.voice_on', lang) }}" data-off="{{ t('web.cam.voice_off', lang) }}">{{ t('web.cam.voice_on', lang) }}</button>
+  {% endif %}{% if cloud %}<a class="ghost" href="/">{{ t('cloud.back', lang) }}</a>
+  {% endif %}<span id="stat"></span>
+</div>
+</div>
+<script type="application/json" id="cfg">{{ {
+  'voice': voice, 'token': token, 'width': rc.width, 'height': rc.height, 'fps': rc.fps, 'liteBelowFps': rc.lite_below_fps,
+  'conf': [pc.min_detection_conf, pc.min_presence_conf, pc.min_tracking_conf],
+  'text': {
+    'loading': t('web.cam.loading', lang), 'noCamera': t('web.cam.no_camera', lang),
+    'needHttps': t('web.cam.need_https', lang), 'noModel': t('web.cam.no_model', lang),
+    'connecting': t('web.live.connecting', lang), 'reconnecting': t('web.cam.reconnecting', lang),
+    'badLink': t('web.cam.bad_link', lang), 'replaced': t('web.cam.replaced', lang),
+    'ready': t('web.cam.ready', lang), 'waiting': t('web.live.waiting_position', lang),
+    'rest': t('plan.rest_title', lang), 'paused': t('plan.paused_title', lang),
+    'done': t('plan.done_title', lang), 'planEnded': t('plan.ended_title', lang), 'pausedHelp': t('plan.paused_phone', lang),
+    'ended': t('web.live.ended', lang), 'roomClosed': t('room.phone.closed', lang), 'error': t('web.error.engine', lang), 'valid': t('rep.valid', lang)
+  }
+}|tojson }}</script>
+<script src="/static/explain.js"></script>
+{% if voice %}<script src="/static/voice.js"></script>
+{% endif %}<script type="module" src="/static/cam.js"></script>
+</body>
+</html>

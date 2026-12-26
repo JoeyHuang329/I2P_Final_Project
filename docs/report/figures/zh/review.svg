@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" role="img" aria-label="修正標示" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>修正標示</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="300" fill="#fff"/>
+<path d="M40.0 276.0 L300.0 276.0" fill="none" stroke="#c4c8cf" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138.0 54.0 L98.0 128.0" fill="none" stroke="#3a3f4a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M98.0 128.0 L196.0 176.0" fill="none" stroke="#D7263D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196.0 176.0 L182.0 270.0" fill="none" stroke="#D7263D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 270.0 L218.0 272.0" fill="none" stroke="#3a3f4a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="158.0" cy="26.0" r="17" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M196.0 176.0 L89.9 150.6" fill="none" stroke="#1f8a4c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<path d="M158.3 157.5 A42 42 0 0 0 189.8 217.5" fill="none" stroke="#23262b" stroke-width="3.4"/>
+<text x="92.0" y="218.0" font-size="24" fill="#23262b" text-anchor="start" font-weight="700">108°</text>
+<text x="316.0" y="60.0" font-size="15.5" fill="#5d626a" text-anchor="start">看到什麼</text>
+<text x="316.0" y="82.0" font-size="18" fill="#23262b" text-anchor="start" font-weight="700">膝蓋彎到 108°</text>
+<text x="316.0" y="122.0" font-size="15.5" fill="#5d626a" text-anchor="start">差多少</text>
+<text x="316.0" y="144.0" font-size="18" fill="#D7263D" text-anchor="start" font-weight="700">需要 95°，還差 13°</text>
+<text x="316.0" y="184.0" font-size="15.5" fill="#5d626a" text-anchor="start">應該到哪裡</text>
+<path d="M316.0 202.0 L360.0 202.0" fill="none" stroke="#1f8a4c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<text x="370.0" y="208.0" font-size="17" fill="#1f8a4c" text-anchor="start" font-weight="700">大腿的目標位置</text>
+</svg>

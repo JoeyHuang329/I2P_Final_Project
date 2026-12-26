@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPP Coach 全章節講解</title>
+<meta name="claude:search" content="A Traditional Chinese chapter-by-chapter explanation of SPP Coach, a single-camera bodyweight training coach. Covers pose angles, the counting state machine, per-exercise rules, phone and multiplayer links, cloud deployment, plan making and test evidence, with diagrams and a small interactive squat demo. Red, night, teal and amber sections with a chapter list.">
+<style>
+/* 顏色：紅、粉紅、灰來自網站 app.css；夜色、青、琥珀是搭配色 */
+:root{color-scheme:light dark;--red:#D7263D;--night:#1d1b2b;--teal:#1f6f78;--amber:#b26a00;--ok:#1f8a4c;
+--bg:light-dark(#fff,#17161f);--ink:light-dark(#23262b,#eceaf0);--muted:light-dark(#5d626a,#b3b0bd);--line:light-dark(#e3e5e8,#363444);--soft:light-dark(#f7f8fa,#211f2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+a{color:inherit}code{font:.88em Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.in{max-width:1240px;margin:auto;padding-inline:max(20px,3vw)}:focus-visible{outline:3px solid #f4a3ae;outline-offset:2px}
+.hero{background:var(--red);color:#fff;padding-block:clamp(32px,6vw,72px)}.hero .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin:.2em 0 .4em}.hero .lead{font-size:clamp(19px,2.2vw,24px);line-height:1.55;font-weight:700;margin:0 0 .6em}.hero p{margin:.4em 0;max-width:34em}.tag{font-size:15px}.heroart svg{display:block;width:100%;height:auto}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px!important}.go a{background:#fff;color:#a5182c;font-weight:700;text-decoration:none;padding:9px 22px;border-radius:12px}.go .alt{background:#a5182c;color:#fff}
+.layout{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+nav ol{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.5}nav a{display:block;padding:6px 10px;text-decoration:none;border-radius:8px}nav a:hover{background:var(--soft)}nav summary{cursor:pointer;font-weight:700;padding:10px}
+nav .tp{margin-top:12px;font-weight:700}.tp a{color:#fff!important}.tp.red a{background:var(--red)}.tp.night a{background:#3b3757}.tp.teal a{background:var(--teal)}.tp.amber a{background:#9a5b00}nav a.on{background:light-dark(#fdecee,#44232c);font-weight:700}
+.part{margin:44px 0 12px;border-radius:16px;color:#fff;padding:clamp(22px,4vw,38px)}.part h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.3}.part p{margin:.5em 0 0}
+.part.red{background:var(--red)}.part.night{background:light-dark(var(--night),#3b3757)}.part.teal{background:var(--teal)}.part.amber{background:#9a5b00}
+.chap{--c:light-dark(#D7263D,#ff8494);--tint:light-dark(#fdecee,#3a1f27)}.chap.night{--c:light-dark(#46407a,#b9b2f0);--tint:light-dark(#efeef7,#2a2740)}.chap.teal{--c:light-dark(#1f6f78,#7fd0d8);--tint:light-dark(#e4f1f2,#1b3236)}.chap.amber{--c:light-dark(#9a5b00,#f0b65a);--tint:light-dark(#fff6d6,#3a2f17)}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.35;margin:2.1em 0 .6em;color:var(--c)}h3{font-size:20px;line-height:1.45;margin:1.9em 0 .4em}h4{margin:0;font-size:18px}
+main p,main li{max-width:44em}main li{margin:.25em 0}main ul,main ol{padding-inline-start:1.5em}main li::marker{color:var(--c);font-weight:700}
+.tw{margin:1.1em 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.65}th{background:var(--tint);text-align:start}th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:600}td b,td strong{color:var(--c)}
+/* 功能格子 */
+.feat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:1.2em 0 .6em}.feat section{grid-column:span 2;border:1px solid var(--line);border-radius:14px;overflow:hidden}.feat .half{grid-column:span 3}
+.feat h4{background:light-dark(var(--night),#3b3757);color:#fff;padding:10px 14px;line-height:1.4}.feat h4 span{display:block;font-size:14px;font-weight:400;color:#f4c9cf}.feat ul{list-style:none;margin:0;padding:0}
+.feat li{padding:9px 14px;margin:0;border-top:1px solid var(--line);line-height:1.5}.feat li>span:not(.dots){display:block;font-size:14px;color:var(--muted)}.feat small{margin-inline-start:6px;border:1px solid var(--muted);border-radius:9px;padding:0 7px;font-size:13px;font-weight:400}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}.dots i{font:700 13px/20px sans-serif;width:20px;height:20px;border-radius:50%;text-align:center;color:#fff}.a{background:var(--red)}.b{background:var(--amber)}.g{background:var(--teal)}.dots .no{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}.cap{font-size:15px;color:var(--muted);margin-top:0}
+@media(max-width:860px){.feat section,.feat .half{grid-column:span 3}}@media(max-width:600px){.feat section,.feat .half{grid-column:1/-1}}
+.key,.rules,.lab{border-radius:14px;padding:16px 22px;margin:1.3em 0}.key{background:var(--tint)}.key p{margin:.3em 0}.rules{border:1.5px solid var(--c)}.rules ol,.rules ul{margin:0}.rules strong{color:var(--c)}
+figure{margin:1.5em 0}.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.fig svg{display:block;width:100%;height:auto;margin:auto;min-width:min(var(--mw),1000px)}.fig:not(.wide) svg{max-width:640px;min-width:300px}figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+math{font-size:1.12em}math[display=block]{margin:1em 0;padding:4px 0;overflow-x:auto;overflow-y:hidden;max-width:100%}
+.lab{background:var(--soft);border:1px solid var(--line)}.lab p{margin:.4em 0}.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:16px;margin-top:8px}.ctl output{font-weight:700;white-space:nowrap}input[type=range]{width:100%;height:36px;accent-color:var(--red);margin:0}.res svg{width:100%;max-width:340px;display:block;margin:auto}#l-out{border-radius:12px;padding:10px 14px;color:#fff;text-align:center;font-weight:700;min-height:84px;display:grid;place-content:center}
+.bar{display:inline-block;width:88px;height:12px;background:var(--line);border-radius:6px;overflow:hidden;vertical-align:middle}.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}.bad td{background:light-dark(#fdecee,#3a1f27)}.bad td:last-child{color:light-dark(#b01b30,#ff8494);font-weight:700;font-size:20px}
+.qa details,.more{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}.qa details[open],.more[open]{padding-bottom:14px}.qa summary,.more summary{cursor:pointer;font-weight:700;padding:11px 0}
+footer{background:var(--night);color:#e5e2ee;margin-top:56px;padding-block:26px;font-size:15px}footer code{background:#33304a}
+@media(min-width:1080px){.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px}nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding-block:36px}nav summary{display:none}}
+@media(max-width:1079px){nav{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 10px}}
+@media(max-width:760px){.hero .in,.labgrid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}.stack td{display:block;border:0;padding:2px 0}.stack td:not(:first-child)::before{content:attr(data-l) "：";color:var(--muted);font-weight:400}.stack td:first-child{font-size:17px}.key,.rules,.lab{padding:14px 16px}}
+@media print{.layout{display:block}nav,.lab,.go{display:none}.part,.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}figure,.key,.rules,tr{break-inside:avoid}.scroll{overflow:visible}.fig svg{min-width:0!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="hero"><div class="in"><div><p class="tag">國立清華大學　I2P 期末專題　第 21 組　2026-12-27</p><h1>SPP Coach 全章節講解</h1><p class="lead">一個鏡頭，即時判斷徒手訓練的每一下算不算，並說出差在哪裡。</p><p>計數與安全提醒全部是固定規則：同一段資料，每次結果相同。看不準時，它會說「不知道」，不會硬猜。</p><p class="go"><a href="#c1">從頭開始讀</a><a href="#c14" class="alt">直接看問答</a></p></div>
+<div class="heroart"><svg viewBox="0 0 420 330" role="img" aria-label="深蹲的膝角 108 度，需要 95 度"><rect x="0" y="0" width="420" height="330" rx="18" fill="#fff"/><path d="M34 286H386" stroke="#d5d8dd" stroke-width="3"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M196 176 L120 206" stroke="#1f8a4c" stroke-width="6" stroke-dasharray="3 13"/><path d="M110 160 L150 88" stroke="#3a3f4a" stroke-width="16"/><path d="M150 96 L232 112" stroke="#3a3f4a" stroke-width="13"/><path d="M110 160 L196 176 L182 280" stroke="#D7263D" stroke-width="17"/><path d="M182 280 L222 280" stroke="#3a3f4a" stroke-width="13"/><path d="M160 169 A36 36 0 0 0 191 212" stroke="#23262b" stroke-width="4"/></g><circle cx="164" cy="50" r="23" fill="#3a3f4a"/><g font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" fill="#23262b"><text x="96" y="240" font-size="27" font-weight="700">108°</text><text x="262" y="160" font-size="16" fill="#5d626a">量到</text><text x="262" y="186" font-size="21" font-weight="700">膝蓋彎到 108°</text><text x="262" y="222" font-size="16" fill="#5d626a">需要</text><text x="262" y="248" font-size="21" font-weight="700" fill="#D7263D">95°，差 13°</text></g><g><rect x="262" y="34" width="124" height="46" rx="23" fill="#fdecee"/><text x="324" y="64" font-size="20" font-weight="700" text-anchor="middle" fill="#b01b30" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">不算：半程</text></g></svg>
+</div></div></header>
+<div class="layout"><nav aria-label="章節"><details open id="toc"><summary>章節</summary><ol><li class="tp red"><a href="#p1">產品</a></li><li class="red"><a href="#c1">1　為什麼要做</a></li><li class="red"><a href="#c2">2　一次訓練怎麼進行</a></li><li class="red"><a href="#c3">3　系統架構與三個版本</a></li><li class="tp night"><a href="#p2">判斷</a></li><li class="night"><a href="#c4">4　角度怎麼量，能不能相信</a></li><li class="night"><a href="#c5">5　一下怎麼算</a></li><li class="night"><a href="#c6">6　每個動作的判斷句</a></li><li class="night"><a href="#c7">7　提醒與檢討</a></li><li class="tp teal"><a href="#p3">連線</a></li><li class="teal"><a href="#c8">8　手機當鏡頭與多人對戰</a></li><li class="teal"><a href="#c9">9　等級與 Google 帳號</a></li><li class="teal"><a href="#c10">10　Google Cloud 部署</a></li><li class="teal"><a href="#c11">11　課表與語言模型</a></li><li class="tp amber"><a href="#p4">證據</a></li><li class="amber"><a href="#c12">12　驗證</a></li><li class="amber"><a href="#c13">13　限制與下一步</a></li><li class="amber"><a href="#c14">14　可能被問到的問題</a></li><li class="amber"><a href="#c15">名詞與參考資料</a></li></ol></details></nav><main>
+<section class="part red" id="p1"><div><h1>第一部　產品：解決什麼問題</h1><p>誰會用、一次訓練怎麼進行、同一套程式為什麼有三種執行方式。</p></div></section><div class="chap red">
+<h2 id="c1">1　為什麼要做</h2>
+<p>一個人在宿舍做深蹲。他看過示範影片，也照著做，但沒有人看得到他。</p>
+<ul>
+<li>他不知道姿勢<strong>有沒有擺對</strong>。</li>
+<li>他不知道這一下<strong>算不算</strong>。自己數的時候，會越做越淺，而且不會發現。</li>
+<li>就算知道不對，也不知道<strong>錯在哪裡</strong>。</li>
+<li>做伏地挺身或棒式時臉朝地面，<strong>看不到螢幕</strong>。</li>
+<li>他不知道下次<strong>該練什麼、練多少</strong>。</li>
+<li>一個人練，<strong>很快就放棄</strong>。</li>
+</ul>
+<p>SPP Coach 用一個鏡頭回答這六件事。</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>使用者的困難</th>
+<th>我們的功能</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>姿勢擺對了嗎</td>
+<td>準備姿勢圖、架機檢查</td>
+<td>畫出鏡頭與身體的位置，再用鏡頭確認。沒過就顯示「量到多少、需要多少」</td>
+</tr>
+<tr class="even">
+<td>這一下算不算</td>
+<td>計數、棒式計時</td>
+<td>要到底、要回到頂、不能太快，也不能塌腰。棒式只算姿勢合格的秒數</td>
+</tr>
+<tr class="odd">
+<td>錯在哪裡</td>
+<td>即時原因、檢討畫面</td>
+<td>說出哪個關節、差幾度，並畫出應該到的位置</td>
+</tr>
+<tr class="even">
+<td>看不到螢幕</td>
+<td>語音</td>
+<td>先嗶一聲再說話，安全提示優先</td>
+</tr>
+<tr class="odd">
+<td>練什麼、練多少</td>
+<td>每週計畫、聊天排菜單、個人標準</td>
+<td>依目標與程度選動作，再依實際表現調整</td>
+</tr>
+<tr class="even">
+<td>容易放棄</td>
+<td>等級、魔王戰、兩人對戰</td>
+<td><strong>只有有效的一下</strong>才有分數或傷害</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>比這些更難的問題</strong></p>
+<p>單一鏡頭拍到的是<strong>投影</strong>，不是真正的三維角度。站的方向不對，同一個蹲姿量出來就會差十幾度。如果程式不管這件事，它會很有自信地說錯話。第 4 章說明我們怎麼處理。</p>
+</div>
+<p>我們一開始就決定<strong>不做</strong>的事：不用語言模型判斷次數、不做醫療診斷、不要求獨立顯示卡或穿戴裝置、手機的影像不上傳。</p>
+<h2 id="c2">2　一次訓練怎麼進行</h2>
+<div class="feat"><section><h4>1 選擇<span>今天要練什麼？</span></h4><ul><li><b>動作卡</b><span>6 類 22 張，難易分級</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>每週計畫</b><span>依目標、程度、時間排</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>聊天排菜單</b><span>說「練腿、膝蓋不舒服」</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>課表自動執行</b><span>組數、休息、自動停</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li></ul></section><section><h4>2 準備<span>我擺對了嗎？</span></h4><ul><li><b>準備姿勢圖</b><span>鏡頭位置與起始姿勢</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>架機檢查</b><span>7 項，顯示量到與需要多少</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>處方確認</b><span>傾斜、寬度、膝蓋著地</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>主角鎖定</b><span>有人經過也不會換人算</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li></ul></section><section><h4>3 計數<span>這一下算不算？</span></h4><ul><li><b>次數狀態機</b><span>半程、彈震、太快不算</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>棒式計時</b><span>只算姿勢合格的秒數</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>不算的原因</b><span>哪個關節、差幾度</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>波比跳階段判斷<small>beta</small></b><span>順序錯或漏做就不算</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li></ul></section><section><h4>4 提醒<span>現在需要注意嗎？</span></h4><ul><li><b>塌腰警示</b><span>伏地挺身、棒式</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>語音提示</b><span>中英文，安全提示優先</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>目標倒數</b><span>剩 3、2、1 下與達標</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>方向看不準就不講</b><span>視角合約決定能不能判斷</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li></ul></section><section><h4>5 檢討<span>哪裡要改？</span></h4><ul><li><b>結算與原因</b><span>每一下的結果與建議</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>檢討影片</b><span>骨架、角度、門檻、慢動作</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li><li><b>歷史與比較</b><span>進步曲線、疊影比對</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>AI 講評<small>選用</small></b><span>數字不符就不採用</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li></ul></section><section><h4>6 進步<span>我有沒有變強？</span></h4><ul><li><b>個人標準</b><span>依實際表現調整目標</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>超標加成</b><span>達標後可以繼續做</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>經驗值與等級</b><span>每天有上限，避免過量</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>整場摘要</b><span>一場課表的總結</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li></ul></section><section class="half"><h4>多人與遊戲<span>一個人練很無聊，想和朋友一起</span></h4><ul><li><b>單人魔王戰</b><span>有效的一下才有傷害，連續有效傷害更高，打倒後接下一隻</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>輪流接力 Boss</b><span>一台筆電就能玩，血量接續，每棒 60 秒，比分重開也在</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li><li><b>限時賽、耐久賽</b><span>60 秒比有效下數，或做到停下來為止，不同難度可以讓分</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li><li><b>同時對戰</b><span>筆電鏡頭＋手機，分割畫面、一起倒數，最多 4 人（真人測過 2 人）</span><span class="dots"><i class="a no" title="本機版：不能用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li></ul></section><section class="half"><h4>連線與帳號<span>筆電鏡頭位置不好，想分開每個人的紀錄</span></h4><ul><li><b>手機當鏡頭</b><span>掃 QR code，影像不離開手機，斷線會自動接回</span><span class="dots"><i class="a no" title="本機版：不能用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>多位玩家</b><span>不用帳號，直接切換，各自的歷史與等級</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b" title="Tunnel 版：可以用">T</i><i class="g no" title="Google 版：不能用">G</i></span></li><li><b>Google 登入</b><span>每人只看得到自己的，本機要用 localhost，Tunnel 的網址不能登入</span><span class="dots"><i class="a" title="本機版：可以用">本</i><i class="b no" title="Tunnel 版：不能用">T</i><i class="g" title="Google 版：可以用">G</i></span></li><li><b>訪客</b><span>不登入也能試用，24 小時後刪除資料</span><span class="dots"><i class="a no" title="本機版：不能用">本</i><i class="b no" title="Tunnel 版：不能用">T</i><i class="g" title="Google 版：可以用">G</i></span></li></ul></section></div><p class="cap">依訓練順序排列的功能。<span class="dots"><i class="a">本</i><i class="b">T</i><i class="g">G</i></span> 是本機、Tunnel、Google 版；空心代表那個版本不能用。</p>
+<p>以「標準深蹲 10 下」為例：</p>
+<ol type="1">
+<li><strong>選擇</strong>：點動作卡，或在聊天輸入「練腿，15 分鐘」。</li>
+<li><strong>架機</strong>：照圖把筆電放在側面。七項檢查全部通過並維持 1 秒，才往下走。</li>
+<li><strong>準備</strong>：站直。有手寬或身體傾斜要求的動作，會先量一次；最多等 10 秒，不會卡住。</li>
+<li><strong>訓練</strong>：每做一下，馬上知道算不算。剩 3、2、1 下時倒數；達標後可以停，也可以多做拿加成。</li>
+<li><strong>結算</strong>：看有效次數、每一下的原因與經驗值。</li>
+<li><strong>檢討</strong>：畫面自動停在最深的那一刻，標出差幾度。</li>
+<li><strong>下一次</strong>：用更新後的個人標準開始。</li>
+</ol>
+<p>目前有 6 類、22 張動作卡。其中側棒式、三張抬腿與三張波比跳標示為 <strong>beta</strong>：可以自由練習，但不會排進自動課表，因為真人測試還不夠好或還沒做。</p>
+<h2 id="c3">3　系統架構與三個版本</h2>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="系統架構"><!--FIGURE system--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="系統架構圖" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>系統架構圖</title>
+<defs>
+<marker id="system-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="system-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="system-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="system-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="system-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="1000" height="640" fill="#fff"/>
+<path d="M620.0 22.0 L648.0 22.0" fill="none" stroke="#D7263D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="656.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">本機版</text>
+<path d="M750.0 22.0 L778.0 22.0" fill="none" stroke="#b26a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="786.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">Tunnel 版</text>
+<path d="M880.0 22.0 L908.0 22.0" fill="none" stroke="#1f6f78" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="916.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">Google 版</text>
+<text x="20.0" y="28.0" font-size="17" fill="#5d626a" text-anchor="start" font-weight="700">使用者的裝置</text>
+<rect x="20" y="42" width="210" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="32.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電鏡頭</text>
+<text x="32.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">影像只在筆電裡</text>
+<rect x="260" y="42" width="440" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="272.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機瀏覽器：在手機上算骨架</text>
+<text x="272.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">只送 33 個關節點與擷取時間，不送影像</text>
+<rect x="730" y="42" width="250" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="742.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電瀏覽器</text>
+<text x="742.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">所有頁面，只限本機</text>
+<rect x="260" y="158" width="205" height="74" rx="10" fill="#fff6d6" stroke="#b26a00" stroke-width="2"/>
+<text x="272.0" y="183.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare Tunnel</text>
+<text x="272.0" y="205.0" font-size="15.5" fill="#5d626a" text-anchor="start">連到這台筆電</text>
+<rect x="495" y="158" width="205" height="74" rx="10" fill="#e4f1f2" stroke="#1f6f78" stroke-width="2"/>
+<text x="507.0" y="183.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="507.0" y="205.0" font-size="15.5" fill="#5d626a" text-anchor="start">雲端的一台機器</text>
+<path d="M360.0 120.0 L360.0 156.0" fill="none" stroke="#b26a00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-warn)" marker-start="url(#system-warn)"/>
+<path d="M597.0 120.0 L597.0 156.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-teal)" marker-start="url(#system-teal)"/>
+<rect x="20" y="262" width="960" height="236" rx="14" fill="#f7f8fa" stroke="#c4c8cf" stroke-width="1.8"/>
+<text x="612.0" y="290.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">教練程式（Python）</text>
+<rect x="250" y="304" width="215" height="58" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="262.0" y="329.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">存取控制</text>
+<text x="262.0" y="352.0" font-size="14.5" fill="#5d626a" text-anchor="start">能開哪一頁、是哪一位</text>
+<rect x="495" y="304" width="465" height="58" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="507.0" y="329.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">網頁與 WebSocket（FastAPI）</text>
+<text x="507.0" y="352.0" font-size="14.5" fill="#5d626a" text-anchor="start">頁面、即時事件、骨架、比分</text>
+<path d="M362.0 232.0 L362.0 302.0" fill="none" stroke="#b26a00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-warn)" marker-start="url(#system-warn)"/>
+<path d="M597.0 232.0 L597.0 250.0 L420.0 250.0 L420.0 302.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-teal)" marker-start="url(#system-teal)"/>
+<path d="M855.0 120.0 L855.0 302.0" fill="none" stroke="#D7263D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-red)" marker-start="url(#system-red)"/>
+<path d="M467.0 333.0 L493.0 333.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)" marker-start="url(#system-ink)"/>
+<rect x="34" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="46.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">來源</text>
+<text x="46.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">影像或骨架</text>
+<rect x="224" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="236.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">姿勢</text>
+<text x="236.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">MediaPipe 33 點</text>
+<path d="M207.0 447.0 L222.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="414" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="426.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">濾波</text>
+<text x="426.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">One Euro 兩路</text>
+<path d="M397.0 447.0 L412.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="604" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="616.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">特徵</text>
+<text x="616.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">角度、方向</text>
+<path d="M587.0 447.0 L602.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<rect x="794" y="412" width="172" height="70" rx="10" fill="#fdecee" stroke="#D7263D" stroke-width="2"/>
+<text x="806.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">狀態機與偵測</text>
+<text x="806.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">計數、原因、警示</text>
+<path d="M777.0 447.0 L792.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="610.0" y="400.0" font-size="15" fill="#5d626a" text-anchor="start">每位玩家一個引擎，最多 4 人</text>
+<path d="M125.0 120.0 L125.0 410.0" fill="none" stroke="#D7263D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-red)"/>
+<text x="136.0" y="210.0" font-size="15.5" fill="#5d626a" text-anchor="start">影像</text>
+<path d="M560.0 362.0 L560.0 382.0 L170.0 382.0 L170.0 410.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="236.0" y="377.0" font-size="15.5" fill="#5d626a" text-anchor="start">骨架</text>
+<path d="M910.0 410.0 L910.0 364.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+<text x="918.0" y="392.0" font-size="15.5" fill="#5d626a" text-anchor="start">事件</text>
+<rect x="20" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="32.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">資料</text>
+<text x="32.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">筆電資料夾，或</text>
+<text x="32.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">Cloud Storage bucket</text>
+<rect x="350" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="362.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">設定與內容（YAML）</text>
+<text x="362.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">動作卡、門檻、視角合約、語句</text>
+<text x="362.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">改規則不必改 Python</text>
+<rect x="680" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="692.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">不在計數路徑上（選用）</text>
+<text x="692.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">本機 AI（Ollama）：選卡、講評</text>
+<text x="692.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">Google 登入：只驗證身分</text>
+<path d="M170.0 498.0 L170.0 526.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)" marker-start="url(#system-ink)"/>
+<path d="M500.0 526.0 L500.0 500.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#system-ink)"/>
+</svg><!--/FIGURE--></div><figcaption>系統架構：影像從哪裡來不同，但從骨架到「算不算」的五個步驟完全相同。</figcaption></figure>
+<p>畫面依序經過五步：<strong>來源 → 姿勢 → 濾波 → 特徵 → 狀態機</strong>。最後一步輸出「事件」，例如「第 3 下無效，因為半程」。語音、錄檔、網頁與遊戲都只讀事件，<strong>自己不判斷動作</strong>。所以遊戲的比分不可能和計數不一致。</p>
+<details class="more">
+<summary>
+展開詳細的架構圖（包含程式模組名稱）
+</summary>
+<figure class="fig wide" style="--mw:1000px"><div class="scroll" tabindex="0" role="group" aria-label="詳細架構圖"><!--FIGURE system_architecture--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1230" width="1600" height="1230" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<title id="system_architecture-t">SPP Coach 系統架構圖</title><desc id="system_architecture-d">使用者裝置、連線方式、教練程式、資料與外部服務，以及本機版、Tunnel 版與 Google 版的差別</desc>
+<defs><marker id="system_architecture-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5668"/></marker><marker id="system_architecture-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker><marker id="system_architecture-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker><marker id="system_architecture-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker></defs>
+<rect width="1600" height="1230" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" fill="#23262b" text-anchor="start" font-weight="700">SPP Coach 系統架構圖</text>
+<text x="40" y="78" font-size="15.5" fill="#5d626a" text-anchor="start">同一套程式、三種執行方式。影像怎麼進來不同，從骨架到「這一下算不算」的流程完全相同。</text>
+<line x1="1180" y1="45" x2="1210" y2="45" stroke="#D7263D" stroke-width="4"/>
+<text x="1218" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">本機版</text>
+<line x1="1310" y1="45" x2="1340" y2="45" stroke="#b26a00" stroke-width="4"/>
+<text x="1348" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">Tunnel 版</text>
+<line x1="1440" y1="45" x2="1470" y2="45" stroke="#1f6f78" stroke-width="4"/>
+<text x="1478" y="50" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">Google 版</text>
+<rect x="24" y="98" width="1552" height="162" rx="12" fill="#f7f9fb" stroke="#dbe1e9" stroke-width="1"/>
+<text x="40" y="123" font-size="15" fill="#5d626a" text-anchor="start" font-weight="700">使用者的裝置</text>
+<rect x="60" y="134" width="250" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電鏡頭</text>
+<text x="74" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">1280×720，每秒 30 張</text>
+<text x="74" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">影像只在筆電裡</text>
+<rect x="350" y="134" width="680" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="364" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機瀏覽器（/cam）</text>
+<text x="364" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">鏡頭 → MediaPipe 在手機上算 → 只送 33 個關節點、亮度與擷取時間</text>
+<text x="364" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">影像不離開手機。Google 版也可以用電腦的瀏覽器與鏡頭</text>
+<rect x="1070" y="134" width="470" height="108" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="1084" y="161" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電瀏覽器</text>
+<text x="1084" y="184" font-size="13.5" fill="#5d626a" text-anchor="start">選動作、即時畫面、結算、檢討、房間大螢幕</text>
+<text x="1084" y="204" font-size="13.5" fill="#5d626a" text-anchor="start">http://127.0.0.1:8765，只有這台筆電打得開</text>
+<rect x="60" y="312" width="250" height="84" rx="8" fill="#fdecee" stroke="#D7263D" stroke-width="1.3"/>
+<text x="74" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">OpenCV 直接讀取</text>
+<text x="74" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">沒有網路也能用</text>
+<rect x="350" y="312" width="320" height="84" rx="8" fill="#fff6d6" stroke="#b26a00" stroke-width="1.3"/>
+<text x="364" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare Quick Tunnel</text>
+<text x="364" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">每次不同的 https 網址 → 這台筆電</text>
+<rect x="710" y="312" width="320" height="84" rx="8" fill="#e4f1f2" stroke="#1f6f78" stroke-width="1.3"/>
+<text x="724" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="724" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">固定的 https 網址 → 雲端的一台機器</text>
+<rect x="1070" y="312" width="470" height="84" rx="8" fill="#fdecee" stroke="#D7263D" stroke-width="1.3"/>
+<text x="1084" y="339" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">本機 HTTP</text>
+<text x="1084" y="362" font-size="13.5" fill="#5d626a" text-anchor="start">頁面、SSE 事件、MJPEG 即時畫面</text>
+<path d="M185 242 L185 310" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)"/>
+<path d="M510 242 L510 310" fill="none" stroke="#b26a00" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-at)" marker-start="url(#system_architecture-at)"/>
+<path d="M870 242 L870 310" fill="none" stroke="#1f6f78" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ag)" marker-start="url(#system_architecture-ag)"/>
+<path d="M1305 242 L1305 310" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)" marker-start="url(#system_architecture-al)"/>
+<text x="522" y="281" font-size="13" fill="#5d626a" text-anchor="start">WebSocket</text>
+<text x="882" y="281" font-size="13" fill="#5d626a" text-anchor="start">WebSocket＋頁面</text>
+<rect x="24" y="424" width="1552" height="560" rx="12" fill="#f7f8fa" stroke="#c4cedb" stroke-width="1.6"/>
+<text x="200" y="460" font-size="18" fill="#23262b" text-anchor="start" font-weight="700">教練程式</text>
+<text x="200" y="484" font-size="13" fill="#5d626a" text-anchor="start">Python，src/coach</text>
+<text x="200" y="504" font-size="13" fill="#5d626a" text-anchor="start">本機、Tunnel 版：</text>
+<text x="200" y="524" font-size="13" fill="#5d626a" text-anchor="start">　在筆電執行</text>
+<text x="200" y="544" font-size="13" fill="#5d626a" text-anchor="start">Google 版：</text>
+<text x="200" y="564" font-size="13" fill="#5d626a" text-anchor="start">　在雲端執行</text>
+<rect x="350" y="470" width="1190" height="58" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="364" y="505" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">存取控制　　access.py：這個網址能開哪一頁　→　gate.py：這個請求是哪一位玩家</text>
+<path d="M510 396 L510 468" fill="none" stroke="#b26a00" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-at)" marker-start="url(#system_architecture-at)"/>
+<path d="M870 396 L870 468" fill="none" stroke="#1f6f78" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ag)" marker-start="url(#system_architecture-ag)"/>
+<path d="M1305 396 L1305 468" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)" marker-start="url(#system_architecture-al)"/>
+<rect x="350" y="566" width="320" height="64" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="364" y="593" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">/ws/cam</text>
+<text x="364" y="616" font-size="13.5" fill="#5d626a" text-anchor="start">收骨架，送回次數與提示</text>
+<rect x="710" y="566" width="830" height="64" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="724" y="593" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">網頁（FastAPI）</text>
+<text x="724" y="616" font-size="13.5" fill="#5d626a" text-anchor="start">首頁、即時、結算、檢討、歷史、週計畫、聊天、房間、登入</text>
+<path d="M510 528 L510 564" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)" marker-start="url(#system_architecture-ak)"/>
+<path d="M1125 528 L1125 564" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)" marker-start="url(#system_architecture-ak)"/>
+<rect x="44" y="672" width="1512" height="186" rx="10" fill="#fbf3f4" stroke="#e2b9bf" stroke-width="1.4"/>
+<text x="330" y="698" font-size="15" fill="#23262b" text-anchor="start" font-weight="700">EngineHub：每位玩家一個 EngineService 執行緒，最多 4 人同時訓練</text>
+<rect x="60" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="74" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">① 來源 source</text>
+<text x="74" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">鏡頭、手機、錄檔、合成</text>
+<text x="74" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">每一幀都帶擷取時間</text>
+<rect x="330" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="344" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">② 姿勢 perception</text>
+<text x="344" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">MediaPipe 33 點（CPU）</text>
+<text x="344" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">主角鎖定；手機版略過</text>
+<rect x="600" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="614" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">③ 濾波 filtering</text>
+<text x="614" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">One Euro 兩路：</text>
+<text x="614" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">平滑（計數）、快速（警示）</text>
+<rect x="870" y="712" width="230" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.3"/>
+<text x="884" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">④ 特徵 features</text>
+<text x="884" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">視角、膝角、肘角、身體線</text>
+<text x="884" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">看不清楚就回傳「不知道」</text>
+<rect x="1140" y="712" width="400" height="128" rx="8" fill="#fff" stroke="#4a5668" stroke-width="1.8"/>
+<text x="1154" y="739" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">⑤ 一組訓練 SetSession（engine）</text>
+<text x="1154" y="762" font-size="13.5" fill="#5d626a" text-anchor="start">架機檢查 → 處方確認 → 計數狀態機</text>
+<text x="1154" y="782" font-size="13.5" fill="#5d626a" text-anchor="start">安全偵測與計數同時進行（固定規則）</text>
+<path d="M290 776 L328 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M560 776 L598 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M830 776 L868 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1100 776 L1138 776" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="74" y="822" font-size="12.5" fill="#5d626a" text-anchor="start">鏡頭 → 影像；手機 → 骨架</text>
+<text x="1154" y="802" font-size="13.5" fill="#5d626a" text-anchor="start">輸出：事件（相位、一下、原因、警示、語音）</text>
+<path d="M185 396 L185 710" fill="none" stroke="#D7263D" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-al)"/>
+<text x="197" y="628" font-size="13.5" fill="#5d626a" text-anchor="start">影像</text>
+<path d="M510 630 L510 651 L250 651 L250 710" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="270" y="645" font-size="13.5" fill="#5d626a" text-anchor="start">骨架</text>
+<path d="M1340 712 L1340 632" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<text x="1352" y="660" font-size="13.5" fill="#5d626a" text-anchor="start">事件、即時畫面</text>
+<rect x="60" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">語音 audio</text>
+<text x="74" y="938" font-size="13" fill="#5d626a" text-anchor="start">嗶聲＋預先做好的 WAV</text>
+<text x="74" y="958" font-size="13" fill="#5d626a" text-anchor="start">用手機鏡頭時由手機播放</text>
+<rect x="362" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="376" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">錄檔 recording</text>
+<text x="376" y="938" font-size="13" fill="#5d626a" text-anchor="start">骨架、事件、設定、影片</text>
+<text x="376" y="958" font-size="13" fill="#5d626a" text-anchor="start">可以重播出相同結果</text>
+<rect x="664" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="678" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">進步 progress</text>
+<text x="678" y="938" font-size="13" fill="#5d626a" text-anchor="start">個人標準、經驗值、等級</text>
+<text x="678" y="958" font-size="13" fill="#5d626a" text-anchor="start">每位玩家分開</text>
+<rect x="966" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="980" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">課表 plan_runner</text>
+<text x="980" y="938" font-size="13" fill="#5d626a" text-anchor="start">組數、達標自動停、休息</text>
+<text x="980" y="958" font-size="13" fill="#5d626a" text-anchor="start">當機後從同一組繼續</text>
+<rect x="1268" y="888" width="272" height="82" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="1282" y="915" font-size="15.5" fill="#23262b" text-anchor="start" font-weight="700">房間 rooms、match</text>
+<text x="1282" y="938" font-size="13" fill="#5d626a" text-anchor="start">輪流或同時、比分、勝負</text>
+<text x="1282" y="958" font-size="13" fill="#5d626a" text-anchor="start">Google 版不開放</text>
+<path d="M1340 840 V872 M196 872 H1404" stroke="#4a5668" stroke-width="2" fill="none"/>
+<path d="M196 872 L196 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M498 872 L498 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M800 872 L800 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1102 872 L1102 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<path d="M1404 872 L1404 886" fill="none" stroke="#4a5668" stroke-width="2" stroke-linejoin="round" marker-end="url(#system_architecture-ak)"/>
+<rect x="24" y="1006" width="1552" height="196" rx="12" fill="#f7f9fb" stroke="#dbe1e9" stroke-width="1"/>
+<text x="40" y="1031" font-size="15" fill="#5d626a" text-anchor="start" font-weight="700">資料與外部服務</text>
+<rect x="60" y="1046" width="390" height="136" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="74" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">資料放在哪裡</text>
+<text x="74" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">本機版、Tunnel 版：筆電的 COACH_DATA_DIR</text>
+<text x="74" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">　sessions、players、plans、rooms、語音快取</text>
+<text x="74" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">Google 版：Cloud Storage bucket，掛載成 /data</text>
+<text x="74" y="1156" font-size="13.5" fill="#5d626a" text-anchor="start">　（重新部署後紀錄是否保留，還沒確認）</text>
+<rect x="478" y="1046" width="320" height="136" rx="8" fill="#fff" stroke="#9aa0a8" stroke-width="1.3"/>
+<text x="492" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">設定與內容（YAML）</text>
+<text x="492" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">catalog：22 張動作卡</text>
+<text x="492" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">config：所有門檻、開關、設定檔</text>
+<text x="492" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">knowledge：視角合約、語音句子、肌群</text>
+<text x="492" y="1156" font-size="13.5" fill="#5d626a" text-anchor="start">改這裡就能改規則，不必改 Python</text>
+<rect x="826" y="1046" width="340" height="136" rx="8" fill="#fff" stroke="#D7263D" stroke-width="1.6"/>
+<text x="840" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">本機 AI：Ollama（選用）</text>
+<text x="840" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">由結算頁、週計畫、聊天呼叫</text>
+<text x="840" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">不在計數路徑上；沒有它也能完整使用</text>
+<text x="840" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">只有筆電有，Google 版沒有</text>
+<rect x="1194" y="1046" width="346" height="136" rx="8" fill="#fff" stroke="#1f6f78" stroke-width="1.6"/>
+<text x="1208" y="1073" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Google 登入（選用）</text>
+<text x="1208" y="1096" font-size="13.5" fill="#5d626a" text-anchor="start">只驗證身分，存固定編號與顯示名稱</text>
+<text x="1208" y="1116" font-size="13.5" fill="#5d626a" text-anchor="start">本機的 localhost 與 Google 版可以用</text>
+<text x="1208" y="1136" font-size="13.5" fill="#5d626a" text-anchor="start">Tunnel 網址每次不同，不能用</text>
+</svg><!--/FIGURE--></div><figcaption>詳細架構圖</figcaption></figure>
+</details>
+<p>三個版本是<strong>同一套程式</strong>，差別是程式放在哪裡、誰能連進來。</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th></th>
+<th>本機版</th>
+<th>Tunnel 版</th>
+<th>Google 版</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>程式在哪裡</td>
+<td>筆電</td>
+<td>筆電</td>
+<td>Google Cloud Run</td>
+</tr>
+<tr class="even">
+<td>鏡頭</td>
+<td>筆電</td>
+<td>筆電與手機</td>
+<td>使用者自己的裝置</td>
+</tr>
+<tr class="odd">
+<td>網址</td>
+<td><code>127.0.0.1</code></td>
+<td>隨機的 https，每次不同</td>
+<td>固定的 https</td>
+</tr>
+<tr class="even">
+<td>需要網路</td>
+<td>不需要</td>
+<td>需要</td>
+<td>需要</td>
+</tr>
+<tr class="odd">
+<td>筆電要開著</td>
+<td>要</td>
+<td>要</td>
+<td>不用</td>
+</tr>
+<tr class="even">
+<td>多人遊戲</td>
+<td>輪流</td>
+<td>輪流與同時</td>
+<td>沒有</td>
+</tr>
+<tr class="odd">
+<td>檢討影片</td>
+<td>有</td>
+<td>有；手機錄的只有骨架</td>
+<td>沒有</td>
+</tr>
+<tr class="even">
+<td>紀錄存在哪裡</td>
+<td>筆電資料夾</td>
+<td>筆電資料夾</td>
+<td>Cloud Storage</td>
+</tr>
+<tr class="odd">
+<td>本機 AI</td>
+<td>有</td>
+<td>有</td>
+<td>沒有，改用規則</td>
+</tr>
+<tr class="even">
+<td>適合</td>
+<td>一個人在家練</td>
+<td><strong>Demo、和現場的朋友一起玩</strong></td>
+<td>給不在現場的人試用</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩個常見的誤會：</p>
+<ul>
+<li><strong>「Google 登入」不等於「Google 版」。</strong> 登入是一個功能，在筆電的 <code>localhost</code> 也能用。</li>
+<li><strong>Tunnel 是 Cloudflare 的服務</strong>，和 Google 沒有關係。Tunnel 版不能用 Google 登入，因為 Google 要事先登記網址，而 Quick Tunnel 每次的網址都不同。</li>
+</ul>
+</div><section class="part night" id="p2"><div><h1>第二部　判斷：從畫面到「算不算」</h1><p>角度怎麼量、量得準不準、狀態機怎麼決定，以及每個動作的判斷句。</p></div></section><div class="chap night">
+<h2 id="c4">4　角度怎麼量，能不能相信</h2>
+<h3 id="從-33-個點到一個角度">4.1　從 33 個點到一個角度</h3>
+<p>MediaPipe 在每張畫面標出 33 個關節點，每一點附上「可見度」。以膝蓋 B 為頂點，A 是髖、C 是踝，膝角是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mo>arccos</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>A</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>C</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><msub><mi>p</mi><mi>A</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">∥</mo><msub><mi>p</mi><mi>C</mi></msub><mo>−</mo><msub><mi>p</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac></mrow></semantics></math></p>
+<p>左右兩側依可見度加權平均。兩側都看不清楚時，結果是「<strong>不知道</strong>」，不是 0，也不沿用舊的數字。後面所有設計都建立在這一點上。</p>
+<h3 id="抖動靜止時要穩移動時要快">4.2　抖動：靜止時要穩，移動時要快</h3>
+<p>關節點每一幀都會抖。平滑可以減少抖動，但會造成延遲。One Euro 濾波讓平滑的程度跟著速度改變：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><msub><mi>f</mi><mo>min</mo></msub><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">|</mo><mover><mi>v</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">|</mo></mrow></semantics></math></p>
+<p>動得慢時截止頻率低，很平滑；動得快時截止頻率高，反應快。</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>方法（加入 3 px 雜訊）</th>
+<th>靜止時的抖動</th>
+<th>延遲</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>不濾波</td>
+<td>0.99°</td>
+<td>0 ms</td>
+</tr>
+<tr class="even">
+<td>固定 1 Hz</td>
+<td>0.23°</td>
+<td>150 ms</td>
+</tr>
+<tr class="odd">
+<td>固定 4 Hz</td>
+<td>0.48°</td>
+<td>40 ms</td>
+</tr>
+<tr class="even">
+<td><strong>One Euro，計數用</strong></td>
+<td>0.47°</td>
+<td><strong>28 ms</strong></td>
+</tr>
+<tr class="odd">
+<td>One Euro，警示用</td>
+<td>0.54°</td>
+<td>20 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>計數在意最低點準不準，警示在意反應快不快，所以同一份資料走<strong>兩個</strong>濾波器。座標先除以軀幹長再濾波，人站遠站近都能用同一組參數。</p>
+<h3 id="方向站歪了角度就不對">4.3　方向：站歪了，角度就不對</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="同一個膝角 92° 的深蹲，從不同方向拍。紅線是我們的程式量到的，虛線是公式的預測。"><!--FIGURE view--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 316" width="520" height="316" role="img" aria-label="方向造成的角度誤差" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>方向造成的角度誤差</title>
+<defs>
+<marker id="view-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="view-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="view-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="view-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="view-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="316" fill="#fff"/>
+<rect x="56" y="28" width="183" height="208" fill="#e3f5ea"/>
+<text x="147.7" y="48.0" font-size="16" fill="#1f8a4c" text-anchor="middle" font-weight="700">可以計數</text>
+<path d="M56.0 202.7 L496.0 202.7" fill="none" stroke="#D7263D" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="494.0" y="195.7" font-size="15" fill="#D7263D" text-anchor="end">95°：算到底的門檻</text>
+<path d="M56.0 217.0 L70.7 216.8 L85.3 216.3 L100.0 215.5 L114.7 214.3 L129.3 212.8 L144.0 210.9 L158.7 208.7 L173.3 206.2 L188.0 203.3 L202.7 200.0 L217.3 196.4 L232.0 192.4 L246.7 188.0 L261.3 183.2 L276.0 178.0 L290.7 172.3 L305.3 166.3 L320.0 159.8 L334.7 152.9 L349.3 145.5 L364.0 137.6 L378.7 129.2 L393.3 120.3 L408.0 110.9 L422.7 101.0 L437.3 90.6 L452.0 79.6 L466.7 68.1 L481.3 56.0 L496.0 43.4" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<path d="M56.0 219.3 L129.3 219.8 L202.7 211.2 L239.3 203.1 L276.0 192.2 L349.3 162.2 L386.0 141.7 L496.0 57.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="219.3" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="129.3" cy="219.8" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="202.7" cy="211.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="239.3" cy="203.1" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="276.0" cy="192.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="349.3" cy="162.2" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="386.0" cy="141.7" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<circle cx="496.0" cy="57.0" r="5" fill="#D7263D" stroke="#fff" stroke-width="1.6"/>
+<path d="M56.0 236.0 L500.0 236.0" fill="none" stroke="#d5d8dd" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="56.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">90°</text>
+<text x="166.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">75°</text>
+<text x="276.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">60°</text>
+<text x="386.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">45°</text>
+<text x="496.0" y="256.0" font-size="15.5" fill="#5d626a" text-anchor="middle">30°</text>
+<text x="48.0" y="231.5" font-size="15.5" fill="#5d626a" text-anchor="end">90°</text>
+<text x="48.0" y="183.9" font-size="15.5" fill="#5d626a" text-anchor="end">100°</text>
+<text x="48.0" y="136.2" font-size="15.5" fill="#5d626a" text-anchor="end">110°</text>
+<text x="48.0" y="88.6" font-size="15.5" fill="#5d626a" text-anchor="end">120°</text>
+<text x="276.0" y="278.0" font-size="15.5" fill="#5d626a" text-anchor="middle">鏡頭方向（90° = 正側面），真實膝角 92°</text>
+<path d="M104.0 300.0 L136.0 300.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="144.0" y="305.0" font-size="15.5" fill="#23262b" text-anchor="start">量到的</text>
+<path d="M262.0 300.0 L294.0 300.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<text x="302.0" y="305.0" font-size="15.5" fill="#23262b" text-anchor="start">公式預測</text>
+</svg><!--/FIGURE--></div><figcaption>同一個膝角 92° 的深蹲，從不同方向拍。紅線是我們的程式量到的，虛線是公式的預測。</figcaption></figure>
+<p>假設動作在身體的側面平面上，鏡頭與正面的夾角是 φ（90° 是正側面），水平方向會縮短成 sin φ 倍，於是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mtext mathvariant="normal">量到</mtext></msub><mo>=</mo><mn>2</mn><mo>arctan</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mo>tan</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>sin</mo><mi>φ</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>θ</mi></mrow></semantics></math></p>
+<p>結論是：<strong>站歪時，深蹲看起來比實際淺</strong>。所以錯誤偏向少算，不是多算。60° 以下，合格的深蹲會被看成超過 95°，因此側面動作要求 65–90°。</p>
+<div class="lab"><h4>自己試試看：站歪與節奏怎麼影響結果</h4><p>拖動滑桿，看標準深蹲的這一下算不算。角度用上面的公式計算，判斷用第 5 章的門檻。這是說明用的簡化示範，不是產品的程式。</p>
+<div class="labgrid"><div class="ctl">
+<label for="l-knee">真實的最低膝角 <output id="o-knee"></output></label><input type="range" id="l-knee" min="60" max="140" value="92">
+<label for="l-view">拍攝方向（90° 是正側面） <output id="o-view"></output></label><input type="range" id="l-view" min="30" max="90" value="85">
+<label for="l-down">下降時間 <output id="o-down"></output></label><input type="range" id="l-down" min="0.2" max="2" step="0.05" value="1">
+<label for="l-up">上升時間 <output id="o-up"></output></label><input type="range" id="l-up" min="0.1" max="2" step="0.05" value="0.8">
+</div><div class="res"><svg viewBox="0 0 300 190" role="img" aria-label="量到的膝角" id="l-svg"></svg><p id="l-out" aria-live="polite"></p></div></div></div>
+<h3 id="視角合約看不準就不說話">4.4　視角合約：看不準就不說話</h3>
+<p>我們把「每個量測在哪個方向可以相信」寫成一張表：</p>
+<ul>
+<li><strong>可靠</strong>：正常判斷。</li>
+<li><strong>勉強</strong>：門檻放寬 1.25 倍。</li>
+<li><strong>不可靠</strong>：完全不判斷，也不出聲。</li>
+</ul>
+<p>例如膝蓋內夾要從正面看，深蹲計數要從側面看。側面深蹲時，內夾提醒就是關閉的。我們選擇<strong>沉默而不是猜測</strong>，因為亂提醒幾次之後，使用者就不會再聽任何提醒。</p>
+<h3 id="七項架機檢查">4.5　七項架機檢查</h3>
+<p>全身入鏡、距離、鏡頭水平、方向、光線、站穩、只有一個人。每一項都對應一種誤差。例如距離：人在畫面裡越小，抖動換算成角度就越大，2.5 公尺時是 0.72°，8 公尺時變成 2.25°。所以要求身體佔畫面的 45–85%。</p>
+<h3 id="有人走過去怎麼辦">4.6　有人走過去怎麼辦</h3>
+<p>程式記住使用者的軀幹位置、大小與衣服顏色，<strong>不做人臉辨識</strong>。兩個人分不清楚時會暫停。開始計數後，程式永遠不會自己換人：跟丟只是少算一下，跟錯人則會把別人的動作算進來。</p>
+<h2 id="c5">5　一下怎麼算</h2>
+<h3 id="為什麼不能寫膝角小於-95-就加一">5.1　為什麼不能寫「膝角小於 95° 就加一」</h3>
+<ul>
+<li>在 95° 附近抖動，會連續加好幾次。</li>
+<li>蹲著不站起來，也會加。</li>
+<li>坐在椅子上，也會加。</li>
+</ul>
+<p>所以「一下」不是一個姿勢，而是<strong>一段完整的路徑</strong>：從站直出發，蹲到底，再回到站直。</p>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="計數狀態機。數字是標準深蹲的門檻。"><!--FIGURE state_machine--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400" role="img" aria-label="次數狀態機" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>次數狀態機</title>
+<defs>
+<marker id="state_machine-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="state_machine-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="state_machine-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="state_machine-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="state_machine-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="400" fill="#fff"/>
+<rect x="14" y="20" width="126" height="54" rx="14" fill="#f7f8fa" stroke="#3a3f4a" stroke-width="2.2"/>
+<text x="77.0" y="44.0" font-size="17" fill="#23262b" text-anchor="middle" font-weight="700">SETUP</text>
+<text x="77.0" y="64.0" font-size="14.5" fill="#5d626a" text-anchor="middle">還沒就位</text>
+<rect x="197" y="20" width="126" height="54" rx="14" fill="#e3f5ea" stroke="#1f8a4c" stroke-width="2.2"/>
+<text x="260.0" y="44.0" font-size="17" fill="#23262b" text-anchor="middle" font-weight="700">TOP</text>
+<text x="260.0" y="64.0" font-size="14.5" fill="#5d626a" text-anchor="middle">站直</text>
+<rect x="36" y="172" width="126" height="54" rx="14" fill="#fff" stroke="#3a3f4a" stroke-width="2.2"/>
+<text x="99.0" y="196.0" font-size="17" fill="#23262b" text-anchor="middle" font-weight="700">DESCEND</text>
+<text x="99.0" y="216.0" font-size="14.5" fill="#5d626a" text-anchor="middle">往下</text>
+<rect x="197" y="322" width="126" height="54" rx="14" fill="#fdecee" stroke="#D7263D" stroke-width="2.2"/>
+<text x="260.0" y="346.0" font-size="17" fill="#23262b" text-anchor="middle" font-weight="700">BOTTOM</text>
+<text x="260.0" y="366.0" font-size="14.5" fill="#5d626a" text-anchor="middle">到底</text>
+<rect x="358" y="172" width="126" height="54" rx="14" fill="#fff" stroke="#3a3f4a" stroke-width="2.2"/>
+<text x="421.0" y="196.0" font-size="17" fill="#23262b" text-anchor="middle" font-weight="700">ASCEND</text>
+<text x="421.0" y="216.0" font-size="14.5" fill="#5d626a" text-anchor="middle">往上</text>
+<path d="M140.0 47.0 L194.0 47.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#state_machine-ink)"/>
+<text x="167.0" y="36.0" font-size="15" fill="#23262b" text-anchor="middle" font-weight="700">≥165°</text>
+<path d="M215 76 C190 110 150 130 122 169" fill="none" stroke="#3a3f4a" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="110.0" y="116.0" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">&lt;155°</text>
+<path d="M100 228 C110 280 150 320 194 342" fill="none" stroke="#3a3f4a" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="76.0" y="296.0" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">≤95°</text>
+<path d="M325 342 C370 320 410 280 420 229" fill="none" stroke="#3a3f4a" stroke-width="2.4" marker-end="url(#state_machine-ink)"/>
+<text x="424.0" y="300.0" font-size="16" fill="#23262b" text-anchor="start" font-weight="700">≥105°</text>
+<path d="M420 170 C410 120 370 80 326 56" fill="none" stroke="#1f8a4c" stroke-width="3" marker-end="url(#state_machine-ok)"/>
+<text x="394.0" y="92.0" font-size="16" fill="#1f8a4c" text-anchor="start" font-weight="700">≥165°</text>
+<text x="394.0" y="112.0" font-size="15" fill="#1f8a4c" text-anchor="start">判定這一下</text>
+<path d="M160 178 C200 150 232 120 246 78" fill="none" stroke="#b26a00" stroke-width="2.4" marker-end="url(#state_machine-warn)" stroke-dasharray="6 5"/>
+<text x="240.0" y="122.0" font-size="15" fill="#b26a00" text-anchor="start">沒到底就回來：</text>
+<text x="240.0" y="141.0" font-size="15" fill="#b26a00" text-anchor="start" font-weight="700">半程，不算</text>
+<path d="M352 208 C310 230 280 270 268 319" fill="none" stroke="#3a3f4a" stroke-width="1.8" marker-end="url(#state_machine-ink)" stroke-dasharray="4 5"/>
+<text x="222.0" y="236.0" font-size="14.5" fill="#5d626a" text-anchor="start">又往下：</text>
+<text x="222.0" y="254.0" font-size="14.5" fill="#5d626a" text-anchor="start">同一下</text>
+</svg><!--/FIGURE--></div><figcaption>計數狀態機。數字是標準深蹲的門檻。</figcaption></figure>
+<h3 id="狀態機的判斷句">5.2　狀態機的判斷句</h3>
+<div class="rules">
+<ol type="1">
+<li><strong>如果</strong>膝角 ≥ 165° 並維持 0.12 秒，<strong>則</strong>認定站直，可以開始。</li>
+<li><strong>如果</strong>膝角降到 155° 以下，<strong>則</strong>這一下開始。</li>
+<li><strong>如果</strong>膝角 ≤ 95°，<strong>則</strong>認定蹲到底。</li>
+<li><strong>如果</strong>還沒到底就回到 165°，<strong>則</strong>結束，判為<strong>半程</strong>。</li>
+<li><strong>如果</strong>到底後回升到 105° 以上，<strong>則</strong>視為正在站起。</li>
+<li><strong>如果</strong>又沉回 95° 以下，<strong>則</strong>仍是<strong>同一下</strong>。</li>
+<li><strong>如果</strong>回到 165° 並維持 0.12 秒，<strong>則</strong>結束這一下，開始判定。</li>
+<li><strong>如果</strong>超過 10 秒，或超過 0.5 秒看不到關節，<strong>則</strong>結束並說明原因。</li>
+</ol>
+</div>
+<p>結束時的判定：</p>
+<div class="rules">
+<ul>
+<li><strong>如果</strong>沒有到底，<strong>則</strong>無效：半程。</li>
+<li><strong>如果</strong>下降不到 0.50 秒，<strong>則</strong>無效：彈震，代表是掉下去的。</li>
+<li><strong>如果</strong>上升不到 0.30 秒，<strong>則</strong>無效：太快。</li>
+<li><strong>如果</strong>過程中觸發塌腰，<strong>則</strong>無效。</li>
+<li><strong>以上都沒有</strong>，才是有效的一下。</li>
+</ul>
+</div>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="正式的計數程式處理三下合成深蹲的結果。第 2 下最低只到 108°，沒有到底就站起來。"><!--FIGURE counting_curve--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Heiti TC',sans-serif">
+<title id="counting_curve-t">標準深蹲的計數曲線</title><desc id="counting_curve-d">合成人偶做三下深蹲：77.0 度有效、108.0 度半程不算、91.8 度有效</desc>
+<defs><marker id="counting_curve-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5668"/></marker><marker id="counting_curve-al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker><marker id="counting_curve-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker><marker id="counting_curve-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker></defs>
+<rect width="1200" height="560" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" fill="#23262b" text-anchor="start" font-weight="700">標準深蹲：膝角曲線與狀態機的判斷</text>
+<text x="30" y="63" font-size="14" fill="#5d626a" text-anchor="start">合成人偶的資料，由正式的計數程式產生；不是真人準確度</text>
+<rect x="175.5" y="92" width="194.4" height="378" fill="#e3f5ea"/>
+<rect x="438.1" y="92" width="184.2" height="378" fill="#fdeeee"/>
+<rect x="690.6" y="92" width="187.6" height="378" fill="#e3f5ea"/>
+<line x1="80" y1="167.6" x2="960" y2="167.6" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="161.60000000000002" font-size="13.5" fill="#23262b" text-anchor="start" font-weight="700">top_enter 165°</text>
+<text x="972" y="177.60000000000002" font-size="12.5" fill="#5d626a" text-anchor="start">站直：回到這裡才結束一下</text>
+<line x1="80" y1="196.4" x2="960" y2="196.4" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="210.39999999999998" font-size="13.5" fill="#23262b" text-anchor="start" font-weight="700">descend_enter 155°</text>
+<text x="972" y="226.39999999999998" font-size="12.5" fill="#5d626a" text-anchor="start">低於這裡才開始一下</text>
+<line x1="80" y1="340.4" x2="960" y2="340.4" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="334.4" font-size="13.5" fill="#23262b" text-anchor="start" font-weight="700">bottom_exit 105°</text>
+<text x="972" y="350.4" font-size="12.5" fill="#5d626a" text-anchor="start">高於這裡才算離開底部</text>
+<line x1="80" y1="369.2" x2="960" y2="369.2" stroke="#7b8797" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="972" y="383.2" font-size="13.5" fill="#23262b" text-anchor="start" font-weight="700">bottom_enter 95°</text>
+<text x="972" y="399.2" font-size="12.5" fill="#5d626a" text-anchor="start">低於這裡才算蹲到底</text>
+<text x="70" y="474.0" font-size="12.5" fill="#5d626a" text-anchor="end">60°</text>
+<text x="70" y="416.4" font-size="12.5" fill="#5d626a" text-anchor="end">80°</text>
+<text x="70" y="358.8" font-size="12.5" fill="#5d626a" text-anchor="end">100°</text>
+<text x="70" y="301.20000000000005" font-size="12.5" fill="#5d626a" text-anchor="end">120°</text>
+<text x="70" y="243.6" font-size="12.5" fill="#5d626a" text-anchor="end">140°</text>
+<text x="70" y="186.0" font-size="12.5" fill="#5d626a" text-anchor="end">160°</text>
+<text x="70" y="128.40000000000003" font-size="12.5" fill="#5d626a" text-anchor="end">180°</text>
+<text x="30" y="86" font-size="13" fill="#5d626a" text-anchor="start">膝角</text>
+<polyline fill="none" stroke="#D7263D" stroke-width="2.4" stroke-linejoin="round" points="80.0,124.9 83.4,124.7 86.9,124.7 90.2,124.7 93.6,125.2 97.1,125.4 100.5,125.1 103.8,124.7 107.3,126.4 110.7,126.0 114.1,125.8 117.6,125.8 120.9,125.1 124.3,125.0 127.8,125.4 131.2,124.8 134.5,124.5 138.0,125.0 141.4,125.2 144.8,125.1 148.3,126.3 151.6,126.2 155.0,128.3 158.5,132.0 161.9,134.7 165.2,138.9 168.7,146.8 172.1,154.0 175.5,162.9 178.9,169.4 182.3,181.1 185.7,193.8 189.2,205.2 192.6,217.0 195.9,227.9 199.4,239.3 202.8,252.2 206.2,268.6 209.6,277.4 213.0,289.7 216.4,302.9 219.9,313.8 223.3,327.4 226.6,338.3 230.1,350.1 233.5,359.5 236.9,370.4 240.3,379.3 243.7,387.1 247.1,396.8 250.6,401.5 254.0,407.3 257.3,410.8 260.8,415.0 264.2,417.5 267.6,418.9 271.0,420.9 274.4,420.9 277.8,420.3 281.3,419.6 284.7,418.1 288.0,416.7 291.5,413.6 294.9,409.5 298.3,402.3 301.7,393.5 305.1,385.1 308.5,375.3 312.0,364.0 315.3,351.3 318.7,338.4 322.2,326.9 325.6,315.3 329.0,302.0 332.4,289.6 335.8,274.9 339.2,265.5 342.7,251.0 346.0,239.2 349.4,226.0 352.9,216.4 356.3,202.5 359.7,190.2 363.1,181.4 366.5,175.5 369.9,160.1 373.4,151.0 376.7,145.4 380.1,138.7 383.6,134.8 387.0,130.2 390.4,129.1 393.8,127.7 397.2,127.2 400.6,125.5 404.1,125.0 407.4,126.1 410.8,127.9 414.3,128.2 417.7,130.8 421.1,133.1 424.5,138.2 427.9,144.7 431.3,148.8 434.8,155.5 438.1,162.8 441.5,172.0 445.0,175.3 448.4,187.2 451.7,194.1 455.2,202.4 458.6,213.2 462.0,219.8 465.5,228.1 468.8,238.7 472.2,248.2 475.7,256.5 479.1,265.7 482.4,274.6 485.9,280.9 489.3,287.3 492.7,294.1 496.2,299.7 499.5,304.4 502.9,311.2 506.4,316.8 509.8,319.1 513.1,322.2 516.6,324.4 520.0,326.7 523.4,329.6 526.9,331.5 530.2,331.7 533.6,330.8 537.1,330.2 540.5,328.2 543.8,326.8 547.3,325.7 550.7,324.2 554.1,319.2 557.6,313.5 560.9,307.9 564.3,301.6 567.8,293.7 571.2,285.9 574.5,279.1 578.0,272.5 581.4,262.1 584.8,253.0 588.3,242.2 591.6,233.1 595.0,224.2 598.5,209.9 601.9,203.2 605.2,194.6 608.7,189.7 612.1,184.3 615.5,173.6 618.9,170.3 622.3,164.2 625.7,155.2 629.2,150.3 632.6,147.3 635.9,139.9 639.4,134.8 642.8,131.5 646.2,127.9 649.6,127.1 653.0,126.9 656.4,126.2 659.9,127.6 663.3,127.9 666.6,128.9 670.1,129.9 673.5,132.7 676.9,136.5 680.3,141.2 683.7,147.1 687.1,153.8 690.6,163.3 694.0,175.0 697.3,181.9 700.8,192.5 704.2,201.0 707.6,213.1 711.0,223.7 714.4,229.6 717.8,241.7 721.3,252.9 724.7,261.9 728.0,275.9 731.5,284.9 734.9,294.4 738.3,303.7 741.7,315.0 745.1,324.8 748.5,330.3 752.0,340.1 755.3,345.6 758.7,354.3 762.2,358.6 765.6,363.0 769.0,367.9 772.4,370.8 775.8,374.5 779.2,375.5 782.7,375.9 786.0,377.3 789.4,378.5 792.9,377.7 796.3,375.0 799.7,372.2 803.1,368.7 806.5,365.3 809.9,359.5 813.4,353.5 816.7,347.3 820.1,338.6 823.6,329.9 827.0,322.1 830.4,308.8 833.8,300.3 837.2,286.7 840.6,274.1 844.1,266.4 847.4,258.9 850.8,246.0 854.3,235.7 857.7,222.7 861.1,213.7 864.5,203.3 867.9,194.1 871.3,186.1 874.8,178.4 878.1,166.6 881.5,158.2 885.0,151.0 888.4,145.9 891.7,140.3 895.2,135.3 898.6,130.4 902.0,129.2 905.5,127.2 908.8,126.1 912.2,125.1 915.7,125.8 919.1,126.3 922.4,128.1 925.9,129.1 929.3,133.9 932.7,136.4 936.2,143.9 939.5,150.4 942.9,159.3 946.4,172.0 949.8,182.1 953.1,194.7 956.6,206.4 960.0,218.6"/>
+<circle cx="274.4" cy="420.9" r="5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="274.4186046511628" y="442.9248" font-size="13.5" fill="#23262b" text-anchor="middle">最低 77.0°</text>
+<text x="274.4186046511628" y="112" font-size="15.5" fill="#1f8a4c" text-anchor="middle" font-weight="700">✓ 有效</text>
+<circle cx="530.2" cy="331.7" r="5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="530.2325581395348" y="353.67359999999996" font-size="13.5" fill="#23262b" text-anchor="middle">最低 108.0°</text>
+<text x="530.2325581395348" y="112" font-size="15.5" fill="#D7263D" text-anchor="middle" font-weight="700">✗ 不算：半程</text>
+<circle cx="789.4" cy="378.5" r="5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="789.4232558139535" y="400.5024" font-size="13.5" fill="#23262b" text-anchor="middle">最低 91.8°</text>
+<text x="789.4232558139535" y="112" font-size="15.5" fill="#1f8a4c" text-anchor="middle" font-weight="700">✓ 有效</text>
+<line x1="80" y1="470" x2="960" y2="470" stroke="#8a97a8"/>
+<text x="90.23255813953489" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">1 s</text>
+<text x="192.5581395348837" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">2 s</text>
+<text x="294.8837209302326" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">3 s</text>
+<text x="397.2093023255814" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">4 s</text>
+<text x="499.5348837209302" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">5 s</text>
+<text x="601.860465116279" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">6 s</text>
+<text x="704.186046511628" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">7 s</text>
+<text x="806.5116279069767" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">8 s</text>
+<text x="908.8372093023256" y="488" font-size="12.5" fill="#5d626a" text-anchor="middle">9 s</text>
+<rect x="103.8" y="502" width="98.6" height="26" fill="#e3f5ea" stroke="#fff" stroke-width="1.5"/>
+<text x="153.1279069767442" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">TOP</text>
+<rect x="202.8" y="502" width="33.7" height="26" fill="#F4A3AE" stroke="#fff" stroke-width="1.5"/>
+<rect x="236.9" y="502" width="81.5" height="26" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<text x="277.60697674418606" y="520" font-size="11.5" fill="#fff" text-anchor="middle">BOTTOM</text>
+<rect x="318.7" y="502" width="64.4" height="26" fill="#f8cfd5" stroke="#fff" stroke-width="1.5"/>
+<text x="350.9232558139535" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">ASCEND</text>
+<rect x="383.6" y="502" width="84.9" height="26" fill="#e3f5ea" stroke="#fff" stroke-width="1.5"/>
+<text x="426.0302325581396" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">TOP</text>
+<rect x="468.8" y="502" width="166.7" height="26" fill="#F4A3AE" stroke="#fff" stroke-width="1.5"/>
+<text x="552.1976744186047" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">DESCEND</text>
+<rect x="635.9" y="502" width="81.5" height="26" fill="#e3f5ea" stroke="#fff" stroke-width="1.5"/>
+<text x="676.6767441860464" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">TOP</text>
+<rect x="717.8" y="502" width="54.2" height="26" fill="#F4A3AE" stroke="#fff" stroke-width="1.5"/>
+<rect x="772.4" y="502" width="47.3" height="26" fill="#D7263D" stroke="#fff" stroke-width="1.5"/>
+<rect x="820.1" y="502" width="71.3" height="26" fill="#f8cfd5" stroke="#fff" stroke-width="1.5"/>
+<text x="855.746511627907" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">ASCEND</text>
+<rect x="891.7" y="502" width="71.3" height="26" fill="#e3f5ea" stroke="#fff" stroke-width="1.5"/>
+<text x="927.3744186046512" y="520" font-size="11.5" fill="#23262b" text-anchor="middle">TOP</text>
+<text x="972" y="520" font-size="12.5" fill="#5d626a" text-anchor="start">狀態機目前的狀態</text>
+</svg><!--/FIGURE--></div><figcaption>正式的計數程式處理三下合成深蹲的結果。第 2 下最低只到 108°，沒有到底就站起來。</figcaption></figure>
+<h3 id="三個可以說明理由的性質">5.3　三個可以說明理由的性質</h3>
+<p><strong>不會重複計數。</strong> 要多算一下，角度必須從 165° 降到 95° 再回來。任何小於 70° 的抖動都做不到。</p>
+<p><strong>站著不會產生嘗試。</strong> 膝角平均 163°、抖動 2°，站 10 分鐘：我們的設計產生 0 次嘗試。拿掉 165° 與 155° 之間的差距和 0.12 秒停留，會變成 2,365 次。</p>
+<p><strong>看不見只會少算。</strong> 「不知道」不會觸發任何狀態改變，所以遮擋不會造成多算。但這只適用於程式<strong>知道自己看不見</strong>的時候，例外在第 12 章。</p>
+<div class="key">
+<p><strong>容易說錯的一點</strong></p>
+<p>「95° 進入、105° 離開」的差距，<strong>不是</strong>用來避免重複計數的。避免重複的是「必須回到 165°」。底部的差距只避免狀態一直閃爍：同一段資料，每一下的狀態改變是 4.0 次；沒有差距時是 16.9 次，但次數一樣正確。</p>
+</div>
+<h2 id="c6">6　每個動作的判斷句</h2>
+<figure class="fig wide" style="--mw:720px"><div class="scroll" tabindex="0" role="group" aria-label="五類動作各看哪個角度。"><!--FIGURE angles--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 318" width="1000" height="318" role="img" aria-label="各動作的關鍵夾角" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>各動作的關鍵夾角</title>
+<defs>
+<marker id="angles-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="angles-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="angles-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="angles-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="angles-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="1000" height="318" fill="#fff"/>
+<rect x="6" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M18.0 212.0 L186.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="102.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">深蹲</text>
+<text x="102.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">膝角 ≤ 95° 算到底</text>
+<text x="102.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">≥ 165° 才結束</text>
+<path d="M98.0 82.0 L68.0 142.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68.0 142.0 L128.0 148.0 L118.0 204.0 L140.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M100.0 86.0 L154.0 92.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="110.0" cy="54.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M101.1 145.3 A27 27 0 0 0 123.3 174.6" fill="none" stroke="#D7263D" stroke-width="4"/>
+<rect x="205" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M217.0 212.0 L385.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="301.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">伏地挺身</text>
+<text x="301.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">肘角 ≤ 90° 算到底</text>
+<text x="301.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">身體傾角 −40–45°</text>
+<path d="M345.0 150.0 L289.0 168.0 L225.0 196.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M225.0 196.0 L221.0 207.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M345.0 150.0 L305.0 158.0 L317.0 205.0 L333.0 207.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="371.0" cy="138.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M328.5 153.3 A24 24 0 0 1 310.9 181.3" fill="none" stroke="#D7263D" stroke-width="4"/>
+<rect x="404" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M416.0 212.0 L584.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="500.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">棒式</text>
+<text x="500.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">身體線 −10–+8°</text>
+<text x="500.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">肩膀撐起 h ≥ 0.25</text>
+<path d="M540.0 146.0 L486.0 164.0 L424.0 190.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M424.0 190.0 L420.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M540.0 146.0 L538.0 204.0 L576.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="568.0" cy="134.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M424.0 174.0 L534.0 126.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M516.0 160.0 L516.0 202.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#angles-teal)" marker-start="url(#angles-teal)"/>
+<text x="496.0" y="192.0" font-size="18" fill="#1f6f78" text-anchor="start" font-weight="700">h</text>
+<rect x="603" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M615.0 212.0 L783.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="699.0" y="240.0" font-size="18" fill="#23262b" text-anchor="middle" font-weight="700">開合跳</text>
+<text x="699.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">手臂 ≥ 125°，而且</text>
+<text x="699.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">腳距 &gt; 1.45 倍肩寬</text>
+<path d="M699.0 78.0 L699.0 134.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L661.0 26.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 80.0 L737.0 26.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L655.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M699.0 134.0 L743.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="699.0" cy="50.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M718.6 54.2 A34 34 0 0 1 699.0 116.0" fill="none" stroke="#D7263D" stroke-width="4"/>
+<path d="M663.0 188.0 L735.0 188.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#angles-teal)" marker-start="url(#angles-teal)"/>
+<rect x="802" y="6" width="192" height="306" rx="14" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<path d="M814.0 212.0 L982.0 212.0" fill="none" stroke="#c4c8cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="898.0" y="240.0" font-size="18" fill="#b26a00" text-anchor="middle" font-weight="700">抬腿（beta）</text>
+<text x="898.0" y="264.0" font-size="15" fill="#5d626a" text-anchor="middle">髖角 ≤ 110° 算抬到頂</text>
+<text x="898.0" y="284.0" font-size="15" fill="#5d626a" text-anchor="middle">兩腿都要看得到</text>
+<path d="M848.0 196.0 L912.0 200.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M912.0 200.0 L920.0 142.0 L930.0 84.0" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M852.0 200.0 L894.0 206.0" fill="none" stroke="#3a3f4a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="826.0" cy="190.0" r="14" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M882.1 198.1 A30 30 0 0 1 916.6 170.4" fill="none" stroke="#D7263D" stroke-width="4"/>
+</svg><!--/FIGURE--></div><figcaption>五類動作各看哪個角度。</figcaption></figure>
+<h3 id="深蹲側面">6.1　深蹲（側面）</h3>
+<p><strong>看的角度</strong>：膝角＝髖、膝、踝。站直約 180°，越蹲越小。</p>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>動作卡</th>
+<th>站直</th>
+<th>到底</th>
+<th>為什麼不同</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>標準</td>
+<td>≥ 165°</td>
+<td>≤ <strong>95°</strong></td>
+<td>大腿接近水平</td>
+</tr>
+<tr class="even">
+<td>坐椅子</td>
+<td>≥ 165°</td>
+<td>≤ <strong>115°</strong></td>
+<td>椅子的高度限制了深度，初學者也做得到</td>
+</tr>
+<tr class="odd">
+<td>寬站距</td>
+<td>≥ 165°</td>
+<td>≤ <strong>100°</strong></td>
+<td>站距是肩寬的 1.4–2.0 倍</td>
+</tr>
+<tr class="even">
+<td>分腿蹲</td>
+<td>≥ 150°</td>
+<td>≤ <strong>100°</strong></td>
+<td>只看前腳，而且用三維角度，避免後腳干擾</td>
+</tr>
+</tbody>
+</table></div>
+<p>標準深蹲的最低膝角在 <strong>40–95°</strong> 都可以。下降至少 0.50 秒，上升至少 0.30 秒。</p>
+<h3 id="伏地挺身側面">6.2　伏地挺身（側面）</h3>
+<p><strong>看的角度</strong>：肘角＝肩、肘、腕；身體傾角＝髖到肩的連線和地面的夾角；身體線＝肩、髖、踝偏離直線幾度，正數是塌腰。</p>
+<div class="rules">
+<ol type="1">
+<li><strong>前提：如果</strong>身體傾角不在 −40° 到 45°，<strong>則</strong>不判斷。站著時手也是直的，沒有這一句，站著彎手就會被算進去。</li>
+<li><strong>如果</strong>肘角 ≥ 160°，<strong>則</strong>認定手臂伸直。</li>
+<li><strong>如果</strong>肘角 ≤ <strong>90°</strong>，<strong>則</strong>認定到底，上臂接近水平。</li>
+<li><strong>如果</strong>身體線超過 <strong>10°</strong> 並持續 0.1 秒，<strong>則</strong>提醒塌腰，而且這一下無效。</li>
+</ol>
+</div>
+<p>最低肘角在 <strong>40–90°</strong> 都可以。下降至少 0.40 秒，上升至少 0.25 秒。</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>變化</th>
+<th>到底</th>
+<th>改了什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>扶牆</td>
+<td>≤ 100°</td>
+<td>身體是斜的，傾角改為 30–90°</td>
+</tr>
+<tr class="even">
+<td>手撐椅子</td>
+<td>≤ 95°</td>
+<td>傾角 −10–65°</td>
+</tr>
+<tr class="odd">
+<td>跪姿</td>
+<td>≤ 90°</td>
+<td>身體線改看<strong>膝蓋</strong>。小腿貼地，用腳踝算會一直誤報塌腰</td>
+</tr>
+<tr class="even">
+<td>窄距</td>
+<td>≤ 95°</td>
+<td>斜側面 45–65° 拍，才能同時看到手寬與肘角</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="棒式側面">6.3　棒式（側面）</h3>
+<p>棒式算的是<strong>時間</strong>。三個條件要同時成立，並先維持 0.6 秒：</p>
+<div class="rules">
+<ol type="1">
+<li><strong>如果</strong>身體線在 −10° 到 +8°，<strong>則</strong>是直的。超過 +8° 是塌腰，低於 −10° 是翹臀。</li>
+<li><strong>如果</strong>身體傾角在 −35° 到 40°，<strong>則</strong>是水平的。</li>
+<li><strong>如果</strong>肩膀比手肘高出至少 0.25 個軀幹長，<strong>則</strong>是<strong>撐起來</strong>的。</li>
+</ol>
+</div>
+<p>一超出範圍，有效時間<strong>立刻</strong>停止，不等確認。</p>
+<div class="key">
+<p><strong>第三條來自一次失敗</strong></p>
+<p>真人測試時，躺在地上被算成 31.3 秒的棒式。程式沒有寫錯：躺著的身體真的又直又平。是<strong>規則少寫了一條</strong>。撐著時，肩膀高出手肘 0.46–0.53 個軀幹長；躺著只有 0.10。取 0.25 之後，同一段錄檔變成 0 秒，其他 6 段正常的棒式最多只少 0.96 秒。</p>
+</div>
+<h3 id="開合跳正面">6.4　開合跳（正面）</h3>
+<p>手和腳必須<strong>同時</strong>到位，一個角度不夠，所以先把姿勢換成分數。寬度都除以肩寬。</p>
+<div class="rules">
+<ol type="1">
+<li><strong>如果</strong>兩腳距離 &lt; 0.83，<strong>而且</strong>兩手臂離身體都 &lt; 35°，<strong>則</strong>是收回，分數 180。</li>
+<li><strong>如果</strong>兩腳距離 &gt; <strong>1.45</strong>，兩腳都往外 &gt; 0.35，<strong>而且</strong>兩手臂都 ≥ <strong>125°</strong>，<strong>則</strong>是張開，分數 30。</li>
+<li><strong>否則</strong>是過渡，分數在 70–155。</li>
+<li>分數 ≤ 45 才算張開到底，回到 165 以上才結束。</li>
+</ol>
+</div>
+<p>過渡的最低分是 70，永遠到不了 45。所以<strong>只動手或只動腳，不可能被算進去</strong>。</p>
+<p>踏步版一次只動一腳：兩腳距離 &gt; 1.1，一腳往外 &gt; 0.62，另一腳 &lt; 0.30。交叉版收回時，手腕與腳踝都要交叉。</p>
+<h3 id="抬腿與波比跳beta">6.5　抬腿與波比跳（beta）</h3>
+<p><strong>抬腿（側面）</strong>看髖角＝肩、髖、膝：放平 ≥ 160°，抬到頂 ≤ 110°。前提是軀幹要躺平，而且<strong>兩條腿都看得到</strong>。問題就在這裡：從側面看，近的腿常擋住遠的腿。這是拍攝角度的限制，調門檻解決不了。</p>
+<p><strong>波比跳</strong>判斷的是順序。先把每一幀分成站立、蹲撐、高棒式、低棒式或離地，再檢查順序：站立 → 蹲撐 → 棒式 → 蹲撐 → 站立 → 離地 → 落地。漏掉一步就是半程，並說明少了哪一步。還沒有真人驗證。</p>
+<h3 id="為什麼用規則不訓練一個模型">6.6　為什麼用規則，不訓練一個模型</h3>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th></th>
+<th>規則（我們的選擇）</th>
+<th>訓練分類模型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>需要的資料</td>
+<td>幾乎不需要</td>
+<td>每個動作都要很多人的標註</td>
+</tr>
+<tr class="even">
+<td>能說明原因</td>
+<td>能說出差幾度</td>
+<td>只有類別與信心</td>
+</tr>
+<tr class="odd">
+<td>能現場修改</td>
+<td>改設定檔，馬上生效</td>
+<td>要重新訓練</td>
+</tr>
+<tr class="even">
+<td>弱點</td>
+<td>每個動作要自己設計；沒想到的作弊方式擋不住</td>
+<td>可能學到我們沒想到的模式</td>
+</tr>
+</tbody>
+</table></div>
+<p>我們仍然使用深度學習，只是用在它最擅長的地方：<strong>找出關節在哪裡</strong>。</p>
+<h2 id="c7">7　提醒與檢討</h2>
+<h3 id="什麼時候該出聲">7.1　什麼時候該出聲</h3>
+<p>漏掉一次提醒，錯誤會多持續一下。誤報幾次，使用者會把聲音關掉，之後<strong>全部</strong>都漏掉。所以要五個條件都成立才說話：</p>
+<div class="rules">
+<ol type="1">
+<li><strong>如果</strong>現在是需要檢查的階段，</li>
+<li><strong>而且</strong>這個方向看得準，</li>
+<li><strong>而且</strong>關節看得清楚，</li>
+<li><strong>而且</strong>超過門檻<strong>持續</strong> 80–100 毫秒，</li>
+<li><strong>而且</strong> 4 秒內沒有說過同一句，<strong>則</strong>提醒。</li>
+</ol>
+</div>
+<p>語音是事先錄好的，前面有一聲短嗶，讓人在聽完句子前就有反應。目標是 200 毫秒以內；目前只量過音訊輸出這一段，約 19 毫秒，<strong>完整延遲還沒有量過</strong>。</p>
+<h3 id="檢討指出哪裡要改">7.2　檢討：指出哪裡要改</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="檢討畫面的標示方式"><!--FIGURE review--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" role="img" aria-label="修正標示" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>修正標示</title>
+<defs>
+<marker id="review-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="review-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="review-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="review-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="review-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="300" fill="#fff"/>
+<path d="M40.0 276.0 L300.0 276.0" fill="none" stroke="#c4c8cf" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138.0 54.0 L98.0 128.0" fill="none" stroke="#3a3f4a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M98.0 128.0 L196.0 176.0" fill="none" stroke="#D7263D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196.0 176.0 L182.0 270.0" fill="none" stroke="#D7263D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 270.0 L218.0 272.0" fill="none" stroke="#3a3f4a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="158.0" cy="26.0" r="17" fill="#3a3f4a" stroke="none" stroke-width="0"/>
+<path d="M196.0 176.0 L89.9 150.6" fill="none" stroke="#1f8a4c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<path d="M158.3 157.5 A42 42 0 0 0 189.8 217.5" fill="none" stroke="#23262b" stroke-width="3.4"/>
+<text x="92.0" y="218.0" font-size="24" fill="#23262b" text-anchor="start" font-weight="700">108°</text>
+<text x="316.0" y="60.0" font-size="15.5" fill="#5d626a" text-anchor="start">看到什麼</text>
+<text x="316.0" y="82.0" font-size="18" fill="#23262b" text-anchor="start" font-weight="700">膝蓋彎到 108°</text>
+<text x="316.0" y="122.0" font-size="15.5" fill="#5d626a" text-anchor="start">差多少</text>
+<text x="316.0" y="144.0" font-size="18" fill="#D7263D" text-anchor="start" font-weight="700">需要 95°，還差 13°</text>
+<text x="316.0" y="184.0" font-size="15.5" fill="#5d626a" text-anchor="start">應該到哪裡</text>
+<path d="M316.0 202.0 L360.0 202.0" fill="none" stroke="#1f8a4c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 9"/>
+<text x="370.0" y="208.0" font-size="17" fill="#1f8a4c" text-anchor="start" font-weight="700">大腿的目標位置</text>
+</svg><!--/FIGURE--></div><figcaption>檢討畫面的標示方式：量到 108°，需要 95°，差 13°。</figcaption></figure>
+<p>最大的風險是「檢討」和「計數」用兩套算法，說法不一致。我們的做法是錄下<strong>濾波前</strong>的骨架，檢討時用<strong>同一段程式</strong>重播，所以只要門檻沒改，角度與原因就和當時相同。</p>
+<p>自動選出要看的那一刻：</p>
+<ul>
+<li>深蹲與伏地挺身停在最深的一幀，棒式停在塌最多的一幀。</li>
+<li>先看第一個無效的；全部有效時，看最接近門檻的那一下。</li>
+<li>可以和<strong>自己</strong>做得最好的一下並排，用最低點對齊。</li>
+</ul>
+<p>綠色虛線是「剛好達標時，大腿應該在的位置」。膝蓋是 c、腳踝是 a、髖是 b、門檻是 T：把小腿的方向繞著膝蓋轉 T 度，長度用現在的大腿長。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><mi>c</mi><mo>+</mo><mo stretchy="false" form="prefix">∥</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mo>±</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mfrac><mrow><mi>a</mi><mo>−</mo><mi>c</mi></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac></mrow></semantics></math></p>
+<p>文字固定三行：<strong>看到什麼、差多少、下次怎麼做</strong>。一次只講一件事，順序是沒量完 → 安全 → 幅度 → 逾時 → 節奏。</p>
+</div><section class="part teal" id="p3"><div><h1>第三部　連線：手機、帳號與雲端</h1><p>資料怎麼傳、放在哪裡、誰能看，以及語言模型能做到哪裡。</p></div></section><div class="chap teal">
+<h2 id="c8">8　手機當鏡頭與多人對戰</h2>
+<h3 id="手機怎麼把資料送回筆電">8.1　手機怎麼把資料送回筆電</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="手機到筆電的路徑。連線由筆電主動建立。"><!--FIGURE phone--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 268" width="520" height="268" role="img" aria-label="手機資料的路徑" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>手機資料的路徑</title>
+<defs>
+<marker id="phone-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="phone-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="phone-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="phone-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="phone-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="268" fill="#fff"/>
+<rect x="8" y="40" width="152" height="128" rx="10" fill="#fdecee" stroke="#D7263D" stroke-width="2"/>
+<text x="20.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機</text>
+<text x="20.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">鏡頭</text>
+<text x="20.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">MediaPipe</text>
+<text x="20.0" y="127.0" font-size="15.5" fill="#5d626a" text-anchor="start">33 個點</text>
+<rect x="196" y="40" width="128" height="128" rx="10" fill="#fff6d6" stroke="#b26a00" stroke-width="2"/>
+<text x="208.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare</text>
+<text x="208.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">公開的</text>
+<text x="208.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">https 網址</text>
+<rect x="360" y="40" width="152" height="128" rx="10" fill="#f7f8fa" stroke="#3a3f4a" stroke-width="2"/>
+<text x="372.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電</text>
+<text x="372.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">檢查身分</text>
+<text x="372.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">佇列</text>
+<text x="372.0" y="127.0" font-size="15.5" fill="#5d626a" text-anchor="start">計數引擎</text>
+<path d="M161.0 88.0 L194.0 88.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<path d="M325.0 88.0 L358.0 88.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<path d="M194.0 126.0 L161.0 126.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<path d="M358.0 126.0 L325.0 126.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<path d="M436 38 C400 2 300 2 262 36" fill="none" stroke="#b26a00" stroke-width="2.4" marker-end="url(#phone-warn)" stroke-dasharray="6 5"/>
+<text x="260.0" y="14.0" font-size="15" fill="#b26a00" text-anchor="end" font-weight="700">筆電主動連出去</text>
+<path d="M14.0 198.0 L46.0 198.0" fill="none" stroke="#D7263D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-red)"/>
+<text x="56.0" y="203.0" font-size="16" fill="#23262b" text-anchor="start">骨架＋擷取時間，每秒約 57 kB</text>
+<path d="M46.0 226.0 L14.0 226.0" fill="none" stroke="#1f6f78" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#phone-teal)"/>
+<text x="56.0" y="231.0" font-size="16" fill="#23262b" text-anchor="start">次數、原因、語音代號、比分</text>
+<text x="14.0" y="258.0" font-size="15.5" fill="#5d626a" text-anchor="start">同一條 WebSocket；影像不離開手機</text>
+</svg><!--/FIGURE--></div><figcaption>手機到筆電的路徑。連線由筆電主動建立。</figcaption></figure>
+<ol type="1">
+<li>筆電上的 <code>cloudflared</code> <strong>主動</strong>連到 Cloudflare。手機的資料沿著這條連線回來，所以不用開放路由器的連接埠。</li>
+<li>手機掃 QR code 打開 https 網頁。瀏覽器只允許 https 網頁使用鏡頭，這是需要 Tunnel 的主要原因。</li>
+<li>手機<strong>自己</strong>算出 33 個關節點，每幀送出一則訊息，約 1.9 kB。每秒 30 幀約 57 kB。</li>
+<li>筆電判斷次數，再沿同一條 WebSocket 送回次數、原因與比分。</li>
+</ol>
+<p><strong>影像不離開手機。</strong> 判斷全部在筆電，所以每位玩家使用同一套規則。</p>
+<h3 id="網路卡住時為什麼不會數錯">8.2　網路卡住時，為什麼不會數錯</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="上排是手機拍攝（擷取）的時間，下排是到達筆電的時間。"><!--FIGURE timing--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 272" width="520" height="272" role="img" aria-label="擷取時間與到達時間" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>擷取時間與到達時間</title>
+<defs>
+<marker id="timing-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="timing-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="timing-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="timing-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="timing-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="272" fill="#fff"/>
+<text x="8.0" y="30.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">擷取</text>
+<text x="8.0" y="124.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">到達</text>
+<path d="M120.0 32.0 L128.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150.0 32.0 L162.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180.0 32.0 L186.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M210.0 32.0 L224.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M390.0 32.0 L402.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420.0 32.0 L427.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450.0 32.0 L460.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="120.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="150.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="180.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="210.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="240.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="270.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="300.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="330.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="360.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="390.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="420.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="450.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="128.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="162.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="186.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="224.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="111.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="104.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="97.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="90.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="402.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="427.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="460.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<rect x="224" y="132" width="136" height="26" rx="6" fill="#fdecee" stroke="none" stroke-width="0"/>
+<text x="292.0" y="150.0" font-size="15" fill="#D7263D" text-anchor="middle" font-weight="700">網路卡住 0.6 秒</text>
+<text x="8.0" y="192.0" font-size="15.5" fill="#D7263D" text-anchor="start">用到達時間：幾幀擠在一起，動作看起來變快</text>
+<text x="8.0" y="214.0" font-size="15.5" fill="#D7263D" text-anchor="start" font-weight="700">　→ 40 種網路只有 22 種數對</text>
+<text x="8.0" y="238.0" font-size="15.5" fill="#1f6f78" text-anchor="start">用擷取時間：間隔不變</text>
+<text x="8.0" y="258.0" font-size="15.5" fill="#1f6f78" text-anchor="start" font-weight="700">　→ 40 種全部數對</text>
+</svg><!--/FIGURE--></div><figcaption>上排是手機拍攝（擷取）的時間，下排是到達筆電的時間。</figcaption></figure>
+<p>網路卡 0.6 秒，積著的畫面會同時到達。如果用<strong>到達</strong>時間，下降時間變成接近 0，正常的一下會被判成彈震。所以改用手機的<strong>拍攝</strong>時間 c，加上一個固定的差 a₁ − c₁：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>−</mo><msub><mi>c</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><mo>⇒</mo><mspace width="0.278em"></mspace><msub><mi>τ</mi><mi>j</mi></msub><mo>−</mo><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow></semantics></math></p>
+<p>相減之後，網路延遲與兩邊時鐘的差都消失了。同一段 10 下的錄檔送過 40 種隨機網路：用拍攝時間 <strong>40 次全對</strong>，用到達時間只有 22 次。</p>
+<h3 id="多人怎麼公平">8.3　多人怎麼公平</h3>
+<ul>
+<li>每位玩家有自己的引擎、紀錄與通行碼，最多 4 人同時訓練；真人測過 2 人。</li>
+<li>所有人通過架機檢查後，才一起倒數 3 秒。</li>
+<li><strong>如果</strong>在倒數結束後開始，<strong>而且</strong>在 60 秒內開始，<strong>則</strong>這一下計分。時間到時做到一半的，給 1.5 秒完成。</li>
+<li>平手時依序比較：分數 → 有效比例 → 誰先達到。</li>
+</ul>
+<p><strong>魔王戰</strong>：每個有效的一下造成 10 點傷害，連續有效每次多 2 點，最多 20 點；一下無效就歸零。這獎勵穩定，不是速度。血量是 40 + 20 × 等級，打倒後接下一隻。</p>
+<h3 id="把筆電放上網路安全嗎">8.4　把筆電放上網路，安全嗎</h3>
+<ul>
+<li><strong>只開放必要的頁面。</strong> 手機鏡頭與加入房間以外，一律拒絕（403）。新增頁面時忘記分類，自動測試會失敗。</li>
+<li><strong>不能用 IP 判斷「是不是本機」。</strong> 經過 Tunnel 的連線，來源也是 127.0.0.1。改為檢查主機名稱與代理標頭。</li>
+<li><strong>每位玩家一組 96 位元的隨機通行碼</strong>，藏在 QR code 裡，重開就失效。</li>
+<li>限制：玩家可以送出假的骨架作弊。要防止就得把影像傳給主機，我們選擇保護隱私。</li>
+</ul>
+<h2 id="c9">9　等級與 Google 帳號</h2>
+<h3 id="個人標準上升看一組下降看兩天">9.1　個人標準：上升看一組，下降看兩天</h3>
+<div class="rules">
+<ul>
+<li><strong>如果</strong>有效數超過標準，<strong>而且</strong>有效比例 ≥ 80%，<strong>則</strong>標準增加差距的一半，至少 1 下。</li>
+<li><strong>如果</strong>課表中連續<strong>兩個訓練日</strong>都不到標準的 70%，<strong>則</strong>標準減少 10%。</li>
+</ul>
+</div>
+<p>例如標準 10 下、做到 16 下，下次的標準是 13 下，不是 16 下。一次表現特別好，不會讓下次的目標暴增；一天狀態不好，也不會馬上降級。</p>
+<h3 id="經驗值不鼓勵過量">9.2　經驗值：不鼓勵過量</h3>
+<ul>
+<li>難的動作分數較高：標準深蹲每下 0.6，標準伏地挺身每下 1.0。</li>
+<li>超過個人標準的部分是 1.5 倍，到標準的 3 倍為止。</li>
+<li>同一類動作，每天前 60 下全額，到 120 下一半，之後 0 分。</li>
+<li>第 n 級升到下一級需要 50 + 25(n − 1) 分。</li>
+</ul>
+<p>分數是一行一行附加的紀錄，總分由紀錄加總。每筆有唯一編號，所以重新整理不會重複加分。</p>
+<h3 id="google-登入做了什麼">9.3　Google 登入做了什麼</h3>
+<ol type="1">
+<li>使用者在 <strong>Google 的視窗</strong>輸入密碼。我們看不到密碼。</li>
+<li>Google 給瀏覽器一張簽過名的「身分證明」（ID token）。</li>
+<li>我們的後端檢查：是不是 Google 簽的、有沒有過期、是不是發給<strong>我們</strong>的、是不是這個瀏覽器剛才要求的。</li>
+<li>通過後，我們發給瀏覽器自己的登入憑證。伺服器只存它的<strong>雜湊</strong>，檔案外洩也不能直接拿來登入。</li>
+</ol>
+<p>我們只保存 Google 的固定編號與顯示名稱，不保存 email 與大頭照。</p>
+<div class="key">
+<p><strong>認證和授權是兩件事</strong></p>
+<p>認證回答「你是誰」，授權回答「你能看什麼」。登入之後，每個請求還會檢查資料是不是這位玩家的。猜到別人的錄檔編號，只會得到 404。</p>
+</div>
+<h2 id="c10">10　Google Cloud 部署</h2>
+<h3 id="資料放在哪裡">10.1　資料放在哪裡</h3>
+<figure class="fig" style="--mw:480px"><div class="scroll" tabindex="0" role="group" aria-label="雲端版的資料位置。瀏覽器不能直接接觸儲存空間。"><!--FIGURE cloud--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="520" height="372" role="img" aria-label="Google 版的資料放在哪裡" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>Google 版的資料放在哪裡</title>
+<defs>
+<marker id="cloud-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="cloud-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="cloud-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="cloud-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="cloud-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="372" fill="#fff"/>
+<rect x="8" y="8" width="150" height="268" rx="14" fill="#fdecee" stroke="#D7263D" stroke-width="2"/>
+<text x="83.0" y="34.0" font-size="17.5" fill="#23262b" text-anchor="middle" font-weight="700">前端</text>
+<text x="83.0" y="54.0" font-size="14.5" fill="#5d626a" text-anchor="middle">使用者的瀏覽器</text>
+<rect x="185" y="8" width="150" height="268" rx="14" fill="#e4f1f2" stroke="#1f6f78" stroke-width="2"/>
+<text x="260.0" y="34.0" font-size="17.5" fill="#23262b" text-anchor="middle" font-weight="700">後端</text>
+<text x="260.0" y="54.0" font-size="14.5" fill="#5d626a" text-anchor="middle">Cloud Run</text>
+<rect x="362" y="8" width="150" height="268" rx="14" fill="#fff6d6" stroke="#b26a00" stroke-width="2"/>
+<text x="437.0" y="34.0" font-size="17.5" fill="#23262b" text-anchor="middle" font-weight="700">永久儲存</text>
+<text x="437.0" y="54.0" font-size="14.5" fill="#5d626a" text-anchor="middle">bucket /data</text>
+<rect x="16" y="66" width="134" height="56" rx="8" fill="#fff" stroke="#D7263D" stroke-width="1.5"/>
+<text x="83.0" y="90.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">影像</text>
+<text x="83.0" y="111.0" font-size="14.5" fill="#5d626a" text-anchor="middle">算完就丟</text>
+<rect x="16" y="132" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="83.0" y="156.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">骨架</text>
+<text x="83.0" y="177.0" font-size="14.5" fill="#5d626a" text-anchor="middle">算出後送出</text>
+<rect x="16" y="208" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="83.0" y="232.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">登入 cookie</text>
+<text x="83.0" y="253.0" font-size="14.5" fill="#5d626a" text-anchor="middle">程式讀不到</text>
+<rect x="193" y="66" width="134" height="56" rx="8" fill="#fff" stroke="#1f6f78" stroke-width="1.5"/>
+<text x="260.0" y="90.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">檢查每個請求</text>
+<text x="260.0" y="111.0" font-size="14.5" fill="#5d626a" text-anchor="middle">這是誰的資料</text>
+<rect x="193" y="132" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="260.0" y="156.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">計數引擎</text>
+<text x="260.0" y="177.0" font-size="14.5" fill="#5d626a" text-anchor="middle">狀態在記憶體</text>
+<rect x="193" y="208" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="260.0" y="232.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">登入狀態</text>
+<text x="260.0" y="253.0" font-size="14.5" fill="#5d626a" text-anchor="middle">比對雜湊</text>
+<rect x="370" y="66" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="437.0" y="90.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">帳號、等級</text>
+<text x="437.0" y="111.0" font-size="14.5" fill="#5d626a" text-anchor="middle">編號與名稱</text>
+<rect x="370" y="132" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="437.0" y="156.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">錄檔</text>
+<text x="437.0" y="177.0" font-size="14.5" fill="#5d626a" text-anchor="middle">骨架與事件</text>
+<rect x="370" y="208" width="134" height="56" rx="8" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="437.0" y="232.0" font-size="16" fill="#23262b" text-anchor="middle" font-weight="700">登入雜湊</text>
+<text x="437.0" y="253.0" font-size="14.5" fill="#5d626a" text-anchor="middle">沒有原文</text>
+<path d="M151.0 160.0 L191.0 160.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-red)"/>
+<path d="M328.0 160.0 L368.0 160.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-teal)"/>
+<path d="M151.0 236.0 L191.0 236.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-ink)"/>
+<path d="M328.0 236.0 L368.0 236.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-ink)" marker-start="url(#cloud-ink)"/>
+<path d="M328.0 94.0 L368.0 94.0" fill="none" stroke="#1f6f78" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#cloud-teal)" marker-start="url(#cloud-teal)"/>
+<path d="M84 278 C120 330 400 330 436 280" fill="none" stroke="#D7263D" stroke-width="2.6" stroke-dasharray="7 6"/>
+<circle cx="260.0" cy="317.0" r="13" fill="#fff" stroke="#D7263D" stroke-width="2.6"/>
+<path d="M254.0 311.0 L266.0 323.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M266.0 311.0 L254.0 323.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="260.0" y="356.0" font-size="16" fill="#D7263D" text-anchor="middle" font-weight="700">瀏覽器不能直接讀取 bucket</text>
+</svg><!--/FIGURE--></div><figcaption>雲端版的資料位置。瀏覽器不能直接接觸儲存空間。</figcaption></figure>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>資料</th>
+<th>前端（瀏覽器）</th>
+<th>後端（Cloud Run）</th>
+<th>永久保存（bucket）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>鏡頭影像</strong></td>
+<td>只在記憶體，算完就丟</td>
+<td>從不送出</td>
+<td><strong>沒有</strong></td>
+</tr>
+<tr class="even">
+<td>骨架</td>
+<td>算好就送出</td>
+<td>進行中的一組在記憶體</td>
+<td>每組一個檔案</td>
+</tr>
+<tr class="odd">
+<td>次數與原因</td>
+<td>顯示</td>
+<td>判斷</td>
+<td>事件紀錄</td>
+</tr>
+<tr class="even">
+<td>等級、課表</td>
+<td>顯示</td>
+<td>快取</td>
+<td>每位玩家一個資料夾</td>
+</tr>
+<tr class="odd">
+<td>登入狀態</td>
+<td>HttpOnly cookie</td>
+<td>比對雜湊</td>
+<td>只有雜湊</td>
+</tr>
+<tr class="even">
+<td>Google 密碼、email</td>
+<td>只在 Google 的視窗</td>
+<td>不使用</td>
+<td><strong>沒有</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="誰能看">10.2　誰能看</h3>
+<ol type="1">
+<li><strong>平台</strong>：任何人都能打開登入頁。儲存空間禁止公開，不能從網址直接下載。</li>
+<li><strong>認證</strong>：沒登入，只看得到說明與登入頁。</li>
+<li><strong>授權</strong>：每個請求綁定一位玩家，只能讀寫自己的資料。</li>
+</ol>
+<p>雲端版<strong>沒有管理者</strong>，網址寫成 <code>localhost</code> 也沒有用。擁有這個 Google Cloud 專案的開發者<strong>仍然看得到</strong>骨架與次數，但看不到影像。使用前的告知頁還沒有明講這一點，應該補上。</p>
+<h3 id="為什麼只開一台機器">10.3　為什麼只開一台機器</h3>
+<p>進行中的一組放在記憶體裡。有兩台機器時，手機斷線重連可能連到另一台，那一組就不見了。而且掛載的儲存空間不提供檔案鎖定，兩台同時寫會互相覆蓋。</p>
+<p>代價是同時最多 4 人，而且沒有人用也會收費。要服務更多人，必須把進行中的狀態移到共用儲存，帳號改用資料庫。</p>
+<p>其他限制：連線最長 60 分鐘，手機會自動重連。訪客資料 24 小時後刪除，使用者也能立即刪除全部資料。<strong>重新部署後紀錄是否保留，還沒有確認。</strong></p>
+<h2 id="c11">11　課表與語言模型</h2>
+<p>小型語言模型文筆不錯，但會編造數字。所以把工作拆開：<strong>能不能做、做多少，由規則決定；選哪一個、怎麼說明，才交給模型。</strong></p>
+<ol type="1">
+<li><strong>規則列出選項</strong>：依目標、程度與器材，列出每個位置可以用的動作卡。還沒驗證的動作不會出現。</li>
+<li><strong>模型只能從選項中選</strong>：回答的格式限制成選擇題，所以不可能排出不存在的動作。</li>
+<li><strong>程式檢查</strong>：句子要完整，而且<strong>文字中不能有數字</strong>。不合格就重試一次，再不行就用規則的版本。</li>
+<li><strong>規則加上組數、次數與休息</strong>，之後依個人標準調整。</li>
+</ol>
+<p>每週 3 天、每次 20 分鐘時，模型有多少選擇：</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>條件</th>
+<th>可能的課表數</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>初學，沒有器材</td>
+<td>1（沒得選）</td>
+</tr>
+<tr class="even">
+<td>有經驗，沒有器材</td>
+<td>216</td>
+</tr>
+<tr class="odd">
+<td>初學，有墊子與椅子</td>
+<td>1,728</td>
+</tr>
+<tr class="even">
+<td>有經驗，有墊子與椅子</td>
+<td>32,768</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>聊天</strong>也以規則為主。「練腿，15 分鐘，膝蓋不舒服」先用詞表找出部位、時間與要避開的地方；不清楚就反問；提到胸口痛就不排菜單。詞表完全聽不懂時才問模型，而且要使用者按「對，就是這個」才會採用。</p>
+<p><strong>訓練後的講評</strong>更嚴格：文中每個數字都必須出現在量測結果裡。</p>
+<p>模型在筆電上執行（Gemma 3 4B），訓練中不執行。把它關掉，計數與安全提示<strong>完全相同</strong>。我們能主張的是「排出來的課表一定合法」，<strong>還沒有證明</strong>它排得比規則好。</p>
+</div><section class="part amber" id="p4"><div><h1>第四部　證據：怎麼知道是對的</h1><p>真人測試、故意弄壞輸入、故意改壞程式，以及我們還不知道的事。</p></div></section><div class="chap amber">
+<h2 id="c12">12　驗證</h2>
+<p>三種證據證明不同的事，不能混在一起說：</p>
+<ul>
+<li><strong>合成人偶</strong>有標準答案，能證明<strong>邏輯正確</strong>，不能證明對真人準。</li>
+<li><strong>錄檔重播</strong>能證明<strong>修改沒有改變結果</strong>，不能證明原本就對。</li>
+<li><strong>真人測試</strong>才能說明<strong>實際能不能用</strong>。</li>
+</ul>
+<h3 id="真人測試2026-12-26">12.1　真人測試（2026-12-26）</h3>
+<div class="tw"><table class="stack">
+
+<thead>
+<tr class="header">
+<th>測試</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>照標準做開合跳，5 下＋10 下</td>
+<td>15 下全部有效</td>
+</tr>
+<tr class="even">
+<td>故意做錯的開合跳，2 組</td>
+<td>0 下被算成有效</td>
+</tr>
+<tr class="odd">
+<td>標準深蹲，一組長時間</td>
+<td>30 下有效；多 1 次嘗試，是走回筆電造成的，之後已修正</td>
+</tr>
+<tr class="even">
+<td>躺在地上「做棒式」</td>
+<td>修正前 31.3 秒，修正後 0 秒</td>
+</tr>
+<tr class="odd">
+<td>iPhone，Wi-Fi 與行動網路</td>
+<td>計數正確，斷線後能接回</td>
+</tr>
+<tr class="even">
+<td>筆電與 iPhone 對戰</td>
+<td>完整跑完一場</td>
+</tr>
+</tbody>
+</table></div>
+<div class="key">
+<p><strong>15 下全對，不能說「準確率 100%」</strong></p>
+<p>如果每一下互相獨立，15 次全對只能推論準確率<strong>高於約 82%</strong>（95% 信心）。要說高於 95%，需要連續 59 下全對。而且這些測試主要來自同一個人、同一個房間。</p>
+</div>
+<h3 id="故意弄壞輸入">12.2　故意弄壞輸入</h3>
+<p>10 下合成深蹲，其中 3 下故意半程，正確答案是 7 下。每種故障重複 10 次。</p>
+<div class="tw"><table class="faults stack"><thead><tr><th>故障</th><th>10 次中全對</th><th>平均少算</th><th>多算（共）</th></tr></thead><tbody><tr><td>每秒只剩 4 到 15 張畫面</td><td><span class="bar"><i style="width:100%"></i></span> 10</td><td>0</td><td>0</td></tr><tr><td>一半的畫面遺失</td><td><span class="bar"><i style="width:100%"></i></span> 10</td><td>0</td><td>0</td></tr><tr><td>5 次、每次 1 秒看不到人</td><td><span class="bar"><i style="width:0%"></i></span> 0</td><td>3.0</td><td>0</td></tr><tr><td>20% 的畫面看不到膝蓋</td><td><span class="bar"><i style="width:60%"></i></span> 6</td><td>0.2</td><td>0</td></tr><tr><td>50% 的畫面看不到膝蓋</td><td><span class="bar"><i style="width:0%"></i></span> 0</td><td>5.4</td><td>0</td></tr><tr class=bad><td><b>5% 的畫面膝蓋放錯位置，但模型很有自信</b></td><td><span class="bar"><i style="width:20%"></i></span> 2</td><td>0.2</td><td>9</td></tr></tbody></table></div>
+<p>看不見時只會<strong>少算</strong>，這是我們要的方向。但最後一種不同：關節被放到錯的位置，模型卻很有自信，30 下半程中有 <strong>9 下被算成有效</strong>。原因是只要有<strong>一幀</strong>低於 95°，就算到底。</p>
+<p>修正方法已經用模擬確認：要求在底部停留 0.05 秒，就不再多算。但程式在 Demo 前已經凍結，改計數核心必須重新做真人測試，所以<strong>產品目前沒有這項修正</strong>。</p>
+<h3 id="故意改壞程式">12.3　故意改壞程式</h3>
+<p>我們有 1,250 多個自動測試，在 Windows 與 Linux 都會執行。但測試多，不代表抓得到錯。所以我們故意改壞 28 條重要規則，一次一條，看測試會不會失敗。</p>
+<p>第一輪抓到 <strong>25</strong> 條。沒抓到的 3 條最有價值：其中一條把深蹲門檻放寬 8°，狀態機的測試卻全部通過，因為它們只用 80° 與 120° 這種離門檻很遠的深度。補上 6 個測試案例後，28 條全部抓到。</p>
+<h2 id="c13">13　限制與下一步</h2>
+<p>我們知道的限制：</p>
+<ol type="1">
+<li><strong>真人資料很少</strong>，主要是一個人。伏地挺身能用，但沒有標註過的準確度。</li>
+<li><strong>開始計數後不再檢查方向。</strong> 中途轉身，次數可能不準，而且不會提醒。</li>
+<li><strong>自信的錯誤關節可能造成多算</strong>（12.2）。</li>
+<li><strong>完整的語音延遲沒有量過。</strong></li>
+<li>同時對戰最多 4 人，真人只測過 2 人。</li>
+<li>雲端版剛部署，紀錄是否保留、實際登入流程都還沒完整驗證。</li>
+<li>有些人的膝蓋或手肘無法完全伸直，可能達不到 165° 或 160°，一下都不會算。</li>
+</ol>
+<p>依優先順序的下一步：</p>
+<ol type="1">
+<li>底部加上 0.05 秒停留，並用開合跳等快速動作驗證。</li>
+<li>收集 10 位以上使用者的標註錄檔，算出每個動作的漏算率與誤算率。</li>
+<li>計數中持續檢查方向。</li>
+<li>量測從動作發生到聽見聲音的完整延遲。</li>
+<li>讓雲端的房間屬於帳號，開放遠端多人遊戲。</li>
+</ol>
+<h2 id="c14">14　可能被問到的問題</h2>
+<div class="qa">
+<details>
+<summary>
+95° 是怎麼來的？
+</summary>
+大腿接近水平的常見訓練標準，不是由我們的資料學出來的。它寫在設定檔，可以當場修改，並用 <code>tools/drill_proof.py</code> 證明效果。
+</details>
+<details>
+<summary>
+為什麼不用深度學習直接判斷動作？
+</summary>
+我們用深度學習找關節，用規則做判斷。因為要能說出差幾度、要能現場修改，也沒有足夠的標註資料。
+</details>
+<details>
+<summary>
+準確率是多少？
+</summary>
+樣本不足以給出一般性的數字。能說的是正確的 15 下全部算對、故意做錯的 2 組沒有誤算，以及它們只能推論準確率高於約 82%。
+</details>
+<details>
+<summary>
+手機和筆電的時鐘不同怎麼辦？
+</summary>
+我們只用時間差。兩個時鐘的差在相減時消去。
+</details>
+<details>
+<summary>
+鏡頭被遮住會怎樣？
+</summary>
+超過 0.5 秒就結束做到一半的那一下，並說明看不到。移開後從站好開始，之前的次數都在。
+</details>
+<details>
+<summary>
+拿到 Tunnel 網址的人，看得到我的鏡頭嗎？
+</summary>
+看不到。即時畫面、錄檔與設定只對本機開放，其他請求回應 403。
+</details>
+<details>
+<summary>
+手機的影像會傳到筆電或雲端嗎？
+</summary>
+不會。只送 33 個關節點、亮度與拍攝時間。
+</details>
+<details>
+<summary>
+Google Cloud 上的資料誰看得到？
+</summary>
+使用者只看得到自己的。專案擁有者看得到骨架與次數，看不到影像，因為影像從來沒有上傳。
+</details>
+<details>
+<summary>
+可以服務 1,000 人嗎？
+</summary>
+現在不行，同時最多 4 人。要先把進行中的狀態移出記憶體，帳號改用資料庫，才能增加機器。
+</details>
+<details>
+<summary>
+語言模型會不會排出危險的課表？
+</summary>
+它只能在規則允許的動作中選，也不能決定組數與次數。但規則不是醫療判斷。
+</details>
+<details>
+<summary>
+玩家能不能作弊？
+</summary>
+可以送出假的骨架。這是朋友同場的遊戲，我們選擇保護影像隱私，而不是防作弊。
+</details>
+<details>
+<summary>
+已經知道的弱點為什麼不修？
+</summary>
+修正方法用模擬確認過，但改計數核心需要重新做真人測試。凍結後，只修會讓 Demo 中斷的問題。
+</details>
+</div>
+<h2 id="c15">名詞與參考資料</h2>
+<div class="tw"><table class="stack">
+<thead>
+<tr class="header">
+<th>名詞</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>狀態機</td>
+<td>程式記住「現在在哪一步」，只在條件成立時換到下一步</td>
+</tr>
+<tr class="even">
+<td>遲滯</td>
+<td>進入與離開用不同門檻，避免在門檻附近來回切換</td>
+</tr>
+<tr class="odd">
+<td>可見度</td>
+<td>模型認為這個點看不看得到，0 到 1。它是自信，不是正確率</td>
+</tr>
+<tr class="even">
+<td>視角合約</td>
+<td>每個量測在哪些方向可以相信的表</td>
+</tr>
+<tr class="odd">
+<td>WebSocket</td>
+<td>瀏覽器和伺服器可以隨時互相傳訊息的連線</td>
+</tr>
+<tr class="even">
+<td>Tunnel</td>
+<td>由筆電主動建立、讓外面連得進來的通道</td>
+</tr>
+<tr class="odd">
+<td>ID token</td>
+<td>Google 簽名的身分證明</td>
+</tr>
+<tr class="even">
+<td>bucket</td>
+<td>Google Cloud 的檔案儲存空間</td>
+</tr>
+<tr class="odd">
+<td>突變測試</td>
+<td>故意改壞程式，檢查測試抓不抓得到</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Casiez, G., Roussel, N., &amp; Vogel, D. (2012). <em>1€ Filter.</em> CHI 2012.</li>
+<li>Bazarevsky, V., et al. (2020). <em>BlazePose: On-device Real-time Body Pose Tracking.</em> arXiv:2006.10204.</li>
+<li>Wu, G., et al. (2002). <em>ISB recommendation on definitions of joint coordinate system.</em> Journal of Biomechanics, 35(4), 543–548.</li>
+<li>Google. <a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">Verify the Google ID token on your server side</a></li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/run/docs/triggering/websockets">Using WebSockets</a>、<a href="https://docs.cloud.google.com/run/docs/configuring/services/cloud-storage-volume-mounts">Cloud Storage volume mounts</a></li>
+</ul>
+<p>完整的參數與推導在 repo 的 <code>docs/report/01</code>–<code>07</code>。</p>
+</div>
+</main></div>
+<footer><div class="in">SPP Coach　第 21 組　內容對應產品凍結版 <code>demo-freeze</code>。數字來源與重現方式見 <code>docs/report/</code>。</div></footer>
+<script>
+{
+  // 手機上把表格欄名放到每一格
+  for (const c of document.querySelectorAll('.stack td')) c.dataset.l = c.closest('table').tHead?.rows[0].cells[c.cellIndex]?.textContent || '';
+  const small = matchMedia('(max-width:1079px)'), toc = document.getElementById('toc');
+  const fit = () => { toc.open = !small.matches; };
+  fit(); small.addEventListener('change', fit);
+  toc.addEventListener('click', e => { if (small.matches && e.target.closest('a')) toc.open = false; });
+
+  // 目前讀到哪一章
+  const links = new Map([...toc.querySelectorAll('li:not(.tp) a')].map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); links.get(e.target.id).classList.add('on'); } }, { rootMargin: '0px 0px -75% 0px' });
+  links.forEach((a, id) => spy.observe(document.getElementById(id)));
+
+  // 示範：投影公式＋標準深蹲的門檻
+  const $ = id => document.getElementById(id), rad = Math.PI / 180;
+  const show = () => {
+    const knee = +$('l-knee').value, view = +$('l-view').value, down = +$('l-down').value, up = +$('l-up').value;
+    const seen = 2 * Math.atan(Math.tan(knee / 2 * rad) / Math.sin(view * rad)) / rad;
+    $('o-knee').textContent = knee + '°'; $('o-view').textContent = view + '°'; $('o-down').textContent = down.toFixed(2) + ' 秒'; $('o-up').textContent = up.toFixed(2) + ' 秒';
+    let ok = false, msg;
+    if (view < 65) msg = '方向不合格，不開始計數|架機檢查要求 65–90°';
+    else if (seen > 95) msg = `不算：半程|量到 ${seen.toFixed(0)}°，需要 95°，差 ${Math.max(1, seen - 95).toFixed(0)}°`;
+    else if (down < .5) msg = '不算：彈震|下降至少要 0.50 秒';
+    else if (up < .3) msg = '不算：太快|上升至少要 0.30 秒';
+    else { ok = true; msg = `有效|量到 ${seen.toFixed(0)}°，在 95° 以內`; }
+    const o = $('l-out'); o.replaceChildren(...msg.split('|').map(s => Object.assign(document.createElement('span'), { textContent: s })));
+    o.style.background = ok ? '#1f8a4c' : view < 65 ? '#5d626a' : '#D7263D';
+    const K = [140, 95], leg = (a, r) => [K[0] + r * Math.cos(a), K[1] + r * Math.sin(a)];
+    const pic = (ang, col, w, dash) => { const h = ang / 2 * rad, p = leg(Math.PI + h, 82), q = leg(Math.PI - h, 82); return `<path d="M${p} L${K} L${q}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash}/>`; };
+    $('l-svg').innerHTML = pic(seen, '#D7263D', 13, '') + pic(knee, '#1f6f78', 4, 'stroke-dasharray="1 9"') +
+      `<g font-size="17" font-weight="700" fill="currentColor"><text x="160" y="90">量到 ${seen.toFixed(0)}°</text><text x="160" y="114" font-weight="400" font-size="15" fill="currentColor">真實 ${knee}°（點線）</text><g font-weight="400" font-size="15" fill="#858a95"><text x="${leg(Math.PI + seen / 2 * rad, 104)[0] - 8}" y="${leg(Math.PI + seen / 2 * rad, 104)[1] + 5}">髖</text><text x="${leg(Math.PI - seen / 2 * rad, 104)[0] - 8}" y="${leg(Math.PI - seen / 2 * rad, 104)[1] + 5}">踝</text></g></g>`;
+  };
+  for (const id of ['l-knee', 'l-view', 'l-down', 'l-up']) $(id).addEventListener('input', show);
+  show();
+}
+</script></body></html>

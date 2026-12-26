@@ -62,7 +62,7 @@ class VideoCfg(Strict):
 class SyntheticCfg(Strict):
     fps: float = 30.0
     seconds: float = 10.0
-    motion: Literal["auto", "squat", "pushup", "plank", "turn", "idle"] = "auto"
+    motion: Literal["auto", "squat", "pushup", "plank", "burpee", "leg_raise", "jack", "turn", "idle"] = "auto"
     yaw_deg: float = 90.0
     roll_deg: float = 0.0
     noise_px: float = 1.5
@@ -71,7 +71,11 @@ class SyntheticCfg(Strict):
     stand_s: float = Field(1.5, ge=0)           # 開始前先站多久（讓 FSM 進入 TOP）
     n_persons: int = Field(1, ge=1)             # >1 模擬背景有人（架機檢核器測試用）
     distance_m: float | None = None             # 相機距離；None = 站姿 3.0 m、俯臥 2.2 m
-    sag_events: list[list[float]] = []          # 棒式：[[開始秒, 持續秒, 度數], ...]，+ = 塌腰
+    sag_events: list[list[float]] = []          # 棒式／伏地挺身：[[開始秒, 持續秒, 度數], ...]，+ = 塌腰
+    valgus_events: list[list[float]] = []       # v1 深蹲：[[開始秒, 持續秒, 膝距下降比例], ...]
+    yaw_schedule: list[list[float]] = []        # v1：[[秒, yaw], ...] 線性內插（兩段式：先正面再轉側面）
+    rig: dict[str, Any] = {}                    # v1：額外的 RigParams（support、hand_width_ratio…）；
+    #                                             空 = 若有 session.variation 就用該卡的 demo 參數
 
 
 class ReplayCfg(Strict):
@@ -80,12 +84,25 @@ class ReplayCfg(Strict):
     realtime: bool = False                      # 依原始時間戳節流
 
 
+class RemoteCfg(Strict):
+    """手機鏡頭（v4 W1）：只有 `python -m coach.web` 能用，由首頁／卡片頁選擇。"""
+
+    width: int = Field(1280, ge=160, le=4096)   # 請手機開的解析度；實際值以 hello 訊息為準
+    height: int = Field(720, ge=160, le=4096)
+    fps: float = Field(30.0, gt=0, le=120)
+    stall_s: float = Field(2.0, gt=0)           # 這麼久沒收到骨架 → 顯示「鏡頭重試中」
+    gap_s: float = Field(0.5, gt=0)             # 時間戳跳這麼多 → 視為追蹤中斷（那一下 LOST_TRACKING）
+    queue_size: int = Field(600, ge=30)         # 佇列上限（幀）；滿了丟最舊的
+    lite_below_fps: float = Field(15.0, ge=0)   # 手機推論低於此 fps → 改用 lite 模型；0 = 不換
+
+
 class SourceCfg(Strict):
-    kind: Literal["camera", "video", "synthetic", "replay"] = "camera"
+    kind: Literal["camera", "video", "synthetic", "replay", "remote"] = "camera"
     camera: CameraCfg = Field(default_factory=CameraCfg)
     video: VideoCfg = Field(default_factory=VideoCfg)
     synthetic: SyntheticCfg = Field(default_factory=SyntheticCfg)
     replay: ReplayCfg = Field(default_factory=ReplayCfg)
+    remote: RemoteCfg = Field(default_factory=RemoteCfg)
 
 
 # ───────────────────────────── perception ─────────────────────────────
@@ -93,10 +110,11 @@ class Tier1Cfg(Strict):
     backend: str = "mediapipe"
     model: Literal["lite", "full", "heavy"] = "full"
     device: Literal["cpu", "gpu"] = "cpu"
-    num_poses: int = Field(1, ge=1, le=4)       # 1：您確認背景無人（W3）；2：偵測背景有人並鎖定主角
+    num_poses: int = Field(2, ge=1, le=4)       # 1：您確認背景無人（W3）；2：偵測背景有人並鎖定主角
     min_detection_conf: float = Field(0.5, ge=0, le=1)
     min_presence_conf: float = Field(0.5, ge=0, le=1)
     min_tracking_conf: float = Field(0.5, ge=0, le=1)
+    relock_after_s: float = Field(1.5, ge=0)    # 還沒開始計數時，主角跟丟這麼久就重新鎖定唯一的人；0 = 不重新鎖定
 
 
 class Tier2Cfg(Strict):
@@ -148,12 +166,20 @@ class GeometryCfg(Strict):
 class SessionCfg(Strict):
     """一次錄製＝一組。這些欄位會寫進 meta.json；CLI 旗標 --exercise/--subject/... 對應到這裡。"""
 
-    exercise: Literal["squat", "pushup", "plank"] | None = None
-    view: Literal["frontal", "lateral", "oblique"] = "lateral"
+    exercise: Literal["squat", "pushup", "plank", "burpee", "leg_raise", "jack"] | None = None
+    view: Literal["frontal", "lateral", "oblique", "oblique_lateral"] = "lateral"
     subject_id: str = "s00"
     condition: str = "normal"        # normal | half | error:<CODE>（裁決 8：只收刻意的誇張版本）
     equipment: list[str] = []
     notes: str = ""
+    variation: str | None = None     # v1：變化卡 ID（catalog/*.yaml）；設定後 exercise/view 由卡片決定
+    side_only_squat: bool = False  # Older recordings used a frontal stance check.
+    slow_eccentric: bool = False     # v1：K4「慢慢下」開關（ecc_s 目標見 engine.prescription）
+    # v4 A2：做到目標就結束這一組。都是 None = 自由練習，行為與沒有這個功能時相同
+    target_reps: int | None = Field(None, ge=1, le=100)
+    target_hold_s: float | None = Field(None, ge=1, le=600)
+    trailing_s: float = Field(3.0, ge=0, le=10)      # 按結束前這麼久內的追蹤中斷 = 走去按按鈕，不算嘗試；0 = 關閉
+    finish_max_s: float = Field(5.0, gt=0, le=30)    # 達標後最多等語音播這麼久
 
 
 class SetupCfg(Strict):
@@ -166,9 +192,10 @@ class SetupCfg(Strict):
     body_extent: tuple[float, float] = (0.45, 0.85)
     max_roll_deg: float = 8.0
     min_luma: float = 45.0
-    max_jitter: float = 0.03                    # 1 秒內原始關鍵點抖動 RMS（軀幹長單位）
+    max_jitter: float = Field(0.065, gt=0)       # robust short-window landmark displacement / torso length
     view_ranges: dict[str, tuple[float, float]] = {
-        "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "lateral": (65.0, 90.0)}
+        "frontal": (0.0, 25.0), "oblique": (30.0, 60.0), "oblique_lateral": (45.0, 65.0),
+        "lateral": (65.0, 90.0)}
 
 
 class RecordingCfg(Strict):
@@ -188,6 +215,9 @@ class UiCfg(Strict):
     sparkline_s: float = Field(6.0, gt=0)       # 主訊號小圖的時間窗
     font: str | None = None                     # 中文字型檔；None = 自動找（Windows：微軟正黑體）
     flash_on_cue: bool = False                  # L0 提示觸發時畫面閃白框（T3.6 高速攝影量測用）
+    explain_card_s: float = Field(4.0, gt=0)    # C1：解說卡最多顯示多久（來源時間；下一下開始就收掉）
+    explain_joint_s: float = Field(2.0, gt=0)   # C1：相關關節標紅多久
+    explain_margin: bool = True                 # C1：有效的那一下也顯示餘裕
 
 
 class AudioCfg(Strict):
@@ -221,6 +251,8 @@ class DetectorCfg(Strict):
     min_kp_conf: float = Field(0.4, ge=0, le=1) # 關鍵點信心低於此 → 不發（寧可漏也不要亂喊）
     degraded_relax: float = Field(1.25, ge=1)   # 視角合約為 degraded 時，閾值放寬的倍數
     thresholds: dict[str, float] = {}
+    phases: list[str] = []                      # v1：只在這些 FSM 相位判定（空 = 該動作的預設）
+    signal: str | None = None                   # v1：覆寫偵測器的訊號特徵（例：跪姿用 body_line_knee_deg）
 
 
 class FsmCfg(Strict):
@@ -257,6 +289,7 @@ class HoldCfg(Strict):
     band: tuple[float, float] = (-10.0, 8.0)   # 合格帶；+ = 塌腰、− = 翹臀
     posture_feature: str | None = "incline_deg"
     posture_band: tuple[float, float] | None = (-35.0, 40.0)   # 不在此範圍 = 不在棒式姿勢（例如站起來）
+    min_lift: float | None = None               # 肩膀至少要比手肘高幾個軀幹長（shoulder_lift）；None = 不檢查
     enter_s: float = Field(0.6, ge=0)           # 第一次進入合格帶要持續多久才開始計時
     break_confirm_s: float = Field(0.4, ge=0)   # 超出合格帶持續多久才算中斷（不對稱遲滯：偏嚴格）
     resume_confirm_s: float = Field(0.6, ge=0)  # 回到合格帶持續多久才恢復計時
@@ -269,13 +302,187 @@ class HoldCfg(Strict):
         return self
 
 
+class PrescriptionCfg(Strict):
+    """v1 處方迴圈（03 §3；D8）。"""
+
+    setup_hold_s: float = Field(1.0, ge=0)      # 靜態旋鈕要連續達標多久
+    setup_timeout_s: float = Field(10.0, gt=0)  # 逾時照樣開始計數（不懲罰）
+    setup_cue_every_s: float = Field(3.0, gt=0) # 不在範圍內時，每隔多久提醒一次
+    setup_grace_s: float = Field(2.0, ge=0)     # 開場指示後多久才開始提醒（先讓使用者照著做）
+    mismatch_reps: int = Field(2, ge=1)         # 同一旋鈕連續幾下不符才提醒
+    mismatch_cooldown_s: float = Field(8.0, ge=0)
+    slow_ecc_s: tuple[float, float] = (2.5, 4.0)  # K4 開啟時的離心秒數目標
+    min_kp_conf: float = Field(0.4, ge=0, le=1)   # 關鍵點信心低於此 → 這一幀不量
+
+    @model_validator(mode="after")
+    def _range(self) -> PrescriptionCfg:
+        if not self.slow_ecc_s[0] < self.slow_ecc_s[1]:
+            raise ValueError(f"slow_ecc_s must be (lo, hi) with lo < hi, got {self.slow_ecc_s}")
+        return self
+
+
 class EngineCfg(Strict):
     detectors: dict[str, DetectorCfg] = {}
     fsm: dict[str, FsmCfg] = {}
     hold: dict[str, HoldCfg] = {}
+    prescription: PrescriptionCfg = Field(default_factory=PrescriptionCfg)
 
 
 # ───────────────────────────── root ─────────────────────────────
+class WebCfg(Strict):
+    """v1 網頁介面（程式碼包 B；02 §6）：uv run python -m coach.web"""
+
+    host: str = "127.0.0.1"                     # 只聽本機（不會跳防火牆提示）
+    port: int = Field(8765, ge=1024, le=65535)
+    open_browser: bool = True
+    mjpeg_fps: float = Field(15.0, gt=0, le=30)
+    jpeg_quality: int = Field(70, ge=30, le=95)
+    preview: Literal["full", "skeleton"] = "full"   # full：W3 的除錯疊圖；skeleton：只畫骨架
+    idle_home_s: float = Field(0.0, ge=0)       # >0：這麼久沒有操作就回首頁（評審模式）
+    show_debug: bool = True                     # 結算頁的逐下表格、事件數等
+    camera_retry_s: float = Field(2.0, gt=0)    # 鏡頭中斷後多久重試一次
+    synthetic_seconds: float = Field(30.0, gt=0)  # 「合成示範」來源的長度
+    plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「beta」
+
+
+class BattleCfg(Strict):
+    """魔王戰（v4 BO1）：血量 = hp_base + hp_per_level × 等級。傷害只來自引擎判定有效的動作。"""
+
+    hp_base: int = Field(40, ge=0)
+    hp_per_level: int = Field(20, ge=1)
+
+
+class OvertimeCfg(Strict):
+    """BX1：做到目標之後繼續做（docs/v4/E13 §2）。開關是 features.overtime。"""
+
+    idle_s: float = Field(5.0, gt=0, le=30)          # 達標後這麼久沒有開始新的一下就結束
+    stuck_s: float = Field(12.0, gt=0, le=60)        # 停在一下的中間這麼久，當作已經不做了
+    off_pose_s: float = Field(2.0, gt=0, le=30)      # 棒式：姿勢跑掉這麼久就結束
+    bad_reps: int = Field(2, ge=1)                   # 連續無效幾下就結束
+    warnings: int = Field(3, ge=1)                   # 塌腰等安全警示累計幾次就結束
+    max_factor: float = Field(3.0, ge=1)             # 最多做到目標的幾倍
+    max_reps: dict[str, int] = {}                    # 每個動作的安全上限（下；棒式是秒）
+
+
+class ProgressCfg(Strict):
+    """PG1：個人標準值自動調整（docs/v4/E13 §3）。開關是 features.standards。"""
+
+    up_fraction: float = Field(0.5, gt=0, le=1)      # 超過標準時往上調差距的幾成；1.0 = 直接跟上
+    min_quality: float = Field(0.8, ge=0, le=1)
+    max_factor: float = Field(2.0, ge=1)
+    ignore_last: int = Field(2, ge=0)                # 超標階段最後連續的無效，算品質時最多不計幾下
+    low_fraction: float = Field(0.7, ge=0, le=1)
+    down_fraction: float = Field(0.1, ge=0, le=1)
+    cap_reps: int = Field(30, ge=1, le=100)
+    cap_hold_s: int = Field(60, ge=1, le=100)
+    min_reps: int = Field(3, ge=1)
+    min_hold_s: int = Field(5, ge=1)
+
+
+class XpCfg(Strict):
+    """XP1：經驗值（docs/v4/E13 §4）。開關是 features.xp。"""
+
+    over_factor: float = Field(1.5, ge=1)            # 超過標準的部分
+    over_limit: float = Field(3.0, ge=1)             # 超過標準這麼多倍之後只算 1.0
+    plan_factor: float = Field(1.2, ge=1)            # 整份菜單做完
+    daily_full: dict[str, int] = {"reps": 60, "seconds": 180}     # 同一動作家族一天這麼多以內全額
+    daily_half: dict[str, int] = {"reps": 120, "seconds": 360}    # 到這裡一半，之後 0
+    boss_per_level: int = Field(2, ge=0)
+    versus_win: int = Field(10, ge=0)
+    versus_daily: int = Field(3, ge=0)               # 對戰獲勝加分一天最多幾場
+    level_first: int = Field(50, ge=1)
+    level_step: int = Field(25, ge=0)
+    per_unit: dict[str, float] = {}                  # 每一下（棒式：每秒）的分數，一張卡一個
+
+
+class AuthCfg(Strict):
+    """AU1：Google 登入（docs/v4/E15 §2）。"""
+
+    google_client_id: str | None = None                     # 結尾是 .apps.googleusercontent.com；不是秘密。空的 = 沒有登入功能
+    session_days: float = Field(7, gt=0, le=90)
+
+
+class CloudCfg(Strict):
+    """DP1：在公開網址上執行（docs/v4/E15 §4）。用 `--profile cloud`，不要單獨打開。"""
+
+    enabled: bool = False
+    guest_hours: float = Field(24, gt=0)             # 訪客的資料保留多久
+    logins_per_minute: int = Field(20, ge=1)         # 同一個網路位址；現場的人可能共用一個
+    starts_per_minute: int = Field(30, ge=1)
+    guests_per_day: int = Field(100, ge=1)           # 同一個網路位址
+    max_profiles: int = Field(2000, ge=1)
+    quiet_set_s: float = Field(180, gt=0)            # 這麼久沒有收到骨架就結束那一組，把名額讓出來
+    max_set_s: float = Field(1800, gt=0)
+
+
+class RoomsCfg(Strict):
+    """HUB1／RM1：多位玩家與房間（docs/v4/E14）。開關是 features.players／rooms／versus。"""
+
+    max_players: int = Field(4, ge=1, le=8)          # 同時訓練的人數；8 人實測跟不上（E14 §1）
+    idle_s: float = Field(600, gt=0)                 # 玩家的引擎閒置這麼久就收掉
+    turn_s: float = Field(60, gt=0)                  # 合作打 Boss：一棒
+    time_s: float = Field(60, gt=0)                  # 限時賽
+    countdown_s: float = Field(3, ge=0)
+    grace_s: float = Field(1.5, ge=0)                # 時間到時正在做的那一下
+    idle_end_s: float = Field(10, gt=0)              # 耐久賽：沒有新的有效下
+    bad_reps: int = Field(3, ge=1)
+    wait_setup_s: float = Field(60, gt=0)            # 同時的耐久賽：先開始之後，等沒準備好的人這麼久
+    lost_s: float = Field(10, gt=0)                  # 同時的耐久賽：斷線這麼久就結束那個人
+    hp_factor: float = Field(0.8, gt=0)
+    idle_close_s: float = Field(7200, gt=0)
+    wrong_codes: int = Field(10, ge=1)
+    block_s: float = Field(60, gt=0)
+
+
+class FeaturesCfg(Strict):
+    """v4 功能開關（docs/v4/E00）。只管「要不要出現」；門檻與參數放各自的區塊。"""
+
+    phone_camera: bool = False
+    live_explain: bool = True
+    plan_runner: bool = True
+    goal_chat: bool = False
+    highlights: bool = False
+    progress_curve: bool = True
+    admin_skip: bool = True
+    weekly_report: bool = False
+    goal_chat_llm_rephrase: bool = False
+    vlm_review: bool = False
+    vlm_review_auto: bool = False
+    bonus_reps: bool = False
+    relay_boss: bool = False
+    gesture: bool = False
+    senior_mode: bool = False
+    # docs/v4/E13–E15：還沒有真人測過，一律預設關；`--profile preview` 全開
+    phone_qr: bool = False
+    phone_voice: bool = False
+    lazy_preview: bool = False
+    overtime: bool = False
+    standards: bool = False
+    xp: bool = False
+    players: bool = False
+    rooms: bool = False
+    versus: bool = False
+    google_login: bool = False
+    session_summary: bool = False
+
+    @model_validator(mode="after")
+    def _dependencies(self) -> FeaturesCfg:
+        for child, parent in (("vlm_review_auto", "vlm_review"),
+                              ("goal_chat_llm_rephrase", "goal_chat"),
+                              ("bonus_reps", "plan_runner"),
+                              ("phone_qr", "phone_camera"),
+                              ("phone_voice", "phone_camera"),
+                              ("overtime", "plan_runner"),
+                              ("xp", "standards"),
+                              ("rooms", "players"),
+                              ("versus", "rooms"),
+                              ("google_login", "players"),
+                              ("session_summary", "plan_runner")):
+            if getattr(self, child) and not getattr(self, parent):
+                raise ValueError(f"features.{child} needs features.{parent}")
+        return self
+
+
 class AppCfg(Strict):
     run: RunCfg = Field(default_factory=RunCfg)
     paths: PathsCfg = Field(default_factory=PathsCfg)
@@ -289,6 +496,28 @@ class AppCfg(Strict):
     ui: UiCfg = Field(default_factory=UiCfg)
     audio: AudioCfg = Field(default_factory=AudioCfg)
     engine: EngineCfg = Field(default_factory=EngineCfg)
+    web: WebCfg = Field(default_factory=WebCfg)
+    overtime: OvertimeCfg = Field(default_factory=OvertimeCfg)
+    progress: ProgressCfg = Field(default_factory=ProgressCfg)
+    xp: XpCfg = Field(default_factory=XpCfg)
+    rooms: RoomsCfg = Field(default_factory=RoomsCfg)
+    auth: AuthCfg = Field(default_factory=AuthCfg)
+    cloud: CloudCfg = Field(default_factory=CloudCfg)
+    battle: BattleCfg = Field(default_factory=BattleCfg)
+    features: FeaturesCfg = Field(default_factory=FeaturesCfg)
+
+    @model_validator(mode="after")
+    def _where(self) -> AppCfg:
+        f = self.features
+        if f.phone_voice and not (f.rooms or self.cloud.enabled):      # 語音檔只在房間功能打開時對外開放（E16 §1.1）
+            raise ValueError("features.phone_voice needs features.rooms")
+        if self.cloud.enabled:
+            if not (f.players and f.phone_camera):
+                raise ValueError("cloud.enabled needs features.players and features.phone_camera")
+            wrong = [n for n in ("rooms", "highlights", "admin_skip") if getattr(f, n)]
+            if wrong:                                                  # 這些功能預設操作的人坐在這台電腦前面
+                raise ValueError(f"cloud.enabled does not support features.{wrong[0]}")
+        return self
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)
     _layers: list[str] = PrivateAttr(default_factory=list)

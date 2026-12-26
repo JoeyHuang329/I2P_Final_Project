@@ -6,13 +6,14 @@ cv2.putText 只有 Hershey 字型，畫不出中文。這裡：
   （同一句字每幀都一樣，快取命中後成本只剩一次 alpha 貼圖，約 0.05 ms）
 
 字型搜尋順序：ui.font（config）→ Windows 微軟正黑體 → Linux Noto Sans CJK → 找不到就退回英文。
+退回英文只影響畫在影像上的字（`@drawn`）；網頁、語音與事件的語言不變。
 """
 
 from __future__ import annotations
 
 import os
 import sys
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import cv2
@@ -24,6 +25,7 @@ CANDIDATES = [
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
     "/System/Library/Fonts/PingFang.ttc",
 ]
+PLAIN = str.maketrans({"\u00b0": " deg", "\u2013": "-", "\u2014": "-", "\u00d7": "x", "\u2192": "->", "\u2019": "'"})
 _state: dict = {"font_path": None, "searched": False}
 
 
@@ -57,6 +59,19 @@ def cjk_available() -> bool:
     return _state["pil_ok"] and font_path() is not None
 
 
+def drawn(fn):
+    """疊圖函式：沒有中文字型時，這個函式裡翻譯的字都用英文，不要畫出問號。"""
+    @wraps(fn)
+    def wrapper(*a, **k):
+        from coach import i18n
+
+        if i18n.get_lang() == "en" or cjk_available():
+            return fn(*a, **k)
+        with i18n.using("en"):
+            return fn(*a, **k)
+    return wrapper
+
+
 @lru_cache(maxsize=16)
 def _font(size_px: int):
     from PIL import ImageFont
@@ -88,11 +103,7 @@ def put_text(img: np.ndarray, text: str, org: tuple[int, int], scale: float,
              color: tuple[int, int, int], thickness: int = 1) -> None:
     """與 cv2.putText 相同的座標約定：org = 左下（基線）。"""
     if not text.isascii() and not cjk_available():
-        from coach import i18n
-
-        if i18n.get_lang() != "en":                         # 沒有中文字型：整個畫面改英文，不要畫出問號
-            i18n.set_lang("en")
-        text = text.encode("ascii", "replace").decode()
+        text = text.translate(PLAIN).encode("ascii", "replace").decode()     # 最後防線；疊圖函式用 @drawn，字串本來就會是英文
     if text.isascii():
         cv2.putText(img, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, thickness, cv2.LINE_AA)
         return

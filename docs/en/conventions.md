@@ -63,7 +63,7 @@ pair, and everything still *looks* fine — until knee valgus is only ever detec
 |---|---|
 | Rep timing | eccentric = last time at top (≥ `top_enter`) → signal minimum; pause = time within minimum + 5°; concentric = minimum → back at ≥ `top_enter` |
 | Counts | `reps_attempted` = every closed rep (valid or not); `reps_valid` = reps with no reasons; `RepResult.index` starts at 1 |
-| Invalid reasons | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / violation codes (e.g. `SQ_VALGUS`); tempo reasons are not added to a half rep |
+| Invalid reasons | `HALF_REP` / `BOUNCING` / `TOO_FAST` / `LOST_TRACKING` / `TIMEOUT` / posture-condition codes (`POSTURE_CODES` in `features/core.py`, e.g. `KNEE_BENT`) / violation codes (e.g. `SQ_VALGUS`); `LOST_TRACKING` only means no skeleton or a required joint not visible; tempo reasons are not added to a half rep |
 | View freeze | φ at the instant the setup check passes is used for `can_diagnose` for the whole set; live φ is only a UI hint |
 | Recording alignment | row i of `tier1.npz` ↔ frame `video_idx[i]` of `video.mp4` (−1 = not written). **Always align by integer index, never by float timestamps** |
 | Plank timing (W3) | total = time in position after the hold started (HOLD or BROKEN); effective = HOLD with `body_line_deg` inside the band; unconfirmed brief excursions count neither as effective time nor as a break |

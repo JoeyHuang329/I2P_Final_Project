@@ -1,0 +1,24 @@
+# 試用版：打開所有還沒有真人測過的新功能（docs/v4/E16）。預設設定不受影響。
+#   uv run python -m coach.web --profile preview
+#   不出聲、不開鏡頭地試： --profile preview --set audio.enabled=false，來源選「合成示範」
+run: {profile: preview}
+source:
+  kind: camera
+  camera: {index: 0, api: msmf}
+perception:
+  tier1: {backend: mediapipe, model: full, device: cpu}
+features:
+  phone_camera: true
+  goal_chat: true
+  highlights: true
+  phone_qr: true
+  phone_voice: true
+  lazy_preview: true
+  overtime: true
+  standards: true
+  xp: true
+  players: true
+  rooms: true
+  versus: true
+  google_login: true
+  session_summary: true

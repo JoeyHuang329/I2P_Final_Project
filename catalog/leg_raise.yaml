@@ -1,0 +1,60 @@
+schema_ver: 1
+variations:
+- id: lr_double
+  exercise: leg_raise
+  axis: base
+  difficulty: 3
+  beginner: false
+  view: lateral
+  intro_cue: cue_lr_double
+  fsm_overrides:
+    signal: leg_raise_double
+  detectors: []
+  demo:
+    pose: leg_raise
+    depths:
+    - 1.0
+    period_s: 2.5
+    leg_mode: double
+    distance_m: 2.15
+    cam_height_m: 0.28
+- id: lr_single
+  exercise: leg_raise
+  axis: difficulty
+  difficulty: 2
+  beginner: true
+  view: oblique_lateral
+  intro_cue: cue_lr_single
+  fsm_overrides:
+    signal: leg_raise_single
+  detectors: []
+  demo:
+    pose: leg_raise
+    depths:
+    - 1.0
+    period_s: 2.5
+    leg_mode: single
+    distance_m: 2.0
+    cam_height_m: 0.28
+- id: lr_bent
+  exercise: leg_raise
+  axis: difficulty
+  difficulty: 1
+  beginner: true
+  view: lateral
+  intro_cue: cue_lr_bent
+  fsm_overrides:
+    signal: leg_raise_bent
+    top_enter: 133
+    descend_enter: 125
+    bottom_enter: 110
+    bottom_exit: 118
+  detectors: []
+  demo:
+    pose: leg_raise
+    depths:
+    - 1.0
+    period_s: 2.5
+    leg_mode: bent
+    distance_m: 2.15
+    cam_height_m: 0.28

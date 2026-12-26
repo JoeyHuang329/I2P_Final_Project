@@ -1,0 +1,22 @@
+# Demo 用（2026-12-27）：只打開真人測過的功能。Google 登入沒有設定，所以不打開。
+#   uv run python -m coach.web --profile demo
+run: {profile: demo}
+source:
+  kind: camera
+  camera: {index: 0, api: msmf}
+perception:
+  tier1: {backend: mediapipe, model: full, device: cpu}
+features:
+  phone_camera: true
+  goal_chat: true
+  highlights: true
+  phone_qr: true
+  phone_voice: true
+  lazy_preview: true
+  overtime: true
+  standards: true
+  xp: true
+  players: true
+  rooms: true
+  versus: true
+  session_summary: true

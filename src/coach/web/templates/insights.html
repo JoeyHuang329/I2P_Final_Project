@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ T.title }}{% endblock %}
+{% block page %}insights{% endblock %}
+{% block main %}
+<style>
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.ins-stat{padding:16px;border:1px solid #77889955;border-radius:12px}.ins-stat strong{font-size:1.8rem;display:block}.ins-scroll{overflow:auto}.ins-table{width:100%;border-collapse:collapse}.ins-table td,.ins-table th{text-align:left;padding:10px;border-bottom:1px solid #77889944;white-space:nowrap}.ins-filter{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.ins-filter select{max-width:100%;padding:8px}.ins-progress{display:inline-block;width:90px;height:7px;background:#77889944;vertical-align:middle;border-radius:5px}.ins-progress i{display:block;height:100%;background:#45998d;border-radius:5px}.ins-canvas{width:100%;max-width:760px;background:#101923;border-radius:12px}.ins-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.ins-controls input{flex:1;min-width:120px}.ins-small{font-size:.9rem;opacity:.8}.ins-yes{color:#2c9d82}.ins-no{color:#d26c59}#ins-detail[hidden]{display:none}
+</style>
+<h1>{{ T.title }}</h1>
+<p class="muted">{{ T.intro }}</p>
+<section class="panel">
+ <div class="ins-filter">
+  <label>{{ T.subject }} <select id="ins-subject"><option value="">{{ T.all }}</option></select></label>
+  <label>{{ T.card }} <select id="ins-card"><option value="">{{ T.all }}</option></select></label>
+ </div>
+ <div class="ins-grid">
+  <div class="ins-stat"><span>{{ T.sets }}</span><strong id="ins-sets">0</strong></div>
+  <div class="ins-stat"><span>{{ T.accepted }}</span><strong id="ins-reps">0</strong></div>
+  <div class="ins-stat"><span>{{ T.rate }}</span><strong id="ins-rate">—</strong></div>
+  <div class="ins-stat"><span>{{ T.hold }}</span><strong id="ins-hold">0</strong></div>
+ </div>
+ <p class="ins-small">{{ T.meaning }}</p>
+ <h2>{{ T.daily }}</h2>
+ <p class="ins-small">{{ T.daily_help }}</p>
+ <div class="ins-scroll"><table class="ins-table"><thead><tr><th>{{ T.day }}</th><th>{{ T.sets }}</th><th>{{ T.accepted }}</th><th>{{ T.rate }}</th><th>{{ T.hold }}</th></tr></thead><tbody id="ins-days"></tbody></table></div>
+ <h2>{{ T.recent }}</h2>
+ <div class="ins-scroll"><table class="ins-table"><thead><tr><th>{{ T.day }}</th><th>{{ T.subject }}</th><th>{{ T.card }}</th><th>{{ T.of }}</th><th>{{ T.hold }}</th><th>{{ T.tracking }}</th><th></th></tr></thead><tbody id="ins-history"></tbody></table></div>
+ <p id="ins-empty" hidden>{{ T.empty }}</p>
+</section>
+<section class="panel" id="ins-detail" hidden>
+ <h2 id="ins-detail-title">{{ T.detail }}</h2><p id="ins-status" role="status"></p>
+ <p id="ins-reference"></p><p id="ins-advice"></p>
+ <div class="ins-controls"><button id="ins-best" type="button">{{ T.best }}</button><button id="ins-worst" type="button">{{ T.worst }}</button><label>{{ T.rep }} <select id="ins-rep"></select></label></div>
+ <p id="ins-rep-info"></p>
+ <canvas id="ins-ghost" class="ins-canvas" width="760" height="390" aria-label="{{ T.canvas }}"></canvas>
+ <div class="ins-controls"><button id="ins-play" type="button">{{ T.play }}</button><input id="ins-frame" type="range" min="0" max="47" value="0" aria-label="{{ T.phase }}"><label><input id="ins-overlay" type="checkbox">{{ T.overlay }}</label><span id="ins-phase">0%</span></div>
+ <p class="ins-small">{{ T.playback }}</p>
+ <div class="ins-scroll"><table class="ins-table"><thead><tr><th>{{ T.rep }}</th><th>{{ T.result }}</th><th>{{ T.duration }}</th><th>{{ T.deviation }}</th><th>{{ T.reason }}</th></tr></thead><tbody id="ins-rep-table"></tbody></table></div>
+</section>
+<script id="ins-data" type="application/json">{{ rows | tojson }}</script>
+<script>
+(()=>{'use strict';
+const T={{ T | tojson }}, fill=(s,v)=>s.replace(/\[(\w+)\]/g,(_,k)=>v[k]);
+const $=id=>document.getElementById(id), rows=JSON.parse($('ins-data').textContent); let data=null, active=null, timer=null, seq=0;
+const txt=(id,v)=>$(id).textContent=v; const fmt=v=>v==null?'—':v; const option=(value,label)=>{const e=document.createElement('option');e.value=value;e.textContent=label;return e};
+function cell(tr,v){let td=document.createElement('td');td.textContent=v;tr.append(td);return td;}
+function button(label,fn){const e=document.createElement('button');e.type='button';e.textContent=label;e.className='ghost small';e.addEventListener('click',fn);return e;}
+for(const [key,id] of [['subject','ins-subject'],['variation','ins-card']])for(const v of [...new Set(rows.map(r=>r[key]))].sort())$(id).append(option(v,key==='variation'?rows.find(r=>r.variation===v).name:v));
+function refresh(){const filtered=rows.filter(r=>(!$('ins-subject').value||r.subject===$('ins-subject').value)&&(!$('ins-card').value||r.variation===$('ins-card').value)); const sum=k=>filtered.reduce((n,r)=>n+r[k],0), n=sum('attempted');txt('ins-sets',filtered.length);txt('ins-reps',sum('valid'));txt('ins-rate',n?(100*sum('valid')/n).toFixed(1)+'%':'—');txt('ins-hold',sum('hold_s').toFixed(1)); const table=$('ins-history');table.replaceChildren();$('ins-empty').hidden=filtered.length>0;
+const days=new Map();for(const r of filtered){const day=r.date.slice(0,10),d=days.get(day)||{sets:0,valid:0,attempted:0,hold:0};d.sets++;d.valid+=r.valid;d.attempted+=r.attempted;d.hold+=r.hold_s;days.set(day,d);}const dayTable=$('ins-days');dayTable.replaceChildren();for(const [day,d] of [...days.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30)){const tr=document.createElement('tr');cell(tr,day);cell(tr,d.sets);cell(tr,d.valid);cell(tr,d.attempted?(100*d.valid/d.attempted).toFixed(1)+'%':'—');cell(tr,d.hold.toFixed(1));dayTable.append(tr);}
+for(const r of filtered){const tr=document.createElement('tr');cell(tr,r.date.slice(0,16).replace('T',' '));cell(tr,r.subject);cell(tr,r.name);const td=cell(tr,r.attempted?`${r.valid} / ${r.attempted} (${r.rate}%) `:'—');if(r.rate!==null){const bar=document.createElement('span');bar.className='ins-progress';const i=document.createElement('i');i.style.width=Math.max(0,Math.min(100,r.rate))+'%';bar.append(i);td.append(bar);}cell(tr,r.hold_s||'—');cell(tr,r.tracking==null?'—':r.tracking+'%');{const td=cell(tr,'');td.append(button(T.analyze,()=>open(r.id)));{% if features is defined and features.highlights %}const a=document.createElement('a');a.href='/review/'+encodeURIComponent(r.id);a.textContent={{ t('review.open') | tojson }};td.append(' ',a);{% endif %}}table.append(tr);}}
+$('ins-subject').onchange=refresh;$('ins-card').onchange=refresh;refresh();
+function stop(){if(timer!==null)clearInterval(timer);timer=null;txt('ins-play',T.play);}
+async function open(id){const token=++seq;stop();data=null;active=null;$('ins-detail').hidden=false;txt('ins-status',T.reading);txt('ins-detail-title',id);txt('ins-reference','');txt('ins-advice','');txt('ins-rep-info','');$('ins-rep').replaceChildren();$('ins-rep-table').replaceChildren();draw();$('ins-detail').scrollIntoView({behavior:'smooth',block:'start'});try{const response=await fetch('/api/insights/'+encodeURIComponent(id));if(!response.ok)throw Error(T.failed);const d=await response.json();if(token!==seq)return;data=d;txt('ins-status',d.note);txt('ins-reference',d.reference?fill(T.reference,{sid:d.reference.session_id,n:d.reference.index,k:d.reference.examples}):T.no_reference);txt('ins-advice',d.advice.length?T.common+' '+d.advice.join(' '):T.no_faults);for(const r of d.reps){$('ins-rep').append(option(r.index,`#${r.index} ${r.valid?T.yes:T.no}`));const tr=document.createElement('tr');cell(tr,r.index);cell(tr,r.valid?T.yes:T.no).className=r.valid?'ins-yes':'ins-no';cell(tr,r.duration);cell(tr,fmt(r.deviation));cell(tr,r.reason_text.join(T.sep)||'—');tr.append();$('ins-rep-table').append(tr);} const first=d.reps.find(r=>r.clip)||d.reps[0];if(first)select(first.index);else draw();}catch(e){if(token===seq)txt('ins-status',e.message);}}
+function select(index){stop();active=data?.reps.find(r=>r.index===Number(index))||null;$('ins-rep').value=String(index);$('ins-frame').value=0;txt('ins-rep-info',active?fill(T.info,{n:active.index,result:active.valid?T.yes:T.no,s:active.duration,d:fmt(active.deviation)})+(active.clip?'':T.no_clip_note):T.no_rep);draw();}
+$('ins-rep').onchange=()=>select($('ins-rep').value);$('ins-best').onclick=()=>{const x=data?.reps.filter(r=>r.valid&&r.clip).sort((a,b)=>(a.deviation??Infinity)-(b.deviation??Infinity))[0];if(x)select(x.index);};$('ins-worst').onclick=()=>{const x=data?.reps.filter(r=>r.clip).sort((a,b)=>Number(a.valid)-Number(b.valid)||(b.deviation??-1)-(a.deviation??-1))[0];if(x)select(x.index);};
+const c=$('ins-ghost'),ctx=c.getContext('2d');function draw(){const k=Number($('ins-frame').value), overlay=$('ins-overlay').checked;txt('ins-phase',Math.round(k/47*100)+'%');ctx.clearRect(0,0,c.width,c.height);ctx.font='15px system-ui';const a=active?.clip?.[k],b=data?.reference?.clip?.[k];function render(frame,cx,color){if(!frame||!data)return;const map=p=>[cx+p[0]*65,195+p[1]*65];const good=p=>p&&p.every(v=>typeof v==='number');ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;ctx.lineCap='round';for(const [i,j] of data.edges){if(!good(frame[i])||!good(frame[j]))continue;const p=map(frame[i]),q=map(frame[j]);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();}for(const p of frame){if(!good(p))continue;ctx.beginPath();ctx.arc(...map(p),4,0,Math.PI*2);ctx.fill();}}
+if(overlay){render(b,380,'#52c5ac');render(a,380,'#f4b363');}else{ctx.strokeStyle='#334454';ctx.beginPath();ctx.moveTo(380,40);ctx.lineTo(380,365);ctx.stroke();render(b,190,'#52c5ac');render(a,570,'#f4b363');}ctx.fillStyle='#52c5ac';ctx.fillText(b?T.ref_label:T.no_reference,20,25);ctx.fillStyle='#f4b363';ctx.fillText(a?T.selected:T.no_clip,400,25);}
+$('ins-frame').oninput=draw;$('ins-overlay').onchange=draw;$('ins-play').onclick=()=>{if(timer!==null){stop();return;}if(!active?.clip&&!data?.reference)return;txt('ins-play',T.pause);timer=setInterval(()=>{$('ins-frame').value=(Number($('ins-frame').value)+1)%48;draw();},45);};
+draw();})();
+</script>
+{% endblock %}

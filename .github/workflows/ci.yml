@@ -1,10 +1,12 @@
 # CI：每次 push / PR 在 Windows（Demo 平台）與 Linux（Colab/工作站）上各跑一次。
 # 不需要攝影機與模型檔：camera / model 標記的測試會自動跳過，管線由 synthetic 來源覆蓋。
 name: ci
-
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
 on:
   push:
-    branches: [main]
+    branches: [main, v1, v2, V3, 'V3.*', v4, 'amar/**']
   pull_request:
 
 concurrency:
@@ -30,8 +32,23 @@ jobs:
       # 一律 `python -m`：與筆電上 Smart App Control 的限制一致（不經過 .venv\Scripts\*.exe 啟動器）
       - name: Tests
         run: uv run python -m pytest -m "not camera and not model"
+      - name: Desktop server smoke
+        env:
+          COACH_DATA_DIR: ${{ runner.temp }}/coach-desktop-smoke
+        run: uv run python -m coach.desktop --smoke-test
       - name: CLI smoke
         run: |
           uv run python -m coach --print-config
           uv run python -m coach --profile synthetic --headless --max-frames 90
           uv run python -m coach --profile synthetic --headless --exercise squat --set recording.enabled=false source.synthetic.seconds=12
+      - name: v1 catalog + prescription smoke
+        run: |
+          uv run python -m coach --list-variations
+          uv run python -m coach --profile synthetic --headless --no-record --variation pu_incline --set source.synthetic.seconds=12
+          uv run python -m coach --profile synthetic --headless --no-record --variation sq_std --set source.synthetic.seconds=14
+      - name: v1 knowledge pack + build + web smoke
+        shell: bash
+        run: |
+          for f in knowledge/packs/*.yaml; do uv run python -m coach.kb validate "$f"; done
+          uv run python -m coach.build musclemap mannequin --out "$RUNNER_TEMP/generated"
+          uv run python tools/lang_share.py --warn-below 70

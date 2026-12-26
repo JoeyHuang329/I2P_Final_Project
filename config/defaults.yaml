@@ -16,7 +16,7 @@ paths:
   models_dir: models
 
 source:
-  kind: camera              # camera | video | synthetic | replay   （W8 後才可能加 dataset）
+  kind: camera              # camera | video | synthetic | replay | remote（手機，只能從網頁啟動）  （W8 後才可能加 dataset）
   camera:
     index: auto             # auto：從 0 往上試，第一個「讀得到非全黑畫面」者勝 → 內建優先、USB 備援
     max_index: 4
@@ -42,21 +42,33 @@ source:
     stand_s: 1.5            # 開始前先站立的秒數
     n_persons: 1
     distance_m: null        # null = 站姿 3.0 m、俯臥（伏地挺身／棒式）2.2 m
-    sag_events: []          # 棒式：[[開始秒, 持續秒, 度數], ...]；+ = 塌腰（測 HoldFSM 與 PL_SAG 用）
+    sag_events: []          # 棒式／伏地挺身：[[開始秒, 持續秒, 度數], ...]；+ = 塌腰（測 HoldFSM、PL_SAG、PU_SAG）
+    valgus_events: []       # v1 深蹲：[[開始秒, 持續秒, 膝距下降比例], ...]（測 SQ_VALGUS）
+    yaw_schedule: []        # v1：[[秒, yaw], ...] 線性內插；空 = 固定 yaw_deg（兩段式卡片會自動產生）
+    rig: {}                 # v1：額外的 RigParams；空 = 有 session.variation 時用該卡的 demo 參數
   replay:                   # W2 提前實作的最小 Replay（T2.4 擬合、回歸測試用；W5 擴充）
     session: null
     with_video: false
     realtime: false
+  remote:                   # v4 W1：手機鏡頭（只送骨架）；需要 features.phone_camera=true
+    width: 1280             # 請手機開的解析度；實際值以手機回報為準
+    height: 720
+    fps: 30
+    stall_s: 2.0            # 這麼久沒收到骨架 → 顯示「鏡頭重試中」
+    gap_s: 0.5              # 時間戳跳這麼多 → 視為追蹤中斷（做到一半的那一下記 LOST_TRACKING）
+    queue_size: 600         # 佇列上限（幀，約 20 秒）；滿了丟最舊的
+    lite_below_fps: 15      # 手機推論低於此 fps → 自動改用 lite 模型；0 = 不換
 
 perception:
   tier1:
     backend: mediapipe      # mediapipe | synthetic | replay   （W8: rtmpose）
     model: full             # lite | full | heavy
     device: cpu             # cpu | gpu   （MediaPipe Tasks 的 delegate；Windows 上 GPU delegate 不可用）
-    num_poses: 1            # W3：您確認背景無人 → 1（省延遲）。背景會有人時改 2，並用 tools/bench_infer.py 量代價
+    num_poses: 2            # Detect a second person and keep the current subject locked.
     min_detection_conf: 0.5
     min_presence_conf: 0.5
     min_tracking_conf: 0.5
+    relock_after_s: 1.5     # 還沒有任何一下（或任何有效秒數）時，跟丟這麼久就重新鎖定畫面中唯一的人；0 = 關
   tier2:
     enabled: false          # ★ 預設關閉，整條管線不依賴它（W8 才接 S1）
     backend: rtmw
@@ -92,11 +104,17 @@ geometry:
 
 session:                    # 一次錄製 = 一組；CLI：--exercise --view --subject --condition
   exercise: null            # squat | pushup | plank；null = W1 幾何檢視模式
-  view: lateral             # frontal | lateral | oblique（此組要求的視角）
+  view: lateral             # frontal | lateral | oblique | oblique_lateral（此組要求的視角）
   subject_id: s00
   condition: normal         # normal | half | error:SQ_VALGUS …（裁決 8：刻意的誇張版本）
   equipment: []
   notes: ""
+  variation: null           # v1：變化卡 ID（catalog/*.yaml），例 pu_incline；CLI：--variation
+  slow_eccentric: false     # v1：K4「慢慢下」開關；CLI：--slow
+  target_reps: null         # v4 A2：做到這麼多「有效」下就結束這一組；null = 自由練習（由課表帶入）
+  target_hold_s: null       # v4 A2：棒式的有效秒數目標
+  trailing_s: 3.0           # v4 BG2：自由練習按「結束這一組」前這麼久內的追蹤中斷，算是離開鏡頭，不列入嘗試；0 = 關閉
+  finish_max_s: 5.0         # v4 A2：達標後等語音播完再結束，最多等這麼久
 
 setup:                      # 架機檢核器（T2.6）
   enabled: true
@@ -106,10 +124,11 @@ setup:                      # 架機檢核器（T2.6）
   body_extent: [0.45, 0.85] # 人體在畫面中的佔比（高或寬取大者）
   max_roll_deg: 8
   min_luma: 45              # 人體範圍平均亮度（0–255）
-  max_jitter: 0.03          # 靜止時原始關鍵點 1 秒抖動 RMS（軀幹長單位）
+  max_jitter: 0.065         # robust short-window landmark displacement / torso length
   view_ranges:              # |φ| 合格區間（度）
     frontal: [0, 25]
     oblique: [30, 60]
+    oblique_lateral: [45, 65]   # v1：窄距伏地挺身（2D 手距比在 ≤55° 準、2D 肘角在 ≥55° 準；view_sweep.md）
     lateral: [65, 90]
 
 recording:                  # SessionRecorder（T2.5）
@@ -126,6 +145,9 @@ ui:
   window_scale: 1.0
   sparkline_s: 6.0          # 主訊號小圖時間窗（含閾值線，T2.4 調參時很好用）
   font: null                # 中文字型檔路徑；null = 自動（Windows：C:\Windows\Fonts\msjh.ttc 微軟正黑體）
+  explain_card_s: 4.0       # C1：解說卡最多顯示多久（來源時間；下一下開始就收掉）。總開關是 features.live_explain
+  explain_joint_s: 2.0      # C1：相關關節標紅多久
+  explain_margin: true      # C1：有效的那一下也顯示小小的「餘裕」
   flash_on_cue: false       # true：L0 提示觸發時畫面閃白框——T3.6 高速攝影量測時打開
 
 audio:                      # T3.5：反射軌只播預合成 WAV（tools/synth_cues.py 產生）
@@ -155,6 +177,37 @@ engine:
       min_kp_conf: 0.4
       degraded_relax: 1.25  # 視角合約 degraded 時閾值 × 1.25
       thresholds: {max_deg: 8.0}   # body_line_deg > 8° = 塌腰（知識庫 §9 的 PL_SAG.max_deg）
+    PU_SAG:                 # v1：伏地挺身塌腰（03 §4）。跪姿卡把 signal 換成 body_line_knee_deg（catalog）
+      enabled: true
+      level: L0
+      exercises: [pushup]
+      cue: cue_pu_sag
+      confirm_ms: 100
+      cooldown_s: 4.0
+      min_kp_conf: 0.4
+      degraded_relax: 1.25
+      thresholds: {max_deg: 10.0}
+      phases: [DESCEND, BOTTOM, ASCEND]
+    SQ_VALGUS:              # v1：深蹲膝內夾 = kasr（2D 膝距÷踝距）相對同組站姿基準的下降比例（03 §4）
+      enabled: true
+      level: L0
+      exercises: [squat]
+      cue: cue_sq_valgus
+      confirm_ms: 120
+      cooldown_s: 4.0
+      min_kp_conf: 0.5
+      degraded_relax: 1.25  # 斜側 45° 為 degraded → 門檻 0.25 × 1.25 = 0.3125
+      thresholds: {drop_L0: 0.25}
+      phases: [DESCEND, BOTTOM]
+  prescription:             # v1 處方迴圈（03 §3；D8：不符照樣計數）
+    setup_hold_s: 1.0
+    setup_timeout_s: 10.0
+    setup_cue_every_s: 3.0
+    setup_grace_s: 2.0
+    mismatch_reps: 2
+    mismatch_cooldown_s: 8.0
+    slow_ecc_s: [2.5, 4.0]
+    min_kp_conf: 0.4
   fsm:                      # RepFSM 參數（T2.2）。起點值來自 04 §8.2；T2.4 用 tools/fit_fsm.py 擬合
     squat:
       signal: knee_angle
@@ -180,13 +233,167 @@ engine:
       max_rep_s: 10.0
       posture_feature: incline_deg     # 姿勢閘門：身體要接近水平才算（站著時手臂也是直的）
       posture_band: [-40, 45]          # 涵蓋腳墊高（−）到手撐高（+）
+    leg_raise:
+      signal: leg_raise_double
+      top_enter: 160
+      descend_enter: 148
+      bottom_enter: 110
+      bottom_exit: 122
+      min_dwell_s: 0.10
+      min_ecc_s: 0.25
+      min_con_s: 0.25
+      max_gap_s: 0.5
+      max_rep_s: 10.0
+    jack:
+      signal: jack_standard
+      top_enter: 165
+      descend_enter: 160
+      bottom_enter: 45
+      bottom_exit: 65
+      min_dwell_s: 0.07
+      min_ecc_s: 0.12
+      min_con_s: 0.12
+      max_gap_s: 0.5
+      max_rep_s: 8.0
+    burpee:
+      signal: burpee_posture
+      top_enter: 165
+      descend_enter: 155
+      bottom_enter: 95
+      bottom_exit: 105
+      min_dwell_s: 0.07
+      min_ecc_s: 0.2
+      min_con_s: 0.2
+      max_gap_s: 0.5
+      max_rep_s: 20.0
   hold:                     # HoldFSM（T3.2）：計有效張力時間
     plank:
       signal: body_line_deg # + = 塌腰、− = 翹臀（三點內角無法超過 180°，所以不用 hip_angle）
       band: [-10, 8]
       posture_feature: incline_deg
       posture_band: [-35, 40]
+      min_lift: 0.25        # 肩膀比手肘高多少（軀幹長的倍數）：撐著約 0.55，躺在地上約 0。只看身體成一直線，躺著也會過
       enter_s: 0.6          # 第一次合格持續 0.6 s 才開始計時
       break_confirm_s: 0.4  # 超出合格帶 0.4 s 才算中斷（不對稱遲滯，偏嚴格）
       resume_confirm_s: 0.6 # 回到合格帶 0.6 s 才恢復
       max_gap_s: 0.5
+
+web:                        # v1 網頁介面（程式碼包 B）：uv run python -m coach.web
+  host: 127.0.0.1           # 只聽本機
+  port: 8765
+  open_browser: true
+  mjpeg_fps: 15             # 預覽影格（瀏覽器端）；引擎本身照常 30 fps
+  jpeg_quality: 70
+  preview: full             # full = W3 的除錯疊圖；skeleton = 只畫骨架（評審模式）
+  idle_home_s: 0            # >0：閒置這麼久回首頁（評審模式 60）
+  show_debug: true
+  camera_retry_s: 2.0
+  synthetic_seconds: 30     # 首頁「合成示範」的長度
+  # 還沒通過真人驗證的卡（docs/v4/E09）：不排進自動菜單，動作頁標「測試中」，仍可自由練習。通過 V1 就從這裡拿掉
+  plan_exclude: [lr_double, lr_single, lr_bent, pl_side, bu_std, bu_no_jump, bu_pushup]
+
+battle:                     # 魔王戰（v4 BO1）：血量 = hp_base + hp_per_level × 等級
+  hp_base: 40
+  hp_per_level: 20
+
+overtime:                   # BX1：做到目標後繼續做（docs/v4/E13 §2）；開關是 features.overtime
+  idle_s: 5.0               # 達標後這麼久沒有開始新的一下就結束
+  stuck_s: 12.0             # 停在一下的中間這麼久，當作已經不做了
+  off_pose_s: 2.0           # 棒式：姿勢跑掉這麼久就結束
+  bad_reps: 2               # 連續無效幾下就結束
+  warnings: 3               # 塌腰等安全警示累計幾次就結束
+  max_factor: 3.0           # 最多做到目標的幾倍，而且不超過下面的安全上限（下；棒式是秒）
+  max_reps: {pushup: 60, squat: 100, jack: 150, leg_raise: 60, burpee: 30, plank: 180}
+
+progress:                   # PG1：個人標準值自動調整（docs/v4/E13 §3）；開關是 features.standards
+  up_fraction: 0.5          # 超過標準時往上調差距的幾成；1.0 = 直接跟上
+  min_quality: 0.8          # 有效 ÷ 嘗試低於這個值就不往上調
+  max_factor: 2.0           # 一次最多變成幾倍
+  ignore_last: 2            # 超標階段最後連續的無效，算品質時最多不計幾下
+  low_fraction: 0.7         # 連續兩個訓練日都不到標準的七成 → 往下調
+  down_fraction: 0.1
+  cap_reps: 30              # 單卡上限；到了就建議換難一點的卡
+  cap_hold_s: 60
+  min_reps: 3
+  min_hold_s: 5
+
+xp:                         # XP1：經驗值與等級（docs/v4/E13 §4）；開關是 features.xp
+  over_factor: 1.5          # 超過標準的部分；超過標準 over_limit 倍之後只算 1.0
+  over_limit: 3.0
+  plan_factor: 1.2          # 整份菜單做完：該場總和 × 1.2
+  daily_full: {reps: 60, seconds: 180}    # 同一動作家族一天這麼多以內全額
+  daily_half: {reps: 120, seconds: 360}   # 到這裡為止一半，之後 0
+  boss_per_level: 2         # 打倒一隻 Boss：等級 × 2
+  versus_win: 10            # 對戰獲勝；一天最多 versus_daily 場有加分
+  versus_daily: 3
+  level_first: 50           # 第 n 級升下一級需要 level_first + level_step × (n − 1)
+  level_step: 25
+  per_unit:                 # 每一下（棒式：每秒）的分數；每張卡都要有
+    {sq_chair: 0.5, sq_std: 0.6, sq_wide: 0.7, sq_split: 0.9,
+     lr_bent: 0.5, lr_single: 0.6, lr_double: 0.8,
+     pu_wall: 0.6, pu_incline: 0.8, pu_knee: 0.8, pu_std: 1.0, pu_narrow: 1.2,
+     pl_knee: 0.15, pl_std: 0.2, pl_side: 0.25, pl_long: 0.3,
+     jj_step: 0.3, jj_std: 0.4, jj_cross: 0.4,
+     bu_no_jump: 1.5, bu_std: 2.0, bu_pushup: 2.5}
+
+rooms:                      # HUB1／RM1：多位玩家與房間（docs/v4/E14）；開關是 features.players／rooms／versus
+  max_players: 4            # 同時訓練的人數上限（8 人實測跟不上）
+  idle_s: 600               # 玩家的引擎閒置這麼久就收掉，資料都在檔案裡
+  turn_s: 60                # 合作打 Boss：一棒幾秒
+  time_s: 60                # 限時賽幾秒
+  countdown_s: 3            # 通過架機檢查後倒數幾秒才開始計分
+  grace_s: 1.5              # 時間到時正在做的那一下，這麼久之內完成就算
+  idle_end_s: 10            # 耐久賽：這麼久沒有新的有效下就結束
+  bad_reps: 3               # 耐久賽：連續無效幾下就結束（上限與安全警示次數用 overtime 的）
+  wait_setup_s: 60          # 同時的耐久賽：先開始之後，這麼久還沒通過架機檢查就結束那個人
+  lost_s: 10                # 同時的耐久賽：手機斷線這麼久就結束那個人
+  hp_factor: 0.8            # Boss 血量 = 單人血量 × 人數 × 這個
+  idle_close_s: 7200        # 房間這麼久沒有動作就關閉
+  wrong_codes: 10           # 同一個來源連續輸入錯誤的房間碼幾次就暫停
+  block_s: 60               # 暫停幾秒
+
+auth:                       # AU1：Google 登入（docs/v4/E15 §2、§3）；開關是 features.google_login
+  google_client_id: ""      # 也可以用環境變數 COACH_GOOGLE_CLIENT_ID。空的 = 不顯示登入
+  session_days: 7
+
+cloud:                      # DP1：在公開網址上執行（docs/v4/E15 §4）。只用 --profile cloud 打開
+  enabled: false
+  guest_hours: 24           # 訪客的資料保留多久
+  logins_per_minute: 20     # 同一個網路位址
+  starts_per_minute: 30
+  guests_per_day: 100       # 同一個網路位址
+  max_profiles: 2000
+  quiet_set_s: 180          # 這麼久沒有收到骨架就結束那一組，把名額讓出來
+  max_set_s: 1800
+
+features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
+  # ── 需要實機確認過才打開 ──
+  phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true
+  # ── 主線 ──
+  live_explain: true        # C1：無效那一下的即時解說卡與紅色關節
+  plan_runner: true         # A1–A3：今天的菜單、做到目標自動停、休息倒數
+  goal_chat: false          # L2：目標釐清對話（沒有 LLM 時走關鍵字規則）
+  highlights: false         # RV1：檢討影片（docs/v4/E13 §1）
+  progress_curve: true      # E1：進步曲線
+  admin_skip: true          # SK1：即時頁的「管理員：跳過檢查」與「重新鎖定我」（只開放本機）
+  # ── 實驗性：預設關 ──
+  weekly_report: false      # W4：週報（已砍 2026-12-24；開關保留，沒有對應功能）
+  goal_chat_llm_rephrase: false   # L2：讓 LLM 改寫回問的句子
+  vlm_review: false         # B1：VLM 組後回顧（影像只送本機 Ollama）
+  vlm_review_auto: false    # B1：每組結束自動跑；需要 vlm_review
+  bonus_reps: false         # A4：狀態好時提議 +5
+  relay_boss: false         # D1：接力 Boss 戰（候補，尚未實作）
+  gesture: false            # F1：手勢指令（已砍 2026-12-24）
+  senior_mode: false        # H1：長輩／無障礙模式（已砍 2026-12-24）
+  # ── 1226 夜間的新功能：真人測過才改成 true；`--profile preview` 全開（docs/v4/E16）──
+  phone_qr: false           # W2：首頁與動作卡頁的 QR code（需要 phone_camera）
+  phone_voice: false        # PA1：用手機鏡頭時，提示由手機播放（需要 phone_camera 與 rooms）
+  lazy_preview: false       # HUB1：沒有人在看即時畫面時不畫預覽，省 CPU
+  overtime: false           # BX1：做到目標後可以繼續做（需要 plan_runner）
+  standards: false          # PG1：每位使用者、每張卡的標準值會自動調整
+  xp: false                 # XP1：經驗值與等級（需要 standards）
+  players: false            # HUB1：多位玩家，各有自己的引擎與紀錄
+  rooms: false              # RM1：房間、輪流的接力 Boss／限時賽／耐久賽（需要 players）
+  versus: false             # RM2：同時對戰（需要 rooms）
+  google_login: false       # AU1：Google 登入（需要 players）
+  session_summary: false    # A3：整場摘要（需要 plan_runner）

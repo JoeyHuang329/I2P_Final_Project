@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block page %}variation{% endblock %}
+{% block main %}
+{% set c = card %}
+<p><a href="/exercise/{{ spec.exercise }}">← {{ t('web.exercise.' ~ spec.exercise) }}</a></p>
+<div class="detail">
+  <div class="detail-visual">
+    <h2 class="step">{{ t('ready.step1') }}</h2>
+    <div class="ready" id="ready"><img src="/static/generated/mannequin/{{ spec.id }}_ready.png" alt=""><p>{{ t('ready.' ~ spec.id) }}</p></div>
+    <h2 class="step">{{ t('ready.step2') }}</h2>
+    <img class="demo big" src="{{ c.gif }}" alt="">
+    <div class="maps big"><img src="{{ c.img_front }}" alt=""><img src="{{ c.img_back }}" alt=""></div>
+  </div>
+  <div class="detail-text">
+    <h1>{{ c.name }}</h1>
+    <p>
+      <span class="dots">{% for i in range(5) %}{{ '●' if i < spec.difficulty else '○' }}{% endfor %}</span>
+      {% if spec.id in web.plan_exclude %}<span class="tag testing" title="{{ t('web.testing.help') }}">{{ t('web.testing') }}</span>{% endif %}
+      {% if spec.beginner %}<span class="tag">{{ t('web.beginner') }}</span>{% endif %}
+      <span class="tag status-{{ spec.review_status }}">{{ t('web.knowledge.' ~ spec.review_status) }}</span>
+    </p>
+    <p class="muted">{% if spec.equipment %}{% for e in spec.equipment %}{{ t('web.equipment.' ~ e) }}{{ '、' if lang == 'zh_TW' and not loop.last else (', ' if not loop.last) }}{% endfor %}{% else %}{{ t('web.equipment.none') }}{% endif %}</p>
+
+    {% if spec.exercise in ('burpee', 'leg_raise', 'jack') %}
+      <p class="note">{{ t('web.extension.no_equipment') }} {{ t('web.extension.detector_limitation') }}</p>
+    {% endif %}
+    {% if spec.id in web.plan_exclude %}<p class="note">{{ t('web.testing.help') }}</p>{% endif %}
+    {% if spec.how_to.get(lang) %}
+    <h3>{{ t('web.how_to') }}</h3>
+    <ol>{% for s in spec.how_to[lang] %}<li>{{ s }}</li>{% endfor %}</ol>
+    {% endif %}
+
+    <details class="muscles">
+      <summary>{{ t('web.which_muscles') }}</summary>
+      {% for role in ('primary', 'secondary') %}
+        {% set ms = spec.muscles | selectattr('role', 'equalto', role) | list %}
+        {% if ms %}
+        <p><b class="swatch {{ role }}"></b>{{ t('web.muscles.' ~ role) }}：
+          {% for m in ms %}<span class="muscle {{ 'dashed' if m.basis == 'practice' }}">{{ m[lang] }}<small>（{{ t('web.basis.' ~ m.basis) }}）</small></span>{% endfor %}</p>
+        {% endif %}
+      {% endfor %}
+      {% if spec.muscles | selectattr('basis', 'equalto', 'practice') | list %}<p class="note">{{ t('web.muscles.dashed') }}</p>{% endif %}
+      <p class="note">{{ t('web.muscles.disclaimer') }}</p>
+      {% if spec.evidence %}
+      <p><b>{{ t('web.sources') }}</b></p>
+      <ul class="sources">{% for s in spec.evidence %}<li>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}{% if s.authors %} — {{ s.authors }}{% endif %}{% if s.year %} ({{ s.year }}){% endif %}</li>{% endfor %}</ul>
+      {% endif %}
+    </details>
+
+    {% if spec.cautions %}
+    <h3>{{ t('web.cautions') }}</h3>
+    <ul>{% for x in spec.cautions %}<li>{{ x[lang] }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <h3>{{ t('web.camera.title') }}</h3>
+    <div class="camera">
+      <svg viewBox="0 0 300 220" width="260" role="img" aria-label="{{ cam_text }}">
+        <circle cx="150" cy="120" r="70" fill="none" stroke="#ddd" stroke-dasharray="4 4"/>
+        {% if spec.exercise in ('pushup', 'plank', 'leg_raise') %}
+        <rect x="141" y="88" width="18" height="74" rx="9" fill="#3a3f47"/>
+        <circle cx="150" cy="78" r="10" fill="#3a3f47"/>
+        {% else %}
+        <ellipse cx="150" cy="120" rx="22" ry="13" fill="#3a3f47"/>
+        <polygon points="150,96 143,108 157,108" fill="#3a3f47"/>
+        {% endif %}
+        <text x="150" y="{{ 180 if spec.exercise in ('pushup', 'plank', 'leg_raise') else 150 }}" text-anchor="middle" font-size="12">{{ t('web.camera.you') }}</text>
+        {% macro cam(angle, dashed) %}
+          {% set rad = angle * 3.14159 / 180 %}
+          {% set x = 150 + 70 * (rad | sin_) %}{% set y = 120 - 70 * (rad | cos_) %}
+          <g transform="translate({{ x }},{{ y }})">
+            <rect x="-12" y="-8" width="24" height="16" rx="3" fill="{{ '#fff' if dashed else '#D7263D' }}" stroke="#D7263D" stroke-width="2" {{ 'stroke-dasharray=3,2' if dashed }}/>
+          </g>
+        {% endmacro %}
+        {{ cam(cam_angle, false) }}
+        <text x="150" y="214" text-anchor="middle" font-size="11" fill="#666">{{ t('web.camera.cam') }}: ■</text>
+      </svg>
+      <div>
+        <p>{{ cam_text }}</p>
+        <p class="muted">{{ cam_dist }}</p>
+        {% if spec.two_stage and spec.exercise == "squat" %}
+          <p class="note">{{ "預設從側面開始，保持全身入鏡。" if lang == "zh_TW" else "Start side-on with your whole body in frame." }}</p>
+        {% elif spec.two_stage %}<p class="note">{{ t('web.camera.two_stage') }}</p>{% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="/api/start" class="start" id="challenge">
+      {% set zh = lang == "zh_TW" %}
+      {% if spec.two_stage and spec.exercise == "squat" %}
+      <label class="check"><input type="checkbox" name="stance_check" value="1">
+        {{ "加測站距（先面向鏡頭，再轉側面）" if zh else "Check stance width first (face the camera, then turn sideways)" }}
+      </label>
+      {% endif %}
+      {% set level = request.query_params.get("level") %}
+      {% set level = level | int if level in ("1", "2", "3", "4", "5") else spec.difficulty %}
+      <div class="fight">
+      <label class="fight-choice"><input type="checkbox" name="battle" value="1" {% if request.query_params.get("battle") == "1" %}checked{% endif %}>
+        <span><b>{{ "魔王戰" if zh else "Boss Battle" }}</b><br>
+        {% if spec.exercise == "plank" %}{{ "每累積 3 秒有效支撐攻擊一次。" if zh else "Strike every 3 seconds of effective hold time." }}
+        {% else %}{{ "有效動作造成傷害，失敗會中斷連擊。" if zh else "Valid reps hit. Rejected reps reset your combo." }}{% endif %}
+        {{ "連擊提升傷害，隨時可停止。" if zh else "Combos boost damage. Stop anytime." }}</span>
+      </label>
+      <fieldset class="levels"><legend>{{ t('battle.start_level') }}</legend>
+        {% for n in range(1, 6) %}<label><input type="radio" name="battle_level" value="{{ n }}" {{ 'checked' if n == level }}> Lv {{ n }}</label>{% endfor %}
+        <small>{{ t('battle.gauntlet') }}</small>
+      </fieldset>
+      </div>
+      <input type="hidden" name="variation" value="{{ spec.id }}">
+      {% if has_tempo %}<label class="check"><input type="checkbox" name="slow" value="1"> {{ t('web.slow') }}</label>{% endif %}
+      {% if cloud %}<button class="primary big" name="source" value="remote" formaction="/api/start?here=1" {{ 'disabled' if running }}>{{ t('cloud.start_here') }}</button>{% else %}<button class="primary big" name="source" value="camera" {{ 'disabled' if running }}>{{ t('web.start') }}</button>{% endif %}
+      {% if features.phone_camera %}<button class="ghost" name="source" value="remote" title="{{ t('web.start_phone.help') }}" {{ 'disabled' if running }}>{{ t('web.start_phone') }}</button>{% endif %}
+      {% if web.show_debug %}<button class="ghost small" name="source" value="synthetic" title="{{ t('web.synthetic.help') }}" {{ 'disabled' if running }}>{{ t('web.start_synthetic') }}</button>{% endif %}
+    </form>
+  </div>
+</div>
+{% if features.phone_qr %}{% include "_phone_qr.html" %}{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+# 知識包驗證規則的字表（src/coach/kb/validate.py 讀取）。放在這裡是因為程式碼裡不能寫中文字串（test_contracts）。
+# simplified：只收「簡體專用」字（繁體寫法不同），避免誤判兩岸共用字
+simplified: 这们说为时会对发进动样么还过让体头练颈脚应该边从网页视频课节组织运锻炼肤
+# medical：醫療宣稱（硬錯誤）；absolute：「只練／孤立」等絕對化措辭（警告）
+medical_zh: [治好, 治療, 治癒, 診斷]
+medical_en: ['cure[sd]?', 'heal[s]?', 'treat[s]?', 'diagnos\w*']
+absolute_zh: [只練, 只會練, 孤立]
+absolute_en: ['isolat\w*', 'only (?:trains?|works?|targets?)']

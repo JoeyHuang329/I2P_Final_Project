@@ -230,3 +230,20 @@ def test_fsm_cfg_threshold_order_validated():
     with pytest.raises(ValueError):
         FsmCfg(signal="knee_angle", top_enter=165, descend_enter=155, bottom_enter=110,
                bottom_exit=105)
+
+
+# ───────────── 突變測試找到的缺口（docs/report/07 §5.2）─────────────
+@pytest.mark.parametrize("lowest,valid", [(94.0, True), (96.0, False), (100.0, False)])
+def test_depth_just_around_the_limit(cfg, lowest, valid):
+    """只測 80 和 120 度的話，門檻鬆 8 度也不會被發現。"""
+    fsm = RepFSM(cfg)
+    r = reps_of(run(fsm, lead_in() + rep(lo=lowest)))[0]
+    assert r.valid is valid and r.reasons == (() if valid else ("HALF_REP",))
+
+
+@pytest.mark.parametrize("first,seconds", [(False, (1.0, 0.5)), (True, (0.5, 1.0))])
+def test_effort_first_exercises_swap_the_two_times(cfg, first, seconds):
+    """開合跳、抬腿先用力再放鬆：離開起點的那一段是向心。"""
+    fsm = RepFSM(cfg, concentric_first=first)
+    r = reps_of(run(fsm, lead_in() + rep(down_s=1.0, hold_s=0.0, up_s=0.5)))[0]
+    assert (r.ecc_s, r.con_s) == pytest.approx(seconds, abs=0.12)

@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import cache
 from pathlib import Path
 
@@ -25,6 +27,16 @@ CUES_DIR = REPO_ROOT / "knowledge" / "cues"
 _state = {"lang": "zh_TW"}
 
 
+class Own:
+    """一位玩家的語言（v4 HUB1）。同一位玩家的引擎、課表、網頁請求都跟著同一個物件，換語言時一起換。"""
+
+    def __init__(self, lang: str):
+        self.lang = _known(lang)
+
+
+_only_here: ContextVar[str | Own | None] = ContextVar("coach_lang_only_here", default=None)
+
+
 @cache
 def strings(lang: str) -> dict[str, str]:
     return yaml.safe_load((I18N_DIR / f"{lang}.yaml").read_text(encoding="utf-8")) or {}
@@ -36,14 +48,34 @@ def cues(lang: str) -> dict[str, dict]:
     return data.get("cues", {})
 
 
-def set_lang(lang: str) -> None:
+def _known(lang: str) -> str:
     if lang not in LANGS:
         raise ValueError(f"unknown language '{lang}' (known: {LANGS})")
-    _state["lang"] = lang
+    return lang
+
+
+def set_lang(lang: str) -> None:
+    _state["lang"] = _known(lang)
 
 
 def get_lang() -> str:
-    return _state["lang"]
+    here = _only_here.get()
+    return _state["lang"] if here is None else here.lang if isinstance(here, Own) else here
+
+
+def follow(own: Own | None) -> None:
+    """這個執行緒從現在起跟著某位玩家的語言。新執行緒不會繼承 ContextVar，要在自己裡面呼叫。"""
+    _only_here.set(own)
+
+
+@contextmanager
+def using(lang: str | Own):
+    """只有這個區塊（而且只有目前的執行緒／工作）用另一種語言，其他地方不受影響。"""
+    token = _only_here.set(lang if isinstance(lang, Own) else _known(lang))
+    try:
+        yield
+    finally:
+        _only_here.reset(token)
 
 
 def toggle() -> str:
@@ -58,6 +90,12 @@ def t(key: str, lang: str | None = None, **kw) -> str:
         return s.format(**kw) if kw else s
     except (KeyError, IndexError, ValueError):
         return s
+
+
+def reason(code: str, exercise: str | None = None) -> str:
+    """原因的短名稱；同一個原因碼在某個動作有更清楚的說法時用那一句。"""
+    special = f"reason.{code}.{exercise}"
+    return t(special if special in strings("en") else f"reason.{code}")
 
 
 def cue_text(cue_id: str, lang: str | None = None, **kw) -> str:

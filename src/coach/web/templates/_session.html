@@ -1,0 +1,13 @@
+{# 整場摘要（A3）；whole 是 plans.run_summary() 的結果 #}
+<section id="session">
+  <p>{{ whole.lines | join(' · ') }}</p>
+  {% for i in whole['items'] %}<div class="session-item">
+    <img src="/static/generated/mannequin/{{ i.card }}.png" alt="" width="72"><div>
+    <h3>{{ i.name }}</h3>
+    <ul>{% for r in i.sets %}<li>{{ r.n }}{{ t('session.colon') }}{{ r.text }}{% if r.over %} <b class="ok">{{ r.over }}</b>{% endif %} <span class="{{ 'ok' if r.ok else 'warn' }}">{{ r.end }}</span>
+      {% if r.sid %}<a href="/summary/{{ r.sid | urlencode }}">{{ t('session.details') }}</a>{% endif %}{% if r.review %} <a href="/review/{{ r.sid | urlencode }}">{{ t('review.open') }}</a>{% endif %}</li>{% endfor %}
+      {% if i.left %}<li class="muted">{{ i.left }}</li>{% endif %}</ul>
+    {% if i.reasons %}<p class="muted">{{ t('session.reasons') }}{{ i.reasons }}</p>{% endif %}
+    {% if i.standard %}<p class="ok">{{ i.standard }}</p>{% endif %}
+  </div></div>{% endfor %}
+</section>

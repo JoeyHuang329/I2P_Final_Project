@@ -1,0 +1,53 @@
+schema_ver: 1
+variations:
+- id: bu_std
+  exercise: burpee
+  axis: base
+  difficulty: 3
+  beginner: false
+  view: lateral
+  intro_cue: cue_bu_std
+  fsm_overrides:
+    signal: burpee_posture
+  detectors: []
+  demo:
+    pose: burpee
+    depths:
+    - 1.0
+    period_s: 4.6
+    burpee_mode: standard
+    distance_m: 3.8
+- id: bu_no_jump
+  exercise: burpee
+  axis: difficulty
+  difficulty: 2
+  beginner: true
+  view: lateral
+  intro_cue: cue_bu_no_jump
+  fsm_overrides:
+    signal: burpee_posture
+  detectors: []
+  demo:
+    pose: burpee
+    depths:
+    - 1.0
+    period_s: 4.6
+    burpee_mode: no_jump
+    distance_m: 3.8
+- id: bu_pushup
+  exercise: burpee
+  axis: difficulty
+  difficulty: 4
+  beginner: false
+  view: lateral
+  intro_cue: cue_bu_pushup
+  fsm_overrides:
+    signal: burpee_posture
+  detectors: []
+  demo:
+    pose: burpee
+    depths:
+    - 1.0
+    period_s: 6.0
+    burpee_mode: pushup
+    distance_m: 3.8
