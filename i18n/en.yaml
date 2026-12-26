@@ -706,6 +706,8 @@ room.begin: Start the game
 room.again: Play again
 room.close: Close the room
 room.add: Add
+room.add_new: "Add new player"
+room.add_by_phone: "Everyone else joins by scanning the QR code with a phone."
 room.leave: Leave
 room.qr: Scan with your phone to join
 room.no_tunnel: "To join with a phone, first run this in another PowerShell 7 window:"
@@ -735,6 +737,7 @@ room.mvp: "MVP: {name} with {n} damage"
 room.retry: That turn was interrupted and does not count. Press start to try again.
 room.err.phase: This is not possible now; the page may be old. Please reload.
 room.err.full: The room is full.
+room.err.name: "A name has 1 to 12 characters, or there are too many players."
 room.err.member: This player is not in the room.
 room.err.players: "Not enough players: 1 for a boss fight, 2 for a versus game."
 room.err.same_card: Without the handicap everybody needs the same exercise.

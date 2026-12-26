@@ -169,6 +169,20 @@ class RoomRunner:
             self.room.members.append(Member(player=player, card=card or self.room.card, source=source))
             self.save()
 
+    def add_new(self, name: str) -> None:
+        """在房間裡直接新增一位玩家，用筆電鏡頭輪流上場。目前選的玩家不變。"""
+        with self.lock:
+            self._need("lobby")
+            if self.room.style != "turns":               # 同時對戰：其他人要用自己的手機掃 QR 加入
+                raise Refused("room.err.one_camera")
+            if len(self.room.members) >= MAX_MEMBERS:
+                raise Refused("room.err.full")
+            try:
+                player = self.hub.players.add(name).id
+            except ValueError:
+                raise Refused("room.err.name") from None
+            self.add(player, "camera")
+
     def change(self, player: str, card: str | None, source: Source | None) -> None:
         with self.lock:
             self._need("lobby")
@@ -752,9 +766,11 @@ def room_qr(request: Request, code: str):
 
 
 @router.post("/api/room/{code}/member")
-def member(request: Request, code: str, player: str = Form(...), card: str | None = Form(None), source: Annotated[Source | None, Form()] = None,
-           what: Literal["add", "change", "leave"] = Form("change")):
+def member(request: Request, code: str, player: str = Form(""), name: str = Form(""), card: str | None = Form(None), source: Annotated[Source | None, Form()] = None,
+           what: Literal["add", "new", "change", "leave"] = Form("change")):
     r = _room(request, code)
+    if what == "new":
+        return _do(lambda: r.add_new(name), code)
     if player not in r.hub.players or (card is not None and card not in r.catalog()):
         raise HTTPException(422)
     if what != "leave":
@@ -788,7 +804,8 @@ def _join_page(request: Request, code: str, lang: str | None, error: str = "", s
         r = request.app.state.templates.TemplateResponse(request, "join.html", {
             "code": code, "lang": lang, "other": "en" if lang == "zh_TW" else "zh_TW", "error": i18n.t(error, n=MAX_NAME) if error else "", "max_name": MAX_NAME},
             status_code=status)
-    r.headers["Referrer-Policy"] = "no-referrer"
+    # 不能用 no-referrer：瀏覽器送出表單時會把 Origin 寫成 null，same_origin 就會擋掉「加入」
+    r.headers["Referrer-Policy"] = "same-origin"
     r.headers["Cache-Control"] = "no-store"
     r.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'self'; form-action 'self'; img-src data:"
     return r

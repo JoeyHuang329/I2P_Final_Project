@@ -706,6 +706,8 @@ room.begin: 開始比賽
 room.again: 再玩一次
 room.close: 關閉房間
 room.add: 加入
+room.add_new: "新增並加入"
+room.add_by_phone: "其他人請用手機掃描右邊的 QR code 加入。"
 room.leave: 退出
 room.qr: 用手機掃描就能加入
 room.no_tunnel: 想用手機加入，請先在另一個 PowerShell 7 視窗執行：
@@ -735,6 +737,7 @@ room.mvp: "MVP：{name}，造成 {n} 點傷害"
 room.retry: 剛才那一棒中斷了，成績沒有算。按開始重來一次。
 room.err.phase: 現在不能這樣做，畫面可能是舊的。請重新整理。
 room.err.full: 房間已滿。
+room.err.name: "名字要 1 到 12 個字，或玩家人數已滿。"
 room.err.member: 這位玩家不在房間裡。
 room.err.players: 人數不夠：合作至少 1 人，對戰至少 2 人。
 room.err.same_card: 沒有打開讓分時，每個人都要用同一個動作。

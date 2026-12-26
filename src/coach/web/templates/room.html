@@ -43,6 +43,8 @@
 {% if r.phase == 'lobby' %}
 <section class="lobby">
   <div>{% if others %}<form method="post" action="{{ act }}/member"><input type="hidden" name="what" value="add"><select name="player">{% for p in others %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select> <button class="small">{{ t('room.add') }}</button></form>{% endif %}
+    {% if r.style == 'turns' %}<form method="post" action="{{ act }}/member" id="new-player"><input type="hidden" name="what" value="new"><input name="name" maxlength="12" required autocomplete="off" placeholder="{{ t('player.name') }}" aria-label="{{ t('player.name') }}"> <button class="small">{{ t('room.add_new') }}</button></form>
+    {% else %}<p class="muted">{{ t('room.add_by_phone') }}</p>{% endif %}
     <p>{{ button('begin', t('room.begin'), 'big') }} {{ button('close', t('room.close'), 'ghost') }}</p></div>
   {% if features.phone_camera %}<div class="qr">{% if phone %}<img src="{{ act }}/qr" alt="{{ t('room.qr') }}" width="240" height="240"><p>{{ t('room.qr') }}</p>{% else %}<p class="muted">{{ t('room.no_tunnel') }}</p><code>pwsh tools/tunnel.ps1 -Port {{ request.url.port or 80 }}</code>{% endif %}</div>{% endif %}
 </section>{% endif %}

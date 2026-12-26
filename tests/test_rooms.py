@@ -283,3 +283,22 @@ def test_codes(app, web):
     assert len(codes) == rooms.MAX_ROOMS and not set("".join(codes)) & set("0O1I")
     with pytest.raises(rooms.Refused):
         app.state.rooms.create("pve", "sq_std", 1, False)
+
+
+def test_join_page_lets_the_browser_send_its_origin(app, web):
+    """no-referrer 會讓瀏覽器在送出表單時把 Origin 寫成 null，手機按「加入」就變成 Forbidden（12/26 實測）。"""
+    r, _ = room(app, web)
+    phone = TestClient(app, base_url=TUNNEL, follow_redirects=False)
+    assert phone.get(f"/join/{r.room.code}").headers["referrer-policy"] == "same-origin"
+    assert phone.post(f"/join/{r.room.code}", data={"name": "Eve"}, headers={"Origin": "null"}).status_code == 403
+
+
+def test_a_new_player_can_be_added_inside_the_room(app, web):
+    r, ids = room(app, web, names=("Amy",))
+    host, url = app.state.hub.host, f"/api/room/{r.room.code}/member"
+    assert 'id="new-player"' in web.get(f"/room/{r.room.code}").text
+    assert web.post(url, data={"what": "new", "name": "小明"}).status_code == 303
+    assert [app.state.hub.players.name(m.player) for m in r.room.members] == ["Amy", "小明"]
+    assert r.room.members[1].source == "camera" and app.state.hub.host == host
+    assert web.post(url, data={"what": "new", "name": " "}).status_code == 409 and len(r.room.members) == 2
+    assert web.post(url, data={"what": "add"}).status_code == 422
