@@ -48,7 +48,8 @@ def test_half_rep_card():
 def test_every_posture_reason_has_a_card(code):
     c = card(explained(code, exercise="leg_raise", cause=Missing(code, "knee_left", 123.6, 145.0, "deg")))
     assert c["big"] == "124°" and c["number"] and c["text"] and c["progress"] is None
-    assert "124" in c["text"]
+    if code != "NOT_LIFTED":                         # 棒式的肩膀高度是比例，不是角度：文字只說怎麼做，不寫數字
+        assert "124" in c["text"]
 
 
 def test_lost_tracking_names_the_joint_and_never_a_number():

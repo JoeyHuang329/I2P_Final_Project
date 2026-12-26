@@ -300,8 +300,11 @@ def test_abandoned_sets_give_their_place_back(app):
     web = guest(app)
     web.post("/api/start", data={"variation": "sq_std", "source": "remote"})
     svc = app.state.hub.get(player_of(app, web)).service
+    until = time.monotonic() + 10                                                     # 引擎啟動時編號會從暫時的換成錄檔名稱，等它換好
+    while svc._status.get("state") != "running" and time.monotonic() < until:
+        time.sleep(.01)
     assert app.state.hub.stop_abandoned() == 0 and svc.running
-    k = next(iter(app.state.hub._since))
+    k = (player_of(app, web), svc.current_id)
     app.state.hub._since[k] -= 200                                                    # 200 秒前開始
     svc.remote.heard = time.monotonic()                                               # 手機還在送
     assert app.state.hub.stop_abandoned() == 0
