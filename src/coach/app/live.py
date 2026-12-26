@@ -54,8 +54,13 @@ def build(cfg: AppCfg, realtime_synthetic: bool = True):
 
     load_all()
 
+    variation = None
+    if cfg.session.variation and cfg.source.kind == "synthetic":
+        from coach.catalog import load_catalog, synthetic_overrides
+        spec = load_catalog()[cfg.session.variation].for_setup(cfg.session.side_only_squat)
+        variation = synthetic_overrides(spec, cfg.source.synthetic)
     source = FRAME_SOURCES.build(cfg.source, seed=cfg.run.seed, realtime=realtime_synthetic,
-                                 exercise=cfg.session.exercise)
+                                 exercise=cfg.session.exercise, variation=variation)
     backend = POSE_BACKENDS.build(cfg.perception.tier1, models_dir=cfg.paths.models_dir)
     caps = PerceptionCapabilities.probe(backend)
     return source, backend, caps
@@ -124,6 +129,8 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 if last_idx is not None and raw.frame_idx > last_idx + 1:
                     summ.drops += raw.frame_idx - last_idx - 1
                 last_idx = raw.frame_idx
+                if session is not None:
+                    backend.allow_relock(session.nothing_counted)
                 st: FrameState = pipe.step(raw)
                 summ.frames += 1
                 summ.pose_ok += int(st.pose_raw.ok)
@@ -152,11 +159,18 @@ def run(cfg: AppCfg, headless: bool = False, log_csv: Path | None = None,
                 prev_status = pipe.calib_status
 
                 if cv2 is not None:
-                    from coach.app.overlay import draw_flash, draw_session, draw_status_line, render
+                    from coach.app.overlay import (
+                        draw_explanation,
+                        draw_flash,
+                        draw_session,
+                        draw_status_line,
+                        render,
+                    )
                     with PROF["overlay"]:
                         img = render(st, fps, summ.drops, mirror, show_raw, roll)
                         if session is not None:
                             draw_session(img, session, tick, mirror, now=raw.ts)
+                            draw_explanation(img, st, session, mirror)
                             draw_status_line(img, None if audio is None else not audio.muted,
                                              0 if audio is None else audio.bank().report.problems)
                         if flash_frames > 0:
@@ -235,10 +249,32 @@ def _print_events(tick) -> None:
             print(f"[rep {r.index}] {'VALID' if r.valid else 'INVALID'} "
                   f"{','.join(r.reasons)} min={r.rom_min:.0f} "
                   f"ecc={r.ecc_s:.2f}s pause={r.pause_s:.2f}s con={r.con_s:.2f}s")
-        elif e.kind == "phase" and e.phase_to == "COUNTING":
+        elif e.kind == "phase" and e.phase_from == "SETUP_CHECK":
             fv = tick.frozen_view
             print(f"[setup] passed at t={e.t:.1f}s; view frozen at "
-                  f"{fv.phi if fv else float('nan'):.0f} deg")
+                  f"{fv.phi if fv else float('nan'):.0f} deg -> {e.phase_to}")
+        elif e.kind == "phase" and e.phase_to == "TURN":
+            print(f"[prescription] stance measured; turn side-on to the camera (t={e.t:.1f}s)")
+        elif e.kind == "phase" and e.phase_from == "TURN":
+            fv = tick.frozen_view
+            print(f"[setup] counting view frozen at {fv.phi if fv else float('nan'):.0f} deg "
+                  f"(t={e.t:.1f}s)")
+        elif e.kind == "prescription_start":
+            ks = ", ".join(f"{k['knob']}{k['expect']}" for k in e.info["knobs"])
+            print(f"[prescription] {e.info['variation']} slow={e.info['slow_eccentric']}  {ks}")
+        elif e.kind == "prescription_cue":
+            print(f"[prescription] fix {e.info['knob']} -> {e.info['cue']} (t={e.t:.1f}s)")
+        elif e.kind == "prescription_ready":
+            i = e.info
+            print(f"[prescription] ready ok={i['ok']} timeout={i['timeout']} at t={e.t:.1f}s")
+        elif e.kind == "knob_check":
+            i = e.info
+            v = "n/a" if i["value"] is None else f"{i['value']:.2f}"
+            tag = f"rep {i['rep']}" if "rep" in i else i["phase"]
+            ok = {True: "OK", False: "MISS", None: "UNDETERMINED"}[i["ok"]]
+            print(f"[knob] {tag:7s} {i['knob']:8s} {v:>7s} expect={i['expect']} {ok} ({i['mode']})")
+        elif e.kind == "variation_mismatch":
+            print(f"[prescription] {e.info['knob']} off for consecutive reps -> {e.info['cue']}")
         elif e.kind == "hold_break":
             print(f"[hold] break #{e.info['index']} {e.info['reason']} at t={e.info['t_start']:.1f}s")
         elif e.kind == "phase" and e.phase_to in ("HOLD", "BROKEN") and e.phase_from == "SETUP":
@@ -265,6 +301,8 @@ def make_audio(cfg: AppCfg, data_dir: Path, headless: bool):
     print(eng.describe())
     rep = eng.bank().report
     print(rep.short())
+    print(f"[audio] cognitive cues with voice: {eng.bank().cognitive_loaded} "
+          f"(others = beep; synthesize with tools/synth_cues.py --scope all)")
     if rep.problems:
         print("        → build the voice cache: uv run python tools/synth_cues.py --lang all "
               "(see docs/runbook_w3.md T3.4)")

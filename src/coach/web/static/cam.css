@@ -1,0 +1,40 @@
+/* 手機鏡頭頁（v4 W1） */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #111; color: #fff; overflow: hidden;
+             font-family: system-ui, "PingFang TC", "Noto Sans TC", sans-serif; }
+#stage { position: fixed; inset: 0; }
+#stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#stage.mirror { transform: scaleX(-1); }
+#hud { position: fixed; top: env(safe-area-inset-top); left: env(safe-area-inset-left); padding: .7rem 1rem;
+       max-width: min(60vw, 30rem); text-shadow: 0 1px 4px #000; pointer-events: none; }
+#count b { font-size: 5rem; line-height: 1; } #count small { font-size: 2rem; opacity: .8; }
+#phase { font-size: 1.2rem; opacity: .85; }
+#ready { font-size: 1.15rem; line-height: 1.4; margin-top: .3rem; }
+#msg { font-size: 1.25rem; font-weight: 600; margin-top: .3rem; }
+#last.bad { color: #ff9aa8; } #last.ok { color: #8ee6ae; }
+#dock { position: fixed; bottom: 0; left: 0; right: 0; }
+#bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+       padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .45); }
+button, a.ghost { font: inherit; border: 1px solid #fff; border-radius: 10px; padding: .6rem 1.1rem;
+                  background: #d7263d; color: #fff; text-decoration: none; }
+.ghost { background: transparent !important; }
+button:disabled { opacity: .5; }
+#stat { margin-left: auto; font: .8rem ui-monospace, monospace; opacity: .85; }
+#goal { font-size: 9vmin; font-weight: 800; line-height: 1.1; } #where { font-size: 1.1rem; opacity: .9; }
+/* v4 A2：休息倒數蓋住畫面，2–3 公尺外也看得到；下面的按鈕列仍可按。橫放時左右並排，Safari 的網址列很佔高度 */
+#plan { position: fixed; inset: 0; display: flex; flex-wrap: wrap; gap: 1vmin 6vmin; align-items: center; align-content: center;
+        justify-content: center; padding: .5rem 1rem 4.6rem; text-align: center; background: rgba(17, 17, 17, .82); }
+#plan[hidden] { display: none; }
+#plan > div { max-width: 100%; } #plan > div + div { max-width: 88vmin; }
+#plan-title { font-size: 7vmin; font-weight: 700; } #plan-left { font-size: 42vmin; font-weight: 800; line-height: 1; }
+#plan-where { display: block; font-size: 4.8vmin; opacity: .9; } #plan-name { display: block; font-size: 10vmin; line-height: 1.15; }
+#plan-goal { font-size: 9vmin; line-height: 1.15; color: #ff9aa8; } #plan-last { font-size: 4.5vmin; opacity: .85; }
+#plan-note { font-size: 4.8vmin; }
+/* 加入房間（v4 RM1）：沿用這個檔案，對外就不必多開靜態檔 */
+.join { overflow: auto; } .join main { max-width: 26rem; margin: 0 auto; padding: 2rem 1.2rem; font-size: 1.15rem; line-height: 1.5; }
+.join input { display: block; width: 100%; font-size: 1.4rem; padding: .7rem; margin: .4rem 0 1rem; border-radius: 10px; border: 0; }
+.join [role=alert] { color: #ff9aa8; font-weight: 700; }
+/* 房間的比分（v4 RM2） */
+#room { position: fixed; top: calc(.6rem + env(safe-area-inset-top)); right: calc(.8rem + env(safe-area-inset-right)); max-width: 40vw; text-align: right; text-shadow: 0 1px 4px #000; pointer-events: none; }
+#room[hidden] { display: none; } #room-clock { display: block; font-size: 16vmin; line-height: 1; } #room-text { font-weight: 700; } #room progress { width: 100%; }
+#room ul { list-style: none; margin: .3rem 0; padding: 0; } #room li { border-right: 6px solid; padding-right: .5rem; margin: .25rem 0; font-size: 1.15rem; } #room li.me { font-weight: 800; font-size: 1.5rem; }

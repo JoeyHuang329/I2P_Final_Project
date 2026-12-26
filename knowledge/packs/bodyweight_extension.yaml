@@ -1,0 +1,292 @@
+schema_ver: 1
+pack:
+  id: bodyweight_extension
+  provenance:
+    generator: manual
+    created: '2026-12-22'
+  notes: New local draft cards; coaching and muscle groups are unreviewed practice
+    estimates.
+variations:
+- id: bu_std
+  names:
+    en: Standard burpee
+    zh_TW: 標準波比跳
+  muscles:
+  - id: quads
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: glutes
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abs
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Stand, bend your knees and place your hands on the floor.
+    - Move both feet back to a high plank, then return them beneath you.
+    - Stand, make a small jump and land with control.
+    zh_TW:
+    - 站直，彎膝並將雙手撐地。
+    - 雙腳向後移成高棒式，再收回雙腳。
+    - 起身小跳，穩定落地。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: bu_no_jump
+  names:
+    en: No-jump burpee
+    zh_TW: 免跳躍波比
+  muscles:
+  - id: quads
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: glutes
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abs
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Bend your knees and place your hands on the floor.
+    - Move or step your feet back into a high plank, then return.
+    - Stand fully without jumping.
+    zh_TW:
+    - 彎膝，雙手撐地。
+    - 雙腳向後移成高棒式，再收回。
+    - 站直，不需跳躍。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: bu_pushup
+  names:
+    en: Burpee with push-up
+    zh_TW: 伏地挺身波比跳
+  muscles:
+  - id: quads
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: chest
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: triceps
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: glutes
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Move from standing to a high plank.
+    - Lower and push back up before returning your feet.
+    - Stand, make a small jump and land with control.
+    zh_TW:
+    - 從站姿移成高棒式。
+    - 完成伏地挺身，再收回雙腳。
+    - 起身小跳，穩定落地。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: lr_double
+  names:
+    en: Double-leg raise
+    zh_TW: 雙腿抬腿
+  muscles:
+  - id: hip_flexors
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abs
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Lie on your back, legs extended and arms by your sides.
+    - Raise both straight legs together with control.
+    - Lower to the starting position without swinging.
+    zh_TW:
+    - 仰躺，雙腿伸直，雙手放身旁。
+    - 穩定地將雙腿同時抬起。
+    - 慢慢放回起始位置，避免擺動。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: lr_single
+  names:
+    en: Single-leg raise
+    zh_TW: 單腿抬腿
+  muscles:
+  - id: hip_flexors
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abs
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Lie on your back with both legs extended.
+    - Raise one straight leg while the other stays down.
+    - Lower slowly; switch legs for the next repetition if desired.
+    zh_TW:
+    - 仰躺，雙腿伸直。
+    - 抬起一腿，另一腿留在地面。
+    - 慢慢放下，可在下一下換腿。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: lr_bent
+  names:
+    en: Bent-knee leg raise
+    zh_TW: 屈膝抬腿
+  muscles:
+  - id: hip_flexors
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abs
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Lie on your back with both knees bent and feet near the floor.
+    - Lift both knees toward your torso, keeping the knees bent.
+    - Lower both legs with control.
+    zh_TW:
+    - 仰躺，雙膝彎曲，雙腳靠近地面。
+    - 雙膝保持彎曲，將腿抬向身體。
+    - 穩定放下雙腿。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: jj_std
+  names:
+    en: Jumping jack
+    zh_TW: 開合跳
+  muscles:
+  - id: calves
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: abductors
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: deltoids
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Start with feet together and arms down.
+    - Jump feet apart as both arms rise overhead.
+    - Return feet and arms to the start, landing softly.
+    zh_TW:
+    - 雙腳併攏，雙手自然下垂。
+    - 跳開雙腳，同時將雙手舉過頭頂。
+    - 輕柔落地，回到起始姿勢。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: jj_step
+  names:
+    en: Step jack
+    zh_TW: 踏步開合
+  muscles:
+  - id: abductors
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: calves
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: deltoids
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Start with feet together and arms down.
+    - Step one foot sideways while raising both arms.
+    - Step back in; alternate sides if desired.
+    zh_TW:
+    - 雙腳併攏，雙手自然下垂。
+    - 一腳向側踏出，同時舉起雙手。
+    - 收回腳步，可交替兩側。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+- id: jj_cross
+  names:
+    en: Cross jack
+    zh_TW: 交叉開合跳
+  muscles:
+  - id: calves
+    role: primary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: adductors
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  - id: deltoids
+    role: secondary
+    basis: practice
+    sources:
+    - bodyweight_draft
+  how_to:
+    en:
+    - Start with ankles crossed and arms crossed in front of the chest.
+    - Jump feet apart and lift both arms overhead.
+    - Cross the ankles and arms again; alternate the crossing if desired.
+    zh_TW:
+    - 雙腳交叉，雙手交叉於胸前。
+    - 跳開雙腳，雙手舉過頭頂。
+    - 再交叉雙腳及雙手，可交替方向。
+  review:
+    status: draft
+    notes: Prototype movement and tracking; not validated with real subjects.
+sources:
+- id: bodyweight_draft
+  type: guideline
+  title: Local project bodyweight movement definitions (draft, not clinical guidance)
+  year: 2026

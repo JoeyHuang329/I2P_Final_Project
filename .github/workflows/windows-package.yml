@@ -1,0 +1,27 @@
+name: Windows portable build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build and smoke-test portable app
+        shell: cmd
+        run: Build_Windows.bat --ci
+      - name: Upload portable application
+        uses: actions/upload-artifact@v4
+        with:
+          name: BodyweightCoach-Windows
+          path: release/BodyweightCoach_Portable.zip
+          if-no-files-found: error
+      - name: Upload optional installer (if built)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BodyweightCoach-Windows-Installer
+          path: release/BodyweightCoach_V3_Setup.exe
+          if-no-files-found: warn

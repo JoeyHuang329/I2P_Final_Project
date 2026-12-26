@@ -45,9 +45,14 @@ def add(src: Path, name: str, expect: dict, note: str, root: Path = GOLDEN, forc
     sess = s.meta.get("session", {})
     exp = {"exercise": sess.get("exercise"), "view": sess.get("view", "lateral"),
            "source": (s.meta.get("source") or {}).get("name", "?"), "note": note, **expect}
+    if sess.get("variation"):               # v1 包 C：沒有存卡片的話，重播時 K1–K4、卡片閾值都不會套用
+        exp["variation"] = sess["variation"]
+    if sess.get("slow_eccentric"):
+        exp["slow_eccentric"] = True
     (dst / "expected.json").write_text(json.dumps(exp, ensure_ascii=False, indent=2), encoding="utf-8")
     size = (dst / "tier1.npz").stat().st_size / 1e6
-    print(f"[golden] {dst.relative_to(REPO_ROOT)}  ({size:.2f} MB)  expect {expect}")
+    rel = dst.relative_to(REPO_ROOT) if dst.is_relative_to(REPO_ROOT) else dst
+    print(f"[golden] {rel}  ({size:.2f} MB)  expect {expect}")
     if size > 3:
         print("  ⚠ > 3 MB: consider a shorter clip (golden sessions are committed to Git)")
     return dst
@@ -59,7 +64,12 @@ def replay(golden_dir: Path) -> dict:
 
     exp = json.loads((golden_dir / "expected.json").read_text(encoding="utf-8"))
     cli = [f"source.replay.session={golden_dir}", f"session.exercise={exp['exercise']}",
-           f"session.view={exp.get('view', 'lateral')}", *exp.get("cli", [])]
+           f"session.view={exp.get('view', 'lateral')}"]
+    if exp.get("variation"):
+        cli.append(f"session.variation={exp['variation']}")
+    if exp.get("slow_eccentric"):
+        cli.append("session.slow_eccentric=true")
+    cli += exp.get("cli", [])
     return run(load_config(profile="replay", cli=cli), headless=True).session
 
 
@@ -107,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
             if sm.get("hold"):
                 exp |= {"breaks": sm["hold"]["n_breaks"], "effective_s": sm["hold"]["effective_s"]}
             else:
-                exp |= {"reps_valid": sm.get("reps_valid"), "reps_attempted": sm.get("reps_attempted")}
+                exp |= {"reps_valid": sm.get("reps_valid"), "reps_attempted": sm.get("reps_attempted", 0) + bool(sm.get("trailing"))}   # replay still sees it
         for k, v in (("reps_valid", a.expect_valid), ("reps_attempted", a.expect_attempted),
                      ("breaks", a.expect_breaks), ("effective_s", a.expect_effective)):
             if v is not None:

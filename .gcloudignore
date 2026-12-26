@@ -1,0 +1,30 @@
+# 送到 Cloud Build 的檔案（docs/v4/E15 §4.4）。先全部排除，再逐項放行：新增的檔案不會不小心被送出去。
+# 模型與語音檔被 .gitignore 忽略，但映像裡需要，所以一定要有這個檔案。
+/*
+!/Dockerfile
+!/pyproject.toml
+!/uv.lock
+!/README.md
+!/src/
+!/catalog/
+!/knowledge/
+!/i18n/
+!/config/
+!/models/
+!/data/
+/config/users/
+/models/*
+!/models/pose_landmarker_full.task
+!/models/pose_landmarker_lite.task
+/data/*
+!/data/cache/
+/data/cache/*
+!/data/cache/audio/
+__pycache__/
+*.py[cod]
+.env*
+*serviceaccount*.json
+*.pem
+*.key
+*.npz
+*.mp4

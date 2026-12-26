@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block page %}planner{% endblock %}
+{% block main %}
+{% set zh = get_lang() == "zh_TW" %}
+<div id="planner" data-zh="{{ '1' if zh else '0' }}" data-sid="{{ sid | e }}">
+  <h1>{{ "每週訓練計畫" if zh else "Weekly workout planner" }}</h1>
+  <p class="muted">{{ "依照目標、經驗與時間，從現有動作卡建立計畫。本機 AI 可選擇動作並解釋原因，不需要將訓練資料傳到雲端。" if zh else "Build a weekly routine from the exercise cards. Local AI can choose the variations and explain why they fit your goal, without sending workout data to the cloud." }}</p>
+  <form id="planner-form" class="panel">
+    <div class="row2">
+      <div>
+        <p><label for="plan-goal">{{ "訓練目標" if zh else "Goal" }}</label><br>
+          <select id="plan-goal" name="goal">
+            <option value="balanced">{{ "全身體能" if zh else "General fitness" }}</option>
+            <option value="strength">{{ "徒手肌力" if zh else "Bodyweight strength" }}</option>
+            <option value="conditioning">{{ "低衝擊體能" if zh else "Low-impact conditioning" }}</option>
+          </select>
+        </p>
+        <p><label for="plan-level">{{ "經驗程度" if zh else "Experience" }}</label><br>
+          <select id="plan-level" name="level">
+            <option value="beginner">{{ "初學者" if zh else "Beginner" }}</option>
+            <option value="regular">{{ "有規律訓練經驗" if zh else "Regular exerciser" }}</option>
+          </select>
+        </p>
+      </div>
+      <div>
+        <p><label for="plan-days">{{ "每週訓練天數" if zh else "Training days per week" }}</label><br>
+          <select id="plan-days" name="days"><option value="2">2</option><option value="3" selected>3</option></select>
+        </p>
+        <p><label for="plan-minutes">{{ "每次訓練時間" if zh else "Time per session" }}</label><br>
+          <select id="plan-minutes" name="minutes">
+            {% for n in [15, 20, 30] %}<option value="{{ n }}" {{ "selected" if n == 20 }}>{{ n }} {{ "分鐘" if zh else "min" }}</option>{% endfor %}
+          </select>
+        </p>
+      </div>
+    </div>
+    <p><strong>{{ "選用輔助物品" if zh else "Optional equipment" }}</strong> <span class="muted">{{ "（預設可使用牆面）" if zh else "(a wall is assumed to be available)" }}</span></p>
+    <p><label><input type="checkbox" name="mat"> {{ "墊子" if zh else "Mat" }} <span class="tag testing">{{ t('web.testing') }}</span></label> &nbsp; <label><input type="checkbox" name="chair"> {{ "穩固椅子" if zh else "Stable chair" }} <span class="tag testing">{{ t('web.testing') }}</span></label></p>
+    {% if sid %}<p><label><input type="checkbox" name="use_prior" checked> {{ "參考剛才的相機訓練組數據（僅有效次數記錄）" if zh else "Consider the selected camera set's recorded rep results" }}</label></p>{% endif %}
+    {% if cloud %}<div hidden>{% endif %}<p><label><input type="checkbox" name="use_ai"{{ "" if cloud else " checked" }}> {{ "使用本機 AI 選擇動作與解釋" if zh else "Use local AI to select exercises and explain the plan" }}</label></p>
+    <p><label for="plan-model">{{ "本機模型" if zh else "Local model" }}</label>
+      <select id="plan-model" name="model"><option value="gemma3:4b">Gemma 3 4B</option><option value="gpt-oss:20b">GPT-OSS 20B (beta)</option></select>
+      {% if not cloud %}<a href="/#ai-setup">{{ "AI 設定" if zh else "AI setup" }}</a>{% endif %}
+    </p>{% if cloud %}</div>{% endif %}
+    <button type="submit" id="plan-generate">{{ "產生計畫" if zh else "Generate plan" }}</button>
+    {% if features.plan_runner %}<button type="button" id="plan-activate" hidden data-ok="{{ t('today.saved') }}" data-bad="{{ t('today.save_failed') }}">{{ t('today.activate') }}</button>{% endif %}
+    <button type="button" class="ghost" id="plan-download" hidden>{{ "下載文字計畫" if zh else "Download plan (.txt)" }}</button>
+    <p id="plan-status" class="muted" role="status" aria-live="polite"></p>
+    <p id="plan-saved" role="status" hidden><span></span> <a href="/">{{ t('today.go_home') }}</a></p>
+  </form>
+  <section id="plan-result" aria-label="{{ '每週計畫' if zh else 'Weekly plan' }}"></section>
+</div>
+<script src="/static/planner.js" defer></script>
+{% endblock %}

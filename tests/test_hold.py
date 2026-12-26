@@ -1,10 +1,19 @@
 """HoldFSM（T3.2）：棒式有效張力時間。"""
 
+import dataclasses
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from coach.core.config import HoldCfg
+from coach.app.pipeline import Tier1Pipeline
+from coach.app.session import SetSession
+from coach.core.config import HoldCfg, load_config
 from coach.engine.hold import HoldFSM, HoldPhase
+from coach.perception.skeletons import MEDIAPIPE33 as J
+from coach.perception.tier1.remote_backend import RemotePoseBackend
+from coach.recording.session_io import load_session
+from coach.source.base import RawFrame
 
 FPS = 30.0
 
@@ -132,3 +141,32 @@ def test_sixty_second_plank_display_numbers(cfg):
     assert len(s.breaks) == 3
     assert 43 < s.effective_s < 47
     assert np.isclose(s.effective_ratio, s.effective_s / s.total_s)
+
+
+def test_lying_on_the_floor_is_not_a_plank():
+    """12/26 實測：躺著時身體也是一直線，所以以前會計時。"""
+    root = Path(__file__).parent / "data" / "golden" / "syn_plank_lateral_2breaks"
+    poses = list(load_session(root).pose_frames())
+
+    def change(n, p, lying, hide):
+        kp, vis = p.kp2d.copy(), p.vis.copy()
+        for side in ("left", "right"):
+            if lying:                                               # 手臂平放在地上：手肘、手腕和肩膀一樣高
+                kp[[getattr(J, f"elbow_{side}"), getattr(J, f"wrist_{side}")], 1] = kp[getattr(J, f"shoulder_{side}"), 1]
+            if hide and n % 90 > 60:
+                vis[getattr(J, f"elbow_{side}")] = 0
+        return dataclasses.replace(p, kp2d=kp, vis=vis)
+
+    def run(lying=False, hide=False):
+        cfg = load_config(profile="replay", cli=["session.variation=pl_std", "session.exercise=plank", "setup.enabled=false"])
+        pipe, session, why = Tier1Pipeline(cfg, RemotePoseBackend()), SetSession(cfg), set()
+        for n, p in enumerate(poses):
+            tick = session.step(pipe.step(RawFrame(p.ts, None, n, pose=change(n, p, lying, hide))), None)
+            why.add(tick.why.code if tick.why else None)
+        return session.summary().hold, why
+
+    good, _ = run(lying=False)
+    flat, why = run(lying=True)
+    assert good["effective_s"] > 5 and flat["total_s"] == 0 and "NOT_LIFTED" in why
+    blink, _ = run(lying=False, hide=True)                          # 手肘有時被擋住：不受影響
+    assert blink["effective_s"] == pytest.approx(good["effective_s"], abs=.2)

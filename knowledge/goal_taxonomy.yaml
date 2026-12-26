@@ -1,0 +1,119 @@
+# 目標分類表（v4 L1；docs/v4/E03 §3）：使用者說的部位 → 要不要回問 → 肌群。
+# 肌群 id 來自 muscles.yaml；「哪些卡練得到」不寫在這裡，由目錄的 primary 肌群算出來（tests/test_goal_taxonomy.py 檢查兩邊一致）。
+#   region 有 clarify → 先回問；沒有 → 直接用 muscles。
+#   option.keywords：使用者直接說出這個肌群（例如「三頭」）→ 不必再回問。
+#   unsupported：目前沒有任何卡以它為主要肌群。message 照實說明；closest 是把它當次要肌群的卡（可以是空的）。
+# 關鍵字比對時，avoid 要先於 regions。
+schema_ver: 1
+regions:
+  core:
+    names: {zh_TW: 腹部／核心, en: Abs and core}
+    keywords: {zh_TW: [腹, 肚子, 核心, 腰, 六塊肌, 馬甲線], en: [abs, core, belly, stomach, waist]}
+    clarify:
+      question: {zh_TW: 腹部有兩個方向，您想練哪個？, en: "Which part of your core would you like to train?"}
+      options:
+        - {id: abs, zh_TW: 正面的腹直肌, en: Front (rectus abdominis), muscles: [abs],
+           keywords: {zh_TW: [腹直肌, 六塊肌, 棒式, 平板支撐], en: [rectus abdominis, six pack, plank, planks]}}
+        - {id: obliques, zh_TW: 側面的腹斜肌, en: Sides (obliques), muscles: [obliques],
+           keywords: {zh_TW: [腹斜肌, 側腹], en: [obliques, love handles]}}
+        - {id: both, zh_TW: 兩個都要, en: Both, muscles: [abs, obliques],
+           keywords: {zh_TW: [深層核心], en: [deep core]}}
+  arms:
+    names: {zh_TW: 手臂與肩膀, en: Arms and shoulders}
+    keywords: {zh_TW: [手臂, 肩], en: [arm, arms, shoulder, shoulders]}
+    clarify:
+      question: {zh_TW: 手臂想偏重哪裡？, en: "Which part of your arms would you like to focus on?"}
+      options:
+        - {id: triceps, zh_TW: 手臂後側（三頭）, en: Back of the arm (triceps), muscles: [triceps],
+           keywords: {zh_TW: [三頭, 蝴蝶袖], en: [triceps, bingo wings]}}
+        - {id: shoulders, zh_TW: 肩膀前側, en: Front of the shoulder, muscles: [front_delts],
+           keywords: {zh_TW: [前肩, 三角肌], en: [front delts, deltoids]}}
+        - {id: both, zh_TW: 兩個都要, en: Both, muscles: [triceps, front_delts]}
+        - id: biceps
+          zh_TW: 手臂前側（二頭）
+          en: Front of the arm (biceps)
+          muscles: [biceps]
+          keywords: {zh_TW: [二頭], en: [biceps]}
+          unsupported:
+            message:
+              zh_TW: 目前沒有不用器材、鏡頭也判斷得了的二頭肌動作。手臂的部分，我們的動作主要練到後側（三頭）和前肩。
+              en: We have no biceps exercise that needs no equipment and that the camera can check. For arms, our exercises mainly train the triceps and the front of the shoulders.
+            closest: []
+  legs:
+    names: {zh_TW: 腿與臀, en: Legs and glutes}
+    keywords: {zh_TW: [腿, 下半身], en: [leg, legs, thigh, thighs, lower body]}
+    clarify:
+      question: {zh_TW: 腿想偏重哪裡？, en: "Which part of your legs would you like to focus on?"}
+      options:
+        - {id: quads, zh_TW: 大腿前側, en: Front of the thighs, muscles: [quads],
+           keywords: {zh_TW: [股四頭, 大腿前側], en: [quads, quadriceps]}}
+        - {id: glutes, zh_TW: 臀部, en: Glutes, muscles: [glutes],
+           keywords: {zh_TW: [臀, 屁股], en: [glutes, butt, hips]}}
+        - {id: adductors, zh_TW: 大腿內側, en: Inner thighs, muscles: [adductors],
+           keywords: {zh_TW: [內收肌, 大腿內側], en: [adductors, inner thigh, inner thighs]}}
+        - {id: abductors, zh_TW: 髖外側, en: Outer hips, muscles: [abductors],
+           keywords: {zh_TW: [髖外側, 臀中肌], en: [abductors, outer hip, outer hips]}}
+        - {id: calves, zh_TW: 小腿, en: Calves, muscles: [calves],
+           keywords: {zh_TW: [小腿], en: [calf, calves]}}
+        - {id: hip_flexors, zh_TW: 髖屈肌（抬腿的力量）, en: Hip flexors (lifting the leg), muscles: [hip_flexors],
+           keywords: {zh_TW: [髖屈肌, 抬腿], en: [hip flexors, leg raise, leg raises]}}
+        - {id: all, zh_TW: 前側和臀部都要, en: Front of the thighs and glutes, muscles: [quads, glutes],
+           keywords: {zh_TW: [深蹲, 身蹲, 身敦, 深敦, 深噸], en: [squat, squats]}}
+        - id: hamstrings
+          zh_TW: 大腿後側
+          en: Back of the thighs
+          muscles: [hamstrings]
+          keywords: {zh_TW: [膕繩, 大腿後側], en: [hamstring, hamstrings]}
+          unsupported:
+            message:
+              zh_TW: 目前沒有以大腿後側為主的動作。深蹲類會順便練到，但不是主要的部位。
+              en: We have no exercise that mainly trains the back of the thighs. Squats work it too, but not as the main muscle.
+            closest: [sq_std, sq_wide, sq_split]
+  chest:
+    names: {zh_TW: 胸, en: Chest}
+    keywords: {zh_TW: [胸, 伏地挺身, 俯臥撐], en: [chest, pecs, push-up, push-ups, pushup, pushups]}
+    muscles: [chest]
+  back:
+    names: {zh_TW: 背, en: Back}
+    keywords: {zh_TW: [背], en: [back, lats]}
+    muscles: [upper_back, lower_back]
+    unsupported:
+      message:
+        zh_TW: 目前沒有以背部為主的動作。徒手深蹲和側棒式會順便用到下背，但不是主要的部位；上背目前沒有動作。
+        en: We have no exercise that mainly trains the back. The bodyweight squat and the side plank also use the lower back, but not as the main muscle. We have nothing for the upper back.
+      closest: [sq_std, pl_side]
+  full_body:
+    names: {zh_TW: 全身, en: Full body}
+    keywords: {zh_TW: [全身, 隨便, 都可以], en: [full body, whole body, anything, whatever]}
+    muscles: [quads, glutes, chest, triceps, abs]
+avoid:
+  knee:
+    names: {zh_TW: 膝蓋不舒服, en: Knee discomfort}
+    keywords: {zh_TW: [膝蓋], en: [knee, knees]}
+    exclude_exercises: [squat, burpee, jack]
+  wrist:
+    names: {zh_TW: 手腕不舒服, en: Wrist discomfort}
+    keywords: {zh_TW: [手腕], en: [wrist, wrists]}
+    exclude_exercises: [pushup, burpee]
+  jump:
+    names: {zh_TW: 不要跳, en: No jumping}
+    keywords: {zh_TW: [不要跳, 不能跳, 不想跳, 樓下, 安靜], en: [no jumping, no jump, quiet, neighbours, neighbors]}
+    exclude_cards: [bu_std, bu_pushup, jj_std, jj_cross]
+# 對話用的詞（v4 L2；src/coach/app/goal_chat.py）。同一個位置取最長的詞，所以「不想練」不會被看成「想練」。
+phrases:
+  not: {zh_TW: [不想, 不想要, 不想練, 不太想, 不太想練, 不要, 不要練, 不用, 不練, 先不要, 別練, 除了, 跳過, 沒有, 沒], en: ["no", not, "don't want to train", "do not want to train", "don't want", "do not want", dont want, "don't", without, except, skip, avoid]}
+  want: {zh_TW: [想練, 想要, 要練, 改練, 加強, 我要], en: [want, train, work on, focus on]}
+  pain: {zh_TW: [痛, 很痛, 疼, 痠, 酸, 不舒服, 受傷, 拉傷, 扭傷], en: [pain, hurt, hurts, hurting, sore, ache, aches, aching, injured, injury, painful]}
+  urgent: {zh_TW: [胸痛, 胸悶, 胸口痛, 頭暈, 喘不過氣, 呼吸困難, 發麻], en: [chest pain, dizzy, faint, "can't breathe", cannot breathe, numb, numbness]}
+  everything: {zh_TW: [都要, 兩個都要, 全部], en: [both, all, everything]}
+  beginner: {zh_TW: [新手, 初學, 沒在運動, 很久沒運動], en: [beginner, new to this]}
+  regular: {zh_TW: [有經驗, 規律運動, 規律訓練, 有在運動, 有在訓練], en: [experienced, regular, regularly]}
+  mat: {zh_TW: [墊子, 瑜珈墊, 瑜伽墊], en: [mat, yoga mat]}
+  chair: {zh_TW: [椅子], en: [chair]}
+  minute: {zh_TW: [分鐘, 分], en: [minutes, minute, mins, min]}
+  minutes_15: {zh_TW: [十五分鐘, 十分鐘], en: [fifteen minutes, ten minutes]}
+  minutes_20: {zh_TW: [二十分鐘], en: [twenty minutes]}
+  minutes_30: {zh_TW: [三十分鐘, 半小時, 半個小時, 一小時, 一個小時], en: [thirty minutes, half an hour, an hour, one hour]}
+  day: {zh_TW: [天], en: [days, day]}
+  days_2: {zh_TW: [兩天, 二天], en: [two days, twice a week]}
+  days_3: {zh_TW: [三天], en: [three days, three times a week]}

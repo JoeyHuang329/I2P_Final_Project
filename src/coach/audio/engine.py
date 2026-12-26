@@ -29,6 +29,7 @@ from pathlib import Path
 import numpy as np
 
 from coach.audio.bank import CueBank, cache_dir
+from coach.engine.set_control import CODE as TARGET_CODE
 
 LEVEL_RANK = {"L0": 0, "L1": 1, "L2": 2, "L3": 3}
 
@@ -200,12 +201,22 @@ class AudioEngine:
                     cur.rec["outcome"] = "replaced"
                     self._done.append(cur.rec)
                 self._reflex = v
+            elif (req.code == TARGET_CODE and self._reflex_next is not None
+                  and LEVEL_RANK.get(self._reflex_next.rec["level"], 3) < rank):
+                rec["outcome"] = "dropped"                   # 倒數報數不可以擠掉排隊中的安全提示
+                self._done.append(rec)
             else:
                 if self._reflex_next is not None:
                     self._reflex_next.rec["outcome"] = "replaced"
                     self._done.append(self._reflex_next.rec)
                 self._reflex_next = v
         return rec
+
+    @property
+    def busy(self) -> bool:
+        """還有聲音在播或排隊（v4 A2：等這一句播完再結束這一組）。"""
+        with self._lock:
+            return self._stream is not None and any((self._reflex, self._reflex_next, self._cognitive))
 
     def play_cognitive(self, samples: np.ndarray, tag: str = "cognitive") -> None:
         """W7：認知軌（即時合成的長句）。任何反射軌請求都會中斷它。"""

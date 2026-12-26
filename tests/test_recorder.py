@@ -136,3 +136,20 @@ def test_session_dir_name_is_sortable():
     n = session_dir_name("s01", "squat", "lateral")
     assert n.endswith("_s01_squat_lateral") and n[:4].isdigit()
     assert session_dir_name("s01", None, "frontal").endswith("_free_frontal")
+
+
+def test_session_dir_name_distinguishes_rapid_sets():
+    assert session_dir_name("s01", "squat", "lateral") != session_dir_name("s01", "squat", "lateral")
+
+
+def test_empty_recording_cannot_crash_replay(tmp_path):
+    from types import SimpleNamespace
+
+    from coach.source.replay import ReplaySource
+
+    rec = SessionRecorder(tmp_path / "s", {}, fps=30, save_video=False)
+    d = rec.finalize()
+    assert list(load_session(d).pose_frames()) == []
+    cfg = SimpleNamespace(replay=SimpleNamespace(session=str(d), with_video=False, realtime=False))
+    with pytest.raises(ValueError, match="no pose frames"):
+        ReplaySource(cfg)
