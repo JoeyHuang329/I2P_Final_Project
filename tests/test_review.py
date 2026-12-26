@@ -55,11 +55,19 @@ def test_every_invalid_squat_has_an_arc_a_goal_line_and_advice(squat):
 
 def test_plank_uses_breaks_and_no_breaks_is_fine():
     d = review.build(review.replay(GOLD / PLANK))
-    assert d["hold"] and [i["code"] for i in d["items"]] == ["SAG", "PIKE"] and d["best"] is None
-    assert [len(three_lines(i, d)) for i in d["items"]] == [3, 3]
-    assert d["items"][0]["frames"][d["items"][0]["key"]]["g"]["goal"]
+    assert d["hold"] and [i["code"] for i in d["items"]] == [None, "SAG", "PIKE"] and d["best"] is None and d["first"] == 1
+    assert [len(three_lines(i, d)) for i in d["items"]] == [3, 3, 3]
+    assert d["items"][1]["frames"][d["items"][1]["key"]]["g"]["goal"]
+    good = d["items"][0]                                       # 撐得最久的一段：每一張都在合格範圍內
+    assert good["valid"] and good["t1"] - good["t0"] >= 2 and 5 < len(good["frames"]) < 260
+    lo, hi = (dict(d["limits"])[f"review.limit.{k}"] for k in ("low", "high"))
+    assert lo <= good["range"][0] <= good["range"][1] <= hi
     c = review.replay(GOLD / PLANK)
     c.breaks = []
+    alone = review.build(c)
+    assert [i["index"] for i in alone["items"]] == [0] and alone["first"] == 0 and not alone["closest"]
+    for r in c.rows:
+        r.signal = None
     empty = review.build(c)
     assert empty["items"] == [] and empty["first"] is None
 

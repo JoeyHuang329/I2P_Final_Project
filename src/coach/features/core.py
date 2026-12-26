@@ -35,7 +35,7 @@ class Feature:
 LOST_TRACKING = "LOST_TRACKING"        # 沒有骨架，或必要的關節看不到——只有這兩種
 # 看得到人，但姿勢不符合這張卡的條件（每一個都要有 reason.* 與 explain.* 翻譯）
 POSTURE_CODES = ("KNEE_BENT", "KNEE_ANGLE_OFF", "LEG_NOT_DOWN", "LEGS_UNEVEN", "LEG_BELOW_HIP",
-                 "TRUNK_NOT_FLAT", "TRUNK_NOT_UPRIGHT", "BODY_TOO_SMALL", "OUT_OF_POSITION")
+                 "TRUNK_NOT_FLAT", "TRUNK_NOT_UPRIGHT", "BODY_TOO_SMALL", "OUT_OF_POSITION", "NOT_LIFTED")
 
 
 @dataclass(frozen=True)
@@ -463,6 +463,21 @@ def body_line_knee_deg(ctx: FeatureContext) -> Feature | None:
     t = float(np.dot(hp - sh, d) / (np.dot(d, d) + 1e-9))
     sign = 1.0 if hp[1] > (sh + t * d)[1] else -1.0
     return _f(sign * mag, ctx.conf_of(f"shoulder_{side}", f"hip_{side}", f"knee_{side}"))
+
+
+@feature("shoulder_lift", RATIO,
+         "(elbow_y - shoulder_y) / torso length on the more visible side; ~0.55 when propped on the "
+         "forearms, ~0 when lying on the floor. The body line alone cannot tell a plank from lying flat.",
+         needs=("shoulder", "elbow", "hip"))
+def shoulder_lift(ctx: FeatureContext) -> Feature | None:
+    side = ctx.best_side("shoulder", "elbow", "hip")
+    if side is None:
+        return None
+    sh, el, hp = (ctx.px[ctx.idx(f"{n}_{side}")] for n in ("shoulder", "elbow", "hip"))
+    torso = float(np.linalg.norm(sh - hp))
+    if torso < 1e-6:
+        return None
+    return _f((el[1] - sh[1]) / torso, ctx.conf_of(f"shoulder_{side}", f"elbow_{side}", f"hip_{side}"))
 
 
 @feature("stance_width_ratio_sh", RATIO,

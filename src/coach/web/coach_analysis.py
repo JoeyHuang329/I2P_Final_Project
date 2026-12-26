@@ -18,7 +18,7 @@ from coach.recording.insights import tracking_tip
 from coach.web.gate import anyone_training, svc_for
 
 router = APIRouter()
-MODELS = {'gemma3:4b': 'Gemma 3 4B', 'gpt-oss:20b': 'GPT-OSS 20B'}
+MODELS = {'gemma3:4b': 'Gemma 3 4B', 'gpt-oss:20b': 'GPT-OSS 20B (beta)'}
 DEFAULT_MODEL = 'gemma3:4b'
 # (shortest, longest) text; a Chinese sentence needs fewer characters
 LENGTHS = {False: dict(analysis=(30, 600), next_set=(20, 400)), True: dict(analysis=(12, 600), next_set=(8, 400))}

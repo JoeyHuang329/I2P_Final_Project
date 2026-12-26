@@ -103,7 +103,7 @@ web.synthetic.help: 不開鏡頭，用合成人偶跑同一張卡（測試用）
 web.row.difficulty: 由易到難
 web.row.muscle: 換個部位
 web.beginner: 初學者
-web.testing: "開發中"
+web.testing: "beta"
 web.testing.help: "這個動作還沒有用真人錄影驗證完，計數可能不準。可以自由練習，但不會排進自動菜單。"
 web.difficulty: 難度
 web.which_muscles: 這是哪些肌肉？
@@ -298,6 +298,7 @@ reason.LEG_NOT_DOWN: 另一腳沒有放低
 reason.LEGS_UNEVEN: 兩腳高度不一
 reason.LEG_BELOW_HIP: 膝蓋低於髖部
 reason.TRUNK_NOT_FLAT: 上半身沒有躺平
+reason.NOT_LIFTED: "身體沒有撐起來"
 reason.TRUNK_NOT_UPRIGHT: 上半身沒有站直
 reason.BODY_TOO_SMALL: 身體在畫面中太小或太側
 
@@ -328,6 +329,7 @@ explain.LEG_NOT_DOWN: "放著的那隻腳抬起來了：{joint}角 {measured}°�
 explain.LEGS_UNEVEN: "兩腳抬起的角度差 {measured}°，最多 {limit}°"
 explain.LEG_BELOW_HIP: "{joint}低於髖部（{measured} 個軀幹長，最多 {limit}）"
 explain.TRUNK_NOT_FLAT: "上半身傾斜 {measured}°，最多 {limit}°，請躺平"
+explain.NOT_LIFTED: "身體沒有撐起來：請用前臂把肩膀撐離地面"
 explain.TRUNK_NOT_UPRIGHT: "上半身傾斜 {measured}°，最多 {limit}°，請站直"
 explain.BODY_TOO_SMALL: "身體在畫面中太小或太側（{measured} px，至少 {limit} px）"
 explain.OUT_OF_POSITION: "離開動作姿勢：上半身角度 {measured}°，界線 {limit}°"
@@ -359,7 +361,7 @@ today.activate: 設為本週計畫
 today.saved: 已設為本週計畫，每週重複，直到換成另一份。
 today.save_failed: 沒有存成功，請再試一次。
 today.go_home: 回首頁看今天的訓練
-today.testing: "計畫裡有還在開發中的動作（{cards}），計數可能不準。"
+today.testing: "計畫裡有 beta 動作（{cards}），計數可能不準。"
 today.testing_fix: 重新產生計畫
 
 # A2 整場執行
@@ -453,6 +455,7 @@ coach.label.LEG_NOT_DOWN: "放著的那隻腳抬起來了"
 coach.label.LEGS_UNEVEN: "兩腳沒有一起動"
 coach.label.LEG_BELOW_HIP: "膝蓋低於髖部"
 coach.label.TRUNK_NOT_FLAT: "上半身沒有躺平"
+coach.label.NOT_LIFTED: "身體沒有撐起來"
 coach.label.TRUNK_NOT_UPRIGHT: "上半身沒有站直"
 coach.label.BODY_TOO_SMALL: "身體在畫面中太小或太側"
 coach.label.OUT_OF_POSITION: "離開動作姿勢"
@@ -475,6 +478,7 @@ coach.tip.LEG_NOT_DOWN: "一腳抬起時，另一腳留在地上。"
 coach.tip.LEGS_UNEVEN: "兩腳一起抬、一起放。"
 coach.tip.LEG_BELOW_HIP: "腿放下時和髖部同高，鏡頭保持水平。"
 coach.tip.TRUNK_NOT_FLAT: "躺平，肩膀和髖部都貼著地面。"
+coach.tip.NOT_LIFTED: "用前臂撐起身體，肩膀在手肘正上方，肚子和髖部離開地面。"
 coach.tip.TRUNK_NOT_UPRIGHT: "站直，整個過程中上半身保持垂直。"
 coach.tip.BODY_TOO_SMALL: "離鏡頭近一點，並照架機檢查的角度擺鏡頭。"
 coach.tip.OUT_OF_POSITION: "這一下做完之前，保持卡片示範的姿勢。"
@@ -498,7 +502,7 @@ coach.mode.ai: "本機 AI · {model}"
 coach.mode.invalid: "規則整理的建議 · AI 試了兩次都沒有產生完整的內容。"
 coach.mode.offline: "規則整理的建議 · Ollama 沒有回應。請確認 Ollama 已啟動，而且裝了 {model}。"
 coach.mode.failed: "規則整理的建議 · AI 目前不能用或正在忙，等目前的分析結束再試一次。"
-coach.err.model: "請選 Gemma 3 4B 或 GPT-OSS 20B。"
+coach.err.model: "請選 Gemma 3 4B 或 GPT-OSS 20B (beta)。"
 coach.err.busy: "請先結束目前的訓練或分析。"
 coach.err.running: "請先結束目前的訓練。"
 coach.err.missing: "找不到這一組的結果。"
@@ -509,7 +513,7 @@ coach.err.retry: "讀不到這組訓練，請再試一次。"
 coach.page.title: "AI 訓練建議"
 coach.page.intro: "選用功能。選一個本機模型，它會依這一組量到的數據給建議。"
 coach.page.history: "訓練紀錄與重播"
-coach.page.note: "預設用 Gemma 3 4B；GPT-OSS 20B 需要更多記憶體。兩個都在這台電腦上用 Ollama 執行，不會送出影片，也不會自動啟動。"
+coach.page.note: "預設用 Gemma 3 4B；GPT-OSS 20B (beta) 需要更多記憶體。兩個都在這台電腦上用 Ollama 執行，不會送出影片，也不會自動啟動。"
 coach.page.checking: "正在讀取這一組和先前同樣的紀錄…"
 coach.page.analysis: "這一組的分析"
 coach.page.next: "下一組的重點"
@@ -605,10 +609,14 @@ review.changed: 用現在的規則重算，結果和當時的結算不同。
 review.item.good: "第 {n} 下 · 有效"
 review.item.bad: "第 {n} 下 · 不算"
 review.item.break: "第 {n} 次中斷 · {reason}"
+review.item.stretch: "撐得最久的一段 · {n} 秒"
 review.closest: 最接近門檻的一下
 review.next_time: "下次怎麼做：{tip}"
 review.see.low: "{joint}最低 {v}°"
+review.see.range: "身體線的角度在 {lo}° 到 {hi}° 之間"
 review.need.low: "需要 {limit}° 以下，還差 {gap}°"
+review.need.range: "合格範圍是 {lo}° 到 {hi}°"
+review.sign: "正的是往下塌腰，負的是臀部抬高，0° 是一直線。"
 review.margin.low: "門檻是 {limit}°，餘裕 {gap}°"
 review.see.sag: "腰部往下掉了 {v}°"
 review.see.pike: "臀部抬高了 {v}°"
@@ -799,7 +807,7 @@ chat.menu: 這是為你排的菜單，可以換動作或調整時間。
 chat.nothing: "照這些條件，目前沒有適合的動作。今天可以先休息，或按下面的按鈕換一個部位。"
 chat.adjusted: 好，重新排一次。
 chat.no_other: 這個部位目前沒有其他適合的動作。
-chat.note.testing: "「{part}」的動作還在開發中，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
+chat.note.testing: "「{part}」的動作還是 beta，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
 chat.note.avoided: "主要練「{part}」的動作都在要避開的範圍，所以沒有排。"
 chat.note.harder: "主要練「{part}」的動作（{cards}）比較難。有規律訓練經驗的話，可以在下面調整程度。"
 chat.note.equipment: "練「{part}」需要輔助物品（{cards}）。如果有，請在下面勾選。"
@@ -929,7 +937,7 @@ aisetup.bar: "下載進度"
 aisetup.manage: "安裝或管理 AI 模型"
 aisetup.space: "第一次下載需要網路與硬碟空間。想下載小一點的，請選 Gemma 3 4B。兩個都裝的話，含安裝檔請預留 30 GB。GPT-OSS 在 16 GB 記憶體的電腦上可能放不下。下載可能要很久。"
 aisetup.gemma: "安裝 Gemma 3 4B（建議）"
-aisetup.gpt: "只安裝 GPT-OSS 20B"
+aisetup.gpt: "只安裝 GPT-OSS 20B (beta)"
 aisetup.both: "兩個模型都安裝"
 aisetup.skip: "先不安裝"
 aisetup.service: "啟動已安裝的 Ollama"

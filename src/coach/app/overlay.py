@@ -53,6 +53,32 @@ def draw_skeleton(img: np.ndarray, kp_px: np.ndarray, vis: np.ndarray, skeleton:
             cv2.putText(img, "L", (int(x) + 8, int(y)), cv2.FONT_HERSHEY_SIMPLEX, 0.9, BLUE, 2)
 
 
+def draw_figure(img: np.ndarray, kp_px: np.ndarray, vis: np.ndarray, skeleton: str, mirror: bool, min_vis: float = 0.3) -> None:
+    """沒有影像時（手機鏡頭），在骨架底下畫一個有厚度的人形，遠看也認得出動作。"""
+    J, pts, fill = joints(skeleton), kp_px.copy(), (105, 95, 85)
+    if mirror:
+        pts[:, 0] = img.shape[1] - 1 - pts[:, 0]
+    at = lambda n: pts[getattr(J, n)]                                                    # noqa: E731
+    seen = lambda *ns: all(vis[getattr(J, n)] >= min_vis and np.isfinite(at(n)).all() for n in ns)      # noqa: E731
+    core = ("shoulder_left", "shoulder_right", "hip_right", "hip_left")
+    if not seen(*core):
+        return
+    top, low = (at(core[0]) + at(core[1])) / 2, (at(core[2]) + at(core[3])) / 2
+    torso = float(np.linalg.norm(top - low))
+    if not 10 < torso < 2 * max(img.shape[:2]):
+        return
+    p = lambda v: tuple(int(x) for x in v)                                               # noqa: E731
+    cv2.fillConvexPoly(img, cv2.convexHull(np.array([p(at(n)) for n in core], np.int32)), fill, cv2.LINE_AA)
+    cv2.line(img, p(top), p(low), fill, max(2, int(torso * .34)), cv2.LINE_AA)
+    for a, b, w in (("shoulder", "elbow", .17), ("elbow", "wrist", .13), ("hip", "knee", .24), ("knee", "ankle", .17)):
+        for side in ("left", "right"):
+            if seen(f"{a}_{side}", f"{b}_{side}"):
+                cv2.line(img, p(at(f"{a}_{side}")), p(at(f"{b}_{side}")), fill, max(2, int(torso * w)), cv2.LINE_AA)
+    nose = getattr(J, "nose", None)
+    if nose is not None and vis[nose] >= min_vis and np.isfinite(pts[nose]).all():
+        cv2.circle(img, p(pts[nose]), max(3, int(torso * .2)), fill, -1, cv2.LINE_AA)
+
+
 def draw_hud(img: np.ndarray, st: FrameState, fps: float, drops: int, mirror: bool,
              roll: float | None) -> None:
     v = st.view

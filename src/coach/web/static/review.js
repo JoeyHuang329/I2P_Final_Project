@@ -25,7 +25,7 @@
     $("rv-compare-row").hidden = !best;
     for (const i of d.items) {
       const b = document.createElement("button");
-      b.textContent = `${i.index}${i.valid ? " ✓" : " ✗"}`;
+      b.textContent = i.index ? `${i.index}${i.valid ? " ✓" : " ✗"}` : "✓";      // 0 = 棒式撐得最久的一段
       b.className = i.valid ? "" : "bad";
       b.title = i.title;
       b.onclick = () => choose(i);

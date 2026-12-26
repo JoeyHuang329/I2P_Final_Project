@@ -520,6 +520,7 @@ class EngineService:
         from coach.app.overlay import (
             base_image,
             draw_explanation,
+            draw_figure,
             draw_session,
             draw_skeleton,
             render,
@@ -529,6 +530,8 @@ class EngineService:
         if cfg.web.preview == "skeleton":
             img = base_image(st, mirror)
             if st.pose_raw.ok:
+                if st.raw.bgr is None:
+                    draw_figure(img, st.pose.kp2d_px(), st.pose.vis, st.pose.skeleton, mirror)
                 draw_skeleton(img, st.pose.kp2d_px(), st.pose.vis, st.pose.skeleton, mirror)
             draw_explanation(img, st, session, mirror)
             return img

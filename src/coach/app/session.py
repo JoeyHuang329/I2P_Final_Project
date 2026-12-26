@@ -188,6 +188,7 @@ class SetSession:
         self.replog = RepLog()
         self.det_counts: dict[str, int] = {}
         self.safety_warnings = 0
+        self._low: Missing | None = None                       # 棒式：上一次看清楚手肘時，身體沒有撐起來
         self.setup_skipped: dict | None = None                 # SK1：管理員跳過檢查時，當時沒過的項目
         self._carry: list[FsmEvent] = []                       # 在兩幀之間產生、要跟著下一幀記錄的事件
         self._shown: tuple[float, dict] | None = None          # 上一下的解說（C1；下一下開始就清掉）
@@ -257,9 +258,21 @@ class SetSession:
         if v is None:
             return st.why(feat)
         if band[0] <= v <= band[1]:
-            return None
+            return self._lifted(st) if self.is_hold else None
         return Missing("OUT_OF_POSITION", "trunk", v, band[0] if v < band[0] else band[1],
                        FEATURE_REGISTRY[feat].unit)
+
+    def _lifted(self, st: FrameState) -> Missing | None:
+        """棒式：身體真的撐起來了嗎。躺在地上時身體也是一直線，只能靠肩膀和手肘的高低差分辨。
+
+        手肘被擋住的那幾幀沿用上一次的結果，不會因為閃一下就中斷。"""
+        need = self.hold_cfg.min_lift
+        if need is None:
+            return None
+        v = st.feature("shoulder_lift")
+        if v is not None:
+            self._low = None if v >= need else Missing("NOT_LIFTED", "trunk", v, need, "ratio")
+        return self._low
 
     @property
     def nothing_counted(self) -> bool:

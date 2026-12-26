@@ -31,7 +31,8 @@ JUMP = 0.35                             # 一幀移動超過這麼多軀幹長 =
 WINDOW_S = 6.0                          # 曲線顯示前後幾秒
 PAD_S = 0.4                             # 每一下前後多留這麼久
 MOST_S = 12.0                           # 一段最長這麼久（逾時的一下可能很長）
-BUILD_VER = 1
+BUILD_VER = 2
+GOOD_S, GOOD_FPS = 40.0, 6             # 棒式「撐得最久的一段」最長顯示多久、每秒幾張（影格都在記憶體裡）
 
 
 @dataclass
@@ -447,13 +448,29 @@ def _pt(p) -> list[float | None]:
     return [_num(x) for x in p]
 
 
-def _frames(c: Clip, t0: float, t1: float) -> list[dict]:
+def good_stretch(c: Clip) -> tuple[float, float] | None:
+    """棒式：姿勢合格、連續最久的一段（重播時間）。短暫偏離半秒以內算同一段。"""
+    band = dict(c.limits)
+    lo, hi = band["review.limit.low"], band["review.limit.high"]
+    best, start, end = None, None, 0.0
+    for r in c.rows:
+        if r.state != "counting" or r.why or r.signal is None or not lo <= r.signal <= hi:
+            continue
+        if start is None or r.t - end > 0.5:
+            start = r.t
+        end = r.t
+        if best is None or end - start > best[1] - best[0]:
+            best = (start, end)
+    return best if best is not None and best[1] - best[0] >= 1 else None
+
+
+def _frames(c: Clip, t0: float, t1: float, most: float = MOST_S, fps: float | None = None) -> list[dict]:
     from coach.perception.skeletons import EDGES
     J, limit = _idx(), goal_limit(c)
     used = sorted({getattr(J, n) for e in EDGES for n in e} - {None})
     out = []
     for r in c.rows:
-        if not t0 - PAD_S <= r.t <= min(t1, t0 + MOST_S) + PAD_S:
+        if not t0 - PAD_S <= r.t <= min(t1, t0 + most) + PAD_S or (fps and out and r.t - out[-1]["t"] < 1 / fps - .01):
             continue
         f = {"v": r.video_idx, "t": round(r.t, 3), "s": _num(r.signal)}
         if r.ok:
@@ -480,6 +497,11 @@ def build(c: Clip) -> dict:
             items.append({"index": b["index"], "valid": False, "t0": b["t0"], "t1": b["t1"], "code": b["reason"],
                           "measured": _num(b.get("peak")), "limit": limit, "finding": None,
                           "red": edges_for("trunk", "mediapipe33") if sag else [], "explain": None})
+        span = good_stretch(c)
+        if span is not None:                             # index 0：不是中斷，是撐得最久的一段
+            seen = [r.signal for r in c.rows if span[0] <= r.t <= span[1] and r.signal is not None]
+            items.insert(0, {"index": 0, "valid": True, "t0": span[0], "t1": span[1], "code": None, "measured": None, "limit": None, "finding": None,
+                             "red": [], "explain": None, "range": [_num(min(seen)), _num(max(seen))]})
     else:
         for r in c.reps:
             f = primary((r["explain"] or {}).get("findings", []))
@@ -487,7 +509,7 @@ def build(c: Clip) -> dict:
                           "measured": f and f["measured"], "limit": f and f["limit"], "finding": f,
                           "explain": r["explain"], "red": [] if r["valid"] or not f else edges_for(f["joint"], "mediapipe33")})
     for it in items:
-        it["frames"] = _frames(c, it["t0"], it["t1"])
+        it["frames"] = _frames(c, it["t0"], it["t1"], GOOD_S, GOOD_FPS) if hold and it["valid"] else _frames(c, it["t0"], it["t1"])
         seen = [(f["s"], k) for k, f in enumerate(it["frames"]) if f["s"] is not None and it["t0"] <= f["t"] <= it["t1"]]
         # 停下來看的那一刻：最低點；塌腰看最高點
         it["key"] = (max if it["code"] in ("SAG", "PL_SAG", "PU_SAG") and hold else min)(seen, default=(0, 0))[1]
@@ -503,7 +525,7 @@ def build(c: Clip) -> dict:
             "edges": [[getattr(J, a), getattr(J, b), "l" if a.endswith("_left") and b.endswith("_left") else
                        "r" if a.endswith("_right") and b.endswith("_right") else ""] for a, b in EDGES
                       if getattr(J, a) is not None and getattr(J, b) is not None],
-            "items": items, "first": first if first is not None else closest, "closest": first is None and closest is not None,
+            "items": items, "first": first if first is not None else closest, "closest": not hold and first is None and closest is not None,
             "best": max(good, key=margin)["index"] if good else None,
             "result": {"valid": c.summary["reps_valid"], "attempted": c.summary["reps_attempted"],
                        "hold_s": _num((c.summary.get("hold") or {}).get("effective_s"))}}

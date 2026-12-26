@@ -103,7 +103,7 @@ web.synthetic.help: Run the card on a synthetic body, no camera (for testing)
 web.row.difficulty: Easier to harder
 web.row.muscle: Shift the focus
 web.beginner: Beginner
-web.testing: "In development"
+web.testing: "beta"
 web.testing.help: "This exercise has not been fully checked with real recordings yet, so counting may be off. You can practise it, but it is never put into a plan automatically."
 web.difficulty: Difficulty
 web.which_muscles: Which muscles?
@@ -298,6 +298,7 @@ reason.LEG_NOT_DOWN: other leg not kept low
 reason.LEGS_UNEVEN: legs at different heights
 reason.LEG_BELOW_HIP: knee below hip level
 reason.TRUNK_NOT_FLAT: torso not lying flat
+reason.NOT_LIFTED: "body not lifted off the floor"
 reason.TRUNK_NOT_UPRIGHT: torso not upright
 reason.BODY_TOO_SMALL: body too small or side-on in the picture
 
@@ -328,6 +329,7 @@ explain.LEG_NOT_DOWN: "The resting leg lifted: {joint} angle {measured}°, needs
 explain.LEGS_UNEVEN: "The legs are {measured}° apart, at most {limit}°"
 explain.LEG_BELOW_HIP: "The {joint} is below the hip ({measured} torso lengths, at most {limit})"
 explain.TRUNK_NOT_FLAT: "Torso tilted {measured}°, at most {limit}°. Lie flat"
+explain.NOT_LIFTED: "Body not lifted: push up on your forearms so that your shoulders leave the floor"
 explain.TRUNK_NOT_UPRIGHT: "Torso tilted {measured}°, at most {limit}°. Stand upright"
 explain.BODY_TOO_SMALL: "Body too small or side-on in the picture ({measured} px, needs {limit} px)"
 explain.OUT_OF_POSITION: "Left the exercise position: torso angle {measured}°, limit {limit}°"
@@ -359,7 +361,7 @@ today.activate: Use as my weekly plan
 today.saved: Saved as your weekly plan. It repeats every week until you replace it.
 today.save_failed: Could not save the plan. Please try again.
 today.go_home: See today's workout
-today.testing: "Your plan contains exercises that are still in development ({cards}); counting may be off."
+today.testing: "Your plan contains beta exercises ({cards}); counting may be off."
 today.testing_fix: Create a new plan
 
 # A2 running a whole workout
@@ -453,6 +455,7 @@ coach.label.LEG_NOT_DOWN: "Resting leg lifted"
 coach.label.LEGS_UNEVEN: "Legs not moving together"
 coach.label.LEG_BELOW_HIP: "Knee below hip level"
 coach.label.TRUNK_NOT_FLAT: "Torso not lying flat"
+coach.label.NOT_LIFTED: "Body not lifted off the floor"
 coach.label.TRUNK_NOT_UPRIGHT: "Torso not upright"
 coach.label.BODY_TOO_SMALL: "Body too small or side-on in the picture"
 coach.label.OUT_OF_POSITION: "Left the exercise position"
@@ -475,6 +478,7 @@ coach.tip.LEG_NOT_DOWN: "Keep the other leg resting on the floor while one leg l
 coach.tip.LEGS_UNEVEN: "Lift and lower both legs together."
 coach.tip.LEG_BELOW_HIP: "Rest your legs level with your hips and keep the camera level."
 coach.tip.TRUNK_NOT_FLAT: "Lie flat and keep your shoulders and hips on the floor."
+coach.tip.NOT_LIFTED: "Hold yourself up on your forearms, shoulders above the elbows, with belly and hips off the floor."
 coach.tip.TRUNK_NOT_UPRIGHT: "Stand upright and keep your torso vertical throughout the movement."
 coach.tip.BODY_TOO_SMALL: "Move closer to the camera and use the camera angle shown in the setup check."
 coach.tip.OUT_OF_POSITION: "Stay in the position shown on the card until the repetition is finished."
@@ -498,7 +502,7 @@ coach.mode.ai: "Local AI · {model}"
 coach.mode.invalid: "Rule-based tips · AI could not produce a complete review after two attempts."
 coach.mode.offline: "Rule-based tips · No usable Ollama response. Check that Ollama is running and {model} is installed."
 coach.mode.failed: "Rule-based tips · AI unavailable or busy. Try again after the current analysis finishes."
-coach.err.model: "Choose Gemma 3 4B or GPT-OSS 20B."
+coach.err.model: "Choose Gemma 3 4B or GPT-OSS 20B (beta)."
 coach.err.busy: "Finish the current workout or analysis first."
 coach.err.running: "Finish the current workout first."
 coach.err.missing: "No completed summary available."
@@ -509,7 +513,7 @@ coach.err.retry: "Cannot read this workout. Please retry."
 coach.page.title: "AI workout suggestions"
 coach.page.intro: "Optional post-workout review. Choose a local model for personalized feedback based on your measured workout."
 coach.page.history: "Workout history & replay"
-coach.page.note: "Gemma 3 4B is the default. GPT-OSS 20B needs more RAM. Both use local Ollama. No video is sent. No AI is started automatically."
+coach.page.note: "Gemma 3 4B is the default. GPT-OSS 20B (beta) needs more RAM. Both use local Ollama. No video is sent. No AI is started automatically."
 coach.page.checking: "Checking this set and earlier matching recordings…"
 coach.page.analysis: "Workout analysis"
 coach.page.next: "Focus for your next set"
@@ -605,10 +609,14 @@ review.changed: Recomputed with the current rules, the result differs from the s
 review.item.good: "Rep {n} · valid"
 review.item.bad: "Rep {n} · not counted"
 review.item.break: "Break {n} · {reason}"
+review.item.stretch: "Longest good stretch · {n} s"
 review.closest: The rep closest to the limit
 review.next_time: "Next time: {tip}"
 review.see.low: "{joint}: lowest angle {v}°"
+review.see.range: "Your body line stayed between {lo}° and {hi}°"
 review.need.low: "It has to reach {limit}° or less: {gap}° to go"
+review.need.range: "The accepted range is {lo}° to {hi}°"
+review.sign: "Positive means sagging hips, negative means raised hips, 0° is a straight line."
 review.margin.low: "The limit is {limit}°: {gap}° to spare"
 review.see.sag: "Your hips dropped by {v}°"
 review.see.pike: "Your hips were raised by {v}°"
@@ -799,7 +807,7 @@ chat.menu: Here is your workout. You can swap exercises or change the time.
 chat.nothing: "No exercise fits these conditions. You could rest today, or press a button below to choose another body part."
 chat.adjusted: All right, here is a new one.
 chat.no_other: There is no other suitable exercise for this body part.
-chat.note.testing: "The exercises for \"{part}\" are still in development. We do not know yet how well the camera can check them, so they are not in the workout."
+chat.note.testing: "The exercises for “{part}” are still in beta. We do not know yet how well the camera can check them, so they are not in the workout."
 chat.note.avoided: "The exercises that mainly train \"{part}\" are among those to avoid, so I left them out."
 chat.note.harder: "The exercises that mainly train \"{part}\" ({cards}) are harder. If you exercise regularly, you can change the level below."
 chat.note.equipment: "Training \"{part}\" needs equipment ({cards}). If you have it, tick it below."
@@ -929,7 +937,7 @@ aisetup.bar: "Download progress"
 aisetup.manage: "Install or manage AI models"
 aisetup.space: "Internet and storage required for initial downloads. Choose Gemma 3 4B for a smaller download. For both models, allow 30 GB of free space including setup files. GPT-OSS may not fit in 16 GB RAM. Downloads can take a long time."
 aisetup.gemma: "Install Gemma 3 4B (recommended)"
-aisetup.gpt: "Install GPT-OSS 20B only"
+aisetup.gpt: "Install GPT-OSS 20B (beta) only"
 aisetup.both: "Install both models"
 aisetup.skip: "Skip for now"
 aisetup.service: "Start installed Ollama"

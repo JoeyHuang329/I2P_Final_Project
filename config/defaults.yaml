@@ -272,6 +272,7 @@ engine:
       band: [-10, 8]
       posture_feature: incline_deg
       posture_band: [-35, 40]
+      min_lift: 0.25        # 肩膀比手肘高多少（軀幹長的倍數）：撐著約 0.55，躺在地上約 0。只看身體成一直線，躺著也會過
       enter_s: 0.6          # 第一次合格持續 0.6 s 才開始計時
       break_confirm_s: 0.4  # 超出合格帶 0.4 s 才算中斷（不對稱遲滯，偏嚴格）
       resume_confirm_s: 0.6 # 回到合格帶 0.6 s 才恢復

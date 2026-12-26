@@ -289,6 +289,7 @@ class HoldCfg(Strict):
     band: tuple[float, float] = (-10.0, 8.0)   # 合格帶；+ = 塌腰、− = 翹臀
     posture_feature: str | None = "incline_deg"
     posture_band: tuple[float, float] | None = (-35.0, 40.0)   # 不在此範圍 = 不在棒式姿勢（例如站起來）
+    min_lift: float | None = None               # 肩膀至少要比手肘高幾個軀幹長（shoulder_lift）；None = 不檢查
     enter_s: float = Field(0.6, ge=0)           # 第一次進入合格帶要持續多久才開始計時
     break_confirm_s: float = Field(0.4, ge=0)   # 超出合格帶持續多久才算中斷（不對稱遲滯：偏嚴格）
     resume_confirm_s: float = Field(0.6, ge=0)  # 回到合格帶持續多久才恢復計時
@@ -341,7 +342,7 @@ class WebCfg(Strict):
     show_debug: bool = True                     # 結算頁的逐下表格、事件數等
     camera_retry_s: float = Field(2.0, gt=0)    # 鏡頭中斷後多久重試一次
     synthetic_seconds: float = Field(30.0, gt=0)  # 「合成示範」來源的長度
-    plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「開發中」
+    plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「beta」
 
 
 class BattleCfg(Strict):

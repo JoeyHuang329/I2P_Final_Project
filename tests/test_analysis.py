@@ -219,7 +219,7 @@ def zh():
 def english(text):
     """Words that should not be on a Chinese page (names and units are fine)."""
     return [w for w in re.findall(r'[A-Za-z]{2,}', text) if w not in
-            {'AI', 'Gemma', 'GPT', 'OSS', 'Ollama', 'Lv', 'px', 'gemma', 'gpt', 'oss'}]
+            {'AI', 'Gemma', 'GPT', 'OSS', 'Ollama', 'Lv', 'px', 'gemma', 'gpt', 'oss', 'beta'}]
 
 
 def every_summary():

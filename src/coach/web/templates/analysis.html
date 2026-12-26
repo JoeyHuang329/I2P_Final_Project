@@ -3,7 +3,7 @@
   {% if not cloud %}<p class="muted">{{ t('coach.page.intro') }}</p>{% endif %}
   <div class="actions" style="display:flex;flex-wrap:wrap;gap:0.5rem">
     <button type="button" class="primary coach-model" data-model="gemma3:4b">{{ t('cloud.review') if cloud else 'Gemma 3 4B' }}</button>
-    {% if not cloud %}<button type="button" class="coach-model" data-model="gpt-oss:20b">GPT-OSS 20B</button>{% endif %}
+    {% if not cloud %}<button type="button" class="coach-model" data-model="gpt-oss:20b">GPT-OSS 20B (beta)</button>{% endif %}
     <a class="button ghost" href="/insights">{{ t('coach.page.history') }}</a>
   </div>
   {% if not cloud %}<p class="muted">{{ t('coach.page.note') }}</p>{% endif %}

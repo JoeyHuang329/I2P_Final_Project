@@ -162,6 +162,10 @@ def _advice(code: str | None, exercise: str) -> str:
 def three_lines(it: dict, data: dict) -> list[str]:
     """看到什麼 → 差多少 → 下次怎麼做。數字與計數時的 explain 完全相同。"""
     code, f = it["code"], it["finding"]
+    if it.get("range"):                                             # 棒式撐得最久的一段
+        band = dict(data["limits"])
+        return [i18n.t("review.see.range", lo=round(it["range"][0]), hi=round(it["range"][1])),
+                i18n.t("review.need.range", lo=round(band["review.limit.low"]), hi=round(band["review.limit.high"])), i18n.t("review.sign")]
     tip = i18n.t("review.next_time", tip=_advice(code, data["exercise"]))
     if code in ("SAG", "PIKE") and it["measured"] is not None:
         n = _numbers({"code": code, "unit": "deg", "measured": abs(it["measured"]), "limit": abs(it["limit"])})
@@ -183,7 +187,7 @@ def view(data: dict, live: dict | None) -> dict:
     cat, exercise = catalog(), data["exercise"]
     items = []
     for it in data["items"]:
-        title = (i18n.t("review.item.break", n=it["index"], reason=i18n.reason(it["code"], exercise)) if data["hold"]
+        title = (i18n.t("review.item.stretch", n=round(it["t1"] - it["t0"])) if it.get("range") else i18n.t("review.item.break", n=it["index"], reason=i18n.reason(it["code"], exercise)) if data["hold"]
                  else i18n.t("review.item.good" if it["valid"] else "review.item.bad", n=it["index"]))
         items.append({k: v for k, v in it.items() if k not in ("finding", "explain")} | {"title": title, "lines": three_lines(it, data)})
     r = data["result"]
