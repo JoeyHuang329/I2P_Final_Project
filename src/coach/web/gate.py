@@ -46,9 +46,45 @@ def hub_of(app):
     return getattr(app.state, "hub", None)
 
 
+def me(conn: HTTPConnection) -> str | None:
+    """網頁現在是哪一位玩家：本機 = 目前選的玩家；雲端 = 登入的人（沒登入是 None）。"""
+    hub = hub_of(conn.app)
+    if not hub.cloud:
+        return hub.host
+    player = auth_of(conn.app).player_of(conn)
+    return player if player is not None and player in hub.players else None
+
+
+def check_source(conn: HTTPConnection, source: str) -> None:
+    """雲端的伺服器沒有鏡頭，只收使用者自己裝置送來的骨架。"""
+    if conn.app.state.service.cfg.cloud.enabled and source != "remote":
+        raise HTTPException(400, "only the camera of your own device works here")
+
+
+def go(conn: HTTPConnection, page: str) -> str:
+    """雲端：按「用這台裝置的鏡頭」開始的人，直接到鏡頭頁。"""
+    return "/my-camera" if conn.app.state.service.cfg.cloud.enabled and conn.query_params.get("here") == "1" else page
+
+
+def public_url(conn: HTTPConnection) -> str | None:
+    """手機要連的網址：Tunnel 的，或雲端這個網站自己的。"""
+    if not conn.app.state.service.cfg.cloud.enabled:
+        return conn.app.state.public_url
+    from coach.web.phone_link import clean_url
+    try:
+        return clean_url(f"https://{conn.headers.get('host', '')}")
+    except ValueError:
+        return None
+
+
 def seat_for(conn: HTTPConnection):
     """本機瀏覽器 = 目前選的玩家；手機 = 網址裡的 token 對應的玩家。其他一律拒絕。"""
     hub = hub_of(conn.app)
+    if hub.cloud:
+        player = hub.by_token(conn.query_params.get("k")) if conn.url.path in access.TOKEN_PATHS else me(conn)
+        if player is None or player not in hub.players:
+            raise LoginRequired
+        return hub.get(player)
     given = conn.query_params.get("k") if conn.url.path in access.TOKEN_PATHS else None
     player = hub.by_token(given)
     if player is None:
@@ -81,7 +117,7 @@ def runner_for(conn: HTTPConnection):
 
 def token_for(conn: HTTPConnection) -> str:
     """這位玩家的手機通行碼。"""
-    return conn.app.state.phone_token if hub_of(conn.app) is None else seat_for(conn).token
+    return conn.app.state.phone_token if hub_of(conn.app) is None else hub_of(conn.app).token(seat_for(conn).player)
 
 
 def expected_token(conn: HTTPConnection, given: str | None) -> str:

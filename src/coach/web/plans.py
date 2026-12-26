@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from coach import i18n
 from coach.engine.standards import default_dose
 from coach.recording.recorder import write_json_atomic
-from coach.web.gate import needs, runner_for, svc_for
+from coach.web.gate import check_source, go, needs, runner_for, svc_for
 from coach.web.workout_plan import DAY_NAMES, plannable
 
 router = APIRouter()
@@ -165,7 +165,7 @@ def here(request: Request) -> RedirectResponse:
     """現在該看哪一頁。做組時看即時畫面，其他時候看休息／結果頁。"""
     runner = runner_for(request)
     training = svc_for(request).running if runner is None or not runner.running else runner.run.phase == "set"
-    return RedirectResponse("/live" if training else "/rest", status_code=303)
+    return RedirectResponse(go(request, "/live" if training else "/rest"), status_code=303)
 
 
 @router.get("/rest", response_class=HTMLResponse)
@@ -187,6 +187,7 @@ def start_plan(request: Request, weekday: str = Form(...), source: str = Form("c
     runner, svc = _runner(request), svc_for(request)
     if source not in ("camera", "synthetic", "remote"):
         raise HTTPException(400, "bad source")
+    check_source(request, source)
     if source == "remote" and not svc.cfg.features.phone_camera:
         raise HTTPException(400, "features.phone_camera is off")
     plan, _ = load(svc, catalog())

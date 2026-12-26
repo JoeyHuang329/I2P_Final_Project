@@ -379,7 +379,7 @@ class PlanRunner:
                     return True
                 except HTTPException as e:
                     if isinstance(e.__cause__, EngineFull):      # 鏡頭換別人用了：不要一直重試，等使用者按繼續
-                        run.phase, run.set_started, self._note = "paused", None, "player.full"
+                        run.phase, run.set_started, self._note = "paused", None, "cloud.full" if self.svc.cfg.cloud.enabled else "player.full"
                         self._save()
                         self._publish()
                         return False

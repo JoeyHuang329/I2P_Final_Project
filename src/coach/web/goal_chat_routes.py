@@ -26,7 +26,7 @@ from coach.kb import load_muscles
 from coach.recording.recorder import write_json_atomic
 from coach.web import coach_analysis as ca
 from coach.web import plans
-from coach.web.gate import anyone_training, needs, runner_for, svc_for
+from coach.web.gate import anyone_training, check_source, needs, runner_for, svc_for
 from coach.web.workout_plan import DAY_INDEX, DAY_NAMES, InvalidPlan, _prose
 
 router = APIRouter(dependencies=needs("goal_chat"))
@@ -311,6 +311,7 @@ def start(request: Request, source: Annotated[Literal["camera", "synthetic", "re
     runner = runner_for(request)
     if runner is None:
         raise HTTPException(404)
+    check_source(request, source)
     if source == "remote" and not svc.cfg.features.phone_camera:
         raise HTTPException(400, "features.phone_camera is off")
     c = load(svc, cat)

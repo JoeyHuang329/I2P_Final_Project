@@ -829,3 +829,29 @@ login.privacy: We only keep the fixed number of your Google account and your dis
 login.room: This player has to sign in before joining a room.
 login.full: There is no room for another player.
 login.no_name: New player
+
+# ── Cloud mode (v4 DP1; docs/v4/E15 §4) ──
+cloud.full: All places are taken right now. Please try again later.
+cloud.slow: Too many requests. Please try again in a minute.
+cloud.start_here: Start with this device's camera
+cloud.review: Review this set
+cloud.footer: Single-camera bodyweight coach · cloud demo · not medical advice
+cloud.review_mode: From the measured data (the cloud version has no AI model)
+cloud.camera: Camera
+cloud.camera_help: On a phone, use this phone's own camera. On a computer, scan the QR code with your phone.
+cloud.camera_here: Use this device's camera
+cloud.back: Home
+cloud.account: Account and my data
+cloud.notice: Before you start
+cloud.notice1: Images are processed on your device only. They are not uploaded.
+cloud.notice2: We collect skeleton coordinates, rep counts and training records, to count, to give posture cues and to show your progress.
+cloud.notice3: "Guest data is deleted after {hours} hours. Data of a Google account is kept until you delete it."
+cloud.notice4: You can delete all of your data at any time under "Account and my data".
+cloud.notice5: This is a course project demo, not medical advice. Stop if you feel unwell. Cues travel over the network and may be late.
+cloud.agree: I understand and agree
+cloud.agree_first: Please tick "I understand and agree" first.
+cloud.guest_note: "You are a guest. Your data is kept for {hours} hours. After signing out you cannot return to it."
+cloud.delete: Delete my data
+cloud.delete_help: Delete all of my training records and my account. This cannot be undone.
+cloud.delete_sure: Please tick the box to confirm.
+cloud.delete_busy: This cannot be deleted right now. Please end the workout and try again.

@@ -1,5 +1,8 @@
 {# 手機鏡頭的 QR code（v4 W2）；首頁與動作卡頁共用 #}
-<section class="panel" id="phone-qr" data-ready="{{ t('web.phone.ready') }}">
+{% if cloud %}<section class="panel" id="phone-qr"><h2>{{ t('cloud.camera') }}</h2><p>{{ t('cloud.camera_help') }}</p>
+  <p><a class="button" href="/my-camera">{{ t('cloud.camera_here') }}</a></p>
+  <img src="/api/qr" alt="{{ t('web.phone.alt') }}" width="220" height="220"><p class="muted">{{ t('web.phone.secret') }}</p></section>
+{% else %}<section class="panel" id="phone-qr" data-ready="{{ t('web.phone.ready') }}">
   <h2>{{ t('web.phone.title') }}</h2>
   <img id="phone-qr-img" alt="{{ t('web.phone.alt') }}" width="260" height="260" hidden>
   <p id="phone-qr-text">{{ t('web.phone.how') }}</p>
@@ -25,4 +28,4 @@
   }
   look();
 })();
-</script>
+</script>{% endif %}

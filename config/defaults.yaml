@@ -355,6 +355,16 @@ auth:                       # AU1：Google 登入（docs/v4/E15 §2、§3）；�
   google_client_id: ""      # 也可以用環境變數 COACH_GOOGLE_CLIENT_ID。空的 = 不顯示登入
   session_days: 7
 
+cloud:                      # DP1：在公開網址上執行（docs/v4/E15 §4）。只用 --profile cloud 打開
+  enabled: false
+  guest_hours: 24           # 訪客的資料保留多久
+  logins_per_minute: 20     # 同一個網路位址
+  starts_per_minute: 30
+  guests_per_day: 100       # 同一個網路位址
+  max_profiles: 2000
+  quiet_set_s: 180          # 這麼久沒有收到骨架就結束那一組，把名額讓出來
+  max_set_s: 1800
+
 features:                   # v4 功能開關（docs/v4/E00）。關掉任何一個，計數與安全提示都不受影響
   # ── 需要實機確認過才打開 ──
   phone_camera: false       # W1/W2：手機當鏡頭（/cam、/ws/cam）。iPhone 實測通過後再改成 true

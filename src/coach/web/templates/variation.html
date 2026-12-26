@@ -106,7 +106,7 @@
       </div>
       <input type="hidden" name="variation" value="{{ spec.id }}">
       {% if has_tempo %}<label class="check"><input type="checkbox" name="slow" value="1"> {{ t('web.slow') }}</label>{% endif %}
-      <button class="primary big" name="source" value="camera" {{ 'disabled' if running }}>{{ t('web.start') }}</button>
+      {% if cloud %}<button class="primary big" name="source" value="remote" formaction="/api/start?here=1" {{ 'disabled' if running }}>{{ t('cloud.start_here') }}</button>{% else %}<button class="primary big" name="source" value="camera" {{ 'disabled' if running }}>{{ t('web.start') }}</button>{% endif %}
       {% if features.phone_camera %}<button class="ghost" name="source" value="remote" title="{{ t('web.start_phone.help') }}" {{ 'disabled' if running }}>{{ t('web.start_phone') }}</button>{% endif %}
       {% if web.show_debug %}<button class="ghost small" name="source" value="synthetic" title="{{ t('web.synthetic.help') }}" {{ 'disabled' if running }}>{{ t('web.start_synthetic') }}</button>{% endif %}
     </form>

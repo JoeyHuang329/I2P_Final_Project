@@ -88,6 +88,7 @@ class RemoteChannel:
         self.clock = clock
         self._cv = threading.Condition()
         self._q: deque[RawFrame] = deque()
+        self.heard = 0.0                         # 最後一次收到這位使用者的手機資料（monotonic）
         self._owner = 0                          # 目前有效的連線；新連線的 hello 會接手
         self._next_id = 0
         self._offset: float | None = None        # 手機時鐘 → perf_counter；None = 等下一幀決定
@@ -105,6 +106,7 @@ class RemoteChannel:
     def hello(self, conn: int, size: tuple[int, int]) -> None:
         with self._cv:
             self._owner = conn
+            self.heard = time.monotonic()
             self.size = size
             self._offset = None
 
@@ -116,6 +118,7 @@ class RemoteChannel:
         with self._cv:
             if conn != self._owner or self.size is None:
                 return False
+            self.heard = time.monotonic()
             if self._offset is None:
                 offset = self.clock() - lm.t
                 if self._last_ts is not None:    # 兩次連線的延遲不同，新偏移可能讓時間倒退

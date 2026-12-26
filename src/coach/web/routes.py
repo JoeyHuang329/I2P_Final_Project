@@ -14,7 +14,7 @@ from coach import i18n
 from coach.app.battle import MAX_LEVEL, with_totals
 from coach.app.engine_service import EngineBusy
 from coach.web.coach_analysis import start_without_analysis
-from coach.web.gate import runner_for, svc_for
+from coach.web.gate import check_source, go, runner_for, svc_for
 
 router = APIRouter()
 EXERCISES = ("pushup", "squat", "plank", "burpee", "leg_raise", "jack")
@@ -63,7 +63,7 @@ def home(request: Request, msg: str | None = None):
         if calib.exists() else None
     return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
                   today=home_context(svc, cat, runner_for(request)),
-                  replays=_replays(svc.data_dir / svc.cfg.recording.dir_name, svc.owns)[:8])
+                  replays=[] if svc.cfg.cloud.enabled else _replays(svc.data_dir / svc.cfg.recording.dir_name, svc.owns)[:8])
 
 
 @router.get("/exercise/{ex}", response_class=HTMLResponse)
@@ -137,13 +137,14 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
         raise HTTPException(404, f"unknown variation {variation}")
     if source not in ("camera", "synthetic", "replay", "remote"):
         raise HTTPException(400, "bad source")
+    check_source(request, source)
     if source == "remote" and not svc.cfg.features.phone_camera:
         raise HTTPException(400, "features.phone_camera is off")
     if source == "replay":
         # Use the validated replay endpoint instead of accepting arbitrary local paths.
         raise HTTPException(400, "Use Workout history or the replay endpoint.")
     if _busy_with_plan(request):
-        return RedirectResponse("/live", status_code=303)
+        return RedirectResponse(go(request, "/live"), status_code=303)
     card = catalog()[variation]
     level = card.difficulty if battle_level is None else battle_level
     if not 1 <= level <= MAX_LEVEL:
@@ -154,8 +155,8 @@ def api_start(request: Request, variation: str = Form(...), source: str = Form("
                                extra_cli=["session.side_only_squat=true"] if side_only else None,
                                battle_level=level if battle else 0)
     except EngineBusy:
-        return RedirectResponse("/live", status_code=303)
-    return RedirectResponse("/live", status_code=303)
+        return RedirectResponse(go(request, "/live"), status_code=303)
+    return RedirectResponse(go(request, "/live"), status_code=303)
 
 
 @router.post("/api/replay")

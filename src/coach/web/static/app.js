@@ -33,7 +33,7 @@ async function health(probe) {
     sum.className = h.ok ? "ok" : "lvl-error";
   } catch (e) { sum.textContent = String(e); }
 }
-if (page === "home") {
+if (page === "home" && $("health")) {
   health(false);
   $("recheck").addEventListener("click", () => health(true));
 }

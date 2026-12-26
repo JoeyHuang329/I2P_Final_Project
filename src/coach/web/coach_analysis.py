@@ -67,8 +67,8 @@ def metadata(p):
     m = json.loads(f.read_text(encoding='utf8'))
     if (isinstance(m, dict) and m.get('schema_ver') == 1 and m.get('status') == 'complete'
             and isinstance(m.get('summary'), dict)
-            and m['summary'].get('source', 'camera') == 'camera'
-            and m.get('config_snapshot', {}).get('source', {}).get('kind','camera') == 'camera'):
+            and m['summary'].get('source', 'camera') in ('camera', 'remote')
+            and m.get('config_snapshot', {}).get('source', {}).get('kind','camera') in ('camera', 'remote')):
         return m
 
 
@@ -337,6 +337,20 @@ def _validate_response(raw, ids, zh=False, basis=None):
     return i, prose
 
 
+def in_cloud(svc):
+    return bool(getattr(getattr(getattr(svc, 'cfg', None), 'cloud', None), 'enabled', False))
+
+
+def _measured(svc, sid):
+    try:
+        s, prior = load(svc,sid)
+        if not s:
+            raise HTTPException(404, say('err.missing'))
+        return s, *report(s,prior)
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,ArithmeticError) as exc:
+        raise HTTPException(422, say('err.unreadable')) from exc
+
+
 @router.post('/api/coach-analysis/{sid}')
 def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
     svc = svc_for(request)
@@ -344,18 +358,15 @@ def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
         raise HTTPException(403)
     if model not in MODELS:
         raise HTTPException(400, say('err.model'))
+    if in_cloud(svc):             # no language model there: nothing to wait for
+        s, facts, options = _measured(svc, sid)
+        return dict(mode=i18n.t('cloud.review_mode') if options else say('mode.no_attempts'), facts=facts, tips=options)
     if not busy.acquire(False):
         raise HTTPException(409, say('err.busy'))
     try:
         if anyone_training(request.app):
             raise HTTPException(409, say('err.running'))
-        try:
-            s, prior = load(svc,sid)
-            if not s:
-                raise HTTPException(404, say('err.missing'))
-            facts, options = report(s,prior)
-        except (OSError,ValueError,KeyError,TypeError,AttributeError,ArithmeticError) as exc:
-            raise HTTPException(422, say('err.unreadable')) from exc
+        s, facts, options = _measured(svc, sid)
         mode = say('mode.no_attempts')
         if options and request.headers.get('x-coach-preview') == '1':
             return dict(mode=say('mode.preview', model=MODELS[model]),facts=facts,tips=options)
@@ -386,11 +397,12 @@ def analyse(request:Request, sid:str, model:str=DEFAULT_MODEL):
 
 def start_without_analysis(service, *args, **kwargs):
     """Serialize workout startup against model inference, without waiting on AI."""
-    if not busy.acquire(False):
+    wait = 3 if in_cloud(service) else 0                 # other visitors start too; nobody runs a model there
+    if not busy.acquire(timeout=wait):
         raise HTTPException(409, say('err.start_blocked'))
     try:
         return service.start(*args, **kwargs)
     except EngineFull as exc:
-        raise HTTPException(409, i18n.t('player.full')) from exc
+        raise HTTPException(409, i18n.t('cloud.full' if in_cloud(service) else 'player.full')) from exc
     finally:
         busy.release()

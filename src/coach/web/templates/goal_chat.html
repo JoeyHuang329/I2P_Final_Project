@@ -20,7 +20,7 @@
   {% if busy %}<p class="warn">{{ t('chat.busy') }} <a href="/">{{ t('today.go_home') }}</a></p>{% endif %}
   {% if saved %}<p class="ok">{{ t('today.saved') }} <a href="/">{{ t('today.go_home') }}</a></p>{% endif %}
   {% if can_plan %}<div class="actions"><form method="post" action="/api/chat/start">
-      <button class="big" name="source" value="camera">{{ t('chat.start') }}</button>
+      {% if cloud %}<button class="big" name="source" value="remote" formaction="/api/chat/start?here=1">{{ t('cloud.start_here') }}</button>{% else %}<button class="big" name="source" value="camera">{{ t('chat.start') }}</button>{% endif %}
       {% if features.phone_camera %}<button class="ghost" name="source" value="remote">{{ t('web.start_phone') }}</button>{% endif %}
       {% if web.show_debug %}<button class="ghost small" name="source" value="synthetic">{{ t('web.start_synthetic') }}</button>{% endif %}</form>
     <form method="post" action="/api/chat/save"><button class="ghost">{{ t('chat.save', n=c.goal.days) }}</button></form></div>{% endif %}

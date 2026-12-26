@@ -829,3 +829,29 @@ login.privacy: 我們只保存 Google 帳號的固定編號與你的顯示名稱
 login.room: 這位玩家要先登入，才能加入房間。
 login.full: 玩家人數已滿。
 login.no_name: 新玩家
+
+# ── 雲端模式（v4 DP1；docs/v4/E15 §4）──
+cloud.full: 目前人數已滿，請稍後再試。
+cloud.slow: 操作太頻繁，請一分鐘後再試。
+cloud.start_here: 用這台裝置的鏡頭開始
+cloud.review: 看這組的分析
+cloud.footer: 單一鏡頭徒手訓練教練 · 雲端展示版 · 非醫療建議
+cloud.review_mode: 依照量到的數據整理（雲端版沒有 AI 模型）
+cloud.camera: 鏡頭
+cloud.camera_help: 用手機開這個網站時，直接用這台手機的鏡頭。用電腦看畫面時，拿手機掃描 QR code。
+cloud.camera_here: 用這台裝置的鏡頭
+cloud.back: 回首頁
+cloud.account: 帳號與我的資料
+cloud.notice: 開始之前
+cloud.notice1: 影像只在你的裝置上處理，不會上傳。
+cloud.notice2: 我們會收集骨架座標、動作次數與訓練紀錄，用來計數、提醒姿勢與顯示你的進步。
+cloud.notice3: "訪客的資料保留 {hours} 小時後刪除。用 Google 登入的資料保留到你自己刪除為止。"
+cloud.notice4: 你可以隨時在「帳號與我的資料」刪除全部資料。
+cloud.notice5: 這是課程專題的展示，不是醫療建議。身體不舒服請停止。提示要經過網路，可能會慢。
+cloud.agree: 我了解並同意
+cloud.agree_first: 請先勾選「我了解並同意」。
+cloud.guest_note: "你是訪客，資料保留 {hours} 小時。登出後就回不來這份紀錄。"
+cloud.delete: 刪除我的資料
+cloud.delete_help: 刪除我的所有訓練紀錄與帳號。刪除後無法復原。
+cloud.delete_sure: 請先勾選，確認要刪除。
+cloud.delete_busy: 現在無法刪除，請先結束訓練再試一次。

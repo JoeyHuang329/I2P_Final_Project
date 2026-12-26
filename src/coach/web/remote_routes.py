@@ -100,7 +100,7 @@ async def ws_cam(ws: WebSocket):
     # http middleware 管不到 WebSocket，這裡要自己檢查 Host、token 與 Origin
     ok = (_enabled(ws.app)
           and access.allowed("/ws/cam", ws.headers, expected_token(ws, ws.query_params.get("k")),
-                             ws.query_params.get("k"), True)
+                             ws.query_params.get("k"), True, cloud=ws.app.state.service.cfg.cloud.enabled)
           and access.same_origin(ws.headers, ws.url.scheme))
     try:
         svc = svc_for(ws) if ok else None

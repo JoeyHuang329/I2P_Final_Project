@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import threading
 import webbrowser
@@ -28,10 +29,13 @@ def main(argv=None) -> int:
     i18n.set_lang(a.lang or svc.cfg.run.lang)
     app = create_app(svc)
     w = svc.cfg.web
-    port = a.port or w.port
+    cloud = svc.cfg.cloud.enabled
+    port = a.port or (int(os.environ.get("PORT") or w.port) if cloud else w.port)      # Cloud Run 用 PORT 指定
     url = f"http://{w.host}:{port}/"
     print(f"[web] {url}  profile={svc.cfg.run.profile} source={svc.cfg.source.kind}  (Ctrl+C to quit)")
-    if svc.cfg.features.phone_qr:                    # token 只在 QR 裡，不印出來
+    if cloud:
+        print("[web] cloud mode: nobody is a local administrator")
+    elif svc.cfg.features.phone_qr:                    # token 只在 QR 裡，不印出來
         print(f"[cam] phone page: run `pwsh tools/tunnel.ps1 -Port {port}`, then scan the QR code on the home page")
     elif svc.cfg.features.phone_camera:
         print(f"[cam] phone page: https://<your-tunnel>.trycloudflare.com/cam?k={app.state.phone_token}\n"
@@ -40,9 +44,9 @@ def main(argv=None) -> int:
     if w.open_browser and not a.no_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     try:
-        uvicorn.run(app, host=w.host, port=port, log_level="warning", ws_max_size=65536)
+        uvicorn.run(app, host=w.host, port=port, log_level="warning", ws_max_size=65536, timeout_graceful_shutdown=3 if cloud else None)
     finally:
-        shutdown(app)
+        shutdown(app, timeout=5 if cloud else 10)             # Cloud Run 給 10 秒
     return 0
 
 

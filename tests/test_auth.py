@@ -311,6 +311,8 @@ def test_old_phone_links_stop_after_linking(app):
     old = app.state.hub.token("s00")
     sign_in(web, link="true")
     assert app.state.hub.host == "s00" and app.state.hub.token("s00") != old and app.state.hub.by_token(old) is None
+    app.state.public_url = "https://demo-words.trycloudflare.com"
+    assert web.get("/api/qr").status_code == 200 and app.state.hub.by_token(app.state.hub.token("s00")) == "s00"
 
 
 def test_a_broken_linked_profile_stays_closed(tmp_path, monkeypatch):

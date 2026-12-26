@@ -32,6 +32,7 @@
   <button id="flip" class="ghost">{{ t('web.cam.flip', lang) }}</button>
   <a class="ghost" id="lang" href="/cam?k={{ token|urlencode }}&amp;lang={{ other }}">{{ t('lang.name', other) }}</a>
   {% if voice %}<button id="voice" class="ghost" data-on="{{ t('web.cam.voice_on', lang) }}" data-off="{{ t('web.cam.voice_off', lang) }}">{{ t('web.cam.voice_on', lang) }}</button>
+  {% endif %}{% if cloud %}<a class="ghost" href="/">{{ t('cloud.back', lang) }}</a>
   {% endif %}<span id="stat"></span>
 </div>
 </div>

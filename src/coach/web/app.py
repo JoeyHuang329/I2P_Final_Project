@@ -45,6 +45,10 @@ def _level(ctx) -> dict:
 def _players(ctx) -> dict:
     request = ctx["request"]
     hub = request.app.state.hub
+    if hub.cloud:                                         # 每個人只看得到自己
+        p = hub.players.get(svc_for(request).player)
+        row = {"id": p.id, "name": hub.players.name(p.id), "color": p.color, "google": bool(p.auth)}
+        return {"now": row, "all": [row], "locked": False, "login": True, "signed_in": False}
     return hub.view() | {"login": auth_of(request.app) is not None, "signed_in": bool(hub.players.get(hub.host).auth) and may_use(request, hub.host)}
 
 
@@ -57,22 +61,29 @@ def create_app(service: EngineService) -> FastAPI:
     app.state.auth = None                             # AU1：有設定 Google client ID 才有
     app.state.public_url = None                       # Tunnel 的網址（tools/tunnel.ps1 告訴我們）
 
+    cloud = service.cfg.cloud.enabled
+    if cloud:
+        from coach.web.cloud import Guard
+        guard = Guard(app)
+
     @app.middleware("http")
     async def reject_cross_site(request, call_next):
         # This also covers browser mode, not only the desktop wrapper.
         path, headers, given = request.url.path, request.headers, request.query_params.get("k")
         if not access.allowed(path, headers, expected_token(request, given), given,
                               service.cfg.features.phone_camera, service.cfg.features.rooms,
-                              service.cfg.features.phone_voice):
+                              service.cfg.features.phone_voice, cloud):
             text = i18n.t("web.cam.bad_link") if path == "/cam" else "Forbidden"
             return PlainTextResponse(text, status_code=403)
         # 從聊天軟體或信件裡點開 /cam 連結也算 cross-site；它只是一個頁面，不會改任何狀態
-        opening = request.method == "GET" and (path == "/cam" or access.JOIN.fullmatch(path) is not None)
+        opening = request.method == "GET" and (path == "/cam" or access.JOIN.fullmatch(path) is not None or (cloud and path in ("/", "/login")))
         if headers.get("sec-fetch-site") == "cross-site" and not opening:
             return PlainTextResponse("Forbidden", status_code=403)
         if request.method not in ("GET", "HEAD", "OPTIONS") and headers.get("origin"):
             if not access.same_origin(headers, request.url.scheme):
                 return PlainTextResponse("Forbidden", status_code=403)
+        if cloud:
+            return await guard(request, call_next)
         if app.state.hub is None:
             return await call_next(request)
         try:
@@ -86,7 +97,7 @@ def create_app(service: EngineService) -> FastAPI:
 
     templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
     templates.env.globals.update(t=i18n.t, reason=i18n.reason, cue_text=i18n.cue_text, get_lang=i18n.get_lang,
-                                 web=service.cfg.web, features=service.cfg.features,
+                                 web=service.cfg.web, features=service.cfg.features, cloud=cloud,
                                  level=_level, players=_players)
     templates.env.filters.update(sin_=math.sin, cos_=math.cos, pct=lambda x: f"{100 * x:.0f}%")
     app.state.templates = templates
@@ -117,6 +128,8 @@ def create_app(service: EngineService) -> FastAPI:
     app.include_router(player_router)
     from coach.web import auth
     app.include_router(auth.router)
+    from coach.web.cloud import router as cloud_router
+    app.include_router(cloud_router)
     app.add_exception_handler(LoginRequired, auth.login_required)
     from coach.web.goal_chat_routes import router as chat_router
     app.include_router(chat_router)
@@ -134,8 +147,11 @@ def create_app(service: EngineService) -> FastAPI:
     if service.cfg.features.players:
         app.state.hub = EngineHub(service, app.state.phone_token, runner_of)
         app.state.runner = app.state.hub.get(app.state.hub.first).runner
-        if service.cfg.features.google_login and (google := auth.client_id(service.cfg)):
+        google = auth.client_id(service.cfg) if service.cfg.features.google_login else ""
+        if google or cloud:                               # 雲端一定要有登入狀態，沒有 client ID 時只有訪客
             app.state.auth = auth.Auth(service.data_dir / "auth", google, service.cfg.auth.session_days)
+        if cloud:
+            app.state.hub.keep_clean()
         if service.cfg.features.rooms:
             app.state.rooms = Rooms(app.state.hub, routes.catalog)
     else:

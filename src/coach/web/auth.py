@@ -17,6 +17,7 @@ import re
 import secrets
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -26,7 +27,7 @@ from starlette.requests import HTTPConnection
 from coach import i18n
 from coach.recording.recorder import write_json_atomic
 from coach.web import access
-from coach.web.gate import LoginRequired, auth_of
+from coach.web.gate import LoginRequired, auth_of, me
 
 
 def _exists(request: Request) -> None:
@@ -103,10 +104,15 @@ class Auth:
         except OSError:
             log.exception("could not save the sign-ins")
 
-    def open(self, player: str) -> str:
+    def forget(self, player: str) -> None:
+        with self._lock:
+            self._all = {k: v for k, v in self._all.items() if v["player"] != player}
+            self._save()
+
+    def open(self, player: str, life_s: float | None = None) -> str:
         token = secrets.token_urlsafe(32)
         with self._lock:
-            self._all[self._key(token)] = {"player": player, "until": self.clock() + self.life_s}
+            self._all[self._key(token)] = {"player": player, "until": self.clock() + (life_s or self.life_s)}
             self._save()
         return token
 
@@ -125,9 +131,9 @@ class Auth:
         return s["player"] if s is not None and s["until"] > self.clock() else None
 
 
-def give_session(r, request: Request, auth: Auth, player: str) -> None:
+def give_session(r, request: Request, auth: Auth, player: str, life_s: float | None = None) -> None:
     auth.close(request.cookies.get(COOKIE))                    # 換帳號：舊的登入狀態馬上失效
-    r.set_cookie(COOKIE, auth.open(player), max_age=int(auth.life_s), httponly=True, samesite="lax", secure=request.url.scheme == "https", path="/")
+    r.set_cookie(COOKIE, auth.open(player, life_s), max_age=int(life_s or auth.life_s), httponly=True, samesite="lax", secure=access.is_https(request), path="/")
 
 
 # ─────────────── 頁面 ───────────────
@@ -137,20 +143,26 @@ def login_page(request: Request, status: int = 200, error: str = "") -> HTMLResp
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}", csrf):
         csrf = secrets.token_urlsafe(32)
     port = request.url.port
-    host = hub.players.get(hub.host)
+    who = me(request)
+    host = hub.players.get(who) if who is not None else None
     r = request.app.state.templates.TemplateResponse(request, "login.html", {
-        "client_id": auth.google, "csrf": csrf, "error": error, "signed_in": auth.player_of(request) == hub.host and bool(host.auth),
-        "name": hub.players.name(hub.host), "can_link": not host.auth,
+        "client_id": auth.google, "csrf": csrf, "error": error, "signed_in": host is not None and auth.player_of(request) == who and bool(host.auth or hub.cloud),
+        "guest": host is not None and host.guest, "name": hub.players.name(who) if host is not None else "",
+        "can_link": host is not None and (host.guest if hub.cloud else not host.auth), "hours": f"{request.app.state.service.cfg.cloud.guest_hours:g}",
         # Google 只接受 localhost，不接受 127.0.0.1
-        "use_localhost": f"http://localhost{f':{port}' if port else ''}/login" if access.hostname(request.headers.get("host", "")) != "localhost" else ""},
+        "use_localhost": f"http://localhost{f':{port}' if port else ''}/login" if not hub.cloud and access.hostname(request.headers.get("host", "")) != "localhost" else ""},
         status_code=status, headers=LOGIN_HEADERS)
-    r.set_cookie(CSRF, csrf, max_age=3600, httponly=True, samesite="strict", secure=request.url.scheme == "https", path="/")
+    r.set_cookie(CSRF, csrf, max_age=3600, httponly=True, samesite="strict", secure=access.is_https(request), path="/")
     return r
 
 
 @router.get("/login", response_class=HTMLResponse)
 def login(request: Request):
     return login_page(request)
+
+
+def _now() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 def _name(claims: dict) -> str:
@@ -164,11 +176,14 @@ def _name(claims: dict) -> str:
 
 
 @router.post("/auth/google")
-def google(request: Request, credential: str = Form(..., max_length=8192), csrf: str = Form(..., max_length=100), link: bool = Form(False)):
+def google(request: Request, credential: str = Form(..., max_length=8192), csrf: str = Form(..., max_length=100), link: bool = Form(False),
+           agree: bool = Form(False)):
     auth, hub = auth_of(request.app), request.app.state.hub
     cookie = request.cookies.get(CSRF) or ""
     if not cookie or not secrets.compare_digest(cookie.encode(), csrf.encode()):
         raise HTTPException(403, "bad csrf token")
+    if hub.cloud and not agree:
+        return login_page(request, 400, i18n.t("cloud.agree_first"))
     try:
         claims = auth.verify(credential, auth.google)
         sub = claims["sub"]
@@ -180,7 +195,7 @@ def google(request: Request, credential: str = Form(..., max_length=8192), csrf:
         log.warning("sign-in refused: %s", e.__class__.__name__)          # 訊息裡可能有 token 的內容，不寫出來
         return login_page(request, 401, i18n.t("login.failed"))
     try:
-        player = hub.sign_in(sub, _name(claims), link)
+        player = hub.sign_in(sub, _name(claims), link, me(request), _now())
     except ValueError:
         return login_page(request, 409, i18n.t("login.full"))
     if player is None:
@@ -192,8 +207,21 @@ def google(request: Request, credential: str = Form(..., max_length=8192), csrf:
 
 
 @router.post("/auth/guest")
-def guest(request: Request):
-    """不登入：換到一位沒有連結 Google 的玩家。"""
+def guest(request: Request, agree: bool = Form(False)):
+    """不登入：換到一位沒有連結 Google 的玩家。雲端：每個人都是新的訪客，時間到就刪除。"""
+    hub = request.app.state.hub
+    if hub.cloud:
+        if me(request) is not None:
+            return RedirectResponse("/", status_code=303)
+        if not agree:
+            return login_page(request, 400, i18n.t("cloud.agree_first"))
+        try:
+            player = hub.players.add(i18n.t("player.guest"), guest=True, agreed=_now()).id
+        except ValueError:
+            return login_page(request, 409, i18n.t("cloud.full"))
+        r = RedirectResponse("/", status_code=303)
+        give_session(r, request, auth_of(request.app), player, hub._guest_s)
+        return r
     try:
         if not request.app.state.hub.use_guest():
             return login_page(request, 409, i18n.t("player.busy"))
@@ -207,7 +235,7 @@ def logout(request: Request):
     auth, hub = auth_of(request.app), request.app.state.hub
     mine = auth.player_of(request)
     try:
-        if mine is not None and not hub.use_guest(instead_of=mine):
+        if mine is not None and not hub.cloud and not hub.use_guest(instead_of=mine):
             return login_page(request, 409, i18n.t("player.busy"))
     except ValueError:
         pass                                                   # 沒有名額給訪客：照樣登出，畫面會停在登入頁
@@ -217,8 +245,29 @@ def logout(request: Request):
     return r
 
 
+@router.post("/auth/delete")
+def delete(request: Request, sure: bool = Form(False)):
+    """雲端：刪除我的資料。"""
+    auth, hub = auth_of(request.app), request.app.state.hub
+    if not hub.cloud:
+        raise HTTPException(404)
+    player = me(request)
+    if player is None:
+        raise LoginRequired
+    if not sure:
+        return login_page(request, 400, i18n.t("cloud.delete_sure"))
+    if not hub.forget(player):
+        return login_page(request, 409, i18n.t("cloud.delete_busy"))
+    auth.forget(player)
+    r = RedirectResponse("/login", status_code=303)
+    r.delete_cookie(COOKIE, path="/")
+    return r
+
+
 def login_required(request: HTTPConnection, exc: LoginRequired):
-    """頁面：直接顯示登入頁；API：403。"""
+    """頁面：直接顯示登入頁（雲端：轉到登入頁）；API：403。"""
+    if request.app.state.service.cfg.cloud.enabled and request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        return RedirectResponse("/login", status_code=303)
     if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
         return login_page(request, 403, i18n.t("login.needed"))
     return HTMLResponse("Forbidden", status_code=403)

@@ -9,6 +9,12 @@
     if (!window.google?.accounts?.id) { offline(); return; }
     google.accounts.id.initialize({ client_id: form.dataset.client, nonce: form.elements.csrf.value, ux_mode: "popup", auto_select: false,
       callback: (r) => { form.elements.credential.value = r.credential; form.submit(); } });
+    const agree = document.getElementById("agree"), box = document.getElementById("google");
+    if (agree) {                                             // 雲端：同意之後才出現登入按鈕
+      const show = () => { box.hidden = !agree.checked; form.elements.agree.value = agree.checked ? "true" : ""; };
+      agree.addEventListener("change", show);
+      show();
+    }
     google.accounts.id.renderButton(document.getElementById("google"), { type: "standard", size: "large", text: "signin_with", locale: form.dataset.locale });
   }
   addEventListener("DOMContentLoaded", () => {

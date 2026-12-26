@@ -3,6 +3,13 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N11：雲端模式與部署檔（只寫程式，沒有部署）
+
+- `--profile cloud`（DP1，E15 §4）：沒有本機管理者，沒登入看不到任何人的資料；訪客或 Google 登入；每個人用自己裝置的鏡頭（只傳骨架）。
+- 開始前先告知並同意；「帳號與我的資料」可以刪除全部資料；訪客資料 24 小時後刪除；登入與開始有每分鐘次數限制。
+- `Dockerfile`、`.gcloudignore`、`tools/deploy_cloud.ps1`（先列出指令與收費項目，輸入 `yes` 才執行；`-Show`、`-Stop`、`-Delete`）。
+- 雲端版沒有房間、檢討影片、跳過架機檢查。
+
 ## [Unreleased] — night-1226 N10：Google 登入（預設關）
 
 - `features.google_login`（AU1，需要 `players`）與 `auth.google_client_id`（或環境變數 `COACH_GOOGLE_CLIENT_ID`）。登入後只有自己登入時看得到自己的紀錄；沒有設定 client ID 時畫面與原本相同。

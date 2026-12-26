@@ -8,15 +8,20 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body data-page="login">
+{% set q = '?lang=' ~ get_lang() if cloud else '' %}
 <main><section class="panel">
-  <h1>{{ t('login.title') }}</h1>
+  <h1>{{ t('login.title') if not cloud else t('cloud.account') if name else t('web.title') }}</h1>
   {% if error %}<p class="warn" role="alert">{{ error }}</p>{% endif %}
-  {% if signed_in %}<p>{{ t('login.now', name=name) }}</p>
-  <form method="post" action="/auth/logout"><button class="ghost">{{ t('login.out') }}</button></form>
-  {% elif use_localhost %}<p>{{ t('login.localhost') }}</p><p><a class="button" href="{{ use_localhost }}">{{ use_localhost }}</a></p>
-  {% else %}<p>{{ t('login.what') }}</p>
-  <form method="post" action="/auth/google" id="login" data-client="{{ client_id }}" data-locale="{{ 'zh-TW' if get_lang() == 'zh_TW' else 'en' }}">
-    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="credential">
+  {% if cloud and not name %}<h2>{{ t('cloud.notice') }}</h2>
+  <ul>{% for n in range(1, 6) %}<li>{{ t('cloud.notice' ~ n, hours=hours) }}</li>{% endfor %}</ul>
+  <p><label><input type="checkbox" id="agree" name="agree" value="true" form="guest" required> {{ t('cloud.agree') }}</label></p>{% endif %}
+  {% if signed_in %}<p>{{ t('login.now', name=name) }}{% if guest %} {{ t('cloud.guest_note', hours=hours) }}{% endif %}</p>
+  <p><a class="button" href="/">{{ t('cloud.back') }}</a></p>
+  <form method="post" action="/auth/logout"><button class="ghost">{{ t('login.out') }}</button></form>{% endif %}
+  {% if use_localhost %}{% if not signed_in %}<p>{{ t('login.localhost') }}</p><p><a class="button" href="{{ use_localhost }}">{{ use_localhost }}</a></p>{% endif %}
+  {% elif client_id and (not signed_in or guest) %}<p>{{ t('login.what') }}</p>
+  <form method="post" action="/auth/google{{ q }}" id="login" data-client="{{ client_id }}" data-locale="{{ 'zh-TW' if get_lang() == 'zh_TW' else 'en' }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="credential">{% if cloud %}<input type="hidden" name="agree" value="{{ 'true' if guest else '' }}">{% endif %}
     {% if can_link %}<p><label><input type="checkbox" name="link" value="true"> {{ t('login.link', name=name) }}</label></p>{% endif %}
   </form>
   <div id="google"></div>
@@ -24,8 +29,11 @@
   <p class="warn" id="inapp" hidden>{{ t('login.inapp') }}</p>
   <script src="/static/login.js"></script>
   <script src="https://accounts.google.com/gsi/client" id="gsi" async></script>{% endif %}
-  <form method="post" action="/auth/guest"><button class="ghost">{{ t('login.guest') }}</button></form>
-  <p class="note">{{ t('login.privacy') }}</p>
+  {% if not (cloud and name) %}<form method="post" action="/auth/guest{{ q }}" id="guest"><button class="ghost">{{ t('login.guest') }}</button></form>
+  {% endif %}{% if client_id %}<p class="note">{{ t('login.privacy') }}</p>{% endif %}
+  {% if cloud and signed_in %}<h2>{{ t('cloud.delete') }}</h2>
+  <form method="post" action="/auth/delete"><p><label><input type="checkbox" name="sure" value="true" required> {{ t('cloud.delete_help') }}</label></p><button class="ghost">{{ t('cloud.delete') }}</button></form>{% endif %}
+  {% if cloud and not name %}<p><a href="/login?lang={{ 'en' if get_lang() == 'zh_TW' else 'zh_TW' }}">{{ t('web.lang_other') }}</a></p>{% endif %}
 </section></main>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <section class="panel today" id="today">
   {% set p = today.plan %}{% set r = today.run %}
   {% macro sources() %}
-    <button class="big" name="source" value="camera">{{ t('today.start') if p.is_today else t('today.start_anyway') }}</button>
+    {% if cloud %}<button class="big" name="source" value="remote" formaction="/api/plan/start?here=1">{{ t('cloud.start_here') }}</button>{% else %}<button class="big" name="source" value="camera">{{ t('today.start') if p.is_today else t('today.start_anyway') }}</button>{% endif %}
     {% if features.phone_camera %}<button class="ghost" name="source" value="remote" title="{{ t('web.start_phone.help') }}">{{ t('web.start_phone') }}</button>{% endif %}
     {% if web.show_debug %}<button class="ghost small" name="source" value="synthetic" title="{{ t('web.synthetic.help') }}">{{ t('web.start_synthetic') }}</button>{% endif %}
   {% endmacro %}

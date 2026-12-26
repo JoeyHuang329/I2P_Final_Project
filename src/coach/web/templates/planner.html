@@ -36,11 +36,11 @@
     <p><strong>{{ "選用輔助物品" if zh else "Optional equipment" }}</strong> <span class="muted">{{ "（預設可使用牆面）" if zh else "(a wall is assumed to be available)" }}</span></p>
     <p><label><input type="checkbox" name="mat"> {{ "墊子" if zh else "Mat" }}</label> &nbsp; <label><input type="checkbox" name="chair"> {{ "穩固椅子" if zh else "Stable chair" }}</label></p>
     {% if sid %}<p><label><input type="checkbox" name="use_prior" checked> {{ "參考剛才的相機訓練組數據（僅有效次數記錄）" if zh else "Consider the selected camera set's recorded rep results" }}</label></p>{% endif %}
-    <p><label><input type="checkbox" name="use_ai" checked> {{ "使用本機 AI 選擇動作與解釋" if zh else "Use local AI to select exercises and explain the plan" }}</label></p>
+    {% if cloud %}<div hidden>{% endif %}<p><label><input type="checkbox" name="use_ai"{{ "" if cloud else " checked" }}> {{ "使用本機 AI 選擇動作與解釋" if zh else "Use local AI to select exercises and explain the plan" }}</label></p>
     <p><label for="plan-model">{{ "本機模型" if zh else "Local model" }}</label>
       <select id="plan-model" name="model"><option value="gemma3:4b">Gemma 3 4B</option><option value="gpt-oss:20b">GPT-OSS 20B</option></select>
-      <a href="/#ai-setup">{{ "AI 設定" if zh else "AI setup" }}</a>
-    </p>
+      {% if not cloud %}<a href="/#ai-setup">{{ "AI 設定" if zh else "AI setup" }}</a>{% endif %}
+    </p>{% if cloud %}</div>{% endif %}
     <button type="submit" id="plan-generate">{{ "產生計畫" if zh else "Generate plan" }}</button>
     {% if features.plan_runner %}<button type="button" id="plan-activate" hidden data-ok="{{ t('today.saved') }}" data-bad="{{ t('today.save_failed') }}">{{ t('today.activate') }}</button>{% endif %}
     <button type="button" class="ghost" id="plan-download" hidden>{{ "下載文字計畫" if zh else "Download plan (.txt)" }}</button>

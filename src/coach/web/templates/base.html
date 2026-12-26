@@ -26,7 +26,7 @@
   </nav>
 </header>
 <main>{% block main %}{% endblock %}</main>
-<footer>{{ t('web.footer') }}</footer>
+<footer>{{ t('cloud.footer') if cloud else t('web.footer') }}</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>

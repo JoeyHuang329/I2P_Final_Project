@@ -401,6 +401,19 @@ class AuthCfg(Strict):
     session_days: float = Field(7, gt=0, le=90)
 
 
+class CloudCfg(Strict):
+    """DP1：在公開網址上執行（docs/v4/E15 §4）。用 `--profile cloud`，不要單獨打開。"""
+
+    enabled: bool = False
+    guest_hours: float = Field(24, gt=0)             # 訪客的資料保留多久
+    logins_per_minute: int = Field(20, ge=1)         # 同一個網路位址；現場的人可能共用一個
+    starts_per_minute: int = Field(30, ge=1)
+    guests_per_day: int = Field(100, ge=1)           # 同一個網路位址
+    max_profiles: int = Field(2000, ge=1)
+    quiet_set_s: float = Field(180, gt=0)            # 這麼久沒有收到骨架就結束那一組，把名額讓出來
+    max_set_s: float = Field(1800, gt=0)
+
+
 class RoomsCfg(Strict):
     """HUB1／RM1：多位玩家與房間（docs/v4/E14）。開關是 features.players／rooms／versus。"""
 
@@ -458,7 +471,6 @@ class FeaturesCfg(Strict):
                               ("bonus_reps", "plan_runner"),
                               ("phone_qr", "phone_camera"),
                               ("phone_voice", "phone_camera"),
-                              ("phone_voice", "rooms"),      # 語音檔只在房間功能打開時對外開放（E16 §1.1）
                               ("overtime", "plan_runner"),
                               ("xp", "standards"),
                               ("rooms", "players"),
@@ -488,9 +500,23 @@ class AppCfg(Strict):
     progress: ProgressCfg = Field(default_factory=ProgressCfg)
     xp: XpCfg = Field(default_factory=XpCfg)
     rooms: RoomsCfg = Field(default_factory=RoomsCfg)
-    auth: AuthCfg = AuthCfg()
+    auth: AuthCfg = Field(default_factory=AuthCfg)
+    cloud: CloudCfg = Field(default_factory=CloudCfg)
     battle: BattleCfg = Field(default_factory=BattleCfg)
     features: FeaturesCfg = Field(default_factory=FeaturesCfg)
+
+    @model_validator(mode="after")
+    def _where(self) -> AppCfg:
+        f = self.features
+        if f.phone_voice and not (f.rooms or self.cloud.enabled):      # 語音檔只在房間功能打開時對外開放（E16 §1.1）
+            raise ValueError("features.phone_voice needs features.rooms")
+        if self.cloud.enabled:
+            if not (f.players and f.phone_camera):
+                raise ValueError("cloud.enabled needs features.players and features.phone_camera")
+            wrong = [n for n in ("rooms", "highlights", "admin_skip") if getattr(f, n)]
+            if wrong:                                                  # 這些功能預設操作的人坐在這台電腦前面
+                raise ValueError(f"cloud.enabled does not support features.{wrong[0]}")
+        return self
 
     _raw: dict[str, Any] = PrivateAttr(default_factory=dict)
     _layers: list[str] = PrivateAttr(default_factory=list)

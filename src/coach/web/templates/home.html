@@ -11,7 +11,7 @@
   <span>{{ "從深蹲開始，或在任一動作頁選擇魔王戰。" if zh else "Try squats here, or select Boss Battle on any exercise." }}</span></div>
   <b>{{ "挑戰深蹲" if zh else "Try squats" }} →</b>
 </a>
-{% include "ai_setup.html" %}
+{% if not cloud %}{% include "ai_setup.html" %}{% endif %}
 {% if msg %}
   {% if msg == 'calib_ok' %}<div class="banner ok">{{ t('web.calibrate.done_ok') }}</div>
   {% elif msg.startswith('calib_fail') %}<div class="banner bad">{{ t('web.calibrate.done_fail', s=msg.split(':',1)[1]) }}</div>{% endif %}
@@ -28,7 +28,7 @@
 </div>
 
 {% if features.phone_qr %}{% include "_phone_qr.html" %}{% endif %}
-<section class="panel" id="health">
+{% if not cloud %}<section class="panel" id="health">
   <h2>{{ t('web.health.title') }} <button class="ghost small" id="recheck">{{ t('web.health.recheck') }}</button></h2>
   <p id="health-summary" class="muted" data-ok="{{ t('web.health.all_ok') }}" data-bad="{{ t('web.health.has_errors') }}">{{ t('web.health.checking') }}</p>
   <table class="checks"><tbody id="health-rows"></tbody></table>
@@ -55,5 +55,5 @@
     </ul>
     {% else %}<p class="muted">{{ t('web.replay.empty') }}</p>{% endif %}
   </div>
-</section>
+</section>{% endif %}
 {% endblock %}
