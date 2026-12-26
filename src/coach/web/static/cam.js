@@ -110,7 +110,15 @@ function showRoom(e) {
   const box = $("room");
   if (!box) return;
   box.hidden = e.phase === "closed";
-  if (box.hidden) return;
+  if (box.hidden) {                                          // 房間關了：上一場的次數與最後一下也收起來
+    $("count").hidden = true;
+    for (const id of ["goal", "where", "phase", "ready", "last"]) $(id).textContent = "";
+    showCard(null);
+    clearTimeout(onEvent.timer);
+    $("msg").dataset.cue = "";
+    say(T.roomClosed);
+    return;
+  }
   $("room-text").textContent = e.text;
   $("room-clock").textContent = e.count ? e.count : e.left_s === null || e.count === null ? "" : Math.ceil(e.left_s);
   $("room-boss").hidden = !e.boss;

@@ -15,6 +15,7 @@ from coach.app.session import SetSession
 from coach.core.config import load_config
 from coach.source.remote import Landmarks
 from coach.web import access, hub
+from coach.web.hub import Players
 
 VERSUS = "features.versus=true"
 SIDE = ["session.side_only_squat=true"]
@@ -389,3 +390,32 @@ def test_access_patterns():
     ok = [k for k in ("/voice/en/cue_go.wav", "/voice/zh_TW/cue_go_3.wav") if access.VOICE.fullmatch(k)]
     assert len(ok) == 2 and FLAGS and FAST and f
     assert not any(access.VOICE.fullmatch(k) for k in ("/voice/en/CUE.wav", "/voice/en/cue_../x.wav", "/voice/en/cue_go.wav\n", "/voice//cue_go.wav"))
+
+
+# ─────────────── 分割畫面與名單（12/26 實測後）───────────────
+def test_split_screen_shows_each_player(app, web, squat, steps):  # noqa: F811
+    r, ids = versus(app, web, ("Amy", "Bob"))
+    act(web, r, "begin")
+    page = web.get(f"/room/{r.room.code}").text
+    assert page.count("data-view=") == 2
+    for p in ids:
+        url = f"/api/room/{r.room.code}/view/{p}.mjpg"
+        assert url in page
+        before = svc_of(app, p)._viewers
+        x = web.get(url, params={"max_frames": 1})
+        assert x.status_code == 200 and b"image/jpeg" in x.content
+        assert svc_of(app, p)._viewers == before                                     # 看完就不再畫
+    assert web.get(f"/api/room/{r.room.code}/view/s00.mjpg").status_code == 404        # 不在房間裡的人
+    act(web, r, "stop")
+
+
+def test_people_can_be_removed_from_the_list_and_come_back(app, web):  # noqa: F811
+    hub = app.state.hub
+    r, (amy,) = room(app, web, names=("Amy",))
+    bob = hub.players.add("Bob").id
+    assert web.post("/api/rooms/remove", data={"players": [amy, bob, hub.first, "nobody"]}).status_code == 303
+    shown = {p["id"] for p in hub.view()["all"]}
+    assert shown == {hub.first, amy} and bob in hub.players                            # Amy 還在房間裡；Bob 的資料留著
+    assert Players(hub.players.data_dir, hub.first).get(bob).hidden                    # 重開伺服器後一樣
+    r.add(bob, "camera")
+    assert bob in {p["id"] for p in hub.view()["all"]}

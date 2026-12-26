@@ -365,6 +365,7 @@ today.testing_fix: Create a new plan
 # A2 running a whole workout
 today.pick: or pick any day's workout and train now
 today.auto: Each set stops at its target, then the rest countdown leads into the next set. No keyboard needed.
+today.auto_over: "After the target you may keep going. Stop, and the rest countdown starts, then the next set. No need to touch the keyboard."
 plan.goal.reps: "{n} reps"
 plan.goal.seconds: "{n} s"
 plan.left.reps: "{n} left"
@@ -691,6 +692,9 @@ room.handicap: Handicap
 room.handicap.help: Everyone may pick a different difficulty; points are adjusted for it.
 room.players: Players
 room.players.help: They play in this order. You can add more in the room.
+room.remove: "Remove the ticked people from the list"
+room.remove.help: "Their workouts are kept. The current player and people in an open room are not removed."
+room.remove.sure: "Remove the ticked people from the list? Their workouts are kept."
 room.phase.lobby: Waiting
 room.phase.ready: Changing players
 room.phase.live: Playing
@@ -765,6 +769,7 @@ room.err.too_many: At most 4 players can play at the same time.
 room.err.one_camera: Only one player can use the laptop camera. The others need their own phone.
 room.err.nobody_ready: Nobody is ready yet.
 room.phone.lobby: You are in. Wait for the host to start
+room.phone.closed: "The room was closed. To play again, scan the QR code of the new room."
 room.phone.you: Your turn, get in position
 room.phone.other: "Now playing: {name}"
 room.phone.setup: Show your whole body so that the setup can be checked

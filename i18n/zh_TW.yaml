@@ -365,6 +365,7 @@ today.testing_fix: 重新產生計畫
 # A2 整場執行
 today.pick: 也可以選任一天的菜單現在練
 today.auto: 做到目標會自動停，休息倒數後接下一組。過程中不用碰鍵盤。
+today.auto_over: "做到目標後可以繼續多做；停下來就會休息，倒數後接下一組。過程中不用碰鍵盤。"
 plan.goal.reps: "{n} 下"
 plan.goal.seconds: "{n} 秒"
 plan.left.reps: "剩 {n} 下"
@@ -691,6 +692,9 @@ room.handicap: 讓分
 room.handicap.help: 打開後可以各選不同難度的動作，依難度換算分數。
 room.players: 參加的人
 room.players.help: 依照名單的順序上場。之後也能在房間裡增加。
+room.remove: "把勾選的人從名單移除"
+room.remove.help: "訓練紀錄會保留。目前的玩家和還在房間裡的人不會被移除。"
+room.remove.sure: "要把勾選的人從名單移除嗎？他們的訓練紀錄會保留。"
 room.phase.lobby: 等待開始
 room.phase.ready: 換人中
 room.phase.live: 進行中
@@ -765,6 +769,7 @@ room.err.too_many: 同時對戰最多 4 個人。
 room.err.one_camera: 筆電鏡頭只能給一個人用，其他人請用自己的手機。
 room.err.nobody_ready: 還沒有人準備好。
 room.phone.lobby: 已加入，等主持人開始
+room.phone.closed: "房間已關閉。要再玩時，請掃描新房間的 QR code。"
 room.phone.you: 輪到你了，請就位
 room.phone.other: "現在輪到 {name}"
 room.phone.setup: 請全身入鏡，讓系統檢查位置

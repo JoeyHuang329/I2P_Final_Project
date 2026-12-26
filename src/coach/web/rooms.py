@@ -37,6 +37,7 @@ from coach.web.gate import may_use, needs, same_player_cookie
 from coach.web.hub import MAX_NAME, EngineHub
 from coach.web.phone_link import qr_png
 from coach.web.plans import card_name
+from coach.web.sse import mjpeg
 
 log = logging.getLogger("coach.rooms")
 router = APIRouter(dependencies=needs("rooms"))
@@ -166,6 +167,8 @@ class RoomRunner:
                 return
             if len(self.room.members) >= MAX_MEMBERS:
                 raise Refused("room.err.full")
+            if self.hub.players.get(player).hidden:      # 移除過的人又回來了
+                self.hub.players.change(player, hidden=False)
             self.room.members.append(Member(player=player, card=card or self.room.card, source=source))
             self.save()
 
@@ -273,6 +276,8 @@ class RoomRunner:
         self.hub.on_stage.add(m.player)
         svc.on_step = lambda session, tick, t: self._step(leg, session, tick, t)
         cli = ["session.side_only_squat=true"] if spec.exercise == "squat" and spec.two_stage else []
+        if self.room.style == "together":                # 分割畫面只要乾淨的骨架；次數由房間自己顯示（倒數前的不算）
+            cli.append("web.preview=skeleton")
         if m.source == "synthetic":
             cli.append(f"source.synthetic.seconds={self.cfg.rooms.turn_s * 5:.0f}")
         try:
@@ -740,6 +745,17 @@ def new_room(request: Request, mode: Annotated[Mode, Form()], card: str = Form(.
     return RedirectResponse(f"/room/{r.room.code}", status_code=303)
 
 
+@router.post("/api/rooms/remove")
+def remove_players(request: Request, players: Annotated[tuple[str, ...], Form()] = ()):
+    """把勾選的人從名單移除（紀錄都留著）。還在房間裡的人不動。"""
+    rooms = _rooms(request)
+    busy = {m.player for r in rooms.all() for m in r.room.members}
+    for p in players:
+        if p not in busy:
+            rooms.hub.hide(p)
+    return RedirectResponse("/rooms", status_code=303)
+
+
 @router.get("/room/{code}", response_class=HTMLResponse)
 def screen(request: Request, code: str):
     from coach.web.routes import catalog
@@ -755,6 +771,18 @@ def screen(request: Request, code: str):
 @router.get("/api/room/{code}")
 def state(request: Request, code: str):
     return _room(request, code).view()
+
+
+@router.get("/api/room/{code}/view/{player}.mjpg")
+async def watch(request: Request, code: str, player: str, max_frames: int | None = None):
+    """大螢幕的分割畫面：某一位玩家現在的樣子。用手機的人只有骨架，因為影像不離開手機。"""
+    r = _room(request, code)
+
+    def inside() -> bool:
+        return any(m.player == player for m in r.room.members)
+    if not inside():
+        raise HTTPException(404)
+    return mjpeg(request, r.hub.get(player).service, inside, max_frames)
 
 
 @router.get("/api/room/{code}/qr")

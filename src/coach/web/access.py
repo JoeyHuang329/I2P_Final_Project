@@ -44,7 +44,7 @@ ROUTES = {
                "/my-camera", "/coach-chat", "/api/chat/say", "/api/chat/option", "/api/chat/adjust", "/api/chat/swap", "/api/chat/new", "/api/chat/start", "/api/chat/save"},
     "LOCAL": {"/health", "/openapi.json", "/api/ai-setup", "/api/phone",
               "/api/player/select", "/api/player/new", "/api/player/rename", "/login", "/auth/google", "/auth/guest", "/auth/logout", "/auth/delete",
-              "/rooms", "/room/{code}", "/api/rooms", "/api/room/{code}", "/api/room/{code}/qr", "/api/room/{code}/member", "/api/room/{code}/{action}"},
+              "/rooms", "/api/rooms/remove", "/api/room/{code}/view/{player}.mjpg", "/room/{code}", "/api/rooms", "/api/room/{code}", "/api/room/{code}/qr", "/api/room/{code}/member", "/api/room/{code}/{action}"},
 }
 
 

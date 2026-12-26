@@ -49,6 +49,7 @@ class Profile(BaseModel):
     lang: str | None = None
     guest: bool = False                                  # 雲端的訪客：時間到就刪除（DP1）
     agreed: str | None = None                            # 雲端：什麼時候同意收集資料
+    hidden: bool = False                                 # 從名單移除：紀錄都留著，手機再回來時會再出現
     auth: dict | None = None                             # {"google": sub}：只存 Google 帳號的固定編號（AU1）
 
 
@@ -278,6 +279,15 @@ class EngineHub:
             log.exception("could not remember the current player")
         return True
 
+    def hide(self, player: str) -> bool:
+        """從名單移除，不刪任何紀錄。預設玩家、目前選的玩家、連結帳號的、正在訓練的都不動。"""
+        with self._lock:
+            seat = self._seats.get(player)
+            if player in (self.first, self.host) or player not in self.players or self.players.get(player).auth or (seat is not None and self._busy(seat)):
+                return False
+            self.players.change(player, hidden=True)
+            return True
+
     # ─────────────── 帳號（AU1）───────────────
     def sign_in(self, sub: str, name: str, link: bool, me: str | None = None, agreed: str | None = None) -> str | None:
         """Google 帳號對應的玩家；第一次就建立一位（link：把目前這位還沒連結的玩家接過去）。不能換人時回傳 None。"""
@@ -412,7 +422,7 @@ class EngineHub:
 
     def view(self) -> dict:
         """右上角的選單。"""
-        rows = [{"id": p.id, "name": self.players.name(p.id), "color": p.color, "google": bool(p.auth)} for p in self.players.all()]
+        rows = [{"id": p.id, "name": self.players.name(p.id), "color": p.color, "google": bool(p.auth)} for p in self.players.all() if not p.hidden or p.id == self.host]
         return {"now": next(r for r in rows if r["id"] == self.host), "all": rows, "locked": self._uses_laptop(self.get(self.host))}
 
 

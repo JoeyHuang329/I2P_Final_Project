@@ -43,7 +43,7 @@
     {% endif %}
     <div class="actions">{{ sources() }} <a class="button ghost" href="/planner">{{ t('today.change') }}</a></div>
   </form>
-  <p class="note">{{ t('today.auto') }}</p>
+  <p class="note">{{ t('today.auto_over' if features.overtime else 'today.auto') }}</p>
   {% else %}
   <h2>{{ t('today.title') }}</h2>
   <p class="{{ 'warn' if today.broken else 'muted' }}">{{ t('today.broken') if today.broken else t('today.none') }}</p>

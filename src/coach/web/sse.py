@@ -74,6 +74,11 @@ async def events(request: Request, max_s: float | None = None):
 @router.get("/stream.mjpg")
 async def stream(request: Request, max_frames: int | None = None):
     svc = svc_for(request)
+    return mjpeg(request, svc, lambda: still(request, svc), max_frames)
+
+
+def mjpeg(request: Request, svc, alive, max_frames: int | None = None) -> StreamingResponse:
+    """svc 現在的預覽影格；alive() 變成 False 就結束。"""
     period = 1.0 / svc.cfg.web.mjpeg_fps
 
     async def gen():
@@ -89,7 +94,7 @@ async def stream(request: Request, max_frames: int | None = None):
         while True:
             if time.monotonic() - checked > 1:
                 checked = time.monotonic()
-                if not still(request, svc):
+                if not alive():
                     break
             seq, jpg = svc.latest_jpeg()
             now = time.monotonic()

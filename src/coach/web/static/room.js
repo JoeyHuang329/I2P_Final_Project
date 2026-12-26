@@ -21,6 +21,8 @@
       const cell = (name, v) => { const td = tr.querySelector("." + name); if (td && v !== undefined) td.textContent = v; };
       if (tr && r.style === "together" && r.phase === "lobby" && m.source === "remote") cell("valid", m.connected ? "📱 ✓" : "📱 …");
       if (!tr || m.valid === undefined) continue;
+      const big = document.querySelector(`[data-view="${CSS.escape(m.player)}"] .big`);
+      if (big) big.textContent = m.seconds ? `${m.valid} ${$("board").dataset.seconds}` : m.valid;
       cell("valid", m.seconds ? `${m.valid} ${$("board").dataset.seconds}` : `${m.valid} / ${m.attempted}`);
       cell("points", m.points); cell("combo", `×${m.best}`); cell("damage", m.damage); cell("place", places[m.player]);
       if (m.end) cell("end", m.end_text);

@@ -7,6 +7,7 @@
   {% for r in rooms %}<p><a class="button ghost" href="/room/{{ r.code }}"><b>{{ r.code }}</b> · {{ t('room.mode.' ~ r.mode) }} · {{ t('room.phase.' ~ r.phase) }}</a></p>{% endfor %}
 </section>{% endif %}
 <form class="panel" id="new-room" method="post" action="/api/rooms">
+  <button style="display: none" aria-hidden="true" tabindex="-1"></button>
   <h2>{{ t('room.new') }}</h2>
   <fieldset class="modes"><legend>{{ t('room.mode') }}</legend>
     {% for m in modes %}<label><input type="radio" name="mode" value="{{ m }}" {{ 'checked' if loop.first }}> <span><b>{{ t('room.mode.' ~ m) }}</b><br><small>{{ t('room.help.' ~ m) }}</small></span></label>{% endfor %}
@@ -19,7 +20,8 @@
   <p><label><input type="checkbox" name="handicap" value="true"> {{ t('room.handicap') }}</label><br><small class="muted">{{ t('room.handicap.help') }}</small></p>
   <fieldset><legend>{{ t('room.players') }}</legend>
     {% for p in players().all %}<label class="who"><input type="checkbox" name="players" value="{{ p.id }}" {{ 'checked' if p.id == players().now.id }}> <i style="background: {{ p.color }}"></i>{{ p.name }}</label>{% endfor %}
-    <p class="note">{{ t('room.players.help') }}</p></fieldset>
+    <p class="note">{{ t('room.players.help') }}</p>
+    {% if players().all | length > 1 %}<p><button class="ghost small" id="remove-players" formaction="/api/rooms/remove" formnovalidate data-sure="{{ t('room.remove.sure') }}" onclick="return confirm(this.dataset.sure)">{{ t('room.remove') }}</button> <small class="muted">{{ t('room.remove.help') }}</small></p>{% endif %}</fieldset>
   <button class="big">{{ t('room.create') }}</button>
 </form>
 {% endblock %}
