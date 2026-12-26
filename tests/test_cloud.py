@@ -308,7 +308,7 @@ def test_abandoned_sets_give_their_place_back(app):
     app.state.hub._since[k] -= 200                                                    # 200 秒前開始
     svc.remote.heard = time.monotonic()                                               # 手機還在送
     assert app.state.hub.stop_abandoned() == 0
-    svc.remote.heard = 0.0
+    svc.remote.heard = app.state.hub._since[k]                                        # 之後就沒有消息。不能寫 0：剛開機的 CI，monotonic 還不到 180
     assert app.state.hub.stop_abandoned() == 1
     svc.wait(10)
     assert not svc.running

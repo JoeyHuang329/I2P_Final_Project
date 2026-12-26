@@ -143,7 +143,10 @@ def test_four_players_at_once_count_the_same_as_alone_and_the_fifth_is_refused(a
     for t in ths:
         t.join(120)
     for s, card in zip(seats, cards, strict=False):
-        assert finish(s.service, card) == alone[card], card
+        got, want = finish(s.service, card), alone[card]
+        assert got[:2] + got[3:] == want[:2] + want[3:], card                    # 次數與原因要完全相同
+        # 棒式的秒數：每次的時鐘起點不同，浮點誤差會讓「持續 0.6 秒」的邊界早或晚一幀
+        assert got[2] == pytest.approx(want[2], abs=.15), card
     assert not h.training
 
 
