@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="系統架構圖" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>系統架構圖</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="1000" height="640" fill="#fff"/>
+<path d="M620.0 22.0 L648.0 22.0" fill="none" stroke="#D7263D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="656.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">本機版</text>
+<path d="M750.0 22.0 L778.0 22.0" fill="none" stroke="#b26a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="786.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">Tunnel 版</text>
+<path d="M880.0 22.0 L908.0 22.0" fill="none" stroke="#1f6f78" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="916.0" y="28.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">Google 版</text>
+<text x="20.0" y="28.0" font-size="17" fill="#5d626a" text-anchor="start" font-weight="700">使用者的裝置</text>
+<rect x="20" y="42" width="210" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="32.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電鏡頭</text>
+<text x="32.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">影像只在筆電裡</text>
+<rect x="260" y="42" width="440" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="272.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機瀏覽器：在手機上算骨架</text>
+<text x="272.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">只送 33 個關節點與擷取時間，不送影像</text>
+<rect x="730" y="42" width="250" height="78" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="742.0" y="67.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電瀏覽器</text>
+<text x="742.0" y="89.0" font-size="15.5" fill="#5d626a" text-anchor="start">所有頁面，只限本機</text>
+<rect x="260" y="158" width="205" height="74" rx="10" fill="#fff6d6" stroke="#b26a00" stroke-width="2"/>
+<text x="272.0" y="183.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare Tunnel</text>
+<text x="272.0" y="205.0" font-size="15.5" fill="#5d626a" text-anchor="start">連到這台筆電</text>
+<rect x="495" y="158" width="205" height="74" rx="10" fill="#e4f1f2" stroke="#1f6f78" stroke-width="2"/>
+<text x="507.0" y="183.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Google Cloud Run</text>
+<text x="507.0" y="205.0" font-size="15.5" fill="#5d626a" text-anchor="start">雲端的一台機器</text>
+<path d="M360.0 120.0 L360.0 156.0" fill="none" stroke="#b26a00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#warn)" marker-start="url(#warn)"/>
+<path d="M597.0 120.0 L597.0 156.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<rect x="20" y="262" width="960" height="236" rx="14" fill="#f7f8fa" stroke="#c4c8cf" stroke-width="1.8"/>
+<text x="612.0" y="290.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">教練程式（Python）</text>
+<rect x="250" y="304" width="215" height="58" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="262.0" y="329.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">存取控制</text>
+<text x="262.0" y="352.0" font-size="14.5" fill="#5d626a" text-anchor="start">能開哪一頁、是哪一位</text>
+<rect x="495" y="304" width="465" height="58" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="507.0" y="329.0" font-size="16.5" fill="#23262b" text-anchor="start" font-weight="700">網頁與 WebSocket（FastAPI）</text>
+<text x="507.0" y="352.0" font-size="14.5" fill="#5d626a" text-anchor="start">頁面、即時事件、骨架、比分</text>
+<path d="M362.0 232.0 L362.0 302.0" fill="none" stroke="#b26a00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#warn)" marker-start="url(#warn)"/>
+<path d="M597.0 232.0 L597.0 250.0 L420.0 250.0 L420.0 302.0" fill="none" stroke="#1f6f78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)" marker-start="url(#teal)"/>
+<path d="M855.0 120.0 L855.0 302.0" fill="none" stroke="#D7263D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#red)" marker-start="url(#red)"/>
+<path d="M467.0 333.0 L493.0 333.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)" marker-start="url(#ink)"/>
+<rect x="34" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="46.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">來源</text>
+<text x="46.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">影像或骨架</text>
+<rect x="224" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="236.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">姿勢</text>
+<text x="236.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">MediaPipe 33 點</text>
+<path d="M207.0 447.0 L222.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<rect x="414" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="426.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">濾波</text>
+<text x="426.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">One Euro 兩路</text>
+<path d="M397.0 447.0 L412.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<rect x="604" y="412" width="172" height="70" rx="10" fill="#fff" stroke="#3a3f4a" stroke-width="1.6"/>
+<text x="616.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">特徵</text>
+<text x="616.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">角度、方向</text>
+<path d="M587.0 447.0 L602.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<rect x="794" y="412" width="172" height="70" rx="10" fill="#fdecee" stroke="#D7263D" stroke-width="2"/>
+<text x="806.0" y="438.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">狀態機與偵測</text>
+<text x="806.0" y="462.0" font-size="14.5" fill="#5d626a" text-anchor="start">計數、原因、警示</text>
+<path d="M777.0 447.0 L792.0 447.0" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<text x="610.0" y="400.0" font-size="15" fill="#5d626a" text-anchor="start">每位玩家一個引擎，最多 4 人</text>
+<path d="M125.0 120.0 L125.0 410.0" fill="none" stroke="#D7263D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#red)"/>
+<text x="136.0" y="210.0" font-size="15.5" fill="#5d626a" text-anchor="start">影像</text>
+<path d="M560.0 362.0 L560.0 382.0 L170.0 382.0 L170.0 410.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<text x="236.0" y="377.0" font-size="15.5" fill="#5d626a" text-anchor="start">骨架</text>
+<path d="M910.0 410.0 L910.0 364.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+<text x="918.0" y="392.0" font-size="15.5" fill="#5d626a" text-anchor="start">事件</text>
+<rect x="20" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="32.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">資料</text>
+<text x="32.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">筆電資料夾，或</text>
+<text x="32.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">Cloud Storage bucket</text>
+<rect x="350" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="362.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">設定與內容（YAML）</text>
+<text x="362.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">動作卡、門檻、視角合約、語句</text>
+<text x="362.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">改規則不必改 Python</text>
+<rect x="680" y="528" width="300" height="98" rx="10" fill="#fff" stroke="#d5d8dd" stroke-width="1.5"/>
+<text x="692.0" y="553.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">不在計數路徑上（選用）</text>
+<text x="692.0" y="575.0" font-size="15.5" fill="#5d626a" text-anchor="start">本機 AI（Ollama）：選卡、講評</text>
+<text x="692.0" y="595.0" font-size="15.5" fill="#5d626a" text-anchor="start">Google 登入：只驗證身分</text>
+<path d="M170.0 498.0 L170.0 526.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)" marker-start="url(#ink)"/>
+<path d="M500.0 526.0 L500.0 500.0" fill="none" stroke="#3a3f4a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ink)"/>
+</svg>

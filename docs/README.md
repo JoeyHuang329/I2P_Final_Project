@@ -25,6 +25,10 @@
 | [report/05_感知與量測.md](report/05_感知與量測.md) | 中文 | Error sources, filtering, viewing angle, subject lock · 誤差來源、濾波、方向、主角鎖定 |
 | [report/06_可靠性_安全與隱私.md](report/06_可靠性_安全與隱私.md) | 中文 | Failure modes, fault injection, threat model, privacy · 故障模式、故障注入、威脅模型、隱私 |
 | [report/07_軟體架構與可重現性.md](report/07_軟體架構與可重現性.md) | 中文 | Layers, configuration, extension, mutation testing · 分層、設定、擴充、突變測試 |
+| [report/08_問題彙整.md](report/08_問題彙整.md) | 中文 | Problems met, causes and fixes, key ones marked · 遇到的問題、原因與處理，標出關鍵 |
+| [report/SPP_Coach_講解.html](report/SPP_Coach_講解.html) | 中文 | All chapters in one page with figures; open it in a browser · 全章節講解網頁，下載後用瀏覽器打開 |
+| [report/Technical_Report.docx](report/Technical_Report.docx) | English | Six-page paper in the TANET format · TANET 格式的英文報告 |
+| [report/Technical_Report_draft.docx](report/Technical_Report_draft.docx), [report/place_figures.py](report/place_figures.py) | English | The same paper with reserved figure places, and the program that fills them · 預留圖位的草稿與放圖程式 |
 | [report/system_architecture.svg](report/system_architecture.svg), [report/feature_architecture.svg](report/feature_architecture.svg) | 中文 | System and feature diagrams · 系統架構圖、功能架構圖 |
 
 ## Evidence · 驗證資料

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 272" width="520" height="272" role="img" aria-label="擷取時間與到達時間" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>擷取時間與到達時間</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="272" fill="#fff"/>
+<text x="8.0" y="30.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">擷取</text>
+<text x="8.0" y="124.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">到達</text>
+<path d="M120.0 32.0 L128.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150.0 32.0 L162.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180.0 32.0 L186.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M210.0 32.0 L224.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M270.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360.0 32.0 L368.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M390.0 32.0 L402.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420.0 32.0 L427.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450.0 32.0 L460.0 110.0" fill="none" stroke="#c4c8cf" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="120.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="150.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="180.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="210.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="240.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="270.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="300.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="330.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="360.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="390.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="420.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="450.0" cy="25.0" r="6" fill="#1f6f78" stroke="none" stroke-width="0"/>
+<circle cx="128.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="162.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="186.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="224.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="111.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="104.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="97.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="368.0" cy="90.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="402.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="427.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<circle cx="460.0" cy="118.0" r="6" fill="#D7263D" stroke="none" stroke-width="0"/>
+<rect x="224" y="132" width="136" height="26" rx="6" fill="#fdecee" stroke="none" stroke-width="0"/>
+<text x="292.0" y="150.0" font-size="15" fill="#D7263D" text-anchor="middle" font-weight="700">網路卡住 0.6 秒</text>
+<text x="8.0" y="192.0" font-size="15.5" fill="#D7263D" text-anchor="start">用到達時間：幾幀擠在一起，動作看起來變快</text>
+<text x="8.0" y="214.0" font-size="15.5" fill="#D7263D" text-anchor="start" font-weight="700">　→ 40 種網路只有 22 種數對</text>
+<text x="8.0" y="238.0" font-size="15.5" fill="#1f6f78" text-anchor="start">用擷取時間：間隔不變</text>
+<text x="8.0" y="258.0" font-size="15.5" fill="#1f6f78" text-anchor="start" font-weight="700">　→ 40 種全部數對</text>
+</svg>

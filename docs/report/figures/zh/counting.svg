@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" role="img" aria-label="計數曲線" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>計數曲線</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="330" fill="#fff"/>
+<rect x="97.5" y="12" width="103.8" height="270" fill="#e3f5ea"/>
+<text x="149.4" y="30.0" font-size="17" fill="#1f8a4c" text-anchor="middle" font-weight="700">有效</text>
+<rect x="237.7" y="12" width="98.3" height="270" fill="#fdecee"/>
+<text x="286.8" y="30.0" font-size="17" fill="#D7263D" text-anchor="middle" font-weight="700">半程</text>
+<rect x="372.4" y="12" width="100.1" height="270" fill="#e3f5ea"/>
+<text x="422.4" y="30.0" font-size="17" fill="#1f8a4c" text-anchor="middle" font-weight="700">有效</text>
+<path d="M52.0 72.4 L508.0 72.4" fill="none" stroke="#5d626a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="46.0" y="77.4" font-size="16" fill="#23262b" text-anchor="end" font-weight="700">165°</text>
+<path d="M52.0 207.0 L508.0 207.0" fill="none" stroke="#5d626a" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="46.0" y="212.0" font-size="16" fill="#23262b" text-anchor="end" font-weight="700">95°</text>
+<path d="M52.0 43.8 L53.8 44.2 L55.6 44.3 L57.5 44.1 L59.3 43.8 L61.1 44.9 L62.9 44.7 L64.7 44.6 L66.6 44.6 L68.4 44.1 L70.2 44.0 L72.0 44.3 L73.8 43.9 L75.7 43.7 L77.5 44.0 L79.3 44.1 L81.1 44.1 L82.9 44.9 L84.8 44.8 L86.6 46.2 L88.4 48.7 L90.2 50.5 L92.0 53.3 L93.9 58.5 L95.7 63.3 L97.5 69.3 L99.3 73.6 L101.1 81.5 L103.0 89.9 L104.8 97.5 L106.6 105.4 L108.4 112.7 L110.3 120.3 L112.1 128.9 L113.9 139.9 L115.7 145.8 L117.5 154.0 L119.4 162.8 L121.2 170.1 L123.0 179.2 L124.8 186.4 L126.6 194.3 L128.5 200.6 L130.3 207.8 L132.1 213.7 L133.9 219.0 L135.7 225.5 L137.6 228.6 L139.4 232.5 L141.2 234.8 L143.0 237.6 L144.8 239.3 L146.7 240.2 L148.5 241.5 L150.3 241.5 L152.1 241.2 L153.9 240.7 L155.8 239.6 L157.6 238.8 L159.4 236.6 L161.2 233.9 L163.0 229.1 L164.9 223.2 L166.7 217.6 L168.5 211.1 L170.3 203.5 L172.1 195.1 L174.0 186.4 L175.8 178.8 L177.6 171.0 L179.4 162.2 L181.2 153.9 L183.1 144.1 L184.9 137.8 L186.7 128.1 L188.5 120.2 L190.3 111.4 L192.2 105.0 L194.0 95.7 L195.8 87.5 L197.6 81.7 L199.4 77.7 L201.3 67.4 L203.1 61.4 L204.9 57.6 L206.7 53.2 L208.6 50.6 L210.4 47.5 L212.2 46.7 L214.0 45.8 L215.8 45.5 L217.7 44.4 L219.5 44.0 L221.3 44.7 L223.1 45.9 L224.9 46.1 L226.8 47.9 L228.6 49.4 L230.4 52.8 L232.2 57.2 L234.0 59.9 L235.9 64.4 L237.7 69.3 L239.5 75.4 L241.3 77.6 L243.1 85.5 L245.0 90.2 L246.8 95.6 L248.6 102.9 L250.4 107.3 L252.2 112.8 L254.1 119.9 L255.9 126.3 L257.7 131.8 L259.5 137.9 L261.3 143.9 L263.2 148.1 L265.0 152.4 L266.8 156.9 L268.6 160.6 L270.4 163.8 L272.3 168.3 L274.1 172.0 L275.9 173.6 L277.7 175.7 L279.5 177.1 L281.4 178.6 L283.2 180.6 L285.0 181.8 L286.8 182.0 L288.6 181.4 L290.5 181.0 L292.3 179.6 L294.1 178.7 L295.9 178.0 L297.7 177.0 L299.6 173.6 L301.4 169.9 L303.2 166.1 L305.0 161.9 L306.9 156.6 L308.7 151.4 L310.5 146.8 L312.3 142.5 L314.1 135.5 L316.0 129.5 L317.8 122.3 L319.6 116.2 L321.4 110.2 L323.2 100.7 L325.1 96.2 L326.9 90.5 L328.7 87.2 L330.5 83.6 L332.3 76.5 L334.2 74.3 L336.0 70.2 L337.8 64.2 L339.6 60.9 L341.4 58.9 L343.3 53.9 L345.1 50.5 L346.9 48.3 L348.7 46.0 L350.5 45.4 L352.4 45.3 L354.2 44.8 L356.0 45.7 L357.8 45.9 L359.6 46.6 L361.5 47.3 L363.3 49.1 L365.1 51.7 L366.9 54.9 L368.7 58.7 L370.6 63.2 L372.4 69.6 L374.2 77.4 L376.0 82.0 L377.8 89.1 L379.7 94.7 L381.5 102.8 L383.3 109.9 L385.1 113.8 L386.9 121.9 L388.8 129.4 L390.6 135.4 L392.4 144.7 L394.2 150.7 L396.0 157.1 L397.9 163.3 L399.7 170.8 L401.5 177.4 L403.3 181.1 L405.1 187.6 L407.0 191.3 L408.8 197.1 L410.6 200.0 L412.4 202.9 L414.3 206.1 L416.1 208.1 L417.9 210.6 L419.7 211.3 L421.5 211.5 L423.4 212.4 L425.2 213.2 L427.0 212.7 L428.8 210.9 L430.6 209.0 L432.5 206.7 L434.3 204.4 L436.1 200.5 L437.9 196.6 L439.7 192.4 L441.6 186.6 L443.4 180.8 L445.2 175.6 L447.0 166.7 L448.8 161.0 L450.7 151.9 L452.5 143.5 L454.3 138.4 L456.1 133.4 L457.9 124.8 L459.8 117.9 L461.6 109.3 L463.4 103.2 L465.2 96.3 L467.0 90.1 L468.9 84.8 L470.7 79.7 L472.5 71.8 L474.3 66.2 L476.1 61.4 L478.0 58.0 L479.8 54.2 L481.6 50.9 L483.4 47.6 L485.2 46.8 L487.1 45.5 L488.9 44.7 L490.7 44.1 L492.5 44.6 L494.3 44.9 L496.2 46.1 L498.0 46.8 L499.8 50.0 L501.6 51.6 L503.4 56.6 L505.3 61.0 L507.1 66.9" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="150.3" cy="241.5" r="5.5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="150.3" y="264.5" font-size="16.5" fill="#23262b" text-anchor="middle" font-weight="700">77°</text>
+<circle cx="286.8" cy="182.0" r="5.5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="286.8" y="205.0" font-size="16.5" fill="#23262b" text-anchor="middle" font-weight="700">108°</text>
+<circle cx="425.2" cy="213.2" r="5.5" fill="#D7263D" stroke="#fff" stroke-width="2"/>
+<text x="425.2" y="236.2" font-size="16.5" fill="#23262b" text-anchor="middle" font-weight="700">92°</text>
+<path d="M52.0 282.0 L508.0 282.0" fill="none" stroke="#d5d8dd" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="106.6" y="302.0" font-size="15" fill="#5d626a" text-anchor="middle">2 s</text>
+<text x="215.8" y="302.0" font-size="15" fill="#5d626a" text-anchor="middle">4 s</text>
+<text x="325.1" y="302.0" font-size="15" fill="#5d626a" text-anchor="middle">6 s</text>
+<text x="434.3" y="302.0" font-size="15" fill="#5d626a" text-anchor="middle">8 s</text>
+<text x="280.0" y="324.0" font-size="15.5" fill="#5d626a" text-anchor="middle">膝角隨時間的變化（合成人偶）</text>
+</svg>

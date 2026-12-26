@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 268" width="520" height="268" role="img" aria-label="手機資料的路徑" font-family="'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif">
+<title>手機資料的路徑</title>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4a"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D7263D"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6f78"/></marker>
+<marker id="warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b26a00"/></marker>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f8a4c"/></marker>
+</defs>
+<rect width="520" height="268" fill="#fff"/>
+<rect x="8" y="40" width="152" height="128" rx="10" fill="#fdecee" stroke="#D7263D" stroke-width="2"/>
+<text x="20.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">手機</text>
+<text x="20.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">鏡頭</text>
+<text x="20.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">MediaPipe</text>
+<text x="20.0" y="127.0" font-size="15.5" fill="#5d626a" text-anchor="start">33 個點</text>
+<rect x="196" y="40" width="128" height="128" rx="10" fill="#fff6d6" stroke="#b26a00" stroke-width="2"/>
+<text x="208.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">Cloudflare</text>
+<text x="208.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">公開的</text>
+<text x="208.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">https 網址</text>
+<rect x="360" y="40" width="152" height="128" rx="10" fill="#f7f8fa" stroke="#3a3f4a" stroke-width="2"/>
+<text x="372.0" y="65.0" font-size="17" fill="#23262b" text-anchor="start" font-weight="700">筆電</text>
+<text x="372.0" y="87.0" font-size="15.5" fill="#5d626a" text-anchor="start">檢查身分</text>
+<text x="372.0" y="107.0" font-size="15.5" fill="#5d626a" text-anchor="start">佇列</text>
+<text x="372.0" y="127.0" font-size="15.5" fill="#5d626a" text-anchor="start">計數引擎</text>
+<path d="M161.0 88.0 L194.0 88.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#red)"/>
+<path d="M325.0 88.0 L358.0 88.0" fill="none" stroke="#D7263D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#red)"/>
+<path d="M194.0 126.0 L161.0 126.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<path d="M358.0 126.0 L325.0 126.0" fill="none" stroke="#1f6f78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<path d="M436 38 C400 2 300 2 262 36" fill="none" stroke="#b26a00" stroke-width="2.4" marker-end="url(#warn)" stroke-dasharray="6 5"/>
+<text x="260.0" y="14.0" font-size="15" fill="#b26a00" text-anchor="end" font-weight="700">筆電主動連出去</text>
+<path d="M14.0 198.0 L46.0 198.0" fill="none" stroke="#D7263D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#red)"/>
+<text x="56.0" y="203.0" font-size="16" fill="#23262b" text-anchor="start">骨架＋擷取時間，每秒約 57 kB</text>
+<path d="M46.0 226.0 L14.0 226.0" fill="none" stroke="#1f6f78" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="56.0" y="231.0" font-size="16" fill="#23262b" text-anchor="start">次數、原因、語音代號、比分</text>
+<text x="14.0" y="258.0" font-size="15.5" fill="#5d626a" text-anchor="start">同一條 WebSocket；影像不離開手機</text>
+</svg>
