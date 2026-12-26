@@ -37,7 +37,7 @@ To see a change in the app, restart it (`uv run python -m coach.web`). Settings 
 ## 1. "A squat should be deeper before it counts."
 
 - **Find**: `config/defaults.yaml`, under `fsm:` then `squat:`, the lines `bottom_enter: 95` and `bottom_exit: 105`.
-- **Change**: 95 to **85** and 105 to **95**. Keep the 10 degree gap, otherwise trembling at the bottom could be counted twice.
+- **Change**: 95 to **85** and 105 to **95**. Keep the 10 degree gap, otherwise trembling at the bottom makes the phase flicker. It is never counted twice: a rep ends only back at 165 degrees.
 - **Why it works**: a rep counts only when the knee angle goes below `bottom_enter` (smaller angle = deeper). `sq_std` has no override of its own; `sq_chair`, `sq_wide` and `sq_split` do, in `catalog/squat.yaml`.
 - **Proof**: `uv run python tools/drill_proof.py squat`
 

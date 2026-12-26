@@ -21,6 +21,7 @@
 | [report/01_提案說明書.md](report/01_提案說明書.md) | 中文 | Problems and how each feature solves them · 功能與問題解決 |
 | [report/02_方法說明書.md](report/02_方法說明書.md) | 中文 | Exact angles, state machines and thresholds · 判斷角度、狀態機與門檻 |
 | [report/03_版本差異_本機_Tunnel_Google.md](report/03_版本差異_本機_Tunnel_Google.md) | 中文 | Laptop, tunnel and Google versions compared · 三個版本的差異 |
+| [report/04_技術方法論_十大重點.md](report/04_技術方法論_十大重點.md) | 中文 | Ten core problems: theory, methods, experiments, likely questions · 十個核心問題的理論與方法 |
 | [report/system_architecture.svg](report/system_architecture.svg), [report/feature_architecture.svg](report/feature_architecture.svg) | 中文 | System and feature diagrams · 系統架構圖、功能架構圖 |
 
 ## Evidence · 驗證資料
