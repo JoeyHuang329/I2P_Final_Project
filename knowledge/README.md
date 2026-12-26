@@ -4,6 +4,7 @@
 |---|---|---|---|
 | `view_contract.yaml` | **W2（提前）** | 附錄 A §10 的視角合約表 + FSM 主訊號的可用視角 | `coach.engine.view_contract.ViewContract` |
 | `cues/zh_TW.yaml`、`cues/en.yaml` | **W3** | 語音提示庫（94 句，反射軌 44 句）；來源 `A_knowledge_draft_en.md` §10–§11 | `coach.i18n`、`tools/synth_cues.py`、`coach.audio` |
+| `goal_taxonomy.yaml` | v4 L1 | 想練的部位 → 回問 → 肌群；避開項目；不支援的肌群 | `coach.kb.taxonomy` |
 | `exercises/*.yaml`、`targets.yaml` | W6 | 動作知識、處方目標 | — |
 
 來源：`附錄A_知識庫與語音提示初稿.md`。

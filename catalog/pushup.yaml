@@ -1,0 +1,99 @@
+# catalog/pushup.yaml —— 伏地挺身變化卡（v1 程式碼包 A；03 §1、§2.1）
+# 這裡只放工程參數；肌群、名稱、說明來自知識包（knowledge/packs/，程式碼包 B 合併）。
+# 範圍的依據：tools/k1_sweep.py（K1 幾何）、tools/view_sweep.py（視角合約）→ docs/mvp/*.md
+#
+# 與 03 §2.1 的差異（裁決 F4、F5 與 Day 1 掃描）：
+#   * 側面擺位量不到手距（兩手的距離沿著相機深度方向）→ 側面卡不設 K2；K2 只在窄距卡（斜側）量
+#   * pu_knee 的 K1 改為 −8–10°，並加上 contact（膝著地）檢查
+#   * pu_incline 的 K1 改為 10–32°；pu_wall 改為 45–80°
+#   * 手撐高的卡片身體傾角較大，姿勢閘門（posture_band）要放寬，否則整組都被當成「不在姿勢」
+schema_ver: 1
+variations:
+- id: pu_wall
+  exercise: pushup
+  axis: difficulty
+  difficulty: 1
+  beginner: true
+  equipment: [wall]
+  view: lateral
+  intro_cue: cue_pu_wall
+  knobs:
+  - {knob: incline, metric: support_incline_deg, expect: [45, 80], phase: setup,
+     cue_low: cue_raise_hands_more, cue_high: cue_lower_hands}
+  - {knob: rom, metric: "rep:rom_min", expect: [40, 100], phase: rep, cue_high: cue_pu_half}
+  - {knob: tempo, metric: "rep:ecc_s", expect: [2.5, 4.0], phase: rep, cue_low: cue_slow_down}
+  fsm_overrides: {bottom_enter: 100, bottom_exit: 110, posture_band: [30, 90]}   # 站姿：閘門只排除「趴在地上」
+  detectors: [PU_SAG]
+  demo: {pose: pushup, support: wall, feet_to_wall_m: 0.8, distance_m: 3.0}
+  notes: 站姿手撐牆。全身是站著的，鏡頭要 3 m 左右才拍得到全身。
+
+- id: pu_incline
+  exercise: pushup
+  axis: difficulty
+  difficulty: 2
+  beginner: true
+  equipment: [chair]
+  view: lateral
+  intro_cue: cue_pu_incline_high
+  knobs:
+  - {knob: incline, metric: support_incline_deg, expect: [10, 32], phase: setup,
+     cue_low: cue_raise_hands_more, cue_high: cue_lower_hands}
+  - {knob: rom, metric: "rep:rom_min", expect: [40, 95], phase: rep, cue_high: cue_pu_half}
+  - {knob: tempo, metric: "rep:ecc_s", expect: [2.5, 4.0], phase: rep, cue_low: cue_slow_down}
+  fsm_overrides: {bottom_enter: 95, bottom_exit: 105, posture_band: [-10, 65]}
+  detectors: [PU_SAG]
+  demo: {pose: pushup, support: chair, support_height_m: 0.45, distance_m: 2.5}
+
+- id: pu_knee
+  exercise: pushup
+  axis: difficulty
+  difficulty: 2
+  beginner: true
+  equipment: [mat]
+  view: lateral
+  intro_cue: cue_pu_knee
+  knobs:
+  - {knob: contact, metric: knee_floor_gap, expect: [-0.3, 0.25], phase: setup,
+     cue_high: cue_knees_down}
+  - {knob: incline, metric: support_incline_deg, expect: [-8, 10], phase: setup,
+     cue_high: cue_hands_on_floor}
+  - {knob: rom, metric: "rep:rom_min", expect: [40, 90], phase: rep, cue_high: cue_pu_half}
+  - {knob: tempo, metric: "rep:ecc_s", expect: [2.5, 4.0], phase: rep, cue_low: cue_slow_down}
+  detectors: [PU_SAG]
+  detector_overrides:
+    PU_SAG: {signal: body_line_knee_deg}   # 脛骨貼地時踝不在身體線上：改看 肩–髖–膝
+  demo: {pose: pushup, support: knees, distance_m: 2.3}
+
+- id: pu_std
+  exercise: pushup
+  axis: base
+  difficulty: 3
+  equipment: []
+  view: lateral
+  intro_cue: cue_pu_standard
+  knobs:
+  - {knob: incline, metric: support_incline_deg, expect: [-8, 10], phase: setup,
+     cue_low: cue_feet_on_floor, cue_high: cue_hands_on_floor}
+  - {knob: rom, metric: "rep:rom_min", expect: [40, 90], phase: rep, cue_high: cue_pu_half}
+  - {knob: tempo, metric: "rep:ecc_s", expect: [2.5, 4.0], phase: rep, cue_low: cue_slow_down}
+  detectors: [PU_SAG]
+  demo: {pose: pushup, support: floor, distance_m: 2.3}
+
+- id: pu_narrow
+  exercise: pushup
+  axis: muscle
+  difficulty: 4
+  equipment: []
+  view: oblique_lateral         # 斜側偏側面 45–65°：2D 手距比在 ≤55° 準、2D 肘角在 ≥55° 準
+  intro_cue: cue_pu_narrow
+  # 不設 K1：斜側時「兩手離鏡頭的距離不同」會讓 2D 支撐線的角度隨手距改變（手越寬越偏），
+  # K1 會跟 K2 互相干擾；窄距與標準版的傾角本來就相同，這張卡只驗 K2。
+  knobs:
+  - {knob: width, metric: hand_width_ratio, expect: [0.4, 0.8], phase: setup,
+     cue_low: cue_hands_wider, cue_high: cue_hands_narrower}
+  - {knob: rom, metric: "rep:rom_min", expect: [40, 95], phase: rep, cue_high: cue_pu_half}
+  - {knob: tempo, metric: "rep:ecc_s", expect: [2.5, 4.0], phase: rep, cue_low: cue_slow_down}
+  # 斜側時 2D 肘角在頂端也被低估（55° 時手臂打直只量到約 157°）→ top_enter／descend_enter 下修
+  fsm_overrides: {top_enter: 150, descend_enter: 140, bottom_enter: 95, bottom_exit: 105}
+  detectors: [PU_SAG]
+  demo: {pose: pushup, support: floor, hand_width_ratio: 0.6, distance_m: 1.9, yaw_deg: 55}

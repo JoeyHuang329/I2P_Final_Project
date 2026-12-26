@@ -1,0 +1,11 @@
+/* 檢討影片（v4 RV1） */
+.rv-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1rem; align-items: start; }
+.rv-views { display: flex; gap: .5rem; } .rv-views canvas { flex: 1; min-width: 0; width: 100%; background: #3c3c3c; border-radius: 12px; }
+#rv-text { margin: 0; } #rv-text h2 { margin: .2rem 0 .6rem; } #rv-text ol { margin: 0; padding-left: 1.2rem; } #rv-text li { margin: .5rem 0; font-size: 1.05rem; }
+#rv-plot { width: 100%; height: 130px; background: #1c2026; border-radius: 12px; margin-top: .6rem; cursor: pointer; }
+.rv-controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin: .7rem 0; }
+.rv-controls [data-speed].on { background: var(--red); color: #fff; }
+.rv-reps { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rv-reps button { background: #fff; color: var(--ok); border-color: var(--ok); padding: .3rem .7rem; }
+.rv-reps button.bad { color: var(--red); border-color: var(--red); } .rv-reps button.on { box-shadow: 0 0 0 3px #23262b44; font-weight: 700; }
+@media (max-width: 900px) { .rv-top { grid-template-columns: 1fr; } }

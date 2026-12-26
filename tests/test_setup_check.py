@@ -126,3 +126,132 @@ def test_squatting_person_level_unknown_not_fail():
     """蹲著時軀幹前傾不能被誤判成相機歪。"""
     rep = run_setup(squat=1.0)
     assert status(rep, "level").status == "unknown"
+
+
+
+# ── v1 包 C：「保持不動」從「光線」拆出來，並附上數值與關節名稱 ──
+def test_lighting_and_steady_are_separate_checks():
+    rep = run_setup(seconds=2.0)
+    names = [c.name for c in rep.checks]
+    assert names == ["full_body", "distance", "level", "view", "lighting", "steady", "single_person"]
+    assert status(rep, "lighting").lim == (45.0, 255.0)
+    assert status(rep, "steady").status == "pass"
+
+
+def test_dark_room_fails_lighting_not_steady():
+    dark = np.full((720, 1280, 3), 20, np.uint8)
+    rep = run_setup(bg=dark)
+    assert status(rep, "lighting").status == "fail" and status(rep, "steady").status == "pass"
+
+
+def test_describe_shows_numbers_and_joint_names():
+    from coach import i18n
+    from coach.app.setup_text import describe
+    from coach.engine.setup_check import CheckResult
+
+    i18n.set_lang("zh_TW")
+    c = CheckResult("lighting", "fail", 38.0, "", "too_dark", (45.0, 255.0))
+    assert "38" in describe(c) and "45" in describe(c)
+    c = CheckResult("full_body", "fail", 0.8, "", "joints_not_visible", joints=("wrist_right", "ankle_left"))
+    d = describe(c)
+    assert "右手腕" in d and "左腳踝" in d
+    i18n.set_lang("en")
+    assert "right wrist" in describe(c)
+    i18n.set_lang("zh_TW")
+
+
+def motion_setup(seconds, fps=30, perturb=None, skip=(), seed=42):
+    """Exercise setup on realistic noisy landmarks, with optional tracker gaps."""
+    load_all()
+    cfg = load_config(profile="synthetic")
+    pipe = Tier1Pipeline(cfg, POSE_BACKENDS.build(cfg.perception.tier1))
+    validator = SetupValidator(cfg.setup, "squat", "lateral", cfg.filtering.min_visibility)
+    p = RigParams(yaw_deg=90)
+    img = blank_frame(p.image_wh)
+    rng = np.random.default_rng(seed)
+    reports = []
+    for i in range(int(seconds * fps)):
+        t = i / fps
+        if any(a <= t < b for a, b in skip):
+            continue
+        pose = render(p, t=t, frame_idx=i, rng=rng, noise_px=1.)
+        if perturb:
+            pose = perturb(pose, t, rng)
+        st = pipe.step(RawFrame(ts=t, bgr=img, frame_idx=i, truth={"pose": pose}))
+        reports.append((t, validator.step(st, roll_calib=0.)))
+    return reports
+
+
+def _px_perturb(pose, offset):
+    return pose.replace(kp2d=(pose.kp2d_px() + offset) / pose.image_wh)
+
+
+@pytest.mark.parametrize("fps", [5, 10, 15, 30])
+def test_steady_ignores_occluded_joint_noise_and_normal_camera_jitter(fps):
+    from coach.perception.skeletons import MEDIAPIPE33 as J
+
+    def jitter(pose, t, rng):
+        px = pose.kp2d_px()
+        px += rng.normal(0, 4., px.shape)
+        px[:, 0] += 2. * np.sin(t * 4.)
+        vis = pose.vis.copy()
+        # Far-side limb drifts and can disappear entirely, but the near side
+        # remains visible. It must not hold up the setup timer.
+        px[J.knee_left] += rng.normal(0, 90., 2)
+        px[J.ankle_left] = np.nan
+        vis[[J.knee_left, J.ankle_left]] = .1
+        return pose.replace(kp2d=px / pose.image_wh, vis=vis)
+
+    reports = motion_setup(3., fps, jitter)
+    assert any(rep.ready for _, rep in reports)
+    assert status(reports[-1][1], "steady").status == "pass"
+
+
+def test_steady_rejects_sustained_motion_then_recovers():
+    def move(pose, t, rng):
+        return _px_perturb(pose, [np.sin(t * 8.) * 30. if t < 2. else 0., 0.])
+
+    reports = motion_setup(4.5, perturb=move)
+    moving = [(t, rep) for t, rep in reports if .6 <= t < 2.]
+    assert sum(status(rep, "steady").status == "fail" for _, rep in moving) > len(moving) / 2
+    assert not any(rep.ready for t, rep in reports if t < 2.)
+    assert reports[-1][1].ready
+
+
+def test_steady_rejects_slow_position_drift():
+    reports = motion_setup(2., perturb=lambda p, t, r: _px_perturb(p, [42. * t, 0.]))
+    assert not any(rep.ready for _, rep in reports)
+    assert status(reports[-1][1], "steady").status == "fail"
+
+
+def test_steady_does_not_count_time_without_camera_frames():
+    reports = motion_setup(2.7, skip=[(.6, 1.55)])
+    assert not any(rep.ready for t, rep in reports if 1.55 < t < 2.55)
+    assert reports[-1][1].ready
+
+
+def test_steady_rejects_moving_visible_limbs():
+    from coach.perception.skeletons import MEDIAPIPE33 as J
+
+    def move(pose, t, rng):
+        px = pose.kp2d_px()
+        px[[J.knee_right, J.ankle_right], 0] += t * 48.
+        return pose.replace(kp2d=px / pose.image_wh)
+
+    reports = motion_setup(2., perturb=move)
+    assert not any(rep.ready for _, rep in reports)
+
+
+def test_steady_ignores_one_frame_of_high_confidence_landmark_noise():
+    from coach.perception.skeletons import MEDIAPIPE33 as J
+
+    def glitch(pose, t, rng):
+        if .7 <= t < .72:
+            px = pose.kp2d_px()
+            px[[J.knee_right, J.ankle_right], 0] += 45.
+            return pose.replace(kp2d=px / pose.image_wh)
+        return pose
+
+    reports = motion_setup(1.4, perturb=glitch)
+    assert any(rep.ready for _, rep in reports)
+    assert all(status(rep, "steady").status == "pass" for _, rep in reports)

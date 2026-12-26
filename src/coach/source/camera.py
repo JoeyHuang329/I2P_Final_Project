@@ -221,7 +221,10 @@ class CameraSource:
         idx = 0
         consecutive_fail = 0
         while not self._stop.is_set():
-            ok, frame = self._cap.read()
+            try:
+                ok, frame = self._cap.read()
+            except (cv2.error, OSError):
+                ok, frame = False, None
             ts = time.perf_counter()
             if not ok or frame is None:
                 self.n_failed += 1
@@ -240,6 +243,7 @@ class CameraSource:
             self.n_grabbed = idx
 
     def __iter__(self) -> Iterator[RawFrame]:
+        last_frame = time.monotonic()
         while not self._stop.is_set():
             with self._lock:
                 self._lock.wait_for(
@@ -248,7 +252,12 @@ class CameraSource:
                     timeout=1.0)
                 fr = self._latest
             if fr is None or fr.frame_idx <= self._last_yielded:
+                # A hung driver can block read() without returning a failure.
+                # Let EngineService report loss/retry instead of hanging the UI forever.
+                if time.monotonic() - last_frame >= 5:
+                    return
                 continue
+            last_frame = time.monotonic()
             self._last_yielded = fr.frame_idx
             yield fr
 

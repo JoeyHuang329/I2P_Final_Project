@@ -55,6 +55,11 @@ class TimedDetector:
         self.n_fired = 0
         self.n_suppressed = {"view_off": 0, "kp_conf": 0, "phase": 0, "cooldown": 0}
 
+    def prepare(self, value: float | None, phase: str) -> float | None:
+        """v1：把原始特徵轉成偵測器要比較的量（預設不轉）。需要「同組基準」的偵測器覆寫它
+        （SQ_VALGUS：kasr_3d → 相對站姿基準的下降比例）。每一幀都會被呼叫，包含 phase 不對的幀。"""
+        return value
+
     def step(self, value: float | None, t: float, *, phase_ok: bool, view_mode: str,
              kp_conf: float, thresholds: dict[str, float] | None = None) -> Detection | None:
         c = self.cfg

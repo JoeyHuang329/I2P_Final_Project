@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page %}coach-chat{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="/static/chat.css">
+<div class="chat-head"><h1>{{ t('chat.title') }}</h1><form method="post" action="/api/chat/new"><button class="ghost small">{{ t('chat.restart') }}</button></form></div>
+<section class="chat" id="chat" role="log">
+  {% for r in c.rows %}<p class="bubble {{ r.who }}"><span class="sr">{{ t('chat.who.' ~ r.who) }}</span>{{ r.text }}</p>
+  {% endfor %}
+  {% if c.options %}<form method="post" action="/api/chat/option" class="options">
+    <input type="hidden" name="region" value="{{ c.options[0].region }}">
+    {% for o in c.options %}<button class="ghost" name="option" value="{{ o.id }}">{{ o.text }}</button>{% endfor %}
+  </form>{% endif %}
+</section>
+{% if c.menu %}
+<section class="panel menu" id="menu">
+  <h2>{{ t('chat.menu_title') }}</h2><p class="muted">{{ t('today.minutes', n=c.minutes) }}</p>
+  <ol>{% for i in c.menu %}<li><img src="/static/generated/mannequin/{{ i.card }}.png" alt="">
+    <div><a href="/variation/{{ i.card }}"><b>{{ i.name }}</b></a><br>{{ i.dose }}<br><span class="muted">{{ i.why }}</span></div>
+    <form method="post" action="/api/chat/swap"><input type="hidden" name="n" value="{{ loop.index0 }}"><button class="ghost small" name="card" value="{{ i.card }}">{{ t('chat.swap') }}</button></form></li>{% endfor %}</ol>
+  {% if busy %}<p class="warn">{{ t('chat.busy') }} <a href="/">{{ t('today.go_home') }}</a></p>{% endif %}
+  {% if saved %}<p class="ok">{{ t('today.saved') }} <a href="/">{{ t('today.go_home') }}</a></p>{% endif %}
+  {% if can_plan %}<div class="actions"><form method="post" action="/api/chat/start">
+      {% if cloud %}<button class="big" name="source" value="remote" formaction="/api/chat/start?here=1">{{ t('cloud.start_here') }}</button>{% else %}<button class="big" name="source" value="camera">{{ t('chat.start') }}</button>{% endif %}
+      {% if features.phone_camera %}<button class="ghost" name="source" value="remote">{{ t('web.start_phone') }}</button>{% endif %}
+      {% if web.show_debug %}<button class="ghost small" name="source" value="synthetic">{{ t('web.start_synthetic') }}</button>{% endif %}</form>
+    <form method="post" action="/api/chat/save"><button class="ghost">{{ t('chat.save', n=c.goal.days) }}</button></form></div>{% endif %}
+  <form method="post" action="/api/chat/adjust" class="adjust"><b>{{ t('chat.adjust') }}</b>
+    <select name="minutes" aria-label="{{ t('chat.time') }}">{% for n in (15, 20, 30) %}<option value="{{ n }}" {{ 'selected' if n == c.goal.minutes }}>{{ t('chat.minutes', n=n) }}</option>{% endfor %}</select>
+    <select name="level" aria-label="{{ t('chat.level') }}">{% for l in ('beginner', 'regular') %}<option value="{{ l }}" {{ 'selected' if l == c.goal.level }}>{{ t('chat.level.' ~ l) }}</option>{% endfor %}</select>
+    <label><input type="checkbox" name="mat" value="true" {{ 'checked' if c.goal.mat }}> {{ t('chat.mat') }} <span class="tag testing">{{ t('web.testing') }}</span></label>
+    <label><input type="checkbox" name="chair" value="true" {{ 'checked' if c.goal.chair }}> {{ t('chat.chair') }} <span class="tag testing">{{ t('web.testing') }}</span></label>
+    <button class="ghost small">{{ t('chat.apply') }}</button></form>
+</section>{% endif %}
+<form method="post" action="/api/chat/say" class="say" id="end" data-wait="{{ t('chat.wait') }}">
+  <input name="text" maxlength="{{ max_text }}" required autocomplete="off" aria-label="{{ t('chat.input') }}" placeholder="{{ t('chat.input') }}"><button>{{ t('chat.send') }}</button>
+</form>
+<p class="note">{{ t('chat.footer') }}</p>
+<script>document.querySelector(".say").addEventListener("submit", (e) => { const b = e.target.querySelector("button"); setTimeout(() => { b.disabled = true; b.textContent = e.target.dataset.wait; }); });</script>
+{% endblock %}

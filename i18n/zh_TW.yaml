@@ -9,7 +9,7 @@ check.distance: 距離
 check.level: 相機水平
 check.view: 視角
 check.lighting: 光線
-check.single_person: 單人
+check.single_person: 主體追蹤
 reason.out_of_frame: 有部位出框
 reason.joints_not_visible: 關節看不清楚
 reason.too_far: 太遠
@@ -22,7 +22,7 @@ reason.no_view_estimate: 無法判斷
 reason.turn_more_sideways: 請再側身一點
 reason.turn_more_frontal: 請再轉正一點
 reason.too_dark: 太暗
-reason.unstable_keypoints: 骨架不穩
+reason.unstable_keypoints: 保持舒適穩定的姿勢約 1 秒
 reason.nobody: 沒有人
 reason.others_in_frame: 背景有其他人
 reason.single_pose_mode: 單人模式未檢查
@@ -57,3 +57,927 @@ hud.help: q 結束 | c 校準 | p 效能 | l 語言 | m 鏡像 | s 截圖 | a �
 audio.on: 聲音：開
 audio.off: 聲音：關
 audio.missing: 語音快取缺 {n} 句（只響提示音）
+reason.PU_SAG: 塌腰
+reason.SQ_VALGUS: 膝內夾
+reason.PL_SAG: 塌腰
+# ── v1 處方迴圈（程式碼包 A）──
+phase.PRESCRIBE: 處方確認
+phase.TURN: 轉成側面
+presc.title: 處方確認
+presc.turn: 請轉成側面對著鏡頭
+presc.undetermined: 此視角無法判斷
+presc.ready_ok: 起始姿勢符合
+presc.ready_timeout: 起始姿勢未完全符合
+knob.contact: 膝著地
+knob.incline: 傾角
+knob.width: 寬度
+knob.rom: 行程
+knob.tempo: 節奏
+presc.get_into_position: "請先擺好起始姿勢（伏地挺身：撐在頂端）"
+# ── v1 網頁（程式碼包 B）──
+web.title: 徒手訓練教練
+web.home: 首頁
+web.lang_other: English
+web.choose_exercise: 選一個動作
+web.exercise.pushup: 伏地挺身
+web.exercise.squat: 深蹲
+web.exercise.plank: 棒式
+web.ex.cards: '{n} 張卡'
+web.health.title: 開機自檢
+web.health.checking: 檢查中…
+web.health.recheck: 重新檢查
+web.health.all_ok: 一切正常，可以開始
+web.health.has_errors: 有項目需要處理（見下方紅色）
+web.calibrate: 站立校準
+web.calibrate.help: 面對鏡頭站直、手自然下垂，按下後站著不動 3 秒。移動鏡頭後要重做。
+web.calibrate.last: 上次校準：{t}
+web.calibrate.none: 尚未校準
+web.calibrate.running: 校準中：面對鏡頭站直、不要動…
+web.calibrate.done_ok: 校準完成
+web.calibrate.done_fail: 校準沒有成功（{s}），請再試一次
+web.replay: 錄播模式
+web.replay.help: 鏡頭出問題時，播放之前錄好的一組；流程與現場完全相同。
+web.replay.empty: 還沒有可播放的錄檔
+web.replay.play: 播放
+web.synthetic.help: 不開鏡頭，用合成人偶跑同一張卡（測試用）
+web.row.difficulty: 由易到難
+web.row.muscle: 換個部位
+web.beginner: 初學者
+web.testing: "beta"
+web.testing.help: "這個動作還沒有用真人錄影驗證完，計數可能不準。可以自由練習，但不會排進自動菜單。"
+web.difficulty: 難度
+web.which_muscles: 這是哪些肌肉？
+web.muscles.primary: 主要
+web.muscles.secondary: 次要
+web.muscles.dashed: 虛線框：這個區塊依力學推論或教練實務，尚無直接的肌電圖研究。
+web.muscles.disclaimer: 紅色表示這個版本相對更常用到的肌肉，不代表只練這裡；肌電圖活化程度也不等於增肌效果。
+web.basis.emg: 肌電圖研究
+web.basis.biomech: 力學
+web.basis.practice: 實務
+web.sources: 出處
+web.how_to: 怎麼做
+web.cautions: 注意
+web.knowledge.draft: 內容為草稿，尚未審閱
+web.knowledge.pending: 內容有待確認的衝突
+web.knowledge.reviewed: 內容已審閱
+web.camera.title: 鏡頭擺位
+web.camera.lateral: 鏡頭在您的正側面
+web.camera.oblique: 鏡頭在斜前方約 45°
+web.camera.oblique_lateral: 鏡頭在側面，再往頭的方向轉約 30°
+web.camera.frontal: 鏡頭在正前方
+web.camera.two_stage: 先面對鏡頭量站距，聽到提示後原地轉成側面
+web.camera.distance: 距離約 {d} 公尺，鏡頭高度：{h}
+web.camera.h.low: 約 0.5 公尺（貼近地面）
+web.camera.h.waist: 腰高
+web.camera.you: 您
+web.camera.cam: 鏡頭
+web.equipment.chair: 椅子
+web.equipment.wall: 牆
+web.equipment.mat: 墊子
+web.equipment.none: 不需器材
+web.slow: 慢慢下（約 3 秒）
+web.start: 開始
+web.start_synthetic: 用合成人偶試跑
+web.stop: 結束這一組
+web.live.connecting: 連線中…
+web.live.camera_retrying: 鏡頭中斷，正在重新連線…
+web.live.waiting_position: 請先擺好起始姿勢
+web.live.last_cue: 提示
+web.live.reps: 每一下
+web.live.knobs: 起始姿勢
+web.live.setup: 架機檢核
+web.live.ended: 這一組結束了
+web.summary.title: 結算
+web.summary.valid: 有效
+web.summary.attempted: 嘗試
+web.summary.invalid: 不計的原因
+web.summary.none_invalid: 每一下都有效
+web.summary.compliance: 變化符合度
+web.summary.knob: 旋鈕
+web.summary.match: 符合
+web.summary.undetermined: 這個旋鈕這組無法判斷
+web.summary.start_ok: 起始姿勢符合
+web.summary.start_timeout: 起始姿勢未完全符合（10 秒後照樣開始）
+web.summary.detections: 安全提醒
+web.summary.no_detections: 沒有觸發安全提醒
+web.summary.hold: 撐住時間（有效／總計）
+web.summary.again: 再來一組
+web.summary.choose_other: 換一張卡
+web.summary.debug: 詳細資料
+web.summary.missing: 找不到這一組的結果
+web.summary.muscles: 這組練到的肌群
+web.summary.rep: 第幾下
+web.summary.result: 結果
+web.summary.depth: 最深角度
+web.summary.ecc: 下放秒數
+web.error.engine: 引擎發生錯誤，這一組已自動結束並存檔。
+web.error.busy: 已經有一組在進行中
+web.check.catalog: 變化目錄
+web.check.knowledge: 知識包
+web.check.assets: 卡片圖片
+web.check.voice: 語音
+web.check.model: 姿勢模型
+web.check.camera: 鏡頭
+web.check.calibration: 站立校準
+web.check.font: 中文字型
+web.check.data: 資料夾
+web.fix.catalog: 執行 uv run python -m coach --list-variations 看錯誤訊息
+web.fix.knowledge: 執行 uv run python -m coach.kb validate knowledge/packs/*.yaml
+web.fix.assets: 執行 uv run python -m coach.build musclemap mannequin
+web.fix.voice: 執行 uv run python -m coach.build cues（需要網路）
+web.fix.model: 執行 uv run python tools/fetch_models.py
+web.fix.camera: 關掉 Teams、Zoom 等佔用鏡頭的程式；Windows 設定 → 隱私權與安全性 → 相機 → 允許桌面應用程式；再按「重新檢查」
+web.fix.calibration: 按首頁的「站立校準」
+web.fix.font: 確認 C:\Windows\Fonts\msjh.ttc 存在，或設定環境變數 COACH_FONT
+web.fix.data: 確認 COACH_DATA_DIR 指向可寫入的資料夾
+web.check.in_use: 使用中（一組正在進行）
+web.check.skipped: 此設定不使用鏡頭
+web.footer: 單一鏡頭徒手訓練教練 · 離線執行
+web.nav.live: 進行中
+# ── v1 包 C：架機檢核的數值說明 ──
+check.steady: 保持不動
+check.show.distance: 佔畫面 {v:.0%}，需要 {lo:.0%}–{hi:.0%}
+check.show.level: 相機翻滾 {v:.1f}°，需要 ≤ {hi:.0f}°
+check.show.view: 朝向 {v:.0f}°，需要 {lo:.0f}–{hi:.0f}°
+check.show.lighting: 亮度 {v:.0f}，需要 ≥ {lo:.0f}
+check.show.steady: 移動量為軀幹長度的 {v:.1%}，需要 ≤ {hi:.1%}
+check.show.hidden: 看不到：{joints}
+check.show.outside: 太靠近畫面邊緣：{joints}
+joint.side.left: 左
+joint.side.right: 右
+joint.shoulder: 肩
+joint.elbow: 手肘
+joint.wrist: 手腕
+joint.hip: 髖
+joint.knee: 膝
+joint.ankle: 腳踝
+joint.heel: 腳跟
+joint.foot_index: 腳尖
+joint.nose: 鼻子
+joint.sep: '、'
+
+
+phase.REST: 起始
+phase.LIFT: 舉起
+phase.PEAK: 頂點
+phase.LOWER: 放下
+web.extension.detector_limitation: 動作計數為測試版；此卡尚無專屬安全警示。
+
+
+tracking.acquiring: "請獨自在鏡頭前，等待鎖定追蹤。"
+tracking.ambiguous: "暫停追蹤：有人靠近，請等畫面清楚。"
+tracking.lost: "暫停追蹤：請回到原本位置，必要時重新開始這組。"
+tracking.reacquiring: "正在重新確認姿勢，請短暫保持不動。"
+tracking.inference_error: "感測錯誤，暫停追蹤。若持續發生，請重新開始這組。"
+
+web.exercise.burpee: 波比跳
+web.exercise.leg_raise: 抬腿
+web.exercise.jack: 開合跳
+phase.OPEN: 打開
+phase.CLOSE: 收回
+phase.BURPEE_READY: 站直
+phase.BURPEE_CROUCH: 雙手撐地
+phase.BURPEE_PLANK: 高棒式
+phase.BURPEE_LOW: 伏地挺身下放
+phase.BURPEE_PUSHED: 推起
+phase.BURPEE_RETURN: 收回雙腳
+phase.BURPEE_STAND: 跳躍
+phase.BURPEE_AIR: 落地
+web.extension.no_equipment: 不需運動器材。
+web.extension.tracking_hint: "請讓{joints}保持在畫面內，並配合示範動作。"
+web.extension.min_signal: 最低追蹤值
+
+# Weekly workout planner
+planner.day.monday: "週一"
+planner.day.tuesday: "週二"
+planner.day.wednesday: "週三"
+planner.day.thursday: "週四"
+planner.day.friday: "週五"
+planner.day.saturday: "週六"
+planner.day.sunday: "週日"
+planner.goal.balanced: "全身體能"
+planner.goal.strength: "徒手肌力"
+planner.goal.conditioning: "低衝擊體能"
+planner.reason.balanced: "結合下肢、上肢與核心動作，以可控制的速度練習。"
+planner.reason.strength: "優先練習控制良好的下肢及上肢動作，搭配核心訓練。"
+planner.reason.conditioning: "交替進行輕柔踏步及徒手動作，不追求速度。"
+planner.role.squat: "下肢練習"
+planner.role.pushup: "上肢練習"
+planner.role.plank: "核心穩定練習"
+planner.role.leg_raise: "核心控制練習"
+planner.role.jack: "全身輕柔踏步"
+planner.role.burpee: "低衝擊連續動作"
+planner.mode.rules: "規則式訓練計畫"
+planner.overview: "每週安排簡單的訓練，並在訓練日之間保留休息時間。"
+planner.note: "先做輕鬆熱身，適時休息；不適時應提早停止。目標僅供練習參考，請依動作卡操作並自行結束每組。其他天可休息，時間為估計。"
+planner.mode.busy: "規則式計畫 · AI 使用中"
+planner.mode.wait: "規則式計畫 · 請先完成訓練或 AI 設定"
+planner.mode.fallback: "規則式計畫 · AI 無法取得完整計畫"
+planner.mode.ai: "本機 AI 計畫 · {model}"
+
+# v4 W1：手機鏡頭（/cam）
+web.start_phone: "用手機鏡頭開始"
+web.start_phone.help: "先用手機打開 /cam 連結；只傳骨架，不傳影像"
+web.cam.title: "手機鏡頭"
+web.cam.intro: "把手機橫放、架穩，再按「開啟鏡頭」。影像只留在這支手機，只會傳送骨架座標。"
+web.cam.start: "開啟鏡頭"
+web.cam.flip: "切換前後鏡頭"
+web.cam.loading: "正在載入姿勢模型（第一次約 25 MB）…"
+web.cam.no_camera: "無法開啟鏡頭，請允許這個網站使用相機後再試一次。"
+web.cam.need_https: "必須用 https 網址才能開鏡頭，請改開 Tunnel 的 https 連結。"
+web.cam.no_model: "姿勢模型載入失敗。"
+web.cam.reconnecting: "連線中斷，正在重新連線…"
+web.cam.bad_link: "這個連結無效或已過期，請從筆電取得新的連結。"
+web.cam.replaced: "已由另一支手機接手。"
+web.cam.ready: "已連線。請在筆電上選動作，按「用手機鏡頭開始」。"
+
+# 姿勢條件不符（看得到人，但不符合這張卡；v4 X1）
+reason.KNEE_BENT: 膝蓋沒有打直
+reason.KNEE_ANGLE_OFF: 膝蓋彎曲角度不對
+reason.LEG_NOT_DOWN: 另一腳沒有放低
+reason.LEGS_UNEVEN: 兩腳高度不一
+reason.LEG_BELOW_HIP: 膝蓋低於髖部
+reason.TRUNK_NOT_FLAT: 上半身沒有躺平
+reason.NOT_LIFTED: "身體沒有撐起來"
+reason.TRUNK_NOT_UPRIGHT: 上半身沒有站直
+reason.BODY_TOO_SMALL: 身體在畫面中太小或太側
+
+# 為什麼算／不算（engine/explain.py；measured、limit、gap 由程式帶入）
+joint.trunk: 上半身
+joint.arms_legs: 手腳
+joint.knees: 雙膝
+explain.VALID.knee: "膝角最低 {measured}°，門檻 {limit}°（餘裕 {gap}°）"
+explain.VALID.elbow: "肘角最低 {measured}°，門檻 {limit}°（餘裕 {gap}°）"
+explain.VALID.hip: "髖角最低 {measured}°，門檻 {limit}°（餘裕 {gap}°）"
+explain.VALID.arms_legs: "手腳張開足夠（追蹤值 {measured}，門檻 {limit}）"
+explain.HALF_REP.knee: "這一下膝角最低 {measured}°，需要 {limit}° 以下（還差 {gap}°）"
+explain.HALF_REP.elbow: "這一下肘角最低 {measured}°，需要 {limit}° 以下（還差 {gap}°）"
+explain.HALF_REP.hip: "這一下髖角最低 {measured}°，需要 {limit}° 以下（腿再抬高 {gap}°）"
+explain.HALF_REP.arms_legs: "手腳張開不夠（追蹤值 {measured}，需要 {limit} 以下）"
+explain.HALF_REP.plank: 少了高棒式就站起來
+explain.HALF_REP.pushup: 少了伏地挺身
+explain.HALF_REP.jump: 少了最後的跳躍
+explain.HALF_REP.stage: 動作沒有做完
+explain.BOUNCING: "放下只用了 {measured} 秒，至少要 {limit} 秒"
+explain.TOO_FAST: "出力段只用了 {measured} 秒，至少要 {limit} 秒"
+explain.TIMEOUT: "這一下超過 {limit} 秒還沒完成"
+explain.LOST_TRACKING.nobody: 畫面中沒有偵測到完整的人
+explain.LOST_TRACKING.joint: "看不到{joint}，請讓它保持在畫面內"
+explain.KNEE_BENT: "{joint}沒有打直：{measured}°，需要 {limit}° 以上"
+explain.KNEE_ANGLE_OFF: "{joint}角度 {measured}°，超出範圍（界線 {limit}°）"
+explain.LEG_NOT_DOWN: "放著的那隻腳抬起來了：{joint}角 {measured}°，需要 {limit}° 以上"
+explain.LEGS_UNEVEN: "兩腳抬起的角度差 {measured}°，最多 {limit}°"
+explain.LEG_BELOW_HIP: "{joint}低於髖部（{measured} 個軀幹長，最多 {limit}）"
+explain.TRUNK_NOT_FLAT: "上半身傾斜 {measured}°，最多 {limit}°，請躺平"
+explain.NOT_LIFTED: "身體沒有撐起來：請用前臂把肩膀撐離地面"
+explain.TRUNK_NOT_UPRIGHT: "上半身傾斜 {measured}°，最多 {limit}°，請站直"
+explain.BODY_TOO_SMALL: "身體在畫面中太小或太側（{measured} px，至少 {limit} px）"
+explain.OUT_OF_POSITION: "離開動作姿勢：上半身角度 {measured}°，界線 {limit}°"
+explain.PU_SAG: "塌腰 {measured}°，最多 {limit}°"
+explain.PL_SAG: "塌腰 {measured}°，最多 {limit}°"
+explain.SQ_VALGUS: "雙膝間距比站姿縮小 {measured}%，最多 {limit}%"
+
+# C1 解說卡
+explain.card.title: "第 {n} 下不算"
+explain.card.lowest: "這一下最低 {v}"
+explain.card.this_rep: "這一下 {v}"
+explain.card.margin: "✓ 餘裕 {v}"
+explain.card.seconds: "{v} 秒"
+
+# A1 今天的菜單
+today.title: 今天的訓練
+today.rest_title: 今天是休息日
+today.next: "下一次：{day}"
+today.minutes: "約 {n} 分鐘"
+today.dose.reps: "{sets} 組 × {target} 下 · 組間休息 {rest} 秒"
+today.dose.seconds: "{sets} 組 × {target} 秒 · 組間休息 {rest} 秒"
+today.start: 開始今天的訓練
+today.start_anyway: 仍然現在練
+today.change: 更換計畫
+today.none: 還沒有本週計畫。建立一份，這裡就會顯示今天要練什麼。
+today.broken: 計畫檔讀不出來，請重新建立一份。
+today.create: 建立本週計畫
+today.activate: 設為本週計畫
+today.saved: 已設為本週計畫，每週重複，直到換成另一份。
+today.save_failed: 沒有存成功，請再試一次。
+today.go_home: 回首頁看今天的訓練
+today.testing: "計畫裡有 beta 動作（{cards}），計數可能不準。"
+today.testing_fix: 重新產生計畫
+
+# A2 整場執行
+today.pick: 也可以選任一天的菜單現在練
+today.auto: 做到目標會自動停，休息倒數後接下一組。過程中不用碰鍵盤。
+today.auto_over: "做到目標後可以繼續多做；停下來就會休息，倒數後接下一組。過程中不用碰鍵盤。"
+plan.goal.reps: "{n} 下"
+plan.goal.seconds: "{n} 秒"
+plan.left.reps: "剩 {n} 下"
+plan.left.seconds: "剩 {n} 秒"
+plan.where: "第 {item}/{items} 項 · 第 {set}/{sets} 組"
+plan.set_n: "第 {n} 組"
+plan.rest_title: 休息
+plan.next: 下一組
+plan.next_help: 倒數結束會自動開始，請先擺好鏡頭並回到畫面內。
+plan.skip_rest: 跳過休息
+plan.end: 結束整場
+plan.resume: 繼續
+plan.home: 回首頁
+plan.go_back: 回到訓練
+plan.running_title: 訓練進行中
+plan.paused_title: 這場還沒做完
+plan.paused_phone: 請在筆電上按「繼續」。
+plan.done_title: 今天的訓練完成
+plan.ended_title: 已結束這場訓練
+plan.interrupted: 上一組沒有做完就中斷了，會從那一組重新開始。
+plan.busy: AI 分析進行中，結束後自動開始。
+plan.phone_off: 這場是用手機鏡頭開始的，但手機鏡頭功能沒有打開。請用 features.phone_camera=true 重新啟動伺服器，再按「繼續」。
+plan.result.reps: "有效 {n}/{target} 下"
+plan.result.seconds: "有效 {n}/{target} 秒"
+plan.result.reason: "{reason} ×{n}"
+plan.end.target: 達標
+plan.end.stopped: 提早結束這組
+plan.end.session_ended: 結束整場
+plan.end.interrupted: 中斷
+
+# BO1 魔王連戰
+battle.next: "打倒 Lv {a}！下一隻 Lv {b}"
+battle.defeated: "打倒魔王"
+battle.start_level: "從哪一級開始"
+battle.gauntlet: "打倒一隻，下一隻更強的馬上出現，做到您停止為止。連擊不會因為換魔王中斷。"
+
+# SK1 管理員
+admin.skip: "管理員：跳過檢查"
+admin.skip.help: "跳過後，角度與次數可能不準"
+admin.waiting: "還看不到人，看到後會自動跳過"
+admin.relock: "重新鎖定我"
+admin.relock.help: "骨架跟錯人或不見時按；畫面裡只能有您一個人"
+admin.skipped: "這組跳過了架機檢查，角度與次數可能不準。"
+admin.skipped_knobs: "起始姿勢沒有檢查。"
+
+# K1 結算頁的分析與建議（web/coach_analysis.py、analysis.html）
+coach.fact.battle: "魔王戰從 Lv {level} 開始：打倒 {n} 隻，總傷害 {damage}，最高連擊 {best}。"
+coach.fact.interrupted: "這組訓練中途中斷，數據不完整。"
+coach.fact.simulated: "這組是合成示範或重播，不是鏡頭前的新訓練。"
+coach.fact.skipped: "這組跳過了架機檢查，角度與次數可能不準。"
+coach.fact.hold: "撐了 {total} 秒，其中 {effective} 秒有效。"
+coach.fact.hold_before: "先前同樣的 {n} 組，平均有效 {s} 秒。"
+coach.fact.accepted: "做了 {n} 下，{v} 下有效（{p}）。"
+coach.fact.no_reps: "做了 {n} 下，{v} 下有效。"
+coach.fact.trend: "有效比例 {now}；先前同樣的 {n} 組是 {before}。"
+coach.fact.tempo: "有效的動作，一下通常花 {s} 秒（中位數）。"
+coach.fact.angle: "有效的動作，{joint}最低通常到 {a}°（中位數）。"
+coach.fact.angle_partial: "沒做完整的那幾下，{joint}最低通常只到 {a}°（中位數）。"
+coach.fact.other.rejected: "{code}：{n} 下無效。"
+coach.fact.other.alerts: "{code}：提醒 {n} 次。"
+coach.fact.rom: "動作幅度檢查 {n} 次，{ok} 次符合這張卡。"
+coach.angle.squat: "膝角"
+coach.angle.pushup: "肘角"
+coach.ev.breaks: "支撐中斷 {n} 次。"
+coach.ev.pace: "前三下有效動作通常 {a} 秒，最後三下 {b} 秒。"
+coach.ev.fade: "前三下有 {a} 下有效，最後三下剩 {b} 下。"
+coach.ev.rejected: "{label}：{n} 下無效。"
+coach.ev.alerts: "{label}：提醒 {n} 次。"
+coach.ev.repeat: "先前同樣的組中，也有 {n} 組出現。"
+coach.ev.typical: "通常量到 {m}{unit}，界線是 {limit}{unit}。"
+coach.ev.knob: "{label}檢查 {n} 次，{ok} 次符合這張卡。"
+coach.ev.pose: "只有 {p} 的畫面看得到完整的人（包含準備時間）。"
+coach.ev.none: "從這次的數據看不出需要特別修正的地方。"
+coach.label.HALF_REP: "動作不完整"
+coach.label.TOO_FAST: "速度太快"
+coach.label.BOUNCING: "轉換方向太急"
+coach.label.LOST_TRACKING: "追蹤中斷"
+coach.label.TIMEOUT: "動作逾時"
+coach.label.SQ_VALGUS: "膝蓋內夾提醒"
+coach.label.PL_SAG: "棒式塌腰提醒"
+coach.label.PU_SAG: "伏地挺身塌腰提醒"
+coach.label.KNEE_BENT: "膝蓋沒有打直"
+coach.label.KNEE_ANGLE_OFF: "膝蓋彎曲超出這張卡的範圍"
+coach.label.LEG_NOT_DOWN: "放著的那隻腳抬起來了"
+coach.label.LEGS_UNEVEN: "兩腳沒有一起動"
+coach.label.LEG_BELOW_HIP: "膝蓋低於髖部"
+coach.label.TRUNK_NOT_FLAT: "上半身沒有躺平"
+coach.label.NOT_LIFTED: "身體沒有撐起來"
+coach.label.TRUNK_NOT_UPRIGHT: "上半身沒有站直"
+coach.label.BODY_TOO_SMALL: "身體在畫面中太小或太側"
+coach.label.OUT_OF_POSITION: "離開動作姿勢"
+coach.label.rom: "動作幅度"
+coach.label.tempo: "動作節奏"
+coach.label.width: "起始站距"
+coach.tip.HALF_REP: "先把卡片示範的整個動作做完，再開始下一下。"
+coach.tip.TOO_FAST: "出力的時候穩定數拍，不要急著完成。"
+coach.tip.BOUNCING: "放慢下降，轉換方向時保持平順。"
+coach.tip.TIMEOUT: "再做之前，先看一次示範的起始與結束姿勢。"
+coach.tip.SQ_VALGUS: "看重播檢查膝蓋的方向，和示範的站姿比一比。"
+coach.tip.PL_SAG: "從側面看重播，檢查肩、髖、踝有沒有在一直線上。"
+coach.tip.PU_SAG: "看重播，檢查肩膀和臀部有沒有一起移動。"
+coach.tip.tempo: "跟著卡片上的節奏做。"
+coach.tip.rom: "用舒服而且每次一致的幅度，做到這張卡要求的範圍。"
+coach.tip.width: "對照卡片，檢查起始時雙手或雙腳的距離。"
+coach.tip.KNEE_BENT: "抬腿時膝蓋保持打直；做不到就改用屈膝的卡。"
+coach.tip.KNEE_ANGLE_OFF: "整個過程中，兩膝都保持卡片示範的彎曲角度。"
+coach.tip.LEG_NOT_DOWN: "一腳抬起時，另一腳留在地上。"
+coach.tip.LEGS_UNEVEN: "兩腳一起抬、一起放。"
+coach.tip.LEG_BELOW_HIP: "腿放下時和髖部同高，鏡頭保持水平。"
+coach.tip.TRUNK_NOT_FLAT: "躺平，肩膀和髖部都貼著地面。"
+coach.tip.NOT_LIFTED: "用前臂撐起身體，肩膀在手肘正上方，肚子和髖部離開地面。"
+coach.tip.TRUNK_NOT_UPRIGHT: "站直，整個過程中上半身保持垂直。"
+coach.tip.BODY_TOO_SMALL: "離鏡頭近一點，並照架機檢查的角度擺鏡頭。"
+coach.tip.OUT_OF_POSITION: "這一下做完之前，保持卡片示範的姿勢。"
+coach.tip.LOST_TRACKING: "整個過程中，讓{joints}都留在畫面裡，光線要夠。"
+coach.tip.none: "下一組保持同樣穩定的動作和舒服的幅度。"
+coach.tip.breaks: "回到棒式卡片示範的姿勢。姿勢跑掉或追蹤中斷時，先停下來擺好再繼續。"
+coach.tip.pace: "看重播比較最前面和最後面幾下。如果不是刻意變速，下次可以穩定數拍。"
+coach.tip.fade: "試著讓最後幾下和剛開始一樣穩定，需要就先休息。系統沒有量到變化的原因。"
+coach.range.squat: "彎曲髖部和膝蓋，蹲到卡片示範、而且您覺得舒服的深度，回到起始姿勢再做下一下。不用硬蹲更深。"
+coach.range.pushup: "照這張伏地挺身卡的示範下降，再回到起始姿勢。每一下都穩穩做完，再開始下一下。"
+coach.range.leg_raise: "在舒服的範圍內，照卡片示範抬起和放下雙腿。回到起始姿勢再做下一下。"
+coach.range.jack: "示範裡的「打開」和「收回」都要做完整，再開始下一下。"
+coach.range.burpee: "把這張波比跳卡的每個階段都做完，回到起始姿勢再做下一下。"
+coach.joint: "{j}"
+coach.and: "和"
+coach.body: "身體"
+coach.mode.no_attempts: "還沒有量到動作。請檢查鏡頭擺位，再完成一組。"
+coach.mode.preview: "先看規則整理的結果 · {model} 正在分析這一組…"
+coach.mode.setup: "規則整理的建議 · AI 還在安裝，下載完成後再試一次。"
+coach.mode.ai: "本機 AI · {model}"
+coach.mode.invalid: "規則整理的建議 · AI 試了兩次都沒有產生完整的內容。"
+coach.mode.offline: "規則整理的建議 · Ollama 沒有回應。請確認 Ollama 已啟動，而且裝了 {model}。"
+coach.mode.failed: "規則整理的建議 · AI 目前不能用或正在忙，等目前的分析結束再試一次。"
+coach.err.model: "請選 Gemma 3 4B 或 GPT-OSS 20B (beta)。"
+coach.err.busy: "請先結束目前的訓練或分析。"
+coach.err.running: "請先結束目前的訓練。"
+coach.err.missing: "找不到這一組的結果。"
+coach.err.unreadable: "這段錄檔不完整或讀不出來。"
+coach.err.start_blocked: "AI 正在分析，結束後再開始訓練。"
+coach.err.timeout: "分析逾時，請再試一次。"
+coach.err.retry: "讀不到這組訓練，請再試一次。"
+coach.page.title: "AI 訓練建議"
+coach.page.intro: "選用功能。選一個本機模型，它會依這一組量到的數據給建議。"
+coach.page.history: "訓練紀錄與重播"
+coach.page.note: "預設用 Gemma 3 4B；GPT-OSS 20B (beta) 需要更多記憶體。兩個都在這台電腦上用 Ollama 執行，不會送出影片，也不會自動啟動。"
+coach.page.checking: "正在讀取這一組和先前同樣的紀錄…"
+coach.page.analysis: "這一組的分析"
+coach.page.next: "下一組的重點"
+coach.page.facts: "量到的結果"
+coach.page.why: "為什麼選這個重點"
+coach.page.improve: "可以改進的地方"
+coach.page.also: "也可以看看"
+coach.page.interrupted: "這組訓練中途中斷，下面的結果不完整。"
+# 檢查模型寫的中文用（正規表示式，不會顯示）
+coach.check.unfinished: '(?:和|或|但|但是|因為|而且|並且|然後|以及|所以)\s*[。！？.!?]$'
+coach.check.unsafe: '(?<!不要)(?<!不可)(?<!不能)(?<!不用)(?<!別)(?<!請勿)(?:忍痛|忍著痛|忍住疼痛|無視疼痛|忽略疼痛)|保證安全|保證不會受傷'
+coach.check.unmeasured: '疲勞|疲累|遮擋|遮蔽|重心|核心|協調|肌肉|肌群|受傷|燃脂|熱量'
+# 給模型的指示（不會顯示）
+coach.prompt: "你是親切的徒手訓練教練，替使用者寫這一組的簡短回饋。一律用台灣的繁體中文，稱呼對方「您」。使用者訊息是 JSON：facts 是量到的結果，choices 是編號的證據（evidence）與建議（action）。priority：從 choices 選一個最重要的編號，追蹤中斷優先，其次是次數最多的無效原因。analysis：寫兩句。第一句說這一組的結果，第二句說您選的那一項是什麼、為什麼值得先改。next_set：寫一句，把您選的那一項的 action 說得具體好懂，不要加上別的動作指示。只能寫 facts 和 choices 裡有的事。不要猜原因，例如疲勞、遮擋、協調性、重心。不要寫資料裡沒有的數字。不要提到受傷、肌肉或健康效果。全部有效時就說全部有效，不要說有失敗。只有 facts 說是合成示範或重播時，才提到這件事。純文字，每一句都用句號結尾，只回傳 JSON。"
+coach.prompt.retry: "請依照提供的資料，從頭重寫一次。analysis 只寫兩個短句，next_set 只寫一句。每個字串裡只放文字，不要重複欄位名稱，每一句都要寫完。不要寫任何數字。"
+
+# ST1 準備姿勢：每張卡一句（卡片頁、即時頁、休息頁、手機）
+ready.title: "準備姿勢"
+ready.step1: "① 先這樣準備"
+ready.step2: "② 再這樣動"
+ready.sq_chair: "側對鏡頭，站在椅子前，雙腳與肩同寬，膝蓋打直。"
+ready.sq_std: "側對鏡頭站直，雙腳與肩同寬，膝蓋打直。"
+ready.sq_wide: "側對鏡頭站直，雙腳約一倍半肩寬，腳尖朝外。"
+ready.sq_split: "側對鏡頭，一腳在前、一腳在後，上身站直。"
+ready.pu_wall: "側對鏡頭，面向牆站，離牆約一步半。雙手撐牆與肩同高，手臂打直，身體微微前傾。"
+ready.pu_incline: "側對鏡頭，雙手撐在穩固的椅面上，手臂打直，身體從頭到腳一直線。"
+ready.pu_knee: "側對鏡頭，雙膝著地，雙手撐地，手臂打直，從頭到膝一直線。"
+ready.pu_std: "側對鏡頭，雙手撐地略寬於肩，手臂打直，從頭到腳跟一直線。"
+ready.pu_narrow: "鏡頭在您的斜側面。雙手撐在胸口下方，比肩窄，手臂打直。"
+ready.pl_knee: "側對鏡頭，先跪著，前臂放在肩膀正下方。準備好再把臀部放低成一直線。"
+ready.pl_std: "側對鏡頭，先跪著，前臂放在肩膀正下方。準備好再伸直雙腿撐起來，約兩秒後開始計時。"
+ready.pl_side: "面向鏡頭側躺，下方手肘在肩膀正下方。準備好再抬起臀部。"
+ready.pl_long: "側對鏡頭，先跪著，前臂放在額頭前方。準備好再伸直雙腿撐起來。"
+ready.lr_double: "側對鏡頭仰躺，雙腿伸直貼地，雙手放身旁。"
+ready.lr_single: "鏡頭在側面偏頭的方向。仰躺，雙腿伸直貼地。"
+ready.lr_bent: "側對鏡頭仰躺，膝蓋彎曲，腳放在離臀部遠一點的地上。"
+ready.jj_std: "面向鏡頭站直，雙腳併攏，雙手放身旁。"
+ready.jj_step: "面向鏡頭站直，雙腳併攏，雙手放身旁。等一下腳是往旁邊踏，不是往前抬。"
+ready.jj_cross: "面向鏡頭，雙腳交叉站，雙手在胸前交叉。"
+ready.bu_no_jump: "側對鏡頭站直，前方留出趴下的空間。"
+ready.bu_std: "側對鏡頭站直，前方留出趴下的空間，確認頭上沒有燈。"
+ready.bu_pushup: "側對鏡頭站直，前方留出趴下的空間，確認頭上沒有燈。"
+
+# BG1 開合跳逾時、BG2 結束時離開
+reason.TIMEOUT.jack: 沒有收回到起始姿勢
+explain.TIMEOUT.jack: "沒有收回到起始姿勢（雙腳併攏、雙手放下）"
+explain.TIMEOUT.jack_cross: "沒有收回到起始姿勢（雙腳交叉、雙手在胸前交叉）"
+coach.label.TIMEOUT.jack: "沒有收回到起始姿勢"
+web.summary.trailing: 結束時離開
+web.summary.trailing_note: "另有一下是結束時離開鏡頭造成的，不列入計算。"
+
+# ── 超標與標準值（v4 BX1、PG1；docs/v4/E13）──
+plan.over.waiting: 達標！想做就直接繼續
+plan.over.reps: "超標 +{n} 下"
+plan.over.seconds: "超標 +{n} 秒"
+progress.over.reps: "超標 {n} 下！"
+progress.over.seconds: "超標 {n} 秒！"
+progress.better.reps: "您的{name}標準：{old} → {new} 下，下一場開始使用。"
+progress.better.seconds: "您的{name}標準：{old} → {new} 秒，下一場開始使用。"
+progress.low.reps: "您的{name}標準：{old} → {new} 下。先把每一下做穩。"
+progress.low.seconds: "您的{name}標準：{old} → {new} 秒。先把姿勢撐穩。"
+progress.undo_low.reps: "您的{name}標準恢復為 {new} 下。"
+progress.undo_low.seconds: "您的{name}標準恢復為 {new} 秒。"
+progress.same.reps: "您的{name}標準：一組 {new} 下。"
+progress.same.seconds: "您的{name}標準：一組 {new} 秒。"
+progress.undo: 改回原本的標準
+progress.undone: 已改回原本的標準。
+progress.harder: "這張卡已經到上限，可以試試：{name}"
+
+# ── 經驗值與等級（v4 XP1；docs/v4/E13 §4）──
+xp.next: "還差 {n} XP 升級"
+xp.unit.reps: 下
+xp.unit.seconds: 秒
+xp.base: "標準以內 {n} {unit} × {per}"
+xp.over: "超過標準 {n} {unit} × {per} × {factor}"
+xp.boss: "打倒 Boss +{n}"
+xp.daily: "今天這類動作已經做很多，少算 {n} 分。適度休息也很重要。"
+xp.card: "{name} +{n}"
+xp.plan: "整份菜單完成（×{factor}）+{n}"
+xp.total: "等級 {level} · {total}/{next} XP"
+xp.level_up: "升到第 {n} 級！"
+
+# ── 檢討影片（v4 RV1；docs/v4/E13 §1）；review.tool.* 是 tools/review_clip.py 與下載影片上的文字 ──
+review.title: 檢討這一組
+review.open: 檢討這一組
+review.working: 正在整理這一組的骨架與影像…
+review.busy: 訓練進行中。結束後會自動開始整理，不會影響計數。
+review.failed: 這段錄檔讀不出來，沒有辦法檢討。
+review.none.reps: 這一組沒有任何一下可以看。
+review.none.hold: 這一組棒式沒有中斷，沒有需要檢討的地方。
+review.no_video: 這段是手機錄的（或沒有存影像），所以只畫骨架。
+review.changed: 用現在的規則重算，結果和當時的結算不同。
+review.item.good: "第 {n} 下 · 有效"
+review.item.bad: "第 {n} 下 · 不算"
+review.item.break: "第 {n} 次中斷 · {reason}"
+review.item.stretch: "撐得最久的一段 · {n} 秒"
+review.closest: 最接近門檻的一下
+review.next_time: "下次怎麼做：{tip}"
+review.see.low: "{joint}最低 {v}°"
+review.see.range: "身體線的角度在 {lo}° 到 {hi}° 之間"
+review.need.low: "需要 {limit}° 以下，還差 {gap}°"
+review.need.range: "合格範圍是 {lo}° 到 {hi}°"
+review.sign: "正的是往下塌腰，負的是臀部抬高，0° 是一直線。"
+review.margin.low: "門檻是 {limit}°，餘裕 {gap}°"
+review.see.sag: "腰部往下掉了 {v}°"
+review.see.pike: "臀部抬高了 {v}°"
+review.need.line: "合格範圍的界線是 {limit}°，超出 {gap}°"
+review.need.unmeasured: 這一下沒有量完，所以沒有角度可以比較。
+review.need.see_above: 綠色虛線是需要到的位置。
+review.need.no_line: 這個動作沒有單一角度，看紅色的部位。
+review.solid: 立體角度
+review.limit.high: 合格上限
+review.limit.low: 合格下限
+review.limit.start: 起始
+review.limit.bottom: 算到底
+review.btn.play: 播放
+review.btn.pause: 暫停
+review.btn.key: 最低點
+review.btn.marks: 標註
+review.btn.compare: 並排比較：這組最好的一下
+review.btn.download: 下載有標註的影片（webm）
+review.btn.making: 正在產生影片…
+review.legend: 藍色是左側、橘色是右側、紅色是這一下出問題的部位、綠色虛線是需要到的位置。
+review.back: 回結算
+review.tool.setup_bad: "架機檢查：{what}"
+review.tool.setup_ok: 架機檢查通過，等 1 秒
+review.tool.setup_passed: 有通過
+review.tool.setup_skipped: 管理員跳過，角度與次數可能不準
+review.tool.setup_never: 沒有通過，所以一下都不會算
+review.tool.and: ；
+review.tool.caption: "{t} 秒　{phase}　有效 {valid} / {tried} {unit}"
+review.tool.signal: "　訊號 {v}"
+review.tool.no_pose: "骨架消失：系統沒有鎖定到人　{why}"
+review.tool.signal_ok: 訊號正常
+review.tool.no_signal: 整段都沒有訊號
+review.tool.rep_ok: "第 {n} 下 有效"
+review.tool.rep_bad: "第 {n} 下 無效"
+review.tool.gap: 這段沒有訊號
+review.tool.card: "- 卡片：`{card}` {name}　長度 {s} 秒，{n} 幀"
+review.tool.result: "- 結果（用現在的程式重算）：**{result}**"
+review.tool.result_reps: "有效 {good}／嘗試 {total}"
+review.tool.result_hold: "有效 {good} 秒／撐了 {total} 秒，中斷 {n} 次"
+review.tool.setup: "- 架機檢查：{what}"
+review.tool.lost: "- 沒有骨架的時間：{n}%"
+review.tool.silent: "- 計數期間沒有訊號：{n}%"
+review.tool.nobody: 沒有骨架
+review.tool.joints: "| 關節 | 左：看得清楚 | 左：跳動 | 右：看得清楚 | 右：跳動 |"
+review.tool.ankles: "兩個腳踝幾乎疊在一起的時間：{n}"
+review.tool.reps: "| 第幾下 | 時間 | 結果 | 說明 |"
+review.tool.ok: 有效
+review.tool.bad: 無效
+
+# ── 手機連線的 QR code（v4 W2；docs/setup/08_phone_camera.md）──
+web.phone.title: 用手機當鏡頭
+web.phone.how: "還沒有對外網址。請在另一個 PowerShell 7 視窗執行下面的指令，QR code 會自動出現在這裡。"
+web.phone.ready: "用手機的相機掃描，開啟連結後按「開啟鏡頭」，再回到這裡選動作，按「用手機鏡頭開始」。"
+web.phone.alt: 手機鏡頭頁的 QR code
+web.phone.secret: "QR code 裡有通行碼，程式重新啟動後會失效。請不要拍照分享。"
+
+# ── 玩家（v4 HUB1；docs/v4/E14 §2）──
+player.default: 玩家 1
+player.name: 名字（1–12 字）
+player.new: 新增玩家
+player.rename: 改名
+player.busy: 有一組正在進行，結束後才能換玩家。
+player.bad_name: "名字要 1 到 {n} 個字。"
+player.full: 同時訓練的人數已滿，或筆電鏡頭正由另一位玩家使用。
+
+# ── 房間：輪流與對戰（v4 RM1；docs/v4/E14 §3、§4）──
+room.title: 多人遊戲
+room.open: 進行中的房間
+room.new: 建立房間
+room.create: 建立
+room.mode: 玩法
+room.mode.pve: 合作打 Boss
+room.mode.pvp_time: 限時賽
+room.mode.pvp_endurance: 耐久賽
+room.help.pve: 輪流上場，血量共用。至少打倒一隻就贏。
+room.help.pvp_time: 60 秒內有效下數最多的人贏。
+room.help.pvp_endurance: 不限時間，做到停下來為止，有效下數最多的人贏。
+room.card: 動作
+room.level: Boss 等級
+room.handicap: 讓分
+room.handicap.help: 打開後可以各選不同難度的動作，依難度換算分數。
+room.players: 參加的人
+room.players.help: 依照名單的順序上場。之後也能在房間裡增加。
+room.remove: "把勾選的人從名單移除"
+room.remove.help: "訓練紀錄會保留。目前的玩家和還在房間裡的人不會被移除。"
+room.remove.sure: "要把勾選的人從名單移除嗎？他們的訓練紀錄會保留。"
+room.phase.lobby: 等待開始
+room.phase.ready: 換人中
+room.phase.live: 進行中
+room.phase.done: 已結束
+room.code: 房間碼
+room.boss: 熔爐巨人
+room.turn: 輪到
+room.now: 正在挑戰
+room.start: 準備好了，開始
+room.skip: 跳過這一位
+room.stop: 結束這一棒
+room.begin: 開始比賽
+room.again: 再玩一次
+room.close: 關閉房間
+room.add: 加入
+room.add_new: "新增並加入"
+room.add_by_phone: "其他人請用手機掃描右邊的 QR code 加入。"
+room.leave: 退出
+room.qr: 用手機掃描就能加入
+room.no_tunnel: 想用手機加入，請先在另一個 PowerShell 7 視窗執行：
+room.source.camera: 用筆電鏡頭
+room.source.remote: 用自己的手機
+room.source.synthetic: 合成示範（測試用）
+room.col.player: 玩家
+room.col.card: 動作
+room.col.valid: 有效／嘗試
+room.col.points: 換算分數
+room.col.combo: 最高連擊
+room.col.damage: 傷害
+room.end.time: 時間到
+room.end.idle: 10 秒內沒有新的有效下
+room.end.bad_reps: 連續無效
+room.end.limit: 達到上限
+room.end.warnings: 安全提醒太多次，先休息
+room.end.stopped: 自己結束
+room.end.lost: 斷線
+room.end.left: 已退出
+room.won: "打倒了 {n} 隻 Boss，全隊獲勝！"
+room.lost: "差一點！Boss 還剩 {hp} HP"
+room.winner: "{name} 獲勝！"
+room.tie: "平手：{name}"
+room.nobody: 沒有人完成有效的一下
+room.mvp: "MVP：{name}，造成 {n} 點傷害"
+room.retry: 剛才那一棒中斷了，成績沒有算。按開始重來一次。
+room.err.phase: 現在不能這樣做，畫面可能是舊的。請重新整理。
+room.err.full: 房間已滿。
+room.err.name: "名字要 1 到 12 個字，或玩家人數已滿。"
+room.err.member: 這位玩家不在房間裡。
+room.err.players: 人數不夠：合作至少 1 人，對戰至少 2 人。
+room.err.same_card: 沒有打開讓分時，每個人都要用同一個動作。
+room.err.phone_off: 手機鏡頭功能沒有打開。
+room.err.rooms: 房間太多了，請先關閉不用的房間。
+room.err.gone: 這個房間已經關閉。
+join.title: 加入房間
+join.go: 加入
+join.help: 加入後會打開手機鏡頭頁。影像只留在這支手機。
+join.wrong: 沒有這個房間，請重新掃描 QR code。
+join.blocked: 錯誤太多次，請一分鐘後再試。
+
+# ── 同時對戰與手機出聲（v4 RM2、PA1；docs/v4/E14 §5）──
+room.style: 進行方式
+room.style.turns: 輪流
+room.style.together: 同時（2–4 人）
+room.style.help.turns: 一個人做完換下一個人，用筆電鏡頭就能玩。
+room.style.help.together: 每個人用自己的手機，其中一位可以用筆電鏡頭。全部準備好才一起開始。
+room.gather: 準備中
+room.gather.help: 每個人都通過架機檢查後會自動倒數。等太久可以請那位退出，或先開始。
+room.start_anyway: 先開始
+room.stop_all: 結束這一場
+room.phase.gather: 準備中
+room.err.too_many: 同時對戰最多 4 個人。
+room.err.one_camera: 筆電鏡頭只能給一個人用，其他人請用自己的手機。
+room.err.nobody_ready: 還沒有人準備好。
+room.phone.lobby: 已加入，等主持人開始
+room.phone.closed: "房間已關閉。要再玩時，請掃描新房間的 QR code。"
+room.phone.you: 輪到你了，請就位
+room.phone.other: "現在輪到 {name}"
+room.phone.setup: 請全身入鏡，讓系統檢查位置
+room.phone.waiting: 準備好了，等其他人
+web.cam.voice_on: "聲音：開"
+web.cam.voice_off: "聲音：關"
+room.err.no_phone: 有人的手機還沒連上。請先在手機上按「開啟鏡頭」。
+
+# ── 聊天排菜單（v4 L2；docs/v4/E03）──
+chat.title: 告訴教練你想練什麼
+chat.invite: 告訴教練你想練什麼
+chat.who.user: "你："
+chat.who.coach: "教練："
+chat.hello: 想練哪裡？可以直接打字，例如「手臂跟腿，20 分鐘」，也可以按下面的按鈕。
+chat.input: 想練什麼？有哪裡不舒服也可以說
+chat.send: 送出
+chat.wait: 思考中…
+chat.restart: 重新開始
+chat.unclear: "我沒有聽懂。可以直接說部位或動作，例如「練胸，15 分鐘」或「深蹲」，也可以按下面的按鈕。"
+chat.guess: "我不太確定你的意思。你是想練「{names}」嗎？不是的話，請按其他部位，或換個說法。"
+chat.yes: "對，就是這個"
+chat.which: 好。那今天想練哪個部位？
+chat.avoiding: "知道了（{names}），我會避開相關的動作。如果一直不舒服，請先休息並詢問專業人員。"
+chat.sore: "{part}（不舒服）"
+chat.urgent: 這些狀況請先不要運動，坐下休息。如果沒有改善，或覺得嚴重，請立刻就醫。
+chat.menu: 這是為你排的菜單，可以換動作或調整時間。
+chat.nothing: "照這些條件，目前沒有適合的動作。今天可以先休息，或按下面的按鈕換一個部位。"
+chat.adjusted: 好，重新排一次。
+chat.no_other: 這個部位目前沒有其他適合的動作。
+chat.note.testing: "「{part}」的動作還是 beta，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
+chat.note.avoided: "主要練「{part}」的動作都在要避開的範圍，所以沒有排。"
+chat.note.harder: "主要練「{part}」的動作（{cards}）比較難。有規律訓練經驗的話，可以在下面調整程度。"
+chat.note.equipment: "練「{part}」需要輔助物品（{cards}）。如果有，請在下面勾選。"
+chat.note.closest: "最接近的替代是「{cards}」，會順便練到，但不是主要的部位。"
+chat.why: "主要練：{names}"
+chat.why_closest: 最接近的替代動作
+chat.menu_title: 今天的菜單
+chat.swap: 換一張
+chat.start: 開始訓練
+chat.save: "存成本週計畫（每週 {n} 天）"
+chat.busy: 上一場訓練還沒結束，請先回首頁繼續或結束它。
+chat.adjust: 調整
+chat.time: 時間
+chat.minutes: "約 {n} 分鐘"
+chat.level: 程度
+chat.level.beginner: 初學者
+chat.level.regular: 有規律訓練經驗
+chat.mat: 有墊子
+chat.chair: 有穩固的椅子
+chat.apply: 重新排
+chat.footer: 動作、組數與次數由固定規則決定，不是由 AI 決定。對話只存在這台電腦。
+
+# ── Google 登入（v4 AU1；docs/v4/E15 §2）──
+player.guest: 訪客
+login.title: 登入
+login.what: 登入後，你的訓練紀錄只有你登入時看得到。
+login.link: "第一次登入時，把「{name}」目前的紀錄接到我的帳號"
+login.now: "目前登入的是「{name}」。"
+login.out: 登出
+login.guest: 不登入，以訪客繼續
+login.needed: 這位玩家的紀錄要登入才能看。
+login.failed: 登入沒有成功。請再試一次，或以訪客繼續。
+login.localhost: Google 登入只能從 localhost 這個網址使用。請改用下面的連結。
+login.offline: 連不上 Google。可以先以訪客繼續。
+login.inapp: App 裡的瀏覽器可能無法登入 Google。請用 Safari 或 Chrome 開啟這個網址。
+login.privacy: 我們只保存 Google 帳號的固定編號與你的顯示名稱，不保存 email 與大頭照。
+login.room: 這位玩家要先登入，才能加入房間。
+login.full: 玩家人數已滿。
+login.no_name: 新玩家
+
+# ── 雲端模式（v4 DP1；docs/v4/E15 §4）──
+cloud.full: 目前人數已滿，請稍後再試。
+cloud.slow: 操作太頻繁，請一分鐘後再試。
+cloud.start_here: 用這台裝置的鏡頭開始
+cloud.review: 看這組的分析
+cloud.footer: 單一鏡頭徒手訓練教練 · 雲端展示版 · 非醫療建議
+cloud.review_mode: 依照量到的數據整理（雲端版沒有 AI 模型）
+cloud.camera: 鏡頭
+cloud.camera_help: 用手機開這個網站時，直接用這台手機的鏡頭。用電腦看畫面時，拿手機掃描 QR code。
+cloud.camera_here: 用這台裝置的鏡頭
+cloud.back: 回首頁
+cloud.account: 帳號與我的資料
+cloud.notice: 開始之前
+cloud.notice1: 影像只在你的裝置上處理，不會上傳。
+cloud.notice2: 我們會收集骨架座標、動作次數與訓練紀錄，用來計數、提醒姿勢與顯示你的進步。
+cloud.notice3: "訪客的資料保留 {hours} 小時後刪除。用 Google 登入的資料保留到你自己刪除為止。"
+cloud.notice4: 你可以隨時在「帳號與我的資料」刪除全部資料。
+cloud.notice5: 這是課程專題的展示，不是醫療建議。身體不舒服請停止。提示要經過網路，可能會慢。
+cloud.agree: 我了解並同意
+cloud.agree_first: 請先勾選「我了解並同意」。
+cloud.guest_note: "你是訪客，資料保留 {hours} 小時。登出後就回不來這份紀錄。"
+cloud.delete: 刪除我的資料
+cloud.delete_help: 刪除我的所有訓練紀錄與帳號。刪除後無法復原。
+cloud.delete_sure: 請先勾選，確認要刪除。
+cloud.delete_busy: 現在無法刪除，請先結束訓練再試一次。
+
+# ── 訓練分析頁、本機 AI 設定、整場摘要（v4 N12） ──
+ins.title: "訓練分析"
+ins.intro: "自動讀取已完成的錄檔，不會再開鏡頭。"
+ins.subject: "使用者"
+ins.card: "動作"
+ins.all: "全部"
+ins.sets: "完成組數"
+ins.accepted: "有效次數"
+ins.rate: "有效比例"
+ins.hold: "有效支撐（秒）"
+ins.meaning: "有效與否是教練當時的判定，不是另外驗證過的姿勢準確度。要比較個人進步時，同一個使用者代號必須是同一個人。"
+ins.daily: "每天的進步"
+ins.daily_help: "先選一位使用者與一個動作，比較才有意義。"
+ins.day: "日期"
+ins.recent: "最近的訓練"
+ins.of: "有效 / 嘗試"
+ins.tracking: "看得到人的比例"
+ins.empty: "沒有符合的錄檔。請先用鏡頭完成一組訓練。"
+ins.detail: "逐下分析"
+ins.best: "最接近參考的一下"
+ins.worst: "最需要檢討的一下"
+ins.rep: "第幾下"
+ins.canvas: "錄到的骨架與參考骨架的播放"
+ins.play: "播放"
+ins.pause: "暫停"
+ins.phase: "動作進度"
+ins.overlay: "重疊顯示"
+ins.playback: "播放速度依動作進度調整過，不是真實速度。差異以軀幹長度為單位（越小越接近），不是安全或體能分數；鏡頭角度、能見度與身體比例都會影響它。參考動作是一次有效的動作，不是標準答案。"
+ins.result: "教練判定"
+ins.duration: "時間（秒）"
+ins.deviation: "差異"
+ins.reason: "原因"
+ins.analyze: "分析"
+ins.reading: "正在分析錄到的骨架…"
+ins.failed: "讀不到這組訓練。"
+ins.reference: "參考：[sid] 的第 [n] 下（比較過 [k] 個有效動作）"
+ins.no_reference: "還沒有參考動作"
+ins.common: "最常見的提醒："
+ins.no_faults: "沒有需要整理的問題。"
+ins.yes: "有效"
+ins.no: "不計"
+ins.sep: "、"
+ins.info: "第 [n] 下 · [result] · [s] 秒 · 差異 [d]"
+ins.no_clip_note: " · 骨架資料不足"
+ins.no_rep: "沒有可以顯示的動作"
+ins.ref_label: "參考"
+ins.selected: "選擇的這一下"
+ins.no_clip: "沒有可用的片段"
+insights.tip.HALF_REP: "看一下動作卡，確認要做到的幅度。"
+insights.tip.BOUNCING: "放慢，全程控制，不要靠反彈。"
+insights.tip.TOO_FAST: "用能控制的速度做。"
+insights.tip.TIMEOUT: "檢查架機位置與動作說明。"
+insights.tip.other: "看一下當時記錄的提醒：{code}。"
+insights.note.none: "還沒有拍得夠清楚的有效動作可以當參考。"
+insights.note.same: "參考動作來自同一組訓練，不能當成進步的比較。"
+insights.note.earlier: "參考動作取自同一位使用者以前做同一張卡的有效動作。"
+aisetup.title: "本機 AI 設定"
+aisetup.intro: "可以不裝。只要安裝一次 Ollama 並下載模型；沒有這些，教練的計數與提醒照常使用。"
+aisetup.checking: "正在檢查本機 AI…"
+aisetup.bar: "下載進度"
+aisetup.manage: "安裝或管理 AI 模型"
+aisetup.space: "第一次下載需要網路與硬碟空間。想下載小一點的，請選 Gemma 3 4B。兩個都裝的話，含安裝檔請預留 30 GB。GPT-OSS 在 16 GB 記憶體的電腦上可能放不下。下載可能要很久。"
+aisetup.gemma: "安裝 Gemma 3 4B（建議）"
+aisetup.gpt: "只安裝 GPT-OSS 20B (beta)"
+aisetup.both: "兩個模型都安裝"
+aisetup.skip: "先不安裝"
+aisetup.service: "啟動已安裝的 Ollama"
+aisetup.consent: "按下安裝，代表同意用 WinGet 安裝 Ollama（還沒裝的話）並下載選擇的模型。安裝時請不要關閉教練；下載時可以照常訓練或打魔王。"
+aisetup.refused: "沒有辦法開始設定。"
+aisetup.unavailable: "連不到本機 AI 設定。"
+aisetup.installed: "已安裝：[models]。"
+aisetup.none: "沒有找到模型。"
+aisetup.running: "本機 Ollama 執行中。"
+aisetup.stopped: "本機 Ollama 沒有執行。"
+aisetup.still: "一般訓練不受影響。"
+aisetup.installing: "正在用 Windows 套件管理員安裝 Ollama…"
+aisetup.starting: "正在啟動本機 Ollama…"
+aisetup.preparing: "正在準備本機 AI…"
+aisetup.skipped: "已略過 AI 設定，之後可以再安裝。"
+aisetup.ready: "本機 AI 準備好了。做完訓練後可以選擇已安裝的模型。"
+aisetup.failed: "設定沒有完成：{why}一般訓練不受影響，準備好再試一次。"
+aisetup.progress: "{model}：{step} · {done} / {total} GB（目前已知的部分）"
+aisetup.step: "{model}：{step}"
+aisetup.err.os: "請到 ollama.com 安裝適合您作業系統的 Ollama，再試一次。"
+aisetup.err.winget: "這台電腦沒有 WinGet。請到 ollama.com/download/windows 安裝 Ollama，再試一次。"
+aisetup.err.install: "Ollama 沒有安裝成功。請檢查網路、硬碟空間或 WinGet 權限。"
+aisetup.err.missing: "還沒有安裝 Ollama。請用首頁的 AI 設定。"
+aisetup.err.start: "Ollama 沒有啟動。請檢查 11434 埠是不是被別的程式使用。"
+aisetup.err.pull: "Ollama 沒有辦法下載這個模型。"
+aisetup.err.interrupted: "下載中斷了。再試一次會接著下載。"
+aisetup.err.service: "本機服務沒有回應。"
+aisetup.err.not_found: "下載後找不到選擇的模型。"
+aisetup.err.other: "發生沒有預期的問題，細節在紀錄檔。"
+aisetup.err.running: "設定正在進行中。"
+aisetup.step.pulling: "下載中"
+aisetup.step.verifying: "檢查檔案"
+aisetup.step.writing: "寫入設定"
+aisetup.step.success: "完成"
+aisetup.step.downloading: "下載中"
+session.tried: "（嘗試 {n} 下）"
+session.left: "還有 {n} 組沒做"
+session.done: "達標 {n}/{total} 組"
+session.over: "{n} 組超標"
+session.minutes: "全程約 {n} 分鐘"
+session.details: "看這一組"
+session.reasons: "不計的原因："
+session.colon: "："

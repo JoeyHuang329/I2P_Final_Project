@@ -18,4 +18,4 @@ def _measure(value: float, thresholds: dict[str, float], relax: float) -> tuple[
 
 
 def build_pl_sag(cfg) -> TimedDetector:
-    return TimedDetector("PL_SAG", cfg, signal="body_line_deg", measure=_measure)
+    return TimedDetector("PL_SAG", cfg, signal=cfg.signal or "body_line_deg", measure=_measure)

@@ -104,6 +104,28 @@ Added in W3 (still `schema_ver` 1 — new kinds only, nothing changed):
   "dac_delay_s": 0.021, "outcome": "played", "samplerate": 48000, "blocksize": 256, "hostapi": "Windows WASAPI"}
 ```
 
+Added in v4 X1: `rep` events carry `explain`, next to `rep` (older recordings lack it; a replay computes it again):
+
+```json
+{"kind": "rep", "t": 9.1, "rep": {"index": 2, "valid": false, "reasons": ["KNEE_BENT"], "...": "..."},
+ "explain": {"index": 2, "valid": false, "signal": "leg_raise_single", "progress": null, "findings": [
+   {"code": "KNEE_BENT", "joint": "knee_left", "measured": 134.2, "limit": 145.0, "delta": -10.8, "unit": "deg",
+    "t": 8.9, "key_ts": [8.1, 8.5, 9.1], "text_key": "explain.KNEE_BENT", "status": null}]}}
+```
+
+Added in v4 BG2: `summary.trailing` = index of the last attempt when it was a tracking loss right before the user ended
+a free practice set. `summary.reps_attempted` and `invalid_reasons` leave it out; the `rep` event stays as it was.
+
+Added in v4 SK1, only when the admin skipped the setup checks (the summary then has `setup_skipped: true`):
+
+```json
+{"kind": "setup_skipped", "t": 3.2, "info": {"state": "setup", "failed": ["view"], "knobs": ["width"]}}
+```
+
+`delta` = `measured - limit`. A valid rep has one `VALID` finding with its margin.
+`progress` (0-1, v4 C1) = how much of the required range was reached; `null` when the rep was not measured to the end. Recordings made before X1 use
+`LOST_TRACKING` for posture conditions too, so do not compare that code across the two.
+
 | Field | Clock |
 |---|---|
 | `t`, `t_onset`, `t_confirm`, `t_frame` | source timestamp: `perf_counter` at frame grab for cameras, video time for files and replays |

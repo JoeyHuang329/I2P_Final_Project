@@ -1,0 +1,23 @@
+<svg class="kiln" viewBox="0 0 180 128" aria-hidden="true">
+  <ellipse cx="90" cy="119" rx="68" ry="6" fill="#070819"/>
+  <g class="armor" stroke="#17162b" stroke-width="3" stroke-linejoin="round">
+    <path fill="#e34245" d="M62 67Q38 31 72 13L70 32Q94 21 96 1Q126 20 110 42L131 26L121 73Z"/>
+    <path fill="#ffbe50" stroke="none" d="M79 64L73 36L84 42L98 20L105 52L117 46L99 78Z"/>
+    <path fill="#52496b" d="M53 80L34 112L65 117L85 88L102 89L115 117L146 112L128 75Z"/>
+    <path fill="#81719e" d="M34 43L65 52L90 46L127 47L151 63L113 99L70 99L29 64Z"/>
+    <path fill="#413859" d="M42 56L90 78L142 53L115 94L89 108L61 94Z"/>
+    <path fill="#ec4146" d="M66 74L90 81L114 74L90 102Z"/>
+    <path fill="#ffe88c" stroke="none" d="M78 81L90 85L102 81L90 96Z"/>
+    <path fill="#302b49" d="M59 39L78 30L107 30L122 40L112 65L91 74L68 65Z"/>
+    <path fill="#a99bbf" d="M44 12L78 43L91 48L106 42L139 12L128 46L108 51L91 64L69 50L53 47Z"/>
+    <path stroke="#ffcd48" stroke-width="5" d="M72 55L83 60M109 55L98 60"/>
+    {% for mirror in [false,true] %}
+    <g {% if mirror %}transform="translate(180 0) scale(-1 1)"{% endif %}>
+      <path fill="#76668d" d="M6 58L19 31L41 27L60 45L53 68L18 79Z"/>
+      <path fill="#b4a3cb" stroke="none" d="M12 54L21 34L40 30L51 41L31 38Z"/>
+      <path fill="#413859" d="M6 74L39 62L56 79L49 106L18 111L3 95Z"/>
+      <path stroke="#ff8352" stroke-width="4" d="M9 83L39 73M11 92L40 83M19 101L42 94"/>
+    </g>
+    {% endfor %}
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+# catalog/plank.yaml —— 棒式變化卡（v1 程式碼包 A）。處方迴圈不含棒式（Mentor 的範圍是伏地挺身與深蹲），
+# 所以這裡沒有旋鈕：卡片只決定擺位、開場指示、HoldFSM 與偵測器。合成人偶目前只有前臂棒式（程式碼包 B 補齊）。
+schema_ver: 1
+variations:
+- id: pl_knee
+  exercise: plank
+  axis: difficulty
+  difficulty: 1
+  beginner: true
+  equipment: [mat]
+  view: lateral
+  intro_cue: cue_pl_knee
+  hold_overrides: {signal: body_line_knee_deg}
+  detectors: [PL_SAG]
+  detector_overrides:
+    PL_SAG: {signal: body_line_knee_deg}
+  demo: {pose: plank}
+
+- id: pl_std
+  exercise: plank
+  axis: base
+  difficulty: 2
+  view: lateral
+  intro_cue: cue_pl_standard
+  detectors: [PL_SAG]
+  demo: {pose: plank}
+
+- id: pl_side
+  exercise: plank
+  axis: muscle
+  difficulty: 3
+  view: frontal
+  intro_cue: cue_pl_side
+  detectors: []                 # PL_SAG 的合約是側面；側棒式的「髖往下掉」需要另一個偵測器（W8）
+  demo: {pose: plank}
+
+- id: pl_long
+  exercise: plank
+  axis: muscle
+  difficulty: 4
+  view: lateral
+  intro_cue: cue_pl_long_lever
+  detectors: [PL_SAG]
+  demo: {pose: plank}

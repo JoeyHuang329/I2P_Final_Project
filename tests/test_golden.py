@@ -34,3 +34,18 @@ def test_golden_contains_no_video(tmp_path):
         assert not list(d.glob("*.mp4")), d
         meta = json.loads((d / "meta.json").read_text("utf-8"))
         assert "config_snapshot" not in meta          # 精簡過，避免把整份 config 帶進 repo
+
+
+def test_add_keeps_variation_and_replays_with_card(tmp_path):
+    """v1 包 C：add() 會把卡片與 K4 開關存進 expected.json，重播時套用（W3 版只存 exercise/view）。"""
+    from v1_helpers import run_card
+
+    live, _ = run_card("pu_std", cli=["session.slow_eccentric=true"], seconds=12)
+    from coach.core.paths import resolve_dir
+    src = sorted((resolve_dir("data", "COACH_DATA_DIR") / "sessions").iterdir())[-1]
+    d = golden.add(src, "pu_std_tmp", {"reps_valid": live["reps_valid"]}, "test", root=tmp_path)
+    exp = json.loads((d / "expected.json").read_text("utf-8"))
+    assert exp["variation"] == "pu_std" and exp["slow_eccentric"] is True
+    got = golden.replay(d)
+    assert got["variation"] == "pu_std" and got["prescription"]["slow_eccentric"] is True
+    assert golden.compare(exp, got) == []

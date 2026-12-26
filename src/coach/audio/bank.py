@@ -90,6 +90,20 @@ class CueBank:
             x, sr = read_wav(dir_ / f"{cid}.wav")
             self.sounds[cid] = np.concatenate([b, gap, resample(x, sr, samplerate) * gain])
         self.fallback = b if missing_cue == "beep" else np.zeros(0, np.float32)
+        # v1：認知軌（開場指示、轉身指示…）若已合成（synth_cues.py --scope all）也載入；
+        #     缺檔不算 problem（W3 只要求反射軌），播放時退回警示音。
+        self.cognitive_loaded = 0
+        mp = Path(dir_) / MANIFEST
+        man = json.loads(mp.read_text(encoding="utf-8")).get("cues", {}) if mp.exists() else {}
+        for cid, v in i18n.cues(lang).items():
+            if v.get("track") != "cognitive" or cid in self.sounds:
+                continue
+            wav, entry = Path(dir_) / f"{cid}.wav", man.get(cid)
+            if entry is None or not wav.exists() or sha256(wav.read_bytes()) != entry.get("sha256"):
+                continue
+            x, sr = read_wav(wav)
+            self.sounds[cid] = np.concatenate([b, gap, resample(x, sr, samplerate) * gain])
+            self.cognitive_loaded += 1
 
     def get(self, cue_id: str) -> tuple[np.ndarray, bool]:
         """回傳 (樣本, 是否為完整語音)。"""

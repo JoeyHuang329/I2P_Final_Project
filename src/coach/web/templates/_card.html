@@ -1,0 +1,14 @@
+{# 一張變化卡（03 §5.1）：示範人偶、正背面肌群圖、名稱、難度、初學者標籤 #}
+<a class="card" href="/variation/{{ c.spec.id }}" data-card="{{ c.spec.id }}">
+  <img class="demo" src="{{ c.gif }}" alt="" loading="lazy">
+  <div class="maps">
+    <img src="{{ c.img_front }}" alt="" loading="lazy">
+    <img src="{{ c.img_back }}" alt="" loading="lazy">
+  </div>
+  <div class="card-name">{{ c.name }}</div>
+  <div class="card-meta">
+    <span class="dots" title="{{ t('web.difficulty') }}">{% for i in range(5) %}{{ '●' if i < c.spec.difficulty else '○' }}{% endfor %}</span>
+    {% if c.spec.id in web.plan_exclude %}<span class="tag testing">{{ t('web.testing') }}</span>{% endif %}
+    {% if c.spec.beginner %}<span class="tag">{{ t('web.beginner') }}</span>{% endif %}
+  </div>
+</a>
