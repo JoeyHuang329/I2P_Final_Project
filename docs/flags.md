@@ -24,7 +24,7 @@
 ## v4 功能開關（`features.*`，T0.4 建立；2026-12-24）
 
 > 打開方式：`uv run python -m coach.web --set features.<名稱>=true`。設計見 `docs/v4/E00`～`E06`。
-> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果（目前已實作：`phone_camera`、`live_explain`、`plan_runner`（A1、A2）、`admin_skip`）。
+> T0.4 只建立開關；對應功能由右欄的任務實作，做完之前打開或關閉都沒有效果（已實作：`phone_camera`、`live_explain`、`plan_runner`、`admin_skip`、`goal_chat`、`highlights`，以及下面 2026-12-26 那一段的全部）。
 
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
@@ -46,7 +46,7 @@
 
 ### 2026-12-26 夜間新增（全部預設關）
 
-> 一次全開：`uv run python -m coach.web --profile preview`。真人測過、確定正常的才改成預設開。
+> **全部已實作（N1–N12），還沒有真人測過。** 一次全開：`uv run python -m coach.web --profile preview`。真人測過（E18）、確定正常的才改成預設開。
 
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
@@ -59,5 +59,6 @@
 | `features.players` | false | N5／HUB1 | 多位玩家，各有自己的引擎與紀錄 |
 | `features.rooms` | false | N6／RM1 | 房間、輪流的接力 Boss／限時賽／耐久賽（需要 players） |
 | `features.versus` | false | N7／RM2 | 同時對戰（需要 rooms） |
-| `features.google_login` | false | N10／AU1 | Google 登入（需要 players） |
+| `features.google_login` | false | N10／AU1 | Google 登入（需要 players；沒有設定 `auth.google_client_id` 或 `COACH_GOOGLE_CLIENT_ID` 時不出現） |
 | `features.session_summary` | false | N12／A3 | 整場摘要（需要 plan_runner） |
+| `cloud.enabled` | false | N11／DP1 | 雲端模式：沒有本機管理者。不是 `features.*`；只用 `--profile cloud` 打開（需要 players、phone_camera；不能和 rooms、highlights、admin_skip 一起） |

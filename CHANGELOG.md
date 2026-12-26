@@ -3,6 +3,11 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 N13：收尾
+
+- `docs/v4/E18_早上測試清單.md`：狀態、要先做的事、實測步驟、決定與退回方法。`docs/flags.md`、E00 更新成目前狀態。
+- 夜間的新功能（N1–N12）全部預設關閉；`--profile preview` 一次打開。
+
 ## [Unreleased] — night-1226 N12：整場摘要與雙語
 
 - `features.session_summary`（A3，預設關）：整場做完的頁面列出每一項的目標與實際、嘗試次數、超標、不計的原因、標準值變化，並連到每一組的結算。
