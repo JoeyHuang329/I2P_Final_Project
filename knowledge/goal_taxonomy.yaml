@@ -13,7 +13,7 @@ regions:
       question: {zh_TW: 腹部有兩個方向，您想練哪個？, en: "Which part of your core would you like to train?"}
       options:
         - {id: abs, zh_TW: 正面的腹直肌, en: Front (rectus abdominis), muscles: [abs],
-           keywords: {zh_TW: [腹直肌, 六塊肌], en: [rectus abdominis, six pack]}}
+           keywords: {zh_TW: [腹直肌, 六塊肌, 棒式, 平板支撐], en: [rectus abdominis, six pack, plank, planks]}}
         - {id: obliques, zh_TW: 側面的腹斜肌, en: Sides (obliques), muscles: [obliques],
            keywords: {zh_TW: [腹斜肌, 側腹], en: [obliques, love handles]}}
         - {id: both, zh_TW: 兩個都要, en: Both, muscles: [abs, obliques],
@@ -57,7 +57,8 @@ regions:
            keywords: {zh_TW: [小腿], en: [calf, calves]}}
         - {id: hip_flexors, zh_TW: 髖屈肌（抬腿的力量）, en: Hip flexors (lifting the leg), muscles: [hip_flexors],
            keywords: {zh_TW: [髖屈肌, 抬腿], en: [hip flexors, leg raise, leg raises]}}
-        - {id: all, zh_TW: 前側和臀部都要, en: Front of the thighs and glutes, muscles: [quads, glutes]}
+        - {id: all, zh_TW: 前側和臀部都要, en: Front of the thighs and glutes, muscles: [quads, glutes],
+           keywords: {zh_TW: [深蹲, 身蹲, 身敦, 深敦, 深噸], en: [squat, squats]}}
         - id: hamstrings
           zh_TW: 大腿後側
           en: Back of the thighs
@@ -70,7 +71,7 @@ regions:
             closest: [sq_std, sq_wide, sq_split]
   chest:
     names: {zh_TW: 胸, en: Chest}
-    keywords: {zh_TW: [胸], en: [chest, pecs]}
+    keywords: {zh_TW: [胸, 伏地挺身, 俯臥撐], en: [chest, pecs, push-up, push-ups, pushup, pushups]}
     muscles: [chest]
   back:
     names: {zh_TW: 背, en: Back}

@@ -27,8 +27,8 @@
   <form method="post" action="/api/chat/adjust" class="adjust"><b>{{ t('chat.adjust') }}</b>
     <select name="minutes" aria-label="{{ t('chat.time') }}">{% for n in (15, 20, 30) %}<option value="{{ n }}" {{ 'selected' if n == c.goal.minutes }}>{{ t('chat.minutes', n=n) }}</option>{% endfor %}</select>
     <select name="level" aria-label="{{ t('chat.level') }}">{% for l in ('beginner', 'regular') %}<option value="{{ l }}" {{ 'selected' if l == c.goal.level }}>{{ t('chat.level.' ~ l) }}</option>{% endfor %}</select>
-    <label><input type="checkbox" name="mat" value="true" {{ 'checked' if c.goal.mat }}> {{ t('chat.mat') }}</label>
-    <label><input type="checkbox" name="chair" value="true" {{ 'checked' if c.goal.chair }}> {{ t('chat.chair') }}</label>
+    <label><input type="checkbox" name="mat" value="true" {{ 'checked' if c.goal.mat }}> {{ t('chat.mat') }} <span class="tag testing">{{ t('web.testing') }}</span></label>
+    <label><input type="checkbox" name="chair" value="true" {{ 'checked' if c.goal.chair }}> {{ t('chat.chair') }} <span class="tag testing">{{ t('web.testing') }}</span></label>
     <button class="ghost small">{{ t('chat.apply') }}</button></form>
 </section>{% endif %}
 <form method="post" action="/api/chat/say" class="say" id="end" data-wait="{{ t('chat.wait') }}">

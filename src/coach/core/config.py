@@ -341,7 +341,7 @@ class WebCfg(Strict):
     show_debug: bool = True                     # 結算頁的逐下表格、事件數等
     camera_retry_s: float = Field(2.0, gt=0)    # 鏡頭中斷後多久重試一次
     synthetic_seconds: float = Field(30.0, gt=0)  # 「合成示範」來源的長度
-    plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「測試中」
+    plan_exclude: list[str] = []                # 還沒驗證的卡：不進自動菜單、標「開發中」
 
 
 class BattleCfg(Strict):

@@ -34,7 +34,7 @@
       </div>
     </div>
     <p><strong>{{ "選用輔助物品" if zh else "Optional equipment" }}</strong> <span class="muted">{{ "（預設可使用牆面）" if zh else "(a wall is assumed to be available)" }}</span></p>
-    <p><label><input type="checkbox" name="mat"> {{ "墊子" if zh else "Mat" }}</label> &nbsp; <label><input type="checkbox" name="chair"> {{ "穩固椅子" if zh else "Stable chair" }}</label></p>
+    <p><label><input type="checkbox" name="mat"> {{ "墊子" if zh else "Mat" }} <span class="tag testing">{{ t('web.testing') }}</span></label> &nbsp; <label><input type="checkbox" name="chair"> {{ "穩固椅子" if zh else "Stable chair" }} <span class="tag testing">{{ t('web.testing') }}</span></label></p>
     {% if sid %}<p><label><input type="checkbox" name="use_prior" checked> {{ "參考剛才的相機訓練組數據（僅有效次數記錄）" if zh else "Consider the selected camera set's recorded rep results" }}</label></p>{% endif %}
     {% if cloud %}<div hidden>{% endif %}<p><label><input type="checkbox" name="use_ai"{{ "" if cloud else " checked" }}> {{ "使用本機 AI 選擇動作與解釋" if zh else "Use local AI to select exercises and explain the plan" }}</label></p>
     <p><label for="plan-model">{{ "本機模型" if zh else "Local model" }}</label>

@@ -23,6 +23,7 @@ MAX_ITEMS = 4                   # 一次最多幾個動作
 MAX_FAMILY = 2                  # 同一類動作最多幾張
 MAX_MESSAGES = 60
 MAX_TEXT = 300
+YES = "yes"                     # 「對，就是這個」按鈕
 CEILING = {"beginner": 2, "regular": 3}
 MINUTES = (15, 20, 30)
 BODY = {"core", "back"}         # 腰痛說的多半是下背：核心與背一起避開
@@ -243,7 +244,7 @@ def choose(goal: Goal, cat, exclude) -> tuple[list[Pick], list[Msg]]:
             continue
         main = [(c, _why_not(goal, c, exclude)) for c in cat.values() if set(muscles) & _trains(c, "primary")]
         near = [c for c in cards if c.id in unsupported.closest] if unsupported else [c for c in cards if set(muscles) & _trains(c)]
-        why = "unsupported" if unsupported else next((w for w in ("equipment", "harder", "testing", "avoided") if any(x == w for _, x in main)), "avoided")
+        why = "unsupported" if unsupported else next((w for w in ("equipment", "harder", "avoided", "testing") if any(x == w for _, x in main)), "avoided")
         notes.append(Msg(k=f"note.{why}", target=t, names=[c.id for c, x in main if x == why][:2] if why in ("equipment", "harder") else []))
         if near:
             picks.append(Pick(card=near[0].id, closest=True))
@@ -288,9 +289,16 @@ class Chat(Model):
     def add(self, k: str, **kw) -> None:
         self.messages = [*self.messages, Msg(k=k, **kw)][-MAX_MESSAGES:]
 
-    def say(self, text: str, heard: Heard, cat, exclude) -> None:
-        """使用者打了一句話。"""
+    def say(self, text: str, heard: Heard, cat, exclude, guessed: bool = False) -> None:
+        """使用者打了一句話。guessed：規則聽不懂，是語言模型猜的；部位要先問過使用者才算數。"""
         self.add("user", text=text)
+        if guessed:
+            if heard.avoid:                 # 避開是保守的，先記著
+                self.goal.avoid = list(dict.fromkeys(self.goal.avoid + heard.avoid))
+                self.add("avoiding", names=heard.avoid)
+            self.ask, self.picks = [], []
+            self.add("guess" if heard.targets else "which" if heard.avoid else "unclear", names=heard.targets)
+            return
         if heard.urgent:                    # 不排菜單，也不接著問
             self.ask, self.picks = [], []
             self.add("urgent")
@@ -328,6 +336,16 @@ class Chat(Model):
             if self.ask[:1] != [region] or not known(f"{region}.{option}") or not option:
                 return False
             target = f"{region}.{option}"
+        elif option == YES:
+            last = self.messages[-1]
+            if last.k != "guess":
+                return False
+            self.goal.targets, self.ask = [], []
+            self.add("yes")
+            for t in last.names:
+                self._want(t)
+            self._go_on(cat, exclude)
+            return True
         else:
             if option not in taxonomy().regions:
                 return False

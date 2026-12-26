@@ -61,7 +61,8 @@ def home(request: Request, msg: str | None = None):
     calib = svc.calib_path
     calib_t = time.strftime("%Y-%m-%d %H:%M", time.localtime(calib.stat().st_mtime)) \
         if calib.exists() else None
-    return render(request, "home.html", counts=counts, calib_t=calib_t, msg=msg,
+    return render(request, "home.html", counts=counts, developing=[ex for ex in EXERCISES if all(c.id in svc.cfg.web.plan_exclude for c in cat.by_exercise(ex))],
+                   calib_t=calib_t, msg=msg,
                   today=home_context(svc, cat, runner_for(request)),
                   replays=[] if svc.cfg.cloud.enabled else _replays(svc.data_dir / svc.cfg.recording.dir_name, svc.owns)[:8])
 

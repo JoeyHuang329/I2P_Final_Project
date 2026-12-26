@@ -310,9 +310,13 @@ def test_the_model_only_helps_when_the_rules_do_not_understand(tmp_path, monkeyp
     with TestClient(app, base_url="http://127.0.0.1") as web:
         say(web, "想把上半身的前面練得厚實一點")
         c = routes.load(app.state.service, CAT)
-        assert c.goal.targets == targets and len(asked) == n and not ca.busy.locked()
-        if not targets:
-            assert c.messages[-1].k == "unclear"
+        assert not c.goal.targets and not c.picks and len(asked) == n and not ca.busy.locked()       # 猜的不能直接拿來排
+        assert (c.messages[-1].k, c.messages[-1].names) == (("guess", targets) if targets else ("unclear", []))
+        if targets:
+            assert "你是想練「胸、手臂後側（三頭）」嗎" in web.get("/coach-chat").text
+            web.post("/api/chat/option", data={"option": gc.YES})
+            c = routes.load(app.state.service, CAT)
+            assert c.goal.targets == targets and c.picks
         say(web, "練胸")
         assert len(asked) == n and routes.load(app.state.service, CAT).goal.targets == ["chest"]
     shutdown(app)
@@ -348,3 +352,25 @@ def test_two_players_have_their_own_chats(tmp_path, monkeypatch):
         web.post("/api/player/new", data={"name": "Amy"})
         assert "練胸" not in web.get("/coach-chat").text
     shutdown(app)
+
+
+@pytest.mark.parametrize("text,target", [("深蹲", "legs.all"), ("身敦", "legs.all"), ("squats please", "legs.all"), ("我想練伏地挺身", "chest"),
+                                         ("棒式", "core.abs"), ("push-ups", "chest")])
+def test_names_of_exercises_are_understood(text, target):
+    assert gc.hear(text).targets == [target]
+
+
+def test_yes_without_a_guess_does_nothing_and_an_empty_menu_offers_other_parts(web):
+    say(web, "練胸")
+    before = routes.load(web.app_.state.service, CAT)
+    web.post("/api/chat/option", data={"option": gc.YES})
+    assert routes.load(web.app_.state.service, CAT) == before
+    say(web, "重新來，膝蓋不舒服，想練大腿內側")
+    c = routes.load(web.app_.state.service, CAT)
+    assert c.messages[-1].k == "nothing" and 'value="chest"' in web.get("/coach-chat").text
+
+
+def test_sore_knees_are_the_reason_given_for_no_squats(web):
+    say(web, "膝蓋不舒服，想練深蹲")
+    ks = [m.k for m in routes.load(web.app_.state.service, CAT).messages]
+    assert "note.avoided" in ks and "note.testing" not in ks

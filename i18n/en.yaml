@@ -103,7 +103,7 @@ web.synthetic.help: Run the card on a synthetic body, no camera (for testing)
 web.row.difficulty: Easier to harder
 web.row.muscle: Shift the focus
 web.beginner: Beginner
-web.testing: In testing
+web.testing: "In development"
 web.testing.help: "This exercise has not been fully checked with real recordings yet, so counting may be off. You can practise it, but it is never put into a plan automatically."
 web.difficulty: Difficulty
 web.which_muscles: Which muscles?
@@ -359,7 +359,7 @@ today.activate: Use as my weekly plan
 today.saved: Saved as your weekly plan. It repeats every week until you replace it.
 today.save_failed: Could not save the plan. Please try again.
 today.go_home: See today's workout
-today.testing: "Your plan contains exercises that are still being checked ({cards}); counting may be off."
+today.testing: "Your plan contains exercises that are still in development ({cards}); counting may be off."
 today.testing_fix: Create a new plan
 
 # A2 running a whole workout
@@ -783,16 +783,18 @@ chat.input: What do you want to train? Tell me if anything hurts, too
 chat.send: Send
 chat.wait: Thinking…
 chat.restart: Start again
-chat.unclear: I did not understand which body part you mean. Please say it another way or press a button.
+chat.unclear: "I did not understand. Name a body part or an exercise, such as “chest, 15 minutes” or “squats”, or press a button below."
+chat.guess: "I am not sure what you mean. Would you like to train: {names}? If not, press another body part or say it another way."
+chat.yes: "Yes, that one"
 chat.which: All right. Which body part would you like to train today?
-chat.avoiding: "Understood. I will avoid: {names}. If it keeps bothering you, rest and ask a professional."
+chat.avoiding: "Understood ({names}). I will avoid exercises that involve it. If it keeps bothering you, rest and ask a professional."
 chat.sore: "{part} (discomfort)"
 chat.urgent: Please do not exercise now. Sit down and rest. If it does not get better or feels serious, get medical help right away.
 chat.menu: Here is your workout. You can swap exercises or change the time.
-chat.nothing: No exercise fits these conditions. You could rest today or choose another body part.
+chat.nothing: "No exercise fits these conditions. You could rest today, or press a button below to choose another body part."
 chat.adjusted: All right, here is a new one.
 chat.no_other: There is no other suitable exercise for this body part.
-chat.note.testing: "The exercises for \"{part}\" are still being tested. We do not know yet how well the camera can check them, so they are not in the workout."
+chat.note.testing: "The exercises for \"{part}\" are still in development. We do not know yet how well the camera can check them, so they are not in the workout."
 chat.note.avoided: "The exercises that mainly train \"{part}\" are among those to avoid, so I left them out."
 chat.note.harder: "The exercises that mainly train \"{part}\" ({cards}) are harder. If you exercise regularly, you can change the level below."
 chat.note.equipment: "Training \"{part}\" needs equipment ({cards}). If you have it, tick it below."

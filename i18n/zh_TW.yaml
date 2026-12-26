@@ -103,7 +103,7 @@ web.synthetic.help: 不開鏡頭，用合成人偶跑同一張卡（測試用）
 web.row.difficulty: 由易到難
 web.row.muscle: 換個部位
 web.beginner: 初學者
-web.testing: 測試中
+web.testing: "開發中"
 web.testing.help: "這個動作還沒有用真人錄影驗證完，計數可能不準。可以自由練習，但不會排進自動菜單。"
 web.difficulty: 難度
 web.which_muscles: 這是哪些肌肉？
@@ -359,7 +359,7 @@ today.activate: 設為本週計畫
 today.saved: 已設為本週計畫，每週重複，直到換成另一份。
 today.save_failed: 沒有存成功，請再試一次。
 today.go_home: 回首頁看今天的訓練
-today.testing: "計畫裡有動作還在驗證中（{cards}），計數可能不準。"
+today.testing: "計畫裡有還在開發中的動作（{cards}），計數可能不準。"
 today.testing_fix: 重新產生計畫
 
 # A2 整場執行
@@ -783,16 +783,18 @@ chat.input: 想練什麼？有哪裡不舒服也可以說
 chat.send: 送出
 chat.wait: 思考中…
 chat.restart: 重新開始
-chat.unclear: 我沒有聽懂想練哪個部位。請換個說法，或按下面的按鈕。
+chat.unclear: "我沒有聽懂。可以直接說部位或動作，例如「練胸，15 分鐘」或「深蹲」，也可以按下面的按鈕。"
+chat.guess: "我不太確定你的意思。你是想練「{names}」嗎？不是的話，請按其他部位，或換個說法。"
+chat.yes: "對，就是這個"
 chat.which: 好。那今天想練哪個部位？
-chat.avoiding: "知道了，會避開：{names}。如果一直不舒服，請先休息並詢問專業人員。"
+chat.avoiding: "知道了（{names}），我會避開相關的動作。如果一直不舒服，請先休息並詢問專業人員。"
 chat.sore: "{part}（不舒服）"
 chat.urgent: 這些狀況請先不要運動，坐下休息。如果沒有改善，或覺得嚴重，請立刻就醫。
 chat.menu: 這是為你排的菜單，可以換動作或調整時間。
-chat.nothing: 照這些條件，目前沒有適合的動作。今天可以先休息，或換一個部位。
+chat.nothing: "照這些條件，目前沒有適合的動作。今天可以先休息，或按下面的按鈕換一個部位。"
 chat.adjusted: 好，重新排一次。
 chat.no_other: 這個部位目前沒有其他適合的動作。
-chat.note.testing: "「{part}」的動作還在驗證中，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
+chat.note.testing: "「{part}」的動作還在開發中，鏡頭判斷得準不準還沒確認，所以先不排進菜單。"
 chat.note.avoided: "主要練「{part}」的動作都在要避開的範圍，所以沒有排。"
 chat.note.harder: "主要練「{part}」的動作（{cards}）比較難。有規律訓練經驗的話，可以在下面調整程度。"
 chat.note.equipment: "練「{part}」需要輔助物品（{cards}）。如果有，請在下面勾選。"

@@ -50,6 +50,7 @@ def load(svc, cat) -> gc.Chat:
     try:
         c = gc.Chat.model_validate_json(path_of(svc).read_text(encoding="utf-8"))
         msgs = all(not m.target or gc.known(m.target) for m in c.messages) and all(n in cat for m in c.messages if m.k.startswith("note.") for n in m.names)
+        msgs = msgs and all(gc.known(n) for m in c.messages if m.k == "guess" for n in m.names)
         if (all(p.card in cat for p in c.picks) and all(map(gc.known, [*c.goal.targets, *c.goal.sore, *c.ask])) and msgs
                 and set(c.goal.avoid) <= set(gc.taxonomy().avoid)):
             return c
@@ -153,13 +154,13 @@ LISTEN = ("Read what a person wants from a bodyweight workout and fill in the sc
           "they did not mention. If they name none, return an empty list.")
 
 
-def listen(request: Request, text: str) -> gc.Heard:
-    """規則先聽；聽不出部位、也不是在改設定時，才請語言模型幫忙。"""
+def listen(request: Request, text: str) -> tuple[gc.Heard, bool]:
+    """規則先聽；聽不出部位、也不是在改設定時，才請語言模型幫忙。第二個值：這是模型猜的，要先問使用者。"""
     h = gc.hear(text)
     if h.targets or h.settings or h.urgent or h.everything:
-        return h
+        return h, False
     more = _with_model(request, lambda: _ask_model(LISTEN, text, parse, _schema()))
-    return more or h
+    return (more, True) if more else (h, False)
 
 
 def rephrase(request: Request, svc, text: str) -> str:
@@ -188,7 +189,7 @@ def view(svc, cat, c: gc.Chat) -> dict:
     lang, tax, sep = i18n.get_lang(), gc.taxonomy(), i18n.t("joint.sep")
     rows = []
     for m in c.messages:
-        who = "user" if m.k in ("user", "picked") else "coach"
+        who = "user" if m.k in ("user", "picked", "yes") else "coach"
         if m.k == "user":
             text = m.text
         elif m.k == "picked":
@@ -201,6 +202,8 @@ def view(svc, cat, c: gc.Chat) -> dict:
             text = getattr(x.unsupported.message, lang)
         elif m.k == "avoiding":
             text = i18n.t("chat.avoiding", names=sep.join(map(_avoid_name, m.names)))
+        elif m.k == "guess":
+            text = i18n.t("chat.guess", names=sep.join(map(_target_name, m.names)))
         elif m.k.startswith("note."):
             text = i18n.t(f"chat.{m.k}", part=_target_name(m.target), cards=sep.join(plans.card_name(cat, n) for n in m.names))
         else:
@@ -208,8 +211,9 @@ def view(svc, cat, c: gc.Chat) -> dict:
         rows.append({"who": who, "text": text, "k": m.k})
     if c.ask:
         options = [{"region": c.ask[0], "id": o.id, "text": getattr(o, lang)} for o in tax.regions[c.ask[0]].clarify.options]
-    elif rows[-1]["k"] in ("hello", "unclear", "which"):
-        options = [{"region": "", "id": k, "text": getattr(r.names, lang)} for k, r in tax.regions.items()]
+    elif rows[-1]["k"] in ("hello", "unclear", "which", "nothing", "guess"):
+        yes = [{"region": "", "id": gc.YES, "text": i18n.t("chat.yes")}] if rows[-1]["k"] == "guess" else []
+        options = yes + [{"region": "", "id": k, "text": getattr(r.names, lang)} for k, r in tax.regions.items()]
     else:
         options = []
     names, items = load_muscles(), items_of(c, cat)
@@ -247,7 +251,8 @@ def say(request: Request, text: str = Form("")):
     if text:
         with changing(svc, cat) as c:
             if c is not None:
-                c.say(text, listen(request, text), cat, exclude)
+                heard, guessed = listen(request, text)
+                c.say(text, heard, cat, exclude, guessed)
                 _soften(request, svc, c)
     return _back()
 
