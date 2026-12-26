@@ -1,3 +1,5 @@
+> **舊文件。** 這份 README 說明 v1 到 V3（2026 年 11–12 月）。目前版本請看 [README.zh-TW.md](../../README.zh-TW.md)。下面的連結可能已經失效。
+
 # coach — 單鏡頭徒手訓練教練
 
 [English](README.md)

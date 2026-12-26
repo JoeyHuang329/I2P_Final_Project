@@ -2,7 +2,7 @@
 
 A 10-minute walk through the code: what happens to one camera frame, where each decision is made, and which file to open when something has to change. Practice changes with proof commands are in [CHANGE_DRILLS.md](CHANGE_DRILLS.md).
 
-Features marked *(off)* are finished but switched off by default, because they have not been tested with real people yet. Turn everything on with `uv run python -m coach.web --profile preview`.
+Features marked *(off)* are switched off by default. They were tested with real people on 2026-12-26 and are switched on together with `uv run python -m coach.web --profile demo`.
 
 ## 1. The idea in four sentences
 

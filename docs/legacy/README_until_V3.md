@@ -1,3 +1,5 @@
+> **Historical.** This README describes v1 to V3 (November–December 2026). The current one is [README.md](../../README.md). Links below may be out of date.
+
 # Bodyweight Coach V3
 
 **Windows x64** · The existing installer is the original V3 build; rebuild for source-only hotfixes. [Download the V3 installer](installer/BodyweightCoach_V3_Setup.exe) from the file page using Download raw file. The unsigned installer includes the full pose model and Python. For a source checkout, install Git LFS and run `git lfs pull` to retrieve the installer.

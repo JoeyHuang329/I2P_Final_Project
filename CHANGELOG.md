@@ -3,6 +3,13 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — 文件依 v4 重寫
+
+- `README.md`、`README.zh-TW.md` 重寫：目前的功能、啟動方式、多人與手機、雲端、真人驗證結果與限制。舊版移到 `docs/legacy/README_until_V3*.md`。
+- 新增 `docs/DEPLOYMENT.md`（Google 登入與 Cloud Run）與 `docs/README.md`（文件索引）；`START_HERE.md` 改成目前的操作。
+- 更新問題紀錄、`docs/flags.md`、架構導覽與 `CLAUDE.md` 的狀態。
+- 修正兩個測試：棒式「沒有撐起來」的說明刻意不寫數字；雲端「放棄的一組」測試改成等引擎啟動完成。產品程式沒有改。
+
 ## [Unreleased] — night-1226 凍結（tag `demo-freeze`）
 
 **Demo 啟動：`uv run python -m coach.web --profile demo`。** 這個設定檔打開夜間的新功能，Google 登入除外；不加時和以前一樣，新功能都是關的。

@@ -46,7 +46,7 @@
 
 ### 2026-12-26 夜間新增（全部預設關）
 
-> **全部已實作（N1–N12），還沒有真人測過。** 一次全開：`uv run python -m coach.web --profile preview`。真人測過（E18）、確定正常的才改成預設開。
+> **真人測過（2026-12-26）：下表除了 `google_login` 與 `cloud.enabled` 以外都通過。** 一次打開：`uv run python -m coach.web --profile demo`（`preview` 另外多了 Google 登入）。預設值維持關閉，讓基本版不受影響。
 
 | 旗標 | 預設 | 任務 | 用途 |
 |---|---|---|---|
