@@ -100,3 +100,8 @@ def test_setup_messages_follow_the_language(tmp_path, monkeypatch):
     assert CJK.search(ai_setup.shown(p)) and not CJK.search(p)
     keys = [k for k in i18n.strings("en") if k.startswith(("aisetup.", "ins.", "insights.", "session."))]
     assert len(keys) > 80 and all(CJK.search(i18n.t(k, "zh_TW")) or k in ("ins.sep", "session.colon", "aisetup.step") for k in keys)       # 這三個只有標點
+
+
+def test_analyze_scrolls_to_the_result(client):
+    """結果在很長的紀錄表下面；不捲過去看起來像沒有反應（12/26 實測 A3）。"""
+    assert "$('ins-detail').scrollIntoView(" in client.get("/insights").text
