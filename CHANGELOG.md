@@ -3,6 +3,19 @@
 All notable changes to this project. Versions follow `MAJOR.MINOR.PATCH`; every recording stores
 `app_version` (`<version>+g<git sha>[.dirty]`) in its `meta.json`.
 
+## [Unreleased] — night-1226 凍結（tag `demo-freeze`）
+
+**Demo 啟動：`uv run python -m coach.web --profile demo`。** 這個設定檔打開夜間的新功能，Google 登入除外；不加時和以前一樣，新功能都是關的。
+從現在起只修會讓 Demo 出錯的問題。限制與問題見 `docs/v4/問題紀錄_coach.md`。
+
+- 棒式：躺在地上不再計時（`engine.hold.plank.min_lift: 0.25`，肩膀要比手肘高）。**這一項在預設設定下也有效。** 用 7 段 `pl_std` 真人錄檔驗證；`pl_knee`、`pl_long` 沒有真人資料。
+- 棒式的檢討影片多了「撐得最久的一段」。
+- 房間：修好手機按「加入」出現 Forbidden；可以在房間裡新增玩家、從名單移除玩家（紀錄保留）；兩人同時對戰時分割畫面；房間關閉後手機會清空。
+- 用手機的玩家，畫面上改成有厚度的人形。
+- 聊天：聽得懂動作名稱；語言模型猜的部位會先問使用者。
+- 訓練分析：按「分析」後捲到結果。
+- 還沒驗證完的動作、墊子、椅子與 GPT-OSS 20B 標示「beta」。
+
 ## [Unreleased] — night-1226 N13：收尾
 
 - `docs/v4/E18_早上測試清單.md`：狀態、要先做的事、實測步驟、決定與退回方法。`docs/flags.md`、E00 更新成目前狀態。
