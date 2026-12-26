@@ -22,6 +22,9 @@
 | [report/02_方法說明書.md](report/02_方法說明書.md) | 中文 | Exact angles, state machines and thresholds · 判斷角度、狀態機與門檻 |
 | [report/03_版本差異_本機_Tunnel_Google.md](report/03_版本差異_本機_Tunnel_Google.md) | 中文 | Laptop, tunnel and Google versions compared · 三個版本的差異 |
 | [report/04_技術方法論_十大重點.md](report/04_技術方法論_十大重點.md) | 中文 | Ten core problems: theory, methods, experiments, likely questions · 十個核心問題的理論與方法 |
+| [report/05_感知與量測.md](report/05_感知與量測.md) | 中文 | Error sources, filtering, viewing angle, subject lock · 誤差來源、濾波、方向、主角鎖定 |
+| [report/06_可靠性_安全與隱私.md](report/06_可靠性_安全與隱私.md) | 中文 | Failure modes, fault injection, threat model, privacy · 故障模式、故障注入、威脅模型、隱私 |
+| [report/07_軟體架構與可重現性.md](report/07_軟體架構與可重現性.md) | 中文 | Layers, configuration, extension, mutation testing · 分層、設定、擴充、突變測試 |
 | [report/system_architecture.svg](report/system_architecture.svg), [report/feature_architecture.svg](report/feature_architecture.svg) | 中文 | System and feature diagrams · 系統架構圖、功能架構圖 |
 
 ## Evidence · 驗證資料

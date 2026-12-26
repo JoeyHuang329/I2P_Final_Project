@@ -170,3 +170,12 @@ def test_lying_on_the_floor_is_not_a_plank():
     assert good["effective_s"] > 5 and flat["total_s"] == 0 and "NOT_LIFTED" in why
     blink, _ = run(lying=False, hide=True)                          # 手肘有時被擋住：不受影響
     assert blink["effective_s"] == pytest.approx(good["effective_s"], abs=.2)
+
+
+def test_wobbling_over_the_limit_does_not_earn_time(cfg):
+    """突變測試找到的缺口（docs/report/07 §5.2）：在 8 度上下來回時，剛回到範圍內的那一幀不算。"""
+    fsm = HoldFSM(cfg)
+    run(fsm, secs(1.0) + [7.0, 9.0] * 150)                   # 之後 10 秒：每一幀都在換邊
+    before = fsm.summary()
+    assert before.breaks == []
+    assert before.effective_s == pytest.approx(0.4, abs=0.1)

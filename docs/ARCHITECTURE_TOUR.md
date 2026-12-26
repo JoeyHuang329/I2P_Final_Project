@@ -56,7 +56,7 @@ EngineService, a background thread                       app/engine_service.py
 
 Three things worth pointing at:
 
-- **The rep state machine** (`engine/fsm.py`, `class RepFSM`) has separate enter and exit angles (95 and 105 degrees for the squat), so trembling at the border does not count twice. A rep must also pass minimum times and a posture check.
+- **The rep state machine** (`engine/fsm.py`, `class RepFSM`) has separate enter and exit angles (95 and 105 degrees for the squat), so trembling at the border does not make the phase flicker. It can never count twice, because a rep ends only back at the top. A rep must also pass minimum times and a posture check.
 - **Time comes from the frame, never from the clock when it is processed.** That is why a recording replays to exactly the same result (`tests/test_golden.py`) and why a phone on a slow network does not distort the tempo (`source/remote.py`).
 - **Safety cues go first.** In `EngineService._run_session`, cues from the engine are sent before anything that belongs to rooms, scores or pages.
 
